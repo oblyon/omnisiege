@@ -1,0 +1,330 @@
+/* --- SCHERMATA DI GIOCO --- */
+#game-screen {
+    position: fixed;
+    inset: 0;
+    display: none;
+    flex-direction: column;
+    background: #080d1a;
+    z-index: 10;
+}
+
+.game-topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 7px 10px;
+    background: rgba(11, 17, 32, 0.94);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    z-index: 15;
+}
+
+.topbar-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.hp-bar-wrap {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    background: #131c31;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 5px 9px;
+    min-width: 152px;
+    height: 36px;
+}
+
+.hp-track {
+    flex: 1;
+    height: 9px;
+    background: #1e293b;
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.hp-fill {
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, #ef4444, #22c55e);
+    transition: width 0.2s;
+}
+
+.stat-chip {
+    background: #131c31;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0 10px;
+    height: 36px;
+    font-size: 12.5px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.hud-btn {
+    background: #1c2740;
+    color: #f1f5f9;
+    border: 1px solid #33466b;
+    border-radius: 10px;
+    padding: 0 11px;
+    height: 36px;
+    font-size: 12.5px;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 2px 0 #0d1424;
+    transition: border-color 0.14s, transform 0.1s, background 0.14s, box-shadow 0.1s;
+}
+
+.hud-btn:hover { border-color: #4c679c; background: #243354; color: #fff; }
+.hud-btn:active { transform: translateY(1px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 1px 0 #0d1424; }
+
+.game-arena-wrap {
+    position: relative;
+    flex: 1;
+    overflow: hidden;
+}
+
+#game-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+    touch-action: none;
+}
+
+#game-canvas:active { cursor: grabbing; }
+
+#wave-banner {
+    position: absolute;
+    top: 14px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-18px);
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.94), rgba(30, 58, 138, 0.94));
+    border: 1px solid #38bdf8;
+    color: #fff;
+    padding: 8px 18px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 900;
+    letter-spacing: 0.4px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.28s, transform 0.28s;
+    z-index: 16;
+    white-space: nowrap;
+}
+
+#wave-banner.boss {
+    background: linear-gradient(135deg, rgba(126, 34, 206, 0.95), rgba(185, 28, 28, 0.95));
+    border-color: #e879f9;
+    box-shadow: 0 8px 26px rgba(192, 132, 252, 0.45);
+}
+
+#wave-banner.milestone {
+    background: linear-gradient(135deg, rgba(180, 83, 9, 0.95), rgba(16, 185, 129, 0.92));
+    border-color: #fbbf24;
+}
+
+#wave-banner.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}
+
+.cam-controls {
+    position: absolute;
+    left: 12px;
+    bottom: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    z-index: 12;
+}
+
+.cam-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+    background: rgba(20, 30, 52, 0.92);
+    color: #f8fafc;
+    border: 1px solid #33466b;
+    font-size: 17px;
+    font-weight: 800;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 2px 0 rgba(7, 11, 22, 0.9);
+    transition: border-color 0.14s, transform 0.1s, background 0.14s;
+}
+
+.cam-btn:hover { border-color: #4c679c; background: rgba(32, 46, 76, 0.96); }
+.cam-btn:active { transform: translateY(1px); }
+
+/* --- INSPECTOR LATERALE (BOTTOM SHEET SU MOBILE!) --- */
+#inspector-panel {
+    position: absolute;
+    right: 12px;
+    top: 12px;
+    width: 286px;
+    max-height: calc(100% - 24px);
+    overflow-y: auto;
+    background: rgba(15, 23, 42, 0.97);
+    backdrop-filter: blur(12px);
+    border: 1px solid #33466b;
+    border-radius: 18px;
+    padding: 14px;
+    display: none;
+    flex-direction: column;
+    gap: 10px;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.65);
+    z-index: 14;
+    animation: modalPop 0.16s ease;
+}
+
+@media (max-width: 680px) {
+    #inspector-panel {
+        left: 10px;
+        right: 10px;
+        top: auto;
+        bottom: 10px;
+        width: auto;
+        max-height: 54%;
+        border-radius: 20px;
+    }
+    .cam-controls {
+        bottom: 12px;
+        left: 10px;
+    }
+}
+
+.insp-stat-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    font-size: 12px;
+}
+
+.insp-stat-box {
+    background: #1b2845;
+    border-radius: 9px;
+    padding: 6px 8px;
+}
+
+.insp-meta-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11.5px;
+    color: var(--text-muted);
+    background: rgba(11, 17, 32, 0.72);
+    padding: 6px 9px;
+    border-radius: 9px;
+}
+
+.module-row { display: flex; gap: 5px; flex-wrap: wrap; }
+
+.mod-btn {
+    flex: 1;
+    min-width: 72px;
+    background: #1e293b;
+    color: #cbd5e1;
+    border: 1px solid #334155;
+    border-radius: 9px;
+    padding: 7px 4px;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.14s;
+}
+
+.mod-btn:hover:not(.active) { border-color: var(--accent); }
+.mod-btn.active { background: #0284c7; color: #fff; border-color: #38bdf8; }
+
+.target-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+}
+
+.tgt-btn {
+    background: #1e293b;
+    color: #94a3b8;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 6px 2px;
+    font-size: 10.5px;
+    font-weight: 800;
+    cursor: pointer;
+    text-align: center;
+}
+
+.tgt-btn.active {
+    background: rgba(56, 189, 248, 0.22);
+    color: #38bdf8;
+    border-color: #38bdf8;
+}
+
+/* --- MENU ACQUISTO IN BASSO (6 CARTE TATTILI) --- */
+.game-bottombar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 8px 10px calc(8px + var(--safe-bottom));
+    background: rgba(11, 17, 32, 0.97);
+    border-top: 1px solid var(--border);
+    overflow-x: auto;
+    z-index: 15;
+}
+
+.deck-card-btn {
+    min-width: 82px;
+    max-width: 132px;
+    flex: 1;
+    background: linear-gradient(180deg, #1d2b4c 0%, #131c31 100%);
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    padding: 7px 6px;
+    color: #f8fafc;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    position: relative;
+    transition: transform 0.14s, border-color 0.14s, box-shadow 0.14s;
+}
+
+.deck-card-btn:hover { transform: translateY(-2px); border-color: var(--accent); }
+.deck-card-btn:active { transform: scale(0.95); }
+
+.deck-card-btn.selected {
+    border-color: #fbbf24;
+    background: linear-gradient(180deg, #1e3a5f 0%, #172554 100%);
+    box-shadow: 0 0 16px rgba(251, 191, 36, 0.38);
+    transform: translateY(-4px);
+}
+
+.deck-card-btn.unaffordable { opacity: 0.48; }
+
+.deck-hotkey {
+    position: absolute;
+    top: 4px;
+    left: 6px;
+    font-size: 9.5px;
+    font-weight: 800;
+    color: #64748b;
+}

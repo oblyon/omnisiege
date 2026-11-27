@@ -1,0 +1,579 @@
+/* Gestione Utenti, Autenticazione e DB Dual-Mode (Firebase + Locale SHA-256) */
+import { appId, LOCAL_USERS_KEY, LOCAL_SESSION_KEY, CUSTOM_FB_CONFIG_KEY, FIREBASE_CONFIG } from '../config/progression.js';
+import { LEVELS } from '../config/levels.js';
+import { TOWER_DEFS } from '../config/towers.js';
+import { profile, setProfile, accountState, defaultProfile, mergeProfile, loadGuestProfile, saveGuestProfile, callbacks } from './state.js';
+import { playSfx } from './audio.js';
+import { showToast } from './ui-utils.js';
+
+let firebaseApp = null;
+let db = null;
+let auth = null;
+let authMod = null;
+let fsMod = null;
+let currentUser = null;
+let unsubscribeProfileSnap = null;
+let isSyncingFromCloud = false;
+let pendingRegisterSeedProfile = null;
+let activeAuthTab = 'login';
+
+export function setCloudStatus(text, color = '#34d399') {
+    accountState.statusText = text;
+    accountState.dotColor = color;
+    const dot = document.getElementById('topbar-sync-dot');
+    if (dot) dot.style.background = color;
+    const sub = document.getElementById('topbar-sub');
+    if (sub) sub.textContent = accountState.loggedIn ? text : 'Accedi • Sync DB';
+}
+
+export function getActiveFirebaseConfig() {
+    if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+        try {
+            const parsed = typeof __firebase_config === 'string'
+                ? JSON.parse(__firebase_config)
+                : __firebase_config;
+            if (parsed && parsed.apiKey && parsed.projectId) return { source: 'runtime', config: parsed };
+        } catch (_) {}
+    }
+    if (FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId) {
+        return { source: 'inline', config: FIREBASE_CONFIG };
+    }
+    try {
+        const raw = localStorage.getItem(CUSTOM_FB_CONFIG_KEY);
+        if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.apiKey && parsed.projectId) return { source: 'custom', config: parsed };
+        }
+    } catch (_) {}
+    return null;
+}
+
+function loadLocalUsers() {
+    try {
+        const raw = localStorage.getItem(LOCAL_USERS_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return parsed && typeof parsed === 'object' ? parsed : {};
+    } catch (_) {
+        return {};
+    }
+}
+
+function saveLocalUsers(usersMap) {
+    try { localStorage.setItem(LOCAL_USERS_KEY, JSON.stringify(usersMap)); } catch (_) {}
+}
+
+function generateSalt() {
+    const arr = new Uint8Array(12);
+    if (window.crypto && window.crypto.getRandomValues) {
+        window.crypto.getRandomValues(arr);
+    } else {
+        for (let i = 0; i < arr.length; i++) arr[i] = Math.floor(Math.random() * 256);
+    }
+    return Array.from(arr, b => b.toString(16).padStart(2, '0')).join('');
+}
+
+async function hashPassword(password, salt) {
+    const input = `${salt}:${password}`;
+    if (window.crypto && window.crypto.subtle) {
+        const buf = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(input));
+        return Array.from(new Uint8Array(buf), b => b.toString(16).padStart(2, '0')).join('');
+    }
+    let h = 2166136261;
+    for (let i = 0; i < input.length; i++) {
+        h ^= input.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+    }
+    return 'fnv_' + (h >>> 0).toString(16);
+}
+
+function normalizeEmail(email) { return String(email || '').trim().toLowerCase(); }
+
+function formatAuthError(err) {
+    const code = err?.code || '';
+    const map = {
+        'auth/email-already-in-use': 'Questa email è già registrata. Prova ad accedere.',
+        'auth/invalid-email': 'Indirizzo email non valido.',
+        'auth/weak-password': 'La password deve contenere almeno 6 caratteri.',
+        'auth/user-not-found': 'Nessun account trovato con questa email.',
+        'auth/wrong-password': 'Password errata. Riprova.',
+        'auth/invalid-credential': 'Email o password non corretti.',
+        'auth/too-many-requests': 'Troppi tentativi ravvicinati. Attendi qualche minuto.',
+        'auth/network-request-failed': 'Errore di rete. Controlla la connessione.',
+        'auth/operation-not-allowed': 'Abilita Email/Password in Firebase Console → Authentication.'
+    };
+    return map[code] || err?.message || 'Errore imprevisto durante l\'autenticazione.';
+}
+
+export function setAuthFeedback(msg = '', kind = '') {
+    const el = document.getElementById('auth-feedback');
+    if (!el) return;
+    el.className = 'auth-feedback' + (kind ? ' ' + kind : '');
+    el.textContent = msg;
+}
+
+function formatTimeAgo(ts) {
+    if (!ts) return 'Mai sincronizzato';
+    try {
+        return new Date(ts).toLocaleString('it-IT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+    } catch (_) {
+        return 'Sincronizzato';
+    }
+}
+
+export function updateAccountHeaderUI() {
+    const btn = document.getElementById('btn-account');
+    const avatar = document.getElementById('topbar-avatar');
+    const nameEl = document.getElementById('topbar-name');
+    const subEl = document.getElementById('topbar-sub');
+    if (!btn) return;
+    const label = accountState.loggedIn ? (accountState.displayName || 'Comandante') : 'Ospite';
+    nameEl.textContent = label;
+    subEl.textContent = accountState.loggedIn ? accountState.statusText : 'Accedi • Sync DB';
+    avatar.childNodes[0].nodeValue = label.charAt(0).toUpperCase();
+    btn.classList.toggle('logged-in', accountState.loggedIn);
+    const dot = document.getElementById('topbar-sync-dot');
+    if (dot) dot.style.background = accountState.dotColor;
+}
+
+function attachFirestoreProfileListener(user) {
+    if (unsubscribeProfileSnap) {
+        unsubscribeProfileSnap();
+        unsubscribeProfileSnap = null;
+    }
+    if (!db || !fsMod || !user) return;
+    const profileRef = fsMod.doc(db, 'artifacts', appId, 'users', user.uid, 'saveData', 'profile');
+    setCloudStatus('Sincronizzazione...', '#38bdf8');
+
+    unsubscribeProfileSnap = fsMod.onSnapshot(profileRef, async (snap) => {
+        if (snap.exists()) {
+            const data = snap.data();
+            isSyncingFromCloud = true;
+            setProfile(mergeProfile(data));
+            if (!profile.accountMeta.displayName && user.displayName) {
+                profile.accountMeta.displayName = user.displayName;
+            }
+            accountState.displayName = profile.accountMeta.displayName || user.displayName || (user.email ? user.email.split('@')[0] : 'Comandante');
+            accountState.lastSyncedAt = Number(data.updatedAt) || Date.now();
+            try { localStorage.setItem(`omnisiege_user_cache_${user.uid}`, JSON.stringify(profile)); } catch (_) {}
+            isSyncingFromCloud = false;
+            setCloudStatus('Cloud Sync', '#34d399');
+            callbacks.renderHub();
+            if (document.getElementById('auth-modal').classList.contains('open')) renderAuthModal();
+        } else {
+            if (pendingRegisterSeedProfile) {
+                setProfile(mergeProfile(pendingRegisterSeedProfile));
+                pendingRegisterSeedProfile = null;
+            } else {
+                setProfile(defaultProfile());
+            }
+            profile.accountMeta.displayName = accountState.displayName || user.displayName || 'Comandante';
+            profile.accountMeta.updatedAt = Date.now();
+            await saveProfile();
+            callbacks.renderHub();
+            if (document.getElementById('auth-modal').classList.contains('open')) renderAuthModal();
+        }
+    }, (err) => {
+        console.error('Errore sincronizzazione database:', err);
+        setCloudStatus('Errore Sync', '#fbbf24');
+    });
+}
+
+function restoreLocalSession() {
+    accountState.mode = 'local';
+    try {
+        const activeUid = localStorage.getItem(LOCAL_SESSION_KEY);
+        const users = loadLocalUsers();
+        if (activeUid && users[activeUid]) {
+            const u = users[activeUid];
+            accountState.loggedIn = true;
+            accountState.uid = u.uid;
+            accountState.email = u.email;
+            accountState.displayName = u.username;
+            accountState.lastSyncedAt = u.updatedAt || Date.now();
+            setProfile(mergeProfile(u.profile));
+            setCloudStatus('DB Utente', '#34d399');
+            updateAccountHeaderUI();
+            callbacks.renderHub();
+            return;
+        }
+    } catch (_) {}
+
+    accountState.loggedIn = false;
+    accountState.uid = null;
+    accountState.email = '';
+    accountState.displayName = 'Ospite';
+    accountState.lastSyncedAt = 0;
+    setProfile(loadGuestProfile());
+    setCloudStatus('Salvato Locale', '#34d399');
+    updateAccountHeaderUI();
+    callbacks.renderHub();
+}
+
+export async function initCloudStorage() {
+    const fbCfg = getActiveFirebaseConfig();
+    if (!fbCfg) {
+        restoreLocalSession();
+        return;
+    }
+    try {
+        setCloudStatus('Connessione...', '#38bdf8');
+        const [appMod, aMod, firestoreMod] = await Promise.all([
+            import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js'),
+            import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js'),
+            import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js')
+        ]);
+        authMod = aMod;
+        fsMod = firestoreMod;
+
+        const existingApps = appMod.getApps ? appMod.getApps() : [];
+        firebaseApp = existingApps.length > 0 ? existingApps[0] : appMod.initializeApp(fbCfg.config);
+        db = firestoreMod.getFirestore(firebaseApp);
+        auth = authMod.getAuth(firebaseApp);
+        accountState.mode = 'firebase';
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token && !auth.currentUser) {
+            await authMod.signInWithCustomToken(auth, __initial_auth_token);
+        }
+
+        authMod.onAuthStateChanged(auth, (user) => {
+            currentUser = user || null;
+            if (user && !user.isAnonymous) {
+                accountState.loggedIn = true;
+                accountState.uid = user.uid;
+                accountState.email = user.email || '';
+                accountState.displayName = user.displayName || (user.email ? user.email.split('@')[0] : 'Comandante');
+                updateAccountHeaderUI();
+                attachFirestoreProfileListener(user);
+            } else if (user && user.isAnonymous) {
+                accountState.loggedIn = false;
+                accountState.uid = user.uid;
+                accountState.email = '';
+                accountState.displayName = 'Ospite';
+                updateAccountHeaderUI();
+                attachFirestoreProfileListener(user);
+            } else {
+                if (unsubscribeProfileSnap) {
+                    unsubscribeProfileSnap();
+                    unsubscribeProfileSnap = null;
+                }
+                accountState.loggedIn = false;
+                accountState.uid = null;
+                accountState.email = '';
+                accountState.displayName = 'Ospite';
+                accountState.lastSyncedAt = 0;
+                setProfile(loadGuestProfile());
+                setCloudStatus('Ospite Cloud', '#38bdf8');
+                updateAccountHeaderUI();
+                callbacks.renderHub();
+                if (document.getElementById('auth-modal').classList.contains('open')) renderAuthModal();
+            }
+        });
+    } catch (err) {
+        console.error('Errore connessione Firebase:', err);
+        restoreLocalSession();
+        setCloudStatus('Salvato Locale', '#fbbf24');
+    }
+}
+
+export async function saveProfile() {
+    const now = Date.now();
+    profile.accountMeta = {
+        displayName: accountState.loggedIn ? accountState.displayName : (profile.accountMeta?.displayName || ''),
+        updatedAt: now
+    };
+
+    if (!accountState.loggedIn && accountState.mode !== 'firebase') {
+        saveGuestProfile(profile);
+        return;
+    }
+
+    if (accountState.mode === 'local' && accountState.loggedIn && accountState.uid) {
+        const users = loadLocalUsers();
+        if (users[accountState.uid]) {
+            users[accountState.uid].profile = mergeProfile(profile);
+            users[accountState.uid].username = accountState.displayName;
+            users[accountState.uid].updatedAt = now;
+            saveLocalUsers(users);
+            accountState.lastSyncedAt = now;
+            setCloudStatus('DB Utente', '#34d399');
+        }
+        return;
+    }
+
+    if (!currentUser) {
+        saveGuestProfile(profile);
+        return;
+    }
+
+    try { localStorage.setItem(`omnisiege_user_cache_${currentUser.uid}`, JSON.stringify(profile)); } catch (_) {}
+
+    if (isSyncingFromCloud || !db || !fsMod) return;
+    try {
+        setCloudStatus('Salvataggio...', '#fbbf24');
+        const profileRef = fsMod.doc(db, 'artifacts', appId, 'users', currentUser.uid, 'saveData', 'profile');
+        await fsMod.setDoc(profileRef, {
+            ...profile,
+            userEmail: currentUser.email || '',
+            displayName: accountState.displayName || currentUser.displayName || 'Comandante',
+            updatedAt: now
+        }, { merge: true });
+        accountState.lastSyncedAt = now;
+        setCloudStatus('Cloud Sync', '#34d399');
+    } catch (err) {
+        console.error('Errore salvataggio database:', err);
+        setCloudStatus('Errore Sync', '#fbbf24');
+    }
+}
+
+function clearAuthPasswordFields() {
+    ['auth-login-pass', 'auth-reg-pass', 'auth-reg-pass2'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+    });
+}
+
+export async function registerAccount(username, email, password, importGuest = true) {
+    const cleanName = String(username || '').trim();
+    const cleanEmail = normalizeEmail(email);
+
+    if (cleanName.length < 2 || cleanName.length > 24) return setAuthFeedback('Il Nome Comandante deve avere tra 2 e 24 caratteri.', 'error');
+    if (!cleanEmail || !cleanEmail.includes('@')) return setAuthFeedback('Inserisci un indirizzo email valido.', 'error');
+    if (!password || password.length < 6) return setAuthFeedback('La password deve contenere almeno 6 caratteri.', 'error');
+
+    const seedProfile = importGuest ? mergeProfile(loadGuestProfile()) : defaultProfile();
+    seedProfile.accountMeta.displayName = cleanName;
+
+    if (accountState.mode === 'firebase' && auth && authMod && db && fsMod) {
+        setAuthFeedback('Creazione account su Firebase...', 'info');
+        try {
+            pendingRegisterSeedProfile = seedProfile;
+            const cred = await authMod.createUserWithEmailAndPassword(auth, cleanEmail, password);
+            await authMod.updateProfile(cred.user, { displayName: cleanName });
+            const now = Date.now();
+            const profileRef = fsMod.doc(db, 'artifacts', appId, 'users', cred.user.uid, 'saveData', 'profile');
+            await fsMod.setDoc(profileRef, { ...seedProfile, userEmail: cleanEmail, displayName: cleanName, createdAt: now, updatedAt: now }, { merge: true });
+            pendingRegisterSeedProfile = null;
+            accountState.displayName = cleanName;
+            clearAuthPasswordFields();
+            playSfx('upgrade');
+            renderAuthModal();
+            setAuthFeedback(`Benvenuto, ${cleanName}! Account salvato su Cloud Firestore.`, 'success');
+            showToast(`Account ${cleanName} creato!`);
+        } catch (err) {
+            pendingRegisterSeedProfile = null;
+            setAuthFeedback(formatAuthError(err), 'error');
+        }
+        return;
+    }
+
+    const users = loadLocalUsers();
+    if (Object.values(users).some(u => normalizeEmail(u.email) === cleanEmail)) {
+        return setAuthFeedback('Questa email è già registrata. Passa a Accedi.', 'error');
+    }
+
+    const uid = 'usr_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+    const salt = generateSalt();
+    const passwordHash = await hashPassword(password, salt);
+    const now = Date.now();
+
+    users[uid] = { uid, username: cleanName, email: cleanEmail, salt, passwordHash, createdAt: now, updatedAt: now, profile: seedProfile };
+    saveLocalUsers(users);
+    try { localStorage.setItem(LOCAL_SESSION_KEY, uid); } catch (_) {}
+
+    accountState.loggedIn = true;
+    accountState.uid = uid;
+    accountState.email = cleanEmail;
+    accountState.displayName = cleanName;
+    accountState.lastSyncedAt = now;
+    setProfile(mergeProfile(seedProfile));
+
+    clearAuthPasswordFields();
+    playSfx('upgrade');
+    setCloudStatus('DB Utente', '#34d399');
+    updateAccountHeaderUI();
+    callbacks.renderHub();
+    renderAuthModal();
+    setAuthFeedback(`Account "${cleanName}" creato! I tuoi dati sono ora collegati al profilo.`, 'success');
+    showToast(`Benvenuto, ${cleanName}!`);
+}
+
+export async function loginAccount(email, password) {
+    const cleanEmail = normalizeEmail(email);
+    if (!cleanEmail || !password) return setAuthFeedback('Inserisci email e password.', 'error');
+
+    if (accountState.mode === 'firebase' && auth && authMod) {
+        setAuthFeedback('Accesso in corso...', 'info');
+        try {
+            await authMod.signInWithEmailAndPassword(auth, cleanEmail, password);
+            clearAuthPasswordFields();
+            playSfx('build');
+            renderAuthModal();
+            setAuthFeedback('Accesso effettuato! Dati caricati dal Cloud.', 'success');
+            showToast('Accesso effettuato!');
+        } catch (err) {
+            setAuthFeedback(formatAuthError(err), 'error');
+        }
+        return;
+    }
+
+    const users = loadLocalUsers();
+    const found = Object.values(users).find(u => normalizeEmail(u.email) === cleanEmail);
+    if (!found) return setAuthFeedback('Nessun account trovato con questa email.', 'error');
+    const checkHash = await hashPassword(password, found.salt);
+    if (checkHash !== found.passwordHash) return setAuthFeedback('Password errata. Riprova.', 'error');
+
+    try { localStorage.setItem(LOCAL_SESSION_KEY, found.uid); } catch (_) {}
+    accountState.loggedIn = true;
+    accountState.uid = found.uid;
+    accountState.email = found.email;
+    accountState.displayName = found.username;
+    accountState.lastSyncedAt = found.updatedAt || Date.now();
+    setProfile(mergeProfile(found.profile));
+
+    clearAuthPasswordFields();
+    playSfx('build');
+    setCloudStatus('DB Utente', '#34d399');
+    updateAccountHeaderUI();
+    callbacks.renderHub();
+    renderAuthModal();
+    setAuthFeedback(`Bentornato, ${found.username}! Profilo caricato.`, 'success');
+    showToast(`Bentornato, ${found.username}!`);
+}
+
+export async function logoutAccount() {
+    activeAuthTab = 'login';
+    clearAuthPasswordFields();
+    if (accountState.mode === 'firebase' && auth && authMod) {
+        try {
+            await authMod.signOut(auth);
+            renderAuthModal();
+            setAuthFeedback('Disconnesso. Sei tornato in modalità Ospite.', 'info');
+            showToast('Disconnesso');
+        } catch (err) {
+            setAuthFeedback(formatAuthError(err), 'error');
+        }
+        return;
+    }
+
+    try { localStorage.removeItem(LOCAL_SESSION_KEY); } catch (_) {}
+    restoreLocalSession();
+    renderAuthModal();
+    setAuthFeedback('Disconnesso. I dati del tuo account restano salvati nel DB.', 'info');
+    showToast('Disconnesso');
+}
+
+export async function resetAccountPassword(email) {
+    const cleanEmail = normalizeEmail(email);
+    if (!cleanEmail || !cleanEmail.includes('@')) return setAuthFeedback('Inserisci la tua email prima di richiedere il reset.', 'error');
+    if (accountState.mode === 'firebase' && auth && authMod) {
+        try {
+            await authMod.sendPasswordResetEmail(auth, cleanEmail);
+            setAuthFeedback(`Email di ripristino inviata a ${cleanEmail}.`, 'success');
+        } catch (err) {
+            setAuthFeedback(formatAuthError(err), 'error');
+        }
+    } else {
+        setAuthFeedback('Il reset password via email richiede Firebase Cloud attivo.', 'info');
+    }
+}
+
+export async function updateCommanderName(newName) {
+    const clean = String(newName || '').trim();
+    if (clean.length < 2 || clean.length > 24) return setAuthFeedback('Il nome deve avere tra 2 e 24 caratteri.', 'error');
+    accountState.displayName = clean;
+    profile.accountMeta.displayName = clean;
+    if (accountState.mode === 'firebase' && currentUser && authMod) {
+        try { await authMod.updateProfile(currentUser, { displayName: clean }); } catch (err) { return setAuthFeedback(formatAuthError(err), 'error'); }
+    }
+    await saveProfile();
+    updateAccountHeaderUI();
+    renderAuthModal();
+    setAuthFeedback(`Nome aggiornato in "${clean}".`, 'success');
+    showToast(`Nome aggiornato: ${clean}`);
+}
+
+export async function syncProfileNow() {
+    await saveProfile();
+    renderAuthModal();
+    setAuthFeedback('Salvataggio sincronizzato sul database!', 'success');
+    showToast('Profilo sincronizzato!');
+}
+
+export function applyFirebaseConfigJson(rawText) {
+    const trimmed = String(rawText || '').trim();
+    if (!trimmed) return setAuthFeedback('Incolla il JSON firebaseConfig prima di salvare.', 'error');
+    try {
+        const parsed = JSON.parse(trimmed);
+        if (!parsed.apiKey || !parsed.projectId) return setAuthFeedback('Servono almeno "apiKey" e "projectId".', 'error');
+        localStorage.setItem(CUSTOM_FB_CONFIG_KEY, JSON.stringify(parsed));
+        showToast('Firebase configurato! Ricarico...');
+        window.location.reload();
+    } catch (_) {
+        setAuthFeedback('JSON non valido. Usa virgolette doppie per le chiavi.', 'error');
+    }
+}
+
+export function clearCustomFirebaseConfig() {
+    try { localStorage.removeItem(CUSTOM_FB_CONFIG_KEY); } catch (_) {}
+    showToast('Configurazione Firebase rimossa. Ricarico...');
+    window.location.reload();
+}
+
+export function switchAuthTab(tab) {
+    activeAuthTab = tab === 'register' ? 'register' : 'login';
+    document.querySelectorAll('.auth-tab').forEach(b => b.classList.toggle('active', b.dataset.authTab === activeAuthTab));
+    document.getElementById('auth-login-form').style.display = activeAuthTab === 'login' ? 'flex' : 'none';
+    document.getElementById('auth-register-form').style.display = activeAuthTab === 'register' ? 'flex' : 'none';
+    setAuthFeedback('', '');
+}
+
+export function renderAuthModal() {
+    const loggedOutView = document.getElementById('auth-logged-out-view');
+    const loggedInView = document.getElementById('auth-logged-in-view');
+    const titleEl = document.getElementById('auth-modal-title');
+    const dbBanner = document.getElementById('auth-db-banner');
+
+    const isCloud = accountState.mode === 'firebase';
+    dbBanner.textContent = isCloud ? '☁️ Firebase Auth & Cloud Firestore attivi' : '💾 Salvataggio: DB Locale Multi-Utente';
+
+    if (accountState.loggedIn) {
+        titleEl.textContent = 'Profilo Comandante';
+        loggedOutView.style.display = 'none';
+        loggedInView.style.display = 'flex';
+
+        const name = accountState.displayName || 'Comandante';
+        document.getElementById('auth-profile-avatar').textContent = name.charAt(0).toUpperCase();
+        document.getElementById('auth-profile-name').textContent = name;
+        document.getElementById('auth-profile-email').textContent = accountState.email || 'Account attivo';
+        document.getElementById('auth-profile-sync').textContent = `Ultimo sync: ${formatTimeAgo(accountState.lastSyncedAt)}`;
+
+        const modeBadge = document.getElementById('auth-mode-badge');
+        modeBadge.textContent = isCloud ? '☁️ Cloud Firestore' : '💾 DB Locale';
+        modeBadge.style.color = isCloud ? '#38bdf8' : '#34d399';
+
+        const ownedCount = Object.values(profile.cards).filter(c => c.owned).length;
+        document.getElementById('auth-profile-stats').innerHTML = `
+            <div class="insp-stat-box">🗺️ Zona Max: <strong>${profile.unlockedLevel}/${LEVELS.length}</strong></div>
+            <div class="insp-stat-box">🃏 Torri: <strong>${ownedCount}/${Object.keys(TOWER_DEFS).length}</strong></div>
+            <div class="insp-stat-box">🏆 Zone Vinte: <strong>${profile.stats.victories || 0}</strong></div>
+            <div class="insp-stat-box">👾 Nemici: <strong>${profile.stats.totalKills || 0}</strong></div>
+        `;
+        document.getElementById('auth-edit-name').value = name;
+    } else {
+        titleEl.textContent = 'Account Comandante';
+        loggedInView.style.display = 'none';
+        loggedOutView.style.display = 'flex';
+        switchAuthTab(activeAuthTab);
+    }
+}
+
+export function openAuthModal(tab = 'login') {
+    activeAuthTab = tab;
+    setAuthFeedback('', '');
+    renderAuthModal();
+    document.getElementById('auth-modal').classList.add('open');
+}
+
+export function closeAuthModal() {
+    document.getElementById('auth-modal').classList.remove('open');
+}
