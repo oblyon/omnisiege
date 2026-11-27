@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0b1120">
 <meta name="description" content="OmniSiege — Tower Defense tattico 360° con 6 Zone tematiche, 12 Torri, casse animate, Albero Ricerca e salvataggi Cloud.">
-<title>OmniSiege v0.3 - Tower Defense 360°</title>
+<title>OmniSiege v0.4 - Tower Defense 360°</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2338bdf8'/%3E%3Cstop offset='100%25' stop-color='%236366f1'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='%230b1120'/%3E%3Cpolygon points='32,8 50,16 50,34 32,56 14,34 14,16' fill='url(%23g)' stroke='%23e0f2fe' stroke-width='2.5'/%3E%3Ccircle cx='32' cy='30' r='7' fill='%230b1120'/%3E%3C/svg%3E">
 <style>
     :root {
@@ -341,14 +341,14 @@
     .nav-btn:active { transform: scale(0.94); }
 
     .nav-btn.active {
-        background: linear-gradient(180deg, rgba(56, 189, 248, 0.18), rgba(99, 102, 241, 0.16));
-        border-color: rgba(56, 189, 248, 0.45);
-        color: #fff;
-        box-shadow: 0 4px 14px rgba(56, 189, 248, 0.18);
+        background: rgba(255, 255, 255, 0.06);
+        border-color: rgba(148, 163, 184, 0.24);
+        color: #f8fafc;
+        box-shadow: inset 0 2px 0 var(--accent);
     }
 
     .nav-btn.active svg {
-        transform: translateY(-1px) scale(1.08);
+        transform: translateY(-1px);
         color: var(--accent);
     }
 
@@ -360,108 +360,137 @@
         height: 16px;
         padding: 0 4px;
         border-radius: 999px;
-        background: #ef4444;
+        background: #dc2626;
         color: #fff;
         font-size: 10px;
-        font-weight: 900;
+        font-weight: 800;
         display: none;
         align-items: center;
         justify-content: center;
         border: 2px solid var(--bg-dark);
-        box-shadow: 0 2px 8px rgba(239, 68, 68, 0.55);
     }
 
     .nav-badge.show { display: inline-flex; }
 
-    /* --- BOTTONI GLOBALI --- */
+    /* --- BOTTONI GLOBALI (TACTICAL STUDIO MATTE + BEVEL) --- */
     .btn-primary {
-        background: linear-gradient(135deg, #10b981, #059669);
-        color: #fff;
-        border: none;
-        border-radius: 14px;
-        padding: 12px 18px;
+        background: #16a34a;
+        color: #f8fafc;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        border-radius: 12px;
+        padding: 11px 16px;
         min-height: 44px;
-        font-size: 14px;
+        font-size: 13.5px;
         font-weight: 800;
+        letter-spacing: 0.2px;
         cursor: pointer;
-        box-shadow: 0 5px 16px rgba(16, 185, 129, 0.3);
-        transition: transform 0.13s, filter 0.15s, box-shadow 0.15s;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 3px 0 #14532d, 0 6px 14px rgba(0, 0, 0, 0.3);
+        transition: transform 0.1s ease, background 0.14s ease, box-shadow 0.1s ease;
         display: inline-flex;
         align-items: center;
         justify-content: center;
         gap: 7px;
     }
 
-    .btn-primary:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-1px); }
-    .btn-primary:active:not(:disabled) { transform: scale(0.96); }
+    .btn-primary:hover:not(:disabled) {
+        background: #18b352;
+    }
+
+    .btn-primary:active:not(:disabled) {
+        transform: translateY(2px);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 1px 0 #14532d, 0 2px 6px rgba(0, 0, 0, 0.28);
+    }
+
     .btn-primary:disabled {
-        background: #334155;
-        color: #94a3b8;
+        background: #263147;
+        color: #64748b;
+        border-color: rgba(148, 163, 184, 0.12);
         cursor: not-allowed;
         box-shadow: none;
     }
 
     .btn-secondary {
-        background: var(--bg-card);
+        background: #1c2740;
         color: #e2e8f0;
-        border: 1px solid var(--border);
-        border-radius: 12px;
-        padding: 10px 14px;
+        border: 1px solid #33466b;
+        border-radius: 11px;
+        padding: 9px 14px;
         min-height: 40px;
         font-size: 13px;
         font-weight: 700;
         cursor: pointer;
-        transition: all 0.14s;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 2px 0 #0d1424;
+        transition: transform 0.1s ease, background 0.14s ease, border-color 0.14s ease, box-shadow 0.1s ease;
         display: inline-flex;
         align-items: center;
         justify-content: center;
         gap: 6px;
     }
 
-    .btn-secondary:hover:not(:disabled) { border-color: var(--accent); background: var(--bg-elev); }
-    .btn-secondary:active:not(:disabled) { transform: scale(0.96); }
-    .btn-secondary:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-secondary:hover:not(:disabled) {
+        background: #243354;
+        border-color: #4c679c;
+        color: #fff;
+    }
+
+    .btn-secondary:active:not(:disabled) {
+        transform: translateY(1px);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 1px 0 #0d1424;
+    }
+
+    .btn-secondary:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+        box-shadow: none;
+    }
 
     .btn-accent {
-        background: linear-gradient(135deg, #0284c7, #4f46e5);
-        color: #fff;
-        border: 1px solid rgba(56, 189, 248, 0.7);
-        border-radius: 12px;
+        background: #2563eb;
+        color: #f8fafc;
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        border-radius: 11px;
         padding: 8px 14px;
         min-height: 38px;
         font-size: 12.5px;
         font-weight: 800;
         cursor: pointer;
-        box-shadow: 0 4px 14px rgba(56, 189, 248, 0.3);
-        transition: transform 0.13s, filter 0.15s;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 3px 0 #1e3a8a;
+        transition: transform 0.1s ease, background 0.14s ease, box-shadow 0.1s ease;
         display: inline-flex;
         align-items: center;
         justify-content: center;
         gap: 6px;
     }
 
-    .btn-accent:hover:not(:disabled) { filter: brightness(1.1); transform: translateY(-1px); }
-    .btn-accent:active:not(:disabled) { transform: scale(0.96); }
+    .btn-accent:hover:not(:disabled) { background: #3070f5; }
+    .btn-accent:active:not(:disabled) {
+        transform: translateY(2px);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 1px 0 #1e3a8a;
+    }
 
     .btn-danger {
-        background: linear-gradient(135deg, #ef4444, #b91c1c);
-        color: #fff;
-        border: none;
-        border-radius: 12px;
-        padding: 10px 14px;
+        background: #b91c1c;
+        color: #fef2f2;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-radius: 11px;
+        padding: 9px 14px;
         min-height: 40px;
         font-size: 13px;
         font-weight: 800;
         cursor: pointer;
-        transition: transform 0.13s, filter 0.15s;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 3px 0 #7f1d1d;
+        transition: transform 0.1s ease, background 0.14s ease, box-shadow 0.1s ease;
         display: inline-flex;
         align-items: center;
         justify-content: center;
         gap: 6px;
     }
 
-    .btn-danger:hover { filter: brightness(1.08); }
-    .btn-danger:active { transform: scale(0.96); }
+    .btn-danger:hover { background: #dc2626; }
+    .btn-danger:active {
+        transform: translateY(2px);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 1px 0 #7f1d1d;
+    }
 
     .badge {
         display: inline-flex;
@@ -698,27 +727,27 @@
 
     .home-deck-chip svg { width: 100%; height: 100%; }
 
-    /* SUPER CTA GIOCA */
+    /* SUPER CTA GIOCA (STUDIO TACTICAL BEVEL) */
     .play-cta {
         position: relative;
         overflow: hidden;
         width: 100%;
-        min-height: 60px;
-        border-radius: 18px;
-        border: 1px solid rgba(52, 211, 153, 0.7);
-        background: linear-gradient(135deg, #10b981 0%, #059669 50%, #0284c7 100%);
-        color: #fff;
-        font-size: 18px;
+        min-height: 58px;
+        border-radius: 15px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        background: #16a34a;
+        color: #f8fafc;
+        font-size: 17px;
         font-weight: 900;
-        letter-spacing: 0.6px;
+        letter-spacing: 0.5px;
         cursor: pointer;
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
         gap: 2px;
-        box-shadow: 0 10px 28px rgba(16, 185, 129, 0.35);
-        transition: transform 0.14s, filter 0.15s;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26), 0 4px 0 #14532d, 0 10px 24px rgba(0, 0, 0, 0.4);
+        transition: transform 0.1s ease, background 0.14s ease, box-shadow 0.1s ease;
     }
 
     .play-cta::after {
@@ -726,30 +755,75 @@
         position: absolute;
         top: 0;
         left: 0;
-        width: 40%;
+        width: 34%;
         height: 100%;
-        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.28), transparent);
-        animation: ctaSheen 3.2s infinite;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.16), transparent);
+        animation: ctaSheen 4.2s infinite;
         pointer-events: none;
     }
 
-    .play-cta:hover { filter: brightness(1.08); transform: translateY(-2px); }
-    .play-cta:active { transform: scale(0.97); }
+    .play-cta:hover { background: #18b352; }
+    .play-cta:active {
+        transform: translateY(3px);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 1px 0 #14532d, 0 4px 10px rgba(0, 0, 0, 0.35);
+    }
 
     .play-cta-sub {
         font-size: 11px;
         font-weight: 700;
-        opacity: 0.9;
+        opacity: 0.88;
         letter-spacing: 0.2px;
     }
 
-    /* --- MAZZO & COLLEZIONE --- */
+    /* --- MAZZO & COLLEZIONE (DRAG & DROP + TAP INSPECT) --- */
     .deck-preview-bar {
         background: var(--bg-panel);
         border: 1px solid var(--border);
         border-radius: 18px;
         padding: 14px;
-        margin-bottom: 16px;
+        margin-bottom: 14px;
+        position: relative;
+    }
+
+    .deck-swap-banner {
+        display: none;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-top: 10px;
+        padding: 8px 12px;
+        border-radius: 11px;
+        background: rgba(245, 158, 11, 0.14);
+        border: 1px solid rgba(251, 191, 36, 0.55);
+        color: #fde68a;
+        font-size: 12px;
+        font-weight: 800;
+    }
+
+    .deck-swap-banner.show { display: flex; }
+
+    .deck-remove-zone {
+        display: none;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        margin-top: 10px;
+        padding: 12px;
+        border-radius: 12px;
+        border: 2px dashed rgba(248, 113, 113, 0.5);
+        background: rgba(185, 28, 28, 0.12);
+        color: #fca5a5;
+        font-size: 12.5px;
+        font-weight: 800;
+        transition: all 0.14s ease;
+    }
+
+    .deck-remove-zone.show { display: flex; }
+    .deck-remove-zone.hover {
+        background: rgba(220, 38, 38, 0.28);
+        border-color: #f87171;
+        color: #fff;
+        transform: scale(1.01);
     }
 
     .deck-slots {
@@ -764,30 +838,62 @@
     }
 
     .deck-mini-slot {
-        background: var(--bg-card);
+        background: #18233c;
         border: 2px solid var(--border);
         border-radius: 14px;
-        padding: 8px 6px;
+        padding: 9px 6px 8px;
         text-align: center;
         font-size: 11.5px;
-        cursor: pointer;
+        cursor: grab;
         display: flex;
         flex-direction: column;
         align-items: center;
         gap: 4px;
-        transition: transform 0.14s, border-color 0.14s;
+        position: relative;
+        touch-action: none;
+        transition: transform 0.14s, border-color 0.14s, background 0.14s, opacity 0.14s;
     }
 
-    .deck-mini-slot:hover { transform: translateY(-2px); }
-    .deck-mini-slot:active { transform: scale(0.95); }
+    .deck-mini-slot:hover { transform: translateY(-2px); background: #1e2c4a; }
+    .deck-mini-slot:active { cursor: grabbing; }
 
     .deck-mini-slot.empty {
         border-style: dashed;
         border-color: #334155;
+        background: rgba(11, 17, 32, 0.5);
         color: #64748b;
         justify-content: center;
-        min-height: 84px;
+        min-height: 88px;
         cursor: default;
+        touch-action: auto;
+    }
+
+    .deck-mini-slot.drop-target {
+        border-color: #fbbf24 !important;
+        border-style: solid !important;
+        background: rgba(251, 191, 36, 0.16) !important;
+        transform: scale(1.04);
+        box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.25);
+    }
+
+    .deck-mini-slot.swap-pick {
+        border-color: #fbbf24 !important;
+        animation: pulseGlow 1.5s infinite;
+        cursor: pointer;
+    }
+
+    .deck-mini-slot.dragging-src, .coll-card.dragging-src {
+        opacity: 0.35;
+        transform: scale(0.96);
+    }
+
+    .slot-index-tag {
+        position: absolute;
+        top: 5px;
+        left: 6px;
+        font-size: 9.5px;
+        font-weight: 800;
+        color: #64748b;
     }
 
     .tower-svg-box {
@@ -802,41 +908,104 @@
 
     .collection-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-        gap: 12px;
+        grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+        gap: 11px;
+    }
+
+    @media (max-width: 480px) {
+        .collection-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
     }
 
     .coll-card {
-        background: linear-gradient(180deg, #182440 0%, #121b30 100%);
+        background: linear-gradient(180deg, #182440 0%, #111a2e 100%);
         border: 2px solid var(--border);
-        border-radius: 16px;
-        padding: 14px;
+        border-radius: 15px;
+        padding: 12px 11px;
         display: flex;
         flex-direction: column;
-        gap: 8px;
-        transition: transform 0.15s;
+        gap: 7px;
+        position: relative;
+        cursor: grab;
+        touch-action: none;
+        transition: transform 0.14s, border-color 0.14s, opacity 0.14s, box-shadow 0.14s;
+    }
+
+    .coll-card.locked-card {
+        cursor: pointer;
+        touch-action: auto;
+        opacity: 0.55;
     }
 
     .coll-card:hover { transform: translateY(-2px); }
+    .coll-card:active { cursor: grabbing; }
+
+    .coll-card.in-deck-card {
+        background: linear-gradient(180deg, #1a2a4c 0%, #121c33 100%);
+    }
+
+    .coll-equipped-tag {
+        font-size: 9.5px;
+        font-weight: 900;
+        padding: 2px 7px;
+        border-radius: 999px;
+        background: rgba(52, 211, 153, 0.16);
+        color: #34d399;
+        border: 1px solid rgba(52, 211, 153, 0.4);
+        letter-spacing: 0.3px;
+    }
+
+    .coll-ready-dot {
+        font-size: 9.5px;
+        font-weight: 900;
+        padding: 2px 6px;
+        border-radius: 999px;
+        background: #16a34a;
+        color: #fff;
+    }
+
+    #deck-drag-ghost {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 102px;
+        padding: 9px 7px;
+        border-radius: 14px;
+        background: #1a2847;
+        border: 2px solid #fbbf24;
+        box-shadow: 0 16px 34px rgba(0, 0, 0, 0.65);
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        pointer-events: none;
+        z-index: 120;
+        transform: translate(-50%, -50%) rotate(-3deg) scale(1.06);
+        text-align: center;
+        font-size: 11px;
+        font-weight: 800;
+        color: #f8fafc;
+    }
 
     .copies-bar {
         height: 6px;
         background: #0b1120;
         border-radius: 999px;
         overflow: hidden;
-        margin-top: 3px;
+        margin-top: 2px;
     }
 
     .copies-fill {
         height: 100%;
-        background: linear-gradient(90deg, #38bdf8, #34d399);
+        background: #38bdf8;
         transition: width 0.3s ease;
     }
 
-    .rarity-common    { border-color: #64748b; }
+    .copies-fill.ready { background: #22c55e; }
+
+    .rarity-common    { border-color: #52637d; }
     .rarity-rare      { border-color: #38bdf8; }
-    .rarity-epic      { border-color: #c084fc; }
-    .rarity-legendary { border-color: #fbbf24; box-shadow: 0 0 18px rgba(251, 191, 36, 0.18); }
+    .rarity-epic      { border-color: #a855f7; }
+    .rarity-legendary { border-color: #f59e0b; box-shadow: 0 0 16px rgba(245, 158, 11, 0.16); }
 
     /* --- NEGOZIO & CASSE ANIMATE --- */
     .shop-section-title {
@@ -1185,9 +1354,9 @@
     }
 
     .hud-btn {
-        background: #1b2845;
+        background: #1c2740;
         color: #f1f5f9;
-        border: 1px solid var(--border);
+        border: 1px solid #33466b;
         border-radius: 10px;
         padding: 0 11px;
         height: 36px;
@@ -1198,11 +1367,12 @@
         align-items: center;
         justify-content: center;
         gap: 5px;
-        transition: border-color 0.14s, transform 0.12s, background 0.14s;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 2px 0 #0d1424;
+        transition: border-color 0.14s, transform 0.1s, background 0.14s, box-shadow 0.1s;
     }
 
-    .hud-btn:hover { border-color: var(--accent); background: var(--bg-elev); }
-    .hud-btn:active { transform: scale(0.94); }
+    .hud-btn:hover { border-color: #4c679c; background: #243354; color: #fff; }
+    .hud-btn:active { transform: translateY(1px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 1px 0 #0d1424; }
 
     .game-arena-wrap {
         position: relative;
@@ -1270,21 +1440,22 @@
     .cam-btn {
         width: 40px;
         height: 40px;
-        border-radius: 12px;
-        background: rgba(15, 23, 42, 0.88);
+        border-radius: 11px;
+        background: rgba(20, 30, 52, 0.92);
         color: #f8fafc;
-        border: 1px solid var(--border);
+        border: 1px solid #33466b;
         font-size: 17px;
         font-weight: 800;
         cursor: pointer;
         display: flex;
         align-items: center;
         justify-content: center;
-        transition: border-color 0.14s, transform 0.12s;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 2px 0 rgba(7, 11, 22, 0.9);
+        transition: border-color 0.14s, transform 0.1s, background 0.14s;
     }
 
-    .cam-btn:hover { border-color: var(--accent); background: rgba(30, 41, 59, 0.95); }
-    .cam-btn:active { transform: scale(0.92); }
+    .cam-btn:hover { border-color: #4c679c; background: rgba(32, 46, 76, 0.96); }
+    .cam-btn:active { transform: translateY(1px); }
 
     /* --- INSPECTOR LATERALE (BOTTOM SHEET SU MOBILE!) --- */
     #inspector-panel {
@@ -1294,9 +1465,9 @@
         width: 286px;
         max-height: calc(100% - 24px);
         overflow-y: auto;
-        background: rgba(15, 23, 42, 0.96);
+        background: rgba(15, 23, 42, 0.97);
         backdrop-filter: blur(12px);
-        border: 1px solid #38bdf8;
+        border: 1px solid #33466b;
         border-radius: 18px;
         padding: 14px;
         display: none;
@@ -1459,9 +1630,9 @@
     .modal-overlay.open { display: flex; }
 
     .modal-box {
-        background: linear-gradient(180deg, #16223d 0%, #11192d 100%);
-        border: 1px solid rgba(56, 189, 248, 0.65);
-        border-radius: 22px;
+        background: #131c31;
+        border: 1px solid #33466b;
+        border-radius: 20px;
         padding: 20px;
         width: 100%;
         max-width: 440px;
@@ -1470,7 +1641,7 @@
         display: flex;
         flex-direction: column;
         gap: 14px;
-        box-shadow: 0 24px 60px rgba(0,0,0,0.7);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 24px 60px rgba(0, 0, 0, 0.72);
         animation: modalPop 0.2s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
@@ -1558,9 +1729,9 @@
     }
 
     .auth-tab.active {
-        background: linear-gradient(135deg, #0284c7, #4f46e5);
-        color: #fff;
-        box-shadow: 0 2px 10px rgba(56, 189, 248, 0.3);
+        background: #2563eb;
+        color: #f8fafc;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 2px 6px rgba(0, 0, 0, 0.3);
     }
 
     .auth-form { display: flex; flex-direction: column; gap: 10px; }
@@ -1744,7 +1915,7 @@
                         <div class="zone-overlay-top">
                             <div style="display:flex; align-items:center; gap:6px;">
                                 <span class="badge" id="home-zone-badge" style="background:rgba(11,17,32,0.85); color:#38bdf8; border:1px solid rgba(56,189,248,0.4);">ZONA 1 / 6</span>
-                                <span class="ver-badge">v0.3</span>
+                                <span class="ver-badge">v0.4</span>
                             </div>
                             <div class="zone-nav-arrows">
                                 <button class="zone-arrow-btn" id="btn-zone-prev" title="Zona Precedente">‹</button>
@@ -1779,7 +1950,7 @@
                 <div class="home-deck-strip" id="home-deck-strip" title="Tocca per modificare il mazzo">
                     <div>
                         <div style="font-size:12px; font-weight:800; color:#e2e8f0;">Mazzo Attivo</div>
-                        <div style="font-size:10.5px; color:#94a3b8;">Tocca per cambiare</div>
+                        <div style="font-size:10.5px; color:#94a3b8;">Tocca per gestire</div>
                     </div>
                     <div class="home-deck-icons" id="home-deck-icons"></div>
                 </div>
@@ -1794,12 +1965,19 @@
 
         <!-- TAB 2: MAZZO & COLLEZIONE -->
         <section id="tab-deck" class="tab-panel">
-            <div class="deck-preview-bar">
+            <div class="deck-preview-bar" id="deck-preview-bar">
                 <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
                     <strong style="font-size:14px;">Mazzo Attivo (<span id="deck-count">6</span>/6)</strong>
-                    <span style="font-size:11.5px; color:#94a3b8;">Tocca uno slot per rimuovere • Tocca una carta sotto per equipaggiare</span>
+                    <span style="font-size:11.5px; color:#94a3b8;">Trascina per aggiungere, riordinare o rimuovere • Tocca per dettagli</span>
                 </div>
                 <div class="deck-slots" id="deck-preview-slots"></div>
+                <div class="deck-swap-banner" id="deck-swap-banner">
+                    <span id="deck-swap-text">Seleziona uno slot sopra da sostituire</span>
+                    <button type="button" class="btn-secondary" id="btn-cancel-swap" style="min-height:30px; padding:4px 10px; font-size:11.5px;">Annulla</button>
+                </div>
+                <div class="deck-remove-zone" id="deck-remove-zone">
+                    <span>Rilascia qui per rimuovere dal Mazzo</span>
+                </div>
             </div>
             <div class="collection-grid" id="collection-grid"></div>
         </section>
@@ -2129,6 +2307,14 @@
         </div>
     </div>
 </div>
+
+<!-- ==================== MODALE DETTAGLIO CARTA TORRE ==================== -->
+<div class="modal-overlay" id="card-detail-modal">
+    <div class="modal-box" style="max-width:410px;" id="card-detail-box"></div>
+</div>
+
+<!-- Ghost Flottante Drag & Drop Mazzo -->
+<div id="deck-drag-ghost"></div>
 
 <!-- Toast Globale -->
 <div id="hub-toast">Messaggio</div>
@@ -3414,6 +3600,7 @@ function bumpElement(id) {
    3. RENDERING HUB: HOME (ZONA + 20 ROUND), MAZZO, CASSE, ALBERO RICERCA
    ========================================================================= */
 function switchHubTab(tabName) {
+    if (tabName !== 'deck' && typeof clearDeckSwapMode === 'function') clearDeckSwapMode();
     activeHubTab = tabName;
     document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
     document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + tabName));
@@ -3593,6 +3780,255 @@ function claimMilestoneReward(zoneId, milestone) {
     document.getElementById('crate-modal').classList.add('open');
 }
 
+let deckSwapPendingId = null;
+const deckDrag = {
+    active: false,
+    moved: false,
+    source: null, // 'deck' | 'collection'
+    towerId: null,
+    fromIndex: -1,
+    startX: 0,
+    startY: 0,
+    srcEl: null
+};
+
+function clearDeckSwapMode() {
+    deckSwapPendingId = null;
+    const banner = document.getElementById('deck-swap-banner');
+    if (banner) banner.classList.remove('show');
+}
+
+function enterDeckSwapMode(towerId) {
+    deckSwapPendingId = towerId;
+    const def = TOWER_DEFS[towerId];
+    const banner = document.getElementById('deck-swap-banner');
+    const txt = document.getElementById('deck-swap-text');
+    if (txt && def) txt.textContent = `Tocca lo slot da sostituire con ${def.name}`;
+    if (banner) banner.classList.add('show');
+    renderDeckTab();
+}
+
+function equipTowerAtSlot(towerId, targetSlotIdx) {
+    const def = TOWER_DEFS[towerId];
+    if (!def || !profile.cards[towerId]?.owned) return;
+    const existingIdx = profile.deck.indexOf(towerId);
+
+    if (existingIdx !== -1) {
+        // Già nel mazzo: riordina / scambia posizione
+        if (targetSlotIdx < profile.deck.length) {
+            const tmp = profile.deck[targetSlotIdx];
+            profile.deck[targetSlotIdx] = towerId;
+            profile.deck[existingIdx] = tmp;
+        } else {
+            profile.deck.splice(existingIdx, 1);
+            profile.deck.push(towerId);
+        }
+        playSfx('build');
+    } else if (targetSlotIdx < profile.deck.length) {
+        const prevName = TOWER_DEFS[profile.deck[targetSlotIdx]]?.name || '';
+        profile.deck[targetSlotIdx] = towerId;
+        playSfx('build');
+        showToast(`${def.name} equipaggiata al posto di ${prevName}`);
+    } else if (profile.deck.length < 6) {
+        profile.deck.push(towerId);
+        playSfx('build');
+        showToast(`${def.name} aggiunta al Mazzo!`);
+    }
+    clearDeckSwapMode();
+    saveProfile();
+    renderHub();
+}
+
+function removeTowerFromDeckById(towerId) {
+    if (!profile.deck.includes(towerId)) return;
+    if (profile.deck.length <= 1) {
+        showToast('Devi avere almeno 1 torre nel mazzo!');
+        return;
+    }
+    const def = TOWER_DEFS[towerId];
+    profile.deck = profile.deck.filter(x => x !== towerId);
+    playSfx('shoot');
+    if (def) showToast(`${def.name} rimossa dal Mazzo`);
+    clearDeckSwapMode();
+    saveProfile();
+    renderHub();
+}
+
+function cleanupDeckDragUI() {
+    const ghost = document.getElementById('deck-drag-ghost');
+    if (ghost) ghost.style.display = 'none';
+    const remZone = document.getElementById('deck-remove-zone');
+    if (remZone) {
+        remZone.classList.remove('show');
+        remZone.classList.remove('hover');
+    }
+    if (deckDrag.srcEl) deckDrag.srcEl.classList.remove('dragging-src');
+    document.querySelectorAll('.deck-mini-slot.drop-target').forEach(el => el.classList.remove('drop-target'));
+    deckDrag.active = false;
+    deckDrag.moved = false;
+    deckDrag.source = null;
+    deckDrag.towerId = null;
+    deckDrag.fromIndex = -1;
+    deckDrag.srcEl = null;
+}
+
+function findDeckSlotAtPoint(clientX, clientY) {
+    const slots = document.querySelectorAll('#deck-preview-slots .deck-mini-slot');
+    for (const s of slots) {
+        const r = s.getBoundingClientRect();
+        if (clientX >= r.left - 4 && clientX <= r.right + 4 && clientY >= r.top - 4 && clientY <= r.bottom + 4) {
+            return { el: s, index: Number(s.dataset.slotIndex) };
+        }
+    }
+    return null;
+}
+
+function isPointInRemoveArea(clientX, clientY) {
+    const remZone = document.getElementById('deck-remove-zone');
+    if (remZone) {
+        const rr = remZone.getBoundingClientRect();
+        if (rr.height > 0 && clientX >= rr.left - 8 && clientX <= rr.right + 8 && clientY >= rr.top - 4 && clientY <= rr.bottom + 8) {
+            return true;
+        }
+    }
+    const slotsWrap = document.getElementById('deck-preview-slots');
+    if (slotsWrap) {
+        const sr = slotsWrap.getBoundingClientRect();
+        if (clientY > sr.bottom + 6) return true;
+    }
+    return false;
+}
+
+function startDeckPointer(e, source, towerId, fromIndex, el) {
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    deckDrag.active = true;
+    deckDrag.moved = false;
+    deckDrag.source = source;
+    deckDrag.towerId = towerId;
+    deckDrag.fromIndex = fromIndex;
+    deckDrag.startX = e.clientX;
+    deckDrag.startY = e.clientY;
+    deckDrag.srcEl = el;
+}
+
+function openCardDetailModal(towerId) {
+    const def = TOWER_DEFS[towerId];
+    const st = profile.cards[towerId];
+    if (!def || !st) return;
+
+    const rInfo = RARITY_INFO[def.rarity];
+    const inDeck = profile.deck.includes(towerId);
+    const needCopies = st.level * 2;
+    const upgTech = st.level * 20;
+    const canUpg = st.owned && st.level < 5 && st.copies >= needCopies && profile.tech >= upgTech;
+    const cardMult = 1 + (st.level - 1) * 0.15;
+    const copyPct = st.level >= 5 ? 100 : Math.min(100, (st.copies / needCopies) * 100);
+
+    const primaryStat = def.id === 'generator'
+        ? { lbl: 'Resa / Ciclo', val: `${Math.round(def.income * cardMult)} 🪙` }
+        : (def.id === 'beacon'
+            ? { lbl: 'Aura Danno', val: `+${Math.round(def.buffDmg * cardMult * 100)}%` }
+            : { lbl: 'Danno Base', val: `${Math.round(def.dmg * cardMult)}` });
+    const secondaryStat = def.id === 'beacon'
+        ? { lbl: 'Aura Velocità', val: `+${Math.round(def.buffRate * cardMult * 100)}%` }
+        : (def.id === 'barracks'
+            ? { lbl: 'HP Soldati', val: `${Math.round(def.soldierHp * cardMult)}` }
+            : { lbl: 'Rateo', val: `${def.rate.toFixed(2)}/s` });
+
+    const box = document.getElementById('card-detail-box');
+    box.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
+            <div style="display:flex; align-items:center; gap:12px;">
+                <div style="width:58px; height:58px; border-radius:15px; background:#0b1120; border:2px solid ${rInfo.color}; padding:8px; flex-shrink:0;">
+                    ${getTowerSvg(def.id)}
+                </div>
+                <div>
+                    <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                        <span class="badge" style="background:#0f172a; color:${rInfo.color}; border:1px solid ${rInfo.color};">${rInfo.label}</span>
+                        ${inDeck ? '<span class="coll-equipped-tag">IN MAZZO</span>' : ''}
+                    </div>
+                    <h2 style="font-size:19px; margin-top:4px;">${def.name} ${st.owned ? `<span style="color:#fbbf24; font-size:13px;">Lv.${st.level}</span>` : ''}</h2>
+                </div>
+            </div>
+            <button type="button" class="icon-btn" onclick="closeCardDetailModal()" title="Chiudi">✕</button>
+        </div>
+
+        <p style="font-size:13px; color:#cbd5e1; line-height:1.45;">${def.desc}</p>
+
+        <div class="insp-stat-grid">
+            <div class="insp-stat-box">Costo: <strong>${def.cost} 🪙</strong></div>
+            <div class="insp-stat-box">${primaryStat.lbl}: <strong>${primaryStat.val}</strong></div>
+            <div class="insp-stat-box">${secondaryStat.lbl}: <strong>${secondaryStat.val}</strong></div>
+            <div class="insp-stat-box">Gittata: <strong>${def.range}</strong></div>
+        </div>
+
+        ${st.owned ? `
+            <div style="background:#0b1120; border:1px solid var(--border); border-radius:12px; padding:10px 12px;">
+                <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:700; color:#94a3b8;">
+                    <span>Copie per Lv.${Math.min(5, st.level + 1)}</span>
+                    <span style="color:${canUpg ? '#34d399' : '#38bdf8'};">${st.copies} / ${st.level >= 5 ? 'MAX' : needCopies}</span>
+                </div>
+                <div class="copies-bar" style="height:7px; margin-top:6px;"><div class="copies-fill ${canUpg ? 'ready' : ''}" style="width:${copyPct}%;"></div></div>
+            </div>
+
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                ${inDeck
+                    ? `<button type="button" class="btn-danger" id="cd-btn-remove" style="flex:1;">Rimuovi dal Mazzo</button>`
+                    : `<button type="button" class="btn-accent" id="cd-btn-equip" style="flex:1;">${profile.deck.length < 6 ? 'Aggiungi al Mazzo' : 'Sostituisci nel Mazzo'}</button>`
+                }
+                <button type="button" class="btn-primary" id="cd-btn-upg" style="flex:1;" ${canUpg ? '' : 'disabled'}>
+                    ${st.level >= 5 ? 'Livello Max' : `Potenzia • ${upgTech} 🧬`}
+                </button>
+            </div>
+        ` : `
+            <div style="background:rgba(245,158,11,0.12); border:1px solid rgba(251,191,36,0.4); border-radius:12px; padding:11px; text-align:center; font-size:12.5px; font-weight:800; color:#fbbf24;">
+                Torre bloccata — Apri le Casse nel Negozio per sbloccarla!
+            </div>
+        `}
+    `;
+
+    if (st.owned) {
+        const btnEq = box.querySelector('#cd-btn-equip');
+        if (btnEq) {
+            btnEq.onclick = () => {
+                closeCardDetailModal();
+                if (profile.deck.length < 6) {
+                    equipTowerAtSlot(towerId, profile.deck.length);
+                } else {
+                    enterDeckSwapMode(towerId);
+                }
+            };
+        }
+        const btnRem = box.querySelector('#cd-btn-remove');
+        if (btnRem) {
+            btnRem.onclick = () => {
+                closeCardDetailModal();
+                removeTowerFromDeckById(towerId);
+            };
+        }
+        const btnUpg = box.querySelector('#cd-btn-upg');
+        if (btnUpg) {
+            btnUpg.onclick = () => {
+                if (!canUpg) return;
+                profile.tech -= upgTech;
+                st.copies -= needCopies;
+                st.level++;
+                playSfx('upgrade');
+                saveProfile();
+                renderHub();
+                openCardDetailModal(towerId);
+                showToast(`${def.name} potenziata al Lv.${st.level}!`);
+            };
+        }
+    }
+
+    document.getElementById('card-detail-modal').classList.add('open');
+}
+
+function closeCardDetailModal() {
+    document.getElementById('card-detail-modal').classList.remove('open');
+}
+
 function renderDeckTab() {
     document.getElementById('deck-count').textContent = profile.deck.length;
     const preview = document.getElementById('deck-preview-slots');
@@ -3601,25 +4037,32 @@ function renderDeckTab() {
     for (let i = 0; i < 6; i++) {
         const tid = profile.deck[i];
         const slot = document.createElement('div');
+        slot.dataset.slotIndex = String(i);
+
         if (tid && TOWER_DEFS[tid]) {
             const def = TOWER_DEFS[tid];
             const st = profile.cards[tid];
-            slot.className = 'deck-mini-slot ' + RARITY_INFO[def.rarity].cls;
-            slot.title = 'Tocca per rimuovere dal mazzo';
+            slot.className = 'deck-mini-slot ' + RARITY_INFO[def.rarity].cls + (deckSwapPendingId ? ' swap-pick' : '');
+            slot.title = deckSwapPendingId ? `Tocca per sostituire ${def.name}` : 'Trascina per spostare o rimuovere • Tocca per dettagli';
             slot.innerHTML = `
+                <span class="slot-index-tag">${i + 1}</span>
                 <div class="tower-svg-box">${getTowerSvg(tid)}</div>
                 <div style="font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; width:100%;">${def.name}</div>
                 <div style="font-size:10.5px; color:#fbbf24; font-weight:800;">Lv.${st.level} ${'★'.repeat(Math.min(5, st.level))}</div>
             `;
-            slot.addEventListener('click', () => {
-                if (profile.deck.length <= 1) return showToast('Devi avere almeno 1 torre nel mazzo!');
-                profile.deck = profile.deck.filter(x => x !== tid);
-                saveProfile();
-                renderHub();
+            slot.addEventListener('pointerdown', (e) => {
+                if (deckSwapPendingId) {
+                    equipTowerAtSlot(deckSwapPendingId, i);
+                    return;
+                }
+                startDeckPointer(e, 'deck', tid, i, slot);
             });
         } else {
-            slot.className = 'deck-mini-slot empty';
-            slot.textContent = 'Vuoto';
+            slot.className = 'deck-mini-slot empty' + (deckSwapPendingId ? ' swap-pick' : '');
+            slot.innerHTML = `<span class="slot-index-tag">${i + 1}</span><span>Slot Vuoto</span>`;
+            slot.addEventListener('click', () => {
+                if (deckSwapPendingId) equipTowerAtSlot(deckSwapPendingId, i);
+            });
         }
         preview.appendChild(slot);
     }
@@ -3633,71 +4076,48 @@ function renderDeckTab() {
         const needCopies = st.level * 2;
         const upgTech = st.level * 20;
         const canUpg = st.owned && st.level < 5 && st.copies >= needCopies && profile.tech >= upgTech;
-        const cardMult = 1 + (st.level - 1) * 0.15;
-        const mainStat = def.id === 'generator'
-            ? `${Math.round(def.income * cardMult)}🪙/ciclo`
-            : (def.id === 'beacon'
-                ? `+${Math.round(def.buffDmg * cardMult * 100)}% Aura`
-                : `${Math.round(def.dmg * cardMult)} DMG`);
         const copyPct = st.level >= 5 ? 100 : Math.min(100, (st.copies / needCopies) * 100);
 
         const el = document.createElement('div');
-        el.className = `coll-card ${rInfo.cls}`;
-        el.style.opacity = st.owned ? '1' : '0.55';
+        el.className = `coll-card ${rInfo.cls}` + (st.owned ? '' : ' locked-card') + (inDeck ? ' in-deck-card' : '');
+        el.dataset.towerId = def.id;
+        el.title = st.owned ? 'Trascina in uno slot sopra oppure tocca per dettagli' : 'Trovabile nelle Casse';
+
         el.innerHTML = `
-            <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:6px;">
                 <div class="tower-svg-box">${getTowerSvg(def.id)}</div>
-                <span class="badge" style="background:#0f172a; color:${rInfo.color};">${rInfo.label}</span>
+                <div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px;">
+                    <span class="badge" style="background:#0f172a; color:${rInfo.color}; font-size:10px;">${rInfo.label}</span>
+                    ${inDeck ? '<span class="coll-equipped-tag">IN MAZZO</span>' : ''}
+                    ${canUpg ? '<span class="coll-ready-dot">UPGRADE</span>' : ''}
+                </div>
             </div>
-            <div style="font-weight:800; font-size:15px;">
-                ${def.name} ${st.owned ? `<span style="color:#fbbf24; font-size:11.5px;">Lv.${st.level}</span>` : '🔒'}
-            </div>
-            <div style="font-size:11.5px; color:#94a3b8; min-height:32px; line-height:1.35;">${def.desc}</div>
-            <div style="font-size:11.5px; color:#cbd5e1; font-weight:700;">
-                🪙 ${def.cost} • ⚡ ${mainStat} • 📏 ${def.range}
+            <div>
+                <div style="font-weight:800; font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                    ${def.name}
+                </div>
+                <div style="font-size:11px; color:#94a3b8; display:flex; justify-content:space-between; margin-top:2px;">
+                    <span>${st.owned ? `Lv.${st.level}` : 'Bloccata'}</span>
+                    <span style="color:#fbbf24; font-weight:800;">${def.cost} 🪙</span>
+                </div>
             </div>
             ${st.owned ? `
                 <div>
-                    <div style="display:flex; justify-content:space-between; font-size:11px; color:#38bdf8; font-weight:700;">
-                        <span>Copie: ${st.copies}/${st.level >= 5 ? 'MAX' : needCopies}</span>
-                        ${canUpg ? '<span style="color:#34d399;">Pronta!</span>' : ''}
+                    <div style="display:flex; justify-content:space-between; font-size:10.5px; color:#94a3b8; font-weight:700;">
+                        <span>Copie</span>
+                        <span style="color:${canUpg ? '#34d399' : '#cbd5e1'};">${st.copies}/${st.level >= 5 ? 'MAX' : needCopies}</span>
                     </div>
-                    <div class="copies-bar"><div class="copies-fill" style="width:${copyPct}%;"></div></div>
+                    <div class="copies-bar"><div class="copies-fill ${canUpg ? 'ready' : ''}" style="width:${copyPct}%;"></div></div>
                 </div>
-                <div style="display:flex; gap:6px; margin-top:4px;">
-                    <button class="btn-secondary btn-toggle-deck" style="flex:1; min-height:38px; padding:6px;">${inDeck ? '✓ In Mazzo' : '+ Usa'}</button>
-                    <button class="btn-primary btn-upg-card" style="flex:1; min-height:38px; padding:6px; font-size:12.5px;" ${canUpg ? '' : 'disabled'}>
-                        ${st.level >= 5 ? 'MAX' : `⬆️ ${upgTech}🧬`}
-                    </button>
-                </div>
-            ` : `<div style="font-size:11.5px; color:#fbbf24; font-weight:800;">Trovabile nelle Casse!</div>`}
+            ` : `<div style="font-size:11px; color:#fbbf24; font-weight:700;">Trovabile nelle Casse</div>`}
         `;
 
         if (st.owned) {
-            el.querySelector('.btn-toggle-deck').addEventListener('click', () => {
-                if (inDeck) {
-                    if (profile.deck.length <= 1) return showToast('Devi avere almeno 1 torre nel mazzo!');
-                    profile.deck = profile.deck.filter(x => x !== def.id);
-                } else {
-                    if (profile.deck.length >= 6) {
-                        const removed = profile.deck.shift();
-                        showToast(`Sostituita ${TOWER_DEFS[removed].name} con ${def.name}`);
-                    }
-                    profile.deck.push(def.id);
-                }
-                saveProfile();
-                renderHub();
+            el.addEventListener('pointerdown', (e) => {
+                startDeckPointer(e, 'collection', def.id, -1, el);
             });
-            el.querySelector('.btn-upg-card').addEventListener('click', () => {
-                if (!canUpg) return;
-                profile.tech -= upgTech;
-                st.copies -= needCopies;
-                st.level++;
-                playSfx('upgrade');
-                showToast(`${def.name} salita al Lv.${st.level}!`);
-                saveProfile();
-                renderHub();
-            });
+        } else {
+            el.addEventListener('click', () => openCardDetailModal(def.id));
         }
         grid.appendChild(el);
     });
@@ -5958,6 +6378,11 @@ document.getElementById('btn-speed').onclick = () => {
 
 document.getElementById('crate-modal').addEventListener('click', (e) => { if (e.target.id === 'crate-modal') closeCrateModal(); });
 document.getElementById('crate-info-modal').addEventListener('click', (e) => { if (e.target.id === 'crate-info-modal') closeCrateInfoModal(); });
+document.getElementById('card-detail-modal').addEventListener('click', (e) => { if (e.target.id === 'card-detail-modal') closeCardDetailModal(); });
+document.getElementById('btn-cancel-swap').onclick = () => {
+    clearDeckSwapMode();
+    renderDeckTab();
+};
 
 ['sfx', 'floating', 'particles', 'grid'].forEach((k) => {
     const mapKey = k === 'floating' ? 'floatingText' : k;
@@ -5972,7 +6397,7 @@ document.getElementById('cam-zoom-in').onclick = () => { game.cam.zoom = Math.mi
 document.getElementById('cam-zoom-out').onclick = () => { game.cam.zoom = Math.max(0.6, game.cam.zoom - 0.15); };
 document.getElementById('cam-reset').onclick = () => { game.cam.x = 0; game.cam.y = 0; game.cam.zoom = 1; };
 
-/* Eventi Mouse & Touch sul Canvas */
+/* Eventi Mouse & Touch sul Canvas e Drag & Drop Mazzo */
 canvas.addEventListener('contextmenu', (e) => {
     e.preventDefault();
     if (!game.active) return;
@@ -5987,6 +6412,41 @@ canvas.addEventListener('pointerdown', (e) => {
     game.cam.lastY = e.clientY;
 });
 window.addEventListener('pointermove', (e) => {
+    if (deckDrag.active) {
+        const dist = Math.hypot(e.clientX - deckDrag.startX, e.clientY - deckDrag.startY);
+        if (!deckDrag.moved && dist >= 8) {
+            deckDrag.moved = true;
+            if (deckDrag.srcEl) deckDrag.srcEl.classList.add('dragging-src');
+            const ghost = document.getElementById('deck-drag-ghost');
+            const def = TOWER_DEFS[deckDrag.towerId];
+            if (ghost && def) {
+                ghost.innerHTML = `
+                    <div class="tower-svg-box">${getTowerSvg(def.id)}</div>
+                    <div style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis; width:100%;">${def.name}</div>
+                `;
+                ghost.style.display = 'flex';
+            }
+            if (deckDrag.source === 'deck') {
+                const remZone = document.getElementById('deck-remove-zone');
+                if (remZone) remZone.classList.add('show');
+            }
+        }
+        if (deckDrag.moved) {
+            const ghost = document.getElementById('deck-drag-ghost');
+            if (ghost) {
+                ghost.style.left = e.clientX + 'px';
+                ghost.style.top = e.clientY + 'px';
+            }
+            document.querySelectorAll('#deck-preview-slots .deck-mini-slot.drop-target').forEach(el => el.classList.remove('drop-target'));
+            const hitSlot = findDeckSlotAtPoint(e.clientX, e.clientY);
+            if (hitSlot) hitSlot.el.classList.add('drop-target');
+            const remZone = document.getElementById('deck-remove-zone');
+            if (remZone && deckDrag.source === 'deck') {
+                remZone.classList.toggle('hover', !hitSlot && isPointInRemoveArea(e.clientX, e.clientY));
+            }
+        }
+        return;
+    }
     if (!game.active) return;
     if (game.cam.dragging) {
         const dx = e.clientX - game.cam.lastX;
@@ -6002,12 +6462,35 @@ window.addEventListener('pointermove', (e) => {
     }
 });
 window.addEventListener('pointerup', (e) => {
+    if (deckDrag.active) {
+        const { moved, source, towerId, fromIndex } = deckDrag;
+        const hitSlot = moved ? findDeckSlotAtPoint(e.clientX, e.clientY) : null;
+        const wantsRemove = moved && source === 'deck' && !hitSlot && isPointInRemoveArea(e.clientX, e.clientY);
+        cleanupDeckDragUI();
+        if (!moved) {
+            openCardDetailModal(towerId);
+        } else if (hitSlot) {
+            if (!(source === 'deck' && hitSlot.index === fromIndex)) {
+                equipTowerAtSlot(towerId, hitSlot.index);
+            }
+        } else if (wantsRemove) {
+            removeTowerFromDeckById(towerId);
+        }
+        return;
+    }
     if (!game.active) return;
     if (game.cam.dragging && !game.cam.dragMoved && e.target === canvas) handleArenaClick(e.clientX, e.clientY);
     game.cam.dragging = false;
 });
-window.addEventListener('pointercancel', () => { game.cam.dragging = false; });
-window.addEventListener('blur', () => { game.cam.dragging = false; game.keysDown = {}; });
+window.addEventListener('pointercancel', () => {
+    if (deckDrag.active) cleanupDeckDragUI();
+    game.cam.dragging = false;
+});
+window.addEventListener('blur', () => {
+    if (deckDrag.active) cleanupDeckDragUI();
+    game.cam.dragging = false;
+    game.keysDown = {};
+});
 
 canvas.addEventListener('wheel', (e) => {
     e.preventDefault();
@@ -6071,9 +6554,11 @@ window.addEventListener('keydown', (e) => {
     const isTyping = tag === 'INPUT' || tag === 'TEXTAREA';
 
     if (e.code === 'Escape') {
+        if (document.getElementById('card-detail-modal').classList.contains('open')) return closeCardDetailModal();
         if (document.getElementById('auth-modal').classList.contains('open')) return closeAuthModal();
         if (document.getElementById('crate-modal').classList.contains('open')) return closeCrateModal();
         if (document.getElementById('crate-info-modal').classList.contains('open')) return closeCrateInfoModal();
+        if (deckSwapPendingId) { clearDeckSwapMode(); renderDeckTab(); return; }
         if (game.active) {
             if (document.getElementById('pause-modal').classList.contains('open')) closePauseMenu(true);
             else openPauseMenu();
@@ -6111,6 +6596,7 @@ window.showCrateInfo = showCrateInfo;
 window.openCrate = openCrate;
 window.closeCrateModal = closeCrateModal;
 window.closeCrateInfoModal = closeCrateInfoModal;
+window.closeCardDetailModal = closeCardDetailModal;
 window.claimFreeGems = claimFreeGems;
 window.buyShopItem = buyShopItem;
 window.openAuthModal = openAuthModal;
