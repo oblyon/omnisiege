@@ -5,18 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0b1120">
 <meta name="description" content="OmniSiege — Tower Defense tattico 360° con 6 Zone tematiche, 12 Torri, casse animate, Albero Ricerca e salvataggi Cloud.">
-<title>OmniSiege v0.4.1 - Tower Defense 360°</title>
+<title>OmniSiege v0.5 - Tower Defense 360°</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2338bdf8'/%3E%3Cstop offset='100%25' stop-color='%236366f1'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='%230b1120'/%3E%3Cpolygon points='32,8 50,16 50,34 32,56 14,34 14,16' fill='url(%23g)' stroke='%23e0f2fe' stroke-width='2.5'/%3E%3Ccircle cx='32' cy='30' r='7' fill='%230b1120'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/hub.css">
 <link rel="stylesheet" href="css/game.css">
 <link rel="stylesheet" href="css/modals.css">
 </head>
-</head>
 <body>
 
 <!-- ==================== HUB APP MOBILE ==================== -->
-<div id="hub-screen">
+<div id="hub-screen" data-zone="1" data-tab="home">
+    <canvas id="hub-ambient-canvas" aria-hidden="true"></canvas>
+
     <header class="app-topbar">
         <button id="btn-account" class="player-pill" title="Account, Login e Salvataggio DB">
             <span class="player-avatar-mini" id="topbar-avatar">O<span class="sync-dot" id="topbar-sync-dot"></span></span>
@@ -44,29 +45,31 @@
         </div>
     </header>
 
-    <main class="hub-content">
-        <!-- TAB 1: HOME BATTAGLIA (ZONA CORRENTE + 20 ROUND + REWARD 10/15/20) -->
+    <main class="hub-content" id="hub-content">
+        <!-- TAB 1: HOME BATTAGLIA (STAGE ZONA + TRAGUARDI + DOCK LANCIO COMPATTO) -->
         <section id="tab-home" class="tab-panel active">
             <div class="home-stack">
                 <div class="zone-hero-card">
                     <div class="zone-preview-wrap">
                         <canvas id="home-preview-canvas"></canvas>
+                        <div class="zone-hud-corners" aria-hidden="true"></div>
                         <div class="zone-overlay-top">
                             <div style="display:flex; align-items:center; gap:6px;">
-                                <span class="badge" id="home-zone-badge" style="background:rgba(11,17,32,0.85); color:#38bdf8; border:1px solid rgba(56,189,248,0.4);">ZONA 1 / 6</span>
-                                <span class="ver-badge">v0.4.1</span>
+                                <span class="badge zone-id-pill" id="home-zone-badge">ZONA 1 / 6</span>
+                                <span class="ver-badge">v0.5</span>
                             </div>
-                            <div class="zone-nav-arrows">
-                                <button class="zone-arrow-btn" id="btn-zone-prev" title="Zona Precedente">‹</button>
-                                <button class="zone-arrow-btn" id="btn-zone-next" title="Zona Successiva">›</button>
-                            </div>
+                            <div class="zone-dots" id="home-zone-dots" aria-label="Progresso Zone"></div>
+                            <span class="badge zone-diff-pill" id="home-zone-diff">Facile</span>
                         </div>
+
+                        <button class="zone-side-arrow left" id="btn-zone-prev" title="Zona Precedente" aria-label="Zona Precedente">‹</button>
+                        <button class="zone-side-arrow right" id="btn-zone-next" title="Zona Successiva" aria-label="Zona Successiva">›</button>
+
                         <div class="zone-overlay-bottom">
                             <div>
                                 <div class="zone-title" id="home-zone-title">Cintura Orbitale</div>
-                                <div class="zone-desc" id="home-zone-desc">Stazione orbitale 360° • 20 Round</div>
+                                <div class="zone-desc" id="home-zone-desc">Stazione orbitale a 360° • Droni e Corazzati</div>
                             </div>
-                            <span class="badge" id="home-zone-diff" style="background:rgba(16,185,129,0.2); color:#34d399; border:1px solid rgba(52,211,153,0.45);">Facile</span>
                         </div>
                     </div>
                 </div>
@@ -74,8 +77,8 @@
                 <!-- PROGRESSIONE 20 ROUND + CASSE REWARD 10 / 15 / 20 -->
                 <div class="milestone-card">
                     <div class="milestone-header">
-                        <span>Traguardi Zona</span>
-                        <span style="color:#38bdf8;">Record: <strong id="home-best-round">0</strong> / 20 Round</span>
+                        <span class="milestone-label">Traguardi Zona</span>
+                        <span class="milestone-record">Record <strong id="home-best-round">0</strong> / 20</span>
                     </div>
                     <div class="milestone-track-wrap">
                         <div class="milestone-bar-bg">
@@ -85,20 +88,24 @@
                     </div>
                 </div>
 
-                <!-- ANTEPRIMA MAZZO ATTIVO -->
-                <div class="home-deck-strip" id="home-deck-strip" title="Tocca per modificare il mazzo">
-                    <div>
-                        <div style="font-size:12px; font-weight:800; color:#e2e8f0;">Mazzo Attivo</div>
-                        <div style="font-size:10.5px; color:#94a3b8;">Tocca per gestire</div>
-                    </div>
-                    <div class="home-deck-icons" id="home-deck-icons"></div>
-                </div>
+                <!-- DOCK LANCIO BATTAGLIA (COMPATTO, BILANCIATO, NON ALLUNGATO) -->
+                <div class="battle-dock">
+                    <button type="button" class="home-deck-strip" id="home-deck-strip" title="Tocca per modificare il mazzo">
+                        <div class="home-deck-head">
+                            <span>Mazzo</span>
+                            <span class="home-deck-edit" id="home-deck-count">6/6</span>
+                        </div>
+                        <div class="home-deck-icons" id="home-deck-icons"></div>
+                    </button>
 
-                <!-- CTA PRINCIPALE GIOCA -->
-                <button class="play-cta" id="btn-home-play">
-                    <span id="btn-home-play-label">GIOCA — ZONA 1</span>
-                    <span class="play-cta-sub" id="btn-home-play-sub">20 Round • Miniboss R.10 & R.15 • Boss Finale R.20</span>
-                </button>
+                    <button type="button" class="play-cta" id="btn-home-play">
+                        <span class="play-cta-main">
+                            <svg class="play-cta-ico" viewBox="0 0 24 24" fill="none"><path d="M5 19l5.5-5.5M14.5 9.5L19 5m0 0h-4.5M19 5v4.5M5 5l14 14M5 5h4.5M5 5v4.5" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                            <span id="btn-home-play-label">GIOCA</span>
+                        </span>
+                        <span class="play-cta-sub" id="btn-home-play-sub">Zona 1 • 20 Round</span>
+                    </button>
+                </div>
             </div>
         </section>
 
@@ -215,26 +222,29 @@
 
     <!-- BOTTOM DOCK NAVIGATION -->
     <nav class="bottom-nav" aria-label="Navigazione principale">
-        <button class="nav-btn active" data-tab="home">
-            <svg viewBox="0 0 24 24" fill="none"><path d="M12 3l8 4v5c0 4.8-3.4 8.5-8 9.8C7.4 20.5 4 16.8 4 12V7l8-4z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9.5 12.2l1.8 1.8 3.6-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            <span>Battaglia</span>
-            <span class="nav-badge" id="badge-home"></span>
-        </button>
-        <button class="nav-btn" data-tab="deck">
-            <svg viewBox="0 0 24 24" fill="none"><rect x="4" y="5" width="11" height="15" rx="2.2" stroke="currentColor" stroke-width="2"/><path d="M15 7h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-            <span>Mazzo</span>
-            <span class="nav-badge" id="badge-deck"></span>
-        </button>
-        <button class="nav-btn" data-tab="shop">
-            <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="8" width="18" height="12" rx="2.5" stroke="currentColor" stroke-width="2"/><path d="M3 12h18M10 12v3h4v-3M5 8l1.5-3.5h11L19 8" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
-            <span>Negozio</span>
-            <span class="nav-badge" id="badge-shop"></span>
-        </button>
-        <button class="nav-btn" data-tab="skills">
-            <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="19" r="2.2" stroke="currentColor" stroke-width="2"/><circle cx="6" cy="11" r="2.2" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="11" r="2.2" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="5" r="2.2" stroke="currentColor" stroke-width="2"/><path d="M10.8 17.2L7.3 12.8M13.2 17.2l3.5-4.4M7.5 9.4L10.6 6.5M16.5 9.4l-3.1-2.9" stroke="currentColor" stroke-width="1.8"/></svg>
-            <span>Ricerca</span>
-            <span class="nav-badge" id="badge-skills"></span>
-        </button>
+        <div class="bottom-nav-inner" id="bottom-nav-inner">
+            <span class="nav-indicator" id="nav-indicator" aria-hidden="true"></span>
+            <button class="nav-btn active" data-tab="home">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M12 3l8 4v5c0 4.8-3.4 8.5-8 9.8C7.4 20.5 4 16.8 4 12V7l8-4z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9.5 12.2l1.8 1.8 3.6-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span>Battaglia</span>
+                <span class="nav-badge" id="badge-home"></span>
+            </button>
+            <button class="nav-btn" data-tab="deck">
+                <svg viewBox="0 0 24 24" fill="none"><rect x="4" y="5" width="11" height="15" rx="2.2" stroke="currentColor" stroke-width="2"/><path d="M15 7h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                <span>Mazzo</span>
+                <span class="nav-badge" id="badge-deck"></span>
+            </button>
+            <button class="nav-btn" data-tab="shop">
+                <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="8" width="18" height="12" rx="2.5" stroke="currentColor" stroke-width="2"/><path d="M3 12h18M10 12v3h4v-3M5 8l1.5-3.5h11L19 8" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+                <span>Negozio</span>
+                <span class="nav-badge" id="badge-shop"></span>
+            </button>
+            <button class="nav-btn" data-tab="skills">
+                <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="19" r="2.2" stroke="currentColor" stroke-width="2"/><circle cx="6" cy="11" r="2.2" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="11" r="2.2" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="5" r="2.2" stroke="currentColor" stroke-width="2"/><path d="M10.8 17.2L7.3 12.8M13.2 17.2l3.5-4.4M7.5 9.4L10.6 6.5M16.5 9.4l-3.1-2.9" stroke="currentColor" stroke-width="1.8"/></svg>
+                <span>Ricerca</span>
+                <span class="nav-badge" id="badge-skills"></span>
+            </button>
+        </div>
     </nav>
 </div>
 
@@ -357,7 +367,7 @@
 
         <!-- VISTA NON LOGGATO -->
         <div id="auth-logged-out-view" style="display:flex; flex-direction:column; gap:12px;">
-            <div class="auth-tabs">
+            <div class="auth-tabs" id="auth-tabs" data-active="login">
                 <button type="button" class="auth-tab active" data-auth-tab="login">Accedi</button>
                 <button type="button" class="auth-tab" data-auth-tab="register">Registrati</button>
             </div>
@@ -435,7 +445,7 @@
             </div>
             <div id="auth-fb-panel" style="display:none; flex-direction:column; gap:8px; margin-top:4px;">
                 <div style="font-size:11.5px; line-height:1.4; color:#94a3b8;">
-                    Incolla il JSON <code>firebaseConfig</code> per collegare Firebase Auth + Cloud Firestore (o inseriscilo in <code>FIREBASE_CONFIG</code> dentro <code>index.html</code>).
+                    Incolla il JSON <code>firebaseConfig</code> per collegare Firebase Auth + Cloud Firestore (o inseriscilo in <code>FIREBASE_CONFIG</code> dentro <code>js/config/progression.js</code>).
                 </div>
                 <textarea class="auth-textarea" id="auth-fb-json" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}'></textarea>
                 <div style="display:flex; gap:6px;">

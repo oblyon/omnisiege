@@ -20,8 +20,13 @@ export function spawnParticles(x, y, color, count) {
     }
 }
 
-export function resizeCanvas() {
+let canvasSizeDirty = true;
+export function markCanvasSizeDirty() { canvasSizeDirty = true; }
+
+export function resizeCanvas(force = false) {
+    if (!force && !canvasSizeDirty && canvas.width > 1 && canvas.height > 1) return;
     const rect = canvas.getBoundingClientRect();
+    if (rect.width < 1 || rect.height < 1) return;
     const dpr = window.devicePixelRatio || 1;
     const targetW = Math.max(1, Math.floor(rect.width * dpr));
     const targetH = Math.max(1, Math.floor(rect.height * dpr));
@@ -29,6 +34,7 @@ export function resizeCanvas() {
         canvas.width = targetW;
         canvas.height = targetH;
     }
+    canvasSizeDirty = false;
 }
 
 export function screenToWorld(clientX, clientY) {

@@ -519,8 +519,12 @@ export function clearCustomFirebaseConfig() {
     window.location.reload();
 }
 
+let lastAuthStatsSig = '';
+
 export function switchAuthTab(tab) {
     activeAuthTab = tab === 'register' ? 'register' : 'login';
+    const tabsEl = document.getElementById('auth-tabs');
+    if (tabsEl) tabsEl.dataset.active = activeAuthTab;
     document.querySelectorAll('.auth-tab').forEach(b => b.classList.toggle('active', b.dataset.authTab === activeAuthTab));
     document.getElementById('auth-login-form').style.display = activeAuthTab === 'login' ? 'flex' : 'none';
     document.getElementById('auth-register-form').style.display = activeAuthTab === 'register' ? 'flex' : 'none';
@@ -552,13 +556,18 @@ export function renderAuthModal() {
         modeBadge.style.color = isCloud ? '#38bdf8' : '#34d399';
 
         const ownedCount = Object.values(profile.cards).filter(c => c.owned).length;
-        document.getElementById('auth-profile-stats').innerHTML = `
-            <div class="insp-stat-box">🗺️ Zona Max: <strong>${profile.unlockedLevel}/${LEVELS.length}</strong></div>
-            <div class="insp-stat-box">🃏 Torri: <strong>${ownedCount}/${Object.keys(TOWER_DEFS).length}</strong></div>
-            <div class="insp-stat-box">🏆 Zone Vinte: <strong>${profile.stats.victories || 0}</strong></div>
-            <div class="insp-stat-box">👾 Nemici: <strong>${profile.stats.totalKills || 0}</strong></div>
-        `;
-        document.getElementById('auth-edit-name').value = name;
+        const statsSig = `${profile.unlockedLevel}|${ownedCount}|${profile.stats.victories || 0}|${profile.stats.totalKills || 0}`;
+        if (lastAuthStatsSig !== statsSig) {
+            lastAuthStatsSig = statsSig;
+            document.getElementById('auth-profile-stats').innerHTML = `
+                <div class="insp-stat-box">🗺️ Zona Max: <strong>${profile.unlockedLevel}/${LEVELS.length}</strong></div>
+                <div class="insp-stat-box">🃏 Torri: <strong>${ownedCount}/${Object.keys(TOWER_DEFS).length}</strong></div>
+                <div class="insp-stat-box">🏆 Zone Vinte: <strong>${profile.stats.victories || 0}</strong></div>
+                <div class="insp-stat-box">👾 Nemici: <strong>${profile.stats.totalKills || 0}</strong></div>
+            `;
+        }
+        const editEl = document.getElementById('auth-edit-name');
+        if (editEl.value !== name) editEl.value = name;
     } else {
         titleEl.textContent = 'Account Comandante';
         loggedInView.style.display = 'none';

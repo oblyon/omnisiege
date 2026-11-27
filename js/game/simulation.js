@@ -82,7 +82,7 @@ export function startGame(zoneId) {
     document.getElementById('btn-speed').textContent = '⏩ 1x';
     document.getElementById('btn-pause').textContent = '⏸️';
 
-    resizeCanvas();
+    resizeCanvas(true);
     buildWaveQueue(1);
     renderGameDeck(true);
     updateGameHud(true);

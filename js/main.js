@@ -10,7 +10,8 @@ import {
     resetAccountPassword, updateCommanderName, syncProfileNow,
     applyFirebaseConfigJson, clearCustomFirebaseConfig
 } from './core/storage.js';
-import { switchHubTab, renderHub } from './hub/hub.js';
+import { switchHubTab, renderHub, updateNavIndicator } from './hub/hub.js';
+import { drawHubAmbient } from './hub/ambient.js';
 import { renderHomeTab, claimMilestoneReward, drawHomePreview } from './hub/home.js';
 import {
     clearDeckSwapMode, equipTowerAtSlot, removeTowerFromDeckById,
@@ -293,9 +294,12 @@ window.addEventListener('keydown', (e) => {
 });
 window.addEventListener('keyup', (e) => { game.keysDown[e.code] = false; });
 
-window.addEventListener('resize', () => { if (game.active) resizeCanvas(); });
+window.addEventListener('resize', () => {
+    if (game.active) resizeCanvas(true);
+    else updateNavIndicator();
+});
 if (typeof ResizeObserver !== 'undefined') {
-    new ResizeObserver(() => { if (game.active) resizeCanvas(); }).observe(canvas);
+    new ResizeObserver(() => { if (game.active) resizeCanvas(true); }).observe(canvas);
 }
 
 /* --- ESPOSIZIONE FUNZIONI PER EVENTI INLINE HTML --- */
@@ -321,6 +325,7 @@ function loop(ts) {
         updateGame(dt);
         drawGame();
     } else {
+        drawHubAmbient(ts);
         drawHomePreview(ts);
     }
     requestAnimationFrame(loop);
@@ -329,6 +334,7 @@ function loop(ts) {
 function initApp() {
     renderHub();
     initCloudStorage();
+    requestAnimationFrame(updateNavIndicator);
     if (!loopStarted) {
         loopStarted = true;
         requestAnimationFrame(loop);
