@@ -1,0 +1,2974 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>OmniSiege - Tower Defense 360°</title>
+<style>
+ :root {
+ --bg-dark: #0b1120;
+ --bg-panel: #131c31;
+ --bg-card: #1b2845;
+ --border: #2c3e66;
+ --text-main: #f1f5f9;
+ --text-muted: #94a3b8;
+ --accent: #38bdf8;
+ --gold: #fbbf24;
+ --green: #34d399;
+ --red: #f87171;
+ --purple: #c084fc;
+ }
+
+ * {
+ box-sizing: border-box;
+ margin: 0;
+ padding: 0;
+ user-select: none;
+ -webkit-user-select: none;
+ font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+ }
+
+ html, body {
+ width: 100%;
+ height: 100%;
+ overflow: hidden;
+ background: var(--bg-dark);
+ color: var(--text-main);
+ }
+
+ /* --- HUB INIZIALE --- */
+ #hub-screen {
+ position: fixed;
+ inset: 0;
+ display: flex;
+ flex-direction: column;
+ background: radial-gradient(circle at 50% 0%, #172554 0%, #0b1120 65%);
+ z-index: 20;
+ }
+
+ .hub-header {
+ display: flex;
+ flex-wrap: wrap;
+ align-items: center;
+ justify-content: space-between;
+ gap: 10px;
+ padding: 12px 18px;
+ background: rgba(15, 23, 42, 0.92);
+ border-bottom: 1px solid var(--border);
+ box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+ }
+
+ .hub-brand {
+ display: flex;
+ align-items: center;
+ gap: 10px;
+ }
+
+ .hub-logo {
+ width: 38px;
+ height: 38px;
+ border-radius: 12px;
+ background: linear-gradient(135deg, #38bdf8, #6366f1);
+ display: flex;
+ align-items: center;
+ justify-content: center;
+ font-size: 20px;
+ box-shadow: 0 0 16px rgba(56, 189, 248, 0.4);
+ }
+
+ .hub-title {
+ font-size: 18px;
+ font-weight: 800;
+ letter-spacing: 0.6px;
+ }
+
+ .hub-subtitle {
+ font-size: 11px;
+ color: var(--text-muted);
+ }
+
+ .currencies-bar {
+ display: flex;
+ flex-wrap: wrap;
+ align-items: center;
+ gap: 8px;
+ }
+
+ .curr-pill {
+ background: var(--bg-card);
+ border: 1px solid var(--border);
+ border-radius: 999px;
+ padding: 5px 12px;
+ font-size: 13px;
+ font-weight: 700;
+ display: flex;
+ align-items: center;
+ gap: 5px;
+ }
+
+ .hub-tabs {
+ display: flex;
+ justify-content: center;
+ gap: 8px;
+ padding: 10px 16px;
+ background: rgba(19, 28, 49, 0.75);
+ border-bottom: 1px solid rgba(44, 62, 102, 0.6);
+ flex-wrap: wrap;
+ }
+
+ .tab-btn {
+ background: var(--bg-card);
+ color: var(--text-muted);
+ border: 1px solid var(--border);
+ border-radius: 12px;
+ padding: 9px 18px;
+ font-size: 13px;
+ font-weight: 700;
+ cursor: pointer;
+ transition: all 0.18s ease;
+ }
+
+ .tab-btn:hover {
+ color: #fff;
+ border-color: var(--accent);
+ transform: translateY(-1px);
+ }
+
+ .tab-btn.active {
+ background: linear-gradient(135deg, #0284c7, #4f46e5);
+ color: #fff;
+ border-color: #38bdf8;
+ box-shadow: 0 4px 14px rgba(56, 189, 248, 0.35);
+ }
+
+ .hub-content {
+ flex: 1;
+ overflow-y: auto;
+ padding: 18px;
+ max-width: 1180px;
+ width: 100%;
+ margin: 0 auto;
+ }
+
+ .tab-panel {
+ display: none;
+ }
+
+ .tab-panel.active {
+ display: block;
+ }
+
+ /* --- GRIGLIE HUB --- */
+ .levels-grid {
+ display: grid;
+ grid-template-columns: repeat(auto-fit, minmax(245px, 1fr));
+ gap: 16px;
+ }
+
+ .level-card {
+ background: linear-gradient(180deg, #1b2845 0%, #131c31 100%);
+ border: 1px solid var(--border);
+ border-radius: 16px;
+ padding: 16px;
+ display: flex;
+ flex-direction: column;
+ gap: 10px;
+ transition: transform 0.18s, border-color 0.18s;
+ }
+
+ .level-card:hover:not(.locked) {
+ transform: translateY(-3px);
+ border-color: var(--accent);
+ }
+
+ .level-card.locked {
+ opacity: 0.55;
+ filter: grayscale(0.4);
+ }
+
+ .badge {
+ display: inline-block;
+ padding: 3px 9px;
+ border-radius: 999px;
+ font-size: 11px;
+ font-weight: 700;
+ }
+
+ .btn-primary {
+ background: linear-gradient(135deg, #10b981, #059669);
+ color: #fff;
+ border: none;
+ border-radius: 12px;
+ padding: 10px 16px;
+ font-size: 14px;
+ font-weight: 800;
+ cursor: pointer;
+ box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+ transition: transform 0.15s, filter 0.15s;
+ }
+
+ .btn-primary:hover:not(:disabled) {
+ transform: translateY(-1px);
+ filter: brightness(1.08);
+ }
+
+ .btn-primary:disabled {
+ background: #334155;
+ color: #94a3b8;
+ cursor: not-allowed;
+ box-shadow: none;
+ }
+
+ .btn-secondary {
+ background: #1e293b;
+ color: #e2e8f0;
+ border: 1px solid #334155;
+ border-radius: 10px;
+ padding: 8px 14px;
+ font-size: 13px;
+ font-weight: 700;
+ cursor: pointer;
+ transition: all 0.15s;
+ }
+
+ .btn-secondary:hover:not(:disabled) {
+ border-color: var(--accent);
+ background: #26354d;
+ }
+
+ .btn-secondary:disabled {
+ opacity: 0.45;
+ cursor: not-allowed;
+ }
+
+ .btn-danger {
+ background: linear-gradient(135deg, #ef4444, #b91c1c);
+ color: #fff;
+ border: none;
+ border-radius: 10px;
+ padding: 9px 14px;
+ font-size: 13px;
+ font-weight: 700;
+ cursor: pointer;
+ }
+
+ /* --- MAZZO E COLLEZIONE --- */
+ .deck-preview-bar {
+ background: var(--bg-panel);
+ border: 1px solid var(--border);
+ border-radius: 16px;
+ padding: 14px;
+ margin-bottom: 18px;
+ }
+
+ .deck-slots {
+ display: grid;
+ grid-template-columns: repeat(6, minmax(0, 1fr));
+ gap: 8px;
+ margin-top: 10px;
+ }
+
+ @media (max-width: 720px) {
+ .deck-slots {
+ grid-template-columns: repeat(3, minmax(0, 1fr));
+ }
+ }
+
+ .deck-mini-slot {
+ background: var(--bg-card);
+ border: 1px solid var(--border);
+ border-radius: 12px;
+ padding: 8px;
+ text-align: center;
+ font-size: 12px;
+ }
+
+ .collection-grid {
+ display: grid;
+ grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+ gap: 14px;
+ }
+
+ .coll-card {
+ background: var(--bg-panel);
+ border: 2px solid var(--border);
+ border-radius: 16px;
+ padding: 14px;
+ display: flex;
+ flex-direction: column;
+ gap: 8px;
+ position: relative;
+ }
+
+ .rarity-common { border-color: #64748b; }
+ .rarity-rare { border-color: #38bdf8; }
+ .rarity-epic { border-color: #c084fc; }
+ .rarity-legendary { border-color: #fbbf24; box-shadow: 0 0 18px rgba(251, 191, 36, 0.16); }
+
+ /* --- CASSE & NEGOZIO --- */
+ .shop-section-title {
+ font-size: 15px;
+ font-weight: 800;
+ margin: 14px 0 10px;
+ color: #e2e8f0;
+ display: flex;
+ align-items: center;
+ gap: 8px;
+ }
+
+ .crates-grid {
+ display: grid;
+ grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+ gap: 14px;
+ }
+
+ .crate-card {
+ background: linear-gradient(180deg, #1e293b 0%, #131c31 100%);
+ border: 1px solid var(--border);
+ border-radius: 16px;
+ padding: 16px;
+ display: flex;
+ flex-direction: column;
+ gap: 10px;
+ }
+
+ .shop-row-grid {
+ display: grid;
+ grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+ gap: 12px;
+ }
+
+ .shop-item {
+ background: var(--bg-panel);
+ border: 1px solid var(--border);
+ border-radius: 14px;
+ padding: 14px;
+ display: flex;
+ flex-direction: column;
+ gap: 8px;
+ justify-content: space-between;
+ }
+
+ /* --- ALBERO ABILITÀ RAMIFICATO --- */
+ .skill-tree-layout {
+ display: grid;
+ grid-template-columns: 1fr 310px;
+ gap: 16px;
+ align-items: start;
+ }
+
+ @media (max-width: 860px) {
+ .skill-tree-layout {
+ grid-template-columns: 1fr;
+ }
+ }
+
+ .skill-canvas-wrap {
+ position: relative;
+ height: 450px;
+ background: radial-gradient(circle at 50% 88%, rgba(56, 189, 248, 0.14), rgba(11, 17, 32, 0.95) 65%);
+ border: 1px solid var(--border);
+ border-radius: 18px;
+ overflow: hidden;
+ }
+
+ .skill-svg {
+ position: absolute;
+ inset: 0;
+ width: 100%;
+ height: 100%;
+ pointer-events: none;
+ }
+
+ .skill-node-btn {
+ position: absolute;
+ transform: translate(-50%, -50%);
+ width: 78px;
+ height: 78px;
+ border-radius: 50%;
+ background: #131c31;
+ border: 3px solid #334155;
+ color: #f8fafc;
+ display: flex;
+ flex-direction: column;
+ align-items: center;
+ justify-content: center;
+ cursor: pointer;
+ transition: transform 0.16s, box-shadow 0.16s, border-color 0.16s;
+ z-index: 2;
+ }
+
+ .skill-node-btn:hover {
+ transform: translate(-50%, -50%) scale(1.08);
+ }
+
+ .skill-node-btn.unlocked {
+ border-color: #38bdf8;
+ box-shadow: 0 0 16px rgba(56, 189, 248, 0.35);
+ }
+
+ .skill-node-btn.maxed {
+ border-color: #fbbf24;
+ box-shadow: 0 0 18px rgba(251, 191, 36, 0.45);
+ }
+
+ .skill-node-btn.selected {
+ outline: 3px solid #fff;
+ outline-offset: 3px;
+ }
+
+ .skill-detail-card {
+ background: var(--bg-panel);
+ border: 1px solid var(--border);
+ border-radius: 18px;
+ padding: 18px;
+ display: flex;
+ flex-direction: column;
+ gap: 12px;
+ }
+
+ /* --- SCHERMATA DI GIOCO --- */
+ #game-screen {
+ position: fixed;
+ inset: 0;
+ display: none;
+ flex-direction: column;
+ background: #080d1a;
+ z-index: 10;
+ }
+
+ .game-topbar {
+ display: flex;
+ flex-wrap: wrap;
+ align-items: center;
+ justify-content: space-between;
+ gap: 8px;
+ padding: 8px 12px;
+ background: rgba(15, 23, 42, 0.94);
+ border-bottom: 1px solid var(--border);
+ z-index: 15;
+ }
+
+ .topbar-group {
+ display: flex;
+ align-items: center;
+ gap: 8px;
+ flex-wrap: wrap;
+ }
+
+ .hp-bar-wrap {
+ display: flex;
+ align-items: center;
+ gap: 8px;
+ background: #131c31;
+ border: 1px solid var(--border);
+ border-radius: 10px;
+ padding: 5px 10px;
+ min-width: 175px;
+ }
+
+ .hp-track {
+ flex: 1;
+ height: 10px;
+ background: #1e293b;
+ border-radius: 999px;
+ overflow: hidden;
+ }
+
+ .hp-fill {
+ height: 100%;
+ width: 100%;
+ background: linear-gradient(90deg, #ef4444, #22c55e);
+ transition: width 0.2s;
+ }
+
+ .stat-chip {
+ background: #131c31;
+ border: 1px solid var(--border);
+ border-radius: 10px;
+ padding: 6px 11px;
+ font-size: 13px;
+ font-weight: 700;
+ }
+
+ .game-arena-wrap {
+ position: relative;
+ flex: 1;
+ overflow: hidden;
+ }
+
+ #game-canvas {
+ display: block;
+ width: 100%;
+ height: 100%;
+ cursor: grab;
+ touch-action: none;
+ }
+
+ #game-canvas:active {
+ cursor: grabbing;
+ }
+
+ .cam-controls {
+ position: absolute;
+ left: 12px;
+ bottom: 12px;
+ display: flex;
+ flex-direction: column;
+ gap: 6px;
+ z-index: 12;
+ }
+
+ .cam-btn {
+ width: 38px;
+ height: 38px;
+ border-radius: 10px;
+ background: rgba(15, 23, 42, 0.88);
+ color: #f8fafc;
+ border: 1px solid var(--border);
+ font-size: 16px;
+ font-weight: 800;
+ cursor: pointer;
+ }
+
+ .cam-btn:hover {
+ border-color: var(--accent);
+ }
+
+ /* --- INSPECTOR LATERALE --- */
+ #inspector-panel {
+ position: absolute;
+ right: 12px;
+ top: 12px;
+ width: 268px;
+ max-height: calc(100% - 24px);
+ overflow-y: auto;
+ background: rgba(15, 23, 42, 0.95);
+ border: 1px solid #38bdf8;
+ border-radius: 16px;
+ padding: 14px;
+ display: none;
+ flex-direction: column;
+ gap: 10px;
+ box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+ z-index: 14;
+ }
+
+ .insp-stat-grid {
+ display: grid;
+ grid-template-columns: 1fr 1fr;
+ gap: 6px;
+ font-size: 12px;
+ }
+
+ .insp-stat-box {
+ background: #1b2845;
+ border-radius: 8px;
+ padding: 6px 8px;
+ }
+
+ .module-row {
+ display: flex;
+ gap: 5px;
+ flex-wrap: wrap;
+ }
+
+ .mod-btn {
+ flex: 1;
+ min-width: 72px;
+ background: #1e293b;
+ color: #cbd5e1;
+ border: 1px solid #334155;
+ border-radius: 8px;
+ padding: 6px 4px;
+ font-size: 11px;
+ font-weight: 700;
+ cursor: pointer;
+ text-align: center;
+ }
+
+ .mod-btn.active {
+ background: #0284c7;
+ color: #fff;
+ border-color: #38bdf8;
+ }
+
+ /* --- MENU ACQUISTO IN BASSO (6 CARTE) --- */
+ .game-bottombar {
+ display: flex;
+ align-items: center;
+ justify-content: center;
+ gap: 8px;
+ padding: 8px 10px;
+ background: rgba(15, 23, 42, 0.96);
+ border-top: 1px solid var(--border);
+ overflow-x: auto;
+ z-index: 15;
+ }
+
+ .deck-card-btn {
+ min-width: 108px;
+ max-width: 138px;
+ flex: 1;
+ background: linear-gradient(180deg, #1e293b 0%, #131c31 100%);
+ border: 2px solid var(--border);
+ border-radius: 14px;
+ padding: 8px 8px;
+ color: #f8fafc;
+ cursor: pointer;
+ display: flex;
+ flex-direction: column;
+ align-items: center;
+ gap: 3px;
+ transition: transform 0.14s, border-color 0.14s, box-shadow 0.14s;
+ }
+
+ .deck-card-btn:hover {
+ transform: translateY(-2px);
+ border-color: var(--accent);
+ }
+
+ .deck-card-btn.selected {
+ border-color: #fbbf24;
+ background: linear-gradient(180deg, #1e3a5f 0%, #172554 100%);
+ box-shadow: 0 0 16px rgba(251, 191, 36, 0.35);
+ transform: translateY(-3px);
+ }
+
+ .deck-card-btn.unaffordable {
+ opacity: 0.52;
+ }
+
+ /* --- MODALI --- */
+ .modal-overlay {
+ position: fixed;
+ inset: 0;
+ background: rgba(2, 6, 23, 0.78);
+ backdrop-filter: blur(4px);
+ display: none;
+ align-items: center;
+ justify-content: center;
+ padding: 16px;
+ z-index: 50;
+ }
+
+ .modal-overlay.open {
+ display: flex;
+ }
+
+ .modal-box {
+ background: #131c31;
+ border: 1px solid #38bdf8;
+ border-radius: 18px;
+ padding: 20px;
+ width: 100%;
+ max-width: 440px;
+ max-height: 88vh;
+ overflow-y: auto;
+ display: flex;
+ flex-direction: column;
+ gap: 14px;
+ box-shadow: 0 20px 50px rgba(0,0,0,0.65);
+ }
+
+ .setting-row {
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ background: #1b2845;
+ border-radius: 10px;
+ padding: 10px 12px;
+ font-size: 13px;
+ font-weight: 600;
+ }
+
+ /* --- TOAST --- */
+ #hub-toast {
+ position: fixed;
+ bottom: 22px;
+ left: 50%;
+ transform: translateX(-50%) translateY(20px);
+ background: #0f172a;
+ color: #f8fafc;
+ border: 1px solid #38bdf8;
+ border-radius: 12px;
+ padding: 10px 18px;
+ font-size: 13px;
+ font-weight: 700;
+ opacity: 0;
+ pointer-events: none;
+ transition: opacity 0.25s, transform 0.25s;
+ z-index: 90;
+ box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+ }
+
+ #hub-toast.show {
+ opacity: 1;
+ transform: translateX(-50%) translateY(0);
+ }
+</style>
+</head>
+<body>
+
+<!-- ==================== HUB INIZIALE ==================== -->
+<div id="hub-screen">
+ <div class="hub-header">
+ <div class="hub-brand">
+ <div class="hub-logo">🛡️</div>
+ <div>
+ <div class="hub-title">OMNISIEGE</div>
+ <div class="hub-subtitle">Tower Defense 360° • Tutto-Mouse</div>
+ </div>
+ </div>
+ <div class="currencies-bar">
+ <div id="cloud-status" class="curr-pill" style="font-size:11.5px; color:#38bdf8;" title="Stato salvataggio">☁️ Inizializzazione...</div>
+ <div class="curr-pill" title="Punti Tecnologia (Albero Abilità)">🧬 <span id="curr-tech">0</span></div>
+ <div class="curr-pill" title="Chiavi (Apri Casse)">🗝️ <span id="curr-keys">0</span></div>
+ <div class="curr-pill" title="Diamanti (Shop)">💎 <span id="curr-gems">0</span></div>
+ </div>
+ </div>
+
+ <div class="hub-tabs">
+ <button class="tab-btn active" data-tab="levels">🗺️ Livelli</button>
+ <button class="tab-btn" data-tab="deck">🃏 Mazzo & Collezione</button>
+ <button class="tab-btn" data-tab="shop">🎁 Casse & Negozio</button>
+ <button class="tab-btn" data-tab="skills">🌳 Albero Abilità</button>
+ </div>
+
+ <div class="hub-content">
+ <!-- TAB LIVELLI -->
+ <div id="tab-levels" class="tab-panel active">
+ <div class="levels-grid" id="levels-grid"></div>
+ </div>
+
+ <!-- TAB MAZZO & COLLEZIONE -->
+ <div id="tab-deck" class="tab-panel">
+ <div class="deck-preview-bar">
+ <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+ <strong>Mazzo Attivo (<span id="deck-count">6</span>/6)</strong>
+ <span style="font-size:12px; color:#94a3b8;">Clicca "In Mazzo" o "Usa" sulle carte sotto per personalizzare</span>
+ </div>
+ <div class="deck-slots" id="deck-preview-slots"></div>
+ </div>
+ <div class="collection-grid" id="collection-grid"></div>
+ </div>
+
+ <!-- TAB CASSE & NEGOZIO -->
+ <div id="tab-shop" class="tab-panel">
+ <div class="shop-section-title">🎁 Casse Torri & Rarità</div>
+ <div class="crates-grid" id="crates-grid"></div>
+
+ <div class="shop-section-title">💎 Tesoreria Diamanti (Gratis in Beta)</div>
+ <div class="shop-row-grid">
+ <div class="shop-item">
+ <div>
+ <div style="font-weight:800; font-size:15px;">💎 Sacchetto +50</div>
+ <div style="font-size:12px; color:#94a3b8;">Riscatta subito per testare il negozio</div>
+ </div>
+ <button class="btn-primary" onclick="claimFreeGems(50)">GRATIS (+50 💎)</button>
+ </div>
+ <div class="shop-item">
+ <div>
+ <div style="font-weight:800; font-size:15px;">💎 Scrigno +200</div>
+ <div style="font-size:12px; color:#94a3b8;">Perfetto per Chiavi e Tech</div>
+ </div>
+ <button class="btn-primary" onclick="claimFreeGems(200)">GRATIS (+200 💎)</button>
+ </div>
+ <div class="shop-item">
+ <div>
+ <div style="font-weight:800; font-size:15px;">💎 Forziere +500</div>
+ <div style="font-size:12px; color:#94a3b8;">Maxi ricarica Beta</div>
+ </div>
+ <button class="btn-primary" onclick="claimFreeGems(500)">GRATIS (+500 💎)</button>
+ </div>
+ </div>
+
+ <div class="shop-section-title">🛒 Convertitore Shop (Usa Diamanti)</div>
+ <div class="shop-row-grid">
+ <div class="shop-item">
+ <div>
+ <div style="font-weight:800;">🧬 +60 Punti Tech</div>
+ <div style="font-size:12px; color:#94a3b8;">Per Albero Abilità e Level-Up carte</div>
+ </div>
+ <button class="btn-secondary" onclick="buyShopItem('tech', 60, 20)">Compra (20 💎)</button>
+ </div>
+ <div class="shop-item">
+ <div>
+ <div style="font-weight:800;">🧬 +200 Punti Tech</div>
+ <div style="font-size:12px; color:#94a3b8;">Pacchetto risparmio</div>
+ </div>
+ <button class="btn-secondary" onclick="buyShopItem('tech', 200, 55)">Compra (55 💎)</button>
+ </div>
+ <div class="shop-item">
+ <div>
+ <div style="font-weight:800;">🗝️ +2 Chiavi</div>
+ <div style="font-size:12px; color:#94a3b8;">Apri Casse Bronzo e Oro</div>
+ </div>
+ <button class="btn-secondary" onclick="buyShopItem('keys', 2, 25)">Compra (25 💎)</button>
+ </div>
+ <div class="shop-item">
+ <div>
+ <div style="font-weight:800;">🗝️ +6 Chiavi</div>
+ <div style="font-size:12px; color:#94a3b8;">Scorta per Casse Cristallo</div>
+ </div>
+ <button class="btn-secondary" onclick="buyShopItem('keys', 6, 65)">Compra (65 💎)</button>
+ </div>
+ </div>
+ </div>
+
+ <!-- TAB ALBERO ABILITÀ -->
+ <div id="tab-skills" class="tab-panel">
+ <div class="skill-tree-layout">
+ <div class="skill-canvas-wrap" id="skill-tree-container">
+ <svg class="skill-svg" id="skill-svg" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
+ </div>
+ <div class="skill-detail-card" id="skill-detail-card"></div>
+ </div>
+ </div>
+ </div>
+</div>
+
+<!-- ==================== SCHERMATA DI GIOCO ==================== -->
+<div id="game-screen">
+ <div class="game-topbar">
+ <div class="topbar-group">
+ <button class="btn-secondary" id="btn-menu">🏠 Menu</button>
+ <div class="hp-bar-wrap">
+ <span style="font-size:13px; font-weight:800;">❤️ <span id="ui-hp">200/200</span></span>
+ <div class="hp-track"><div class="hp-fill" id="ui-hp-fill"></div></div>
+ </div>
+ <div class="stat-chip">🪙 <span id="ui-coins">150</span></div>
+ </div>
+ <div class="topbar-group">
+ <div class="stat-chip" id="ui-level-name">Lv. 1</div>
+ <div class="stat-chip">🌊 Ondata <span id="ui-wave">1/10</span></div>
+ <div class="stat-chip" id="ui-wave-timer" style="color:#38bdf8;">⏱️ --</div>
+ <button class="btn-secondary" id="btn-pause">⏸️ Pausa</button>
+ <button class="btn-secondary" id="btn-speed">⏩ 1x</button>
+ </div>
+ </div>
+
+ <div class="game-arena-wrap">
+ <canvas id="game-canvas"></canvas>
+
+ <div class="cam-controls">
+ <button class="cam-btn" id="cam-zoom-in" title="Zoom Avanti">+</button>
+ <button class="cam-btn" id="cam-zoom-out" title="Zoom Indietro">−</button>
+ <button class="cam-btn" id="cam-reset" title="Ricentra Mappa">🎯</button>
+ </div>
+
+ <div id="inspector-panel"></div>
+ </div>
+
+ <div class="game-bottombar" id="game-deck-bar"></div>
+</div>
+
+<!-- ==================== MODALE MENU DI PAUSA ==================== -->
+<div class="modal-overlay" id="pause-modal">
+ <div class="modal-box">
+ <h2 style="font-size:20px; text-align:center;">⏸️ Menu Partita</h2>
+ <div id="pause-main-view" style="display:flex; flex-direction:column; gap:10px;">
+ <button class="btn-primary" id="btn-resume-game">▶️ Riprendi Partita</button>
+ <button class="btn-secondary" id="btn-open-settings">⚙️ Impostazioni</button>
+ <button class="btn-danger" id="btn-exit-hub">🏠 Esci all'Hub</button>
+ </div>
+ <div id="pause-settings-view" style="display:none; flex-direction:column; gap:10px;">
+ <div class="setting-row">
+ <span>🔊 Effetti Sonori (Audio Synth)</span>
+ <input type="checkbox" id="set-sfx">
+ </div>
+ <div class="setting-row">
+ <span>💬 Numeri Danno Fluttuanti</span>
+ <input type="checkbox" id="set-floating">
+ </div>
+ <div class="setting-row">
+ <span>✨ Particelle & Esplosioni</span>
+ <input type="checkbox" id="set-particles">
+ </div>
+ <div class="setting-row">
+ <span>📐 Griglia Tattica Terreno</span>
+ <input type="checkbox" id="set-grid">
+ </div>
+ <button class="btn-secondary" id="btn-back-pause">← Torna al Menu</button>
+ </div>
+ </div>
+</div>
+
+<!-- ==================== MODALE FINE PARTITA ==================== -->
+<div class="modal-overlay" id="end-modal">
+ <div class="modal-box" style="text-align:center;">
+ <h2 id="end-title" style="font-size:24px;">🏆 Vittoria!</h2>
+ <p id="end-subtitle" style="font-size:13px; color:#94a3b8;"></p>
+ <div id="end-rewards" style="background:#1b2845; border-radius:12px; padding:12px; font-weight:700;"></div>
+ <div style="display:flex; gap:10px; justify-content:center;">
+ <button class="btn-secondary" id="btn-end-retry">🔄 Rigioca</button>
+ <button class="btn-primary" id="btn-end-hub">🏠 Torna all'Hub</button>
+ </div>
+ </div>
+</div>
+
+<!-- ==================== MODALE APERTURA CASSA ==================== -->
+<div class="modal-overlay" id="crate-modal">
+ <div class="modal-box" style="text-align:center;">
+ <h2 id="crate-modal-title">🎁 Cassa Aperta!</h2>
+ <div id="crate-modal-body" style="display:flex; flex-direction:column; gap:10px;"></div>
+ <button class="btn-primary" onclick="closeCrateModal()">Ottimo!</button>
+ </div>
+</div>
+
+<!-- ==================== MODALE INFO CASSA ==================== -->
+<div class="modal-overlay" id="crate-info-modal">
+ <div class="modal-box">
+ <h2 id="crate-info-title">ℹ️ Probabilità Cassa</h2>
+ <div id="crate-info-body" style="display:flex; flex-direction:column; gap:10px; font-size:13px;"></div>
+ <button class="btn-secondary" onclick="closeCrateInfoModal()">Chiudi</button>
+ </div>
+</div>
+
+<!-- Toast Globale -->
+<div id="hub-toast">Messaggio</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+/* =========================================================================
+ 1. DEFINIZIONI DATI: TIER, TORRI, LIVELLI, CASSE, ALBERO ABILITÀ
+ ========================================================================= */
+const appId = typeof __app_id !== 'undefined' ? __app_id : 'omnisiege-app';
+const LOCAL_STORAGE_KEY = 'difesa360_profile_v3';
+
+const TIERS = [
+ { level: 1, name: 'Bronzo', color: '#cd7f32', stars: '★', dmgMult: 1.00, rateMult: 1.00, rngMult: 1.00 },
+ { level: 2, name: 'Ferro', color: '#cbd5e1', stars: '★★', dmgMult: 1.45, rateMult: 1.12, rngMult: 1.07 },
+ { level: 3, name: 'Oro', color: '#fbbf24', stars: '★★★', dmgMult: 2.05, rateMult: 1.26, rngMult: 1.15 },
+ { level: 4, name: 'Diamante', color: '#38bdf8', stars: '★★★★', dmgMult: 2.85, rateMult: 1.42, rngMult: 1.24 },
+ { level: 5, name: 'Cristallo', color: '#e879f9', stars: '★★★★★', dmgMult: 3.90, rateMult: 1.60, rngMult: 1.34 }
+];
+
+const RARITY_INFO = {
+ common: { label: 'Comune', color: '#94a3b8', cls: 'rarity-common' },
+ rare: { label: 'Rara', color: '#38bdf8', cls: 'rarity-rare' },
+ epic: { label: 'Epica', color: '#c084fc', cls: 'rarity-epic' },
+ legendary: { label: 'Leggendaria', color: '#fbbf24', cls: 'rarity-legendary' }
+};
+
+const TOWER_DEFS = {
+ cannon: {
+ id: 'cannon', name: 'Cannone', icon: '💣', rarity: 'common', color: '#60a5fa',
+ cost: 50, dmg: 22, rate: 1.05, range: 175, dmgType: 'physical', armorPen: 0.25, crit: 0.10,
+ desc: 'Colpi fisici precisi con perforazione armatura.'
+ },
+ gatling: {
+ id: 'gatling', name: 'Mitragliatrice', icon: '🔫', rarity: 'common', color: '#fbbf24',
+ cost: 60, dmg: 9, rate: 3.6, range: 155, dmgType: 'physical', armorPen: 0.05, crit: 0.14,
+ desc: 'Doppie canne a fuoco rapido, ideale contro i Runner.'
+ },
+ frost: {
+ id: 'frost', name: 'Torre Gelo', icon: '❄️', rarity: 'common', color: '#38bdf8',
+ cost: 65, dmg: 12, rate: 1.15, range: 165, dmgType: 'magic', slow: 0.42, slowDur: 2.4, crit: 0.08,
+ desc: 'Cristallo criogenico che rallenta i nemici del 42%.'
+ },
+ generator: {
+ id: 'generator', name: 'Generatore', icon: '⚡', rarity: 'common', color: '#34d399',
+ cost: 75, dmg: 0, rate: 0.25, range: 95, dmgType: 'eco', income: 16, crit: 0,
+ desc: 'Produce monete ogni 4 secondi durante le ondate.'
+ },
+ barracks: {
+ id: 'barracks', name: 'Caserma', icon: '⚔️', rarity: 'rare', color: '#a78bfa',
+ cost: 80, dmg: 14, rate: 1.2, range: 140, dmgType: 'physical', armorPen: 0.15, soldierHp: 85, crit: 0.10,
+ desc: 'Addestra 2 soldati che bloccano fisicamente i nemici.'
+ },
+ mortar: {
+ id: 'mortar', name: 'Mortaio', icon: '💥', rarity: 'rare', color: '#fb923c',
+ cost: 90, dmg: 38, rate: 0.62, range: 235, dmgType: 'physical', splash: 62, armorPen: 0.20, crit: 0.10,
+ desc: 'Artiglieria a lunga gittata con danno esplosivo ad area.'
+ },
+ inferno: {
+ id: 'inferno', name: 'Infernale', icon: '🔥', rarity: 'epic', color: '#f87171',
+ cost: 105, dmg: 18, rate: 1.6, range: 170, dmgType: 'magic', burnDps: 14, burnDur: 3.0, crit: 0.12,
+ desc: 'Fiamme elementali che infliggono bruciatura continua (DoT).'
+ },
+ tesla: {
+ id: 'tesla', name: 'Tesla', icon: '🌩️', rarity: 'epic', color: '#22d3ee',
+ cost: 115, dmg: 26, rate: 1.35, range: 185, dmgType: 'magic', chain: 3, crit: 0.15,
+ desc: 'Scariche elettriche che rimbalzano fino a 3 bersagli.'
+ },
+ prism: {
+ id: 'prism', name: 'Prisma Arcano', icon: '💎', rarity: 'legendary', color: '#e879f9',
+ cost: 140, dmg: 52, rate: 1.15, range: 225, dmgType: 'pure', armorPen: 1.0, crit: 0.28,
+ desc: 'Raggio puro che ignora ogni armatura con altissimo critico.'
+ }
+};
+
+const MODULES = {
+ none: { id: 'none', label: 'Standard', cost: 0, desc: 'Nessun modulo extra' },
+ crit: { id: 'crit', label: '🎯 Mirino', cost: 45, desc: '+22% Critico & +35% Danno Crit' },
+ pierce: { id: 'pierce', label: '🗡️ Perfor.', cost: 45, desc: '+45% Perforazione Armatura' },
+ overclk: { id: 'overclk', label: '⚡ Sovracc.', cost: 50, desc: '+28% Velocità d\'attacco' }
+};
+
+const CRATES = [
+ {
+ id: 'bronze', name: 'Cassa Bronzo', icon: '📦', costKeys: 1, cardsCount: 2,
+ weights: { common: 70, rare: 25, epic: 4, legendary: 1 },
+ desc: 'Ottima per accumulare copie e salire di livello.'
+ },
+ {
+ id: 'gold', name: 'Cassa Oro', icon: '🧰', costKeys: 3, cardsCount: 4,
+ weights: { common: 30, rare: 45, epic: 20, legendary: 5 },
+ desc: 'Alta probabilità di torri Rare ed Epiche.'
+ },
+ {
+ id: 'crystal', name: 'Cassa Cristallo', icon: '🔮', costKeys: 6, cardsCount: 5,
+ weights: { common: 10, rare: 30, epic: 40, legendary: 20 },
+ desc: 'La migliore scelta per sbloccare il Prisma Leggendario!'
+ }
+];
+
+const SKILL_NODES = [
+ {
+ id: 'baseHp', name: 'Scafo Rinforzato', icon: '❤️', branch: 'Radice',
+ x: 50, y: 82, req: null, maxLv: 5, baseCost: 15, stepCost: 15,
+ desc: '+45 HP massimi alla Base Centrale per livello.'
+ },
+ {
+ id: 'baseDmg', name: 'Nucleo Offensivo', icon: '🔫', branch: 'Offesa',
+ x: 28, y: 54, req: 'baseHp', maxLv: 5, baseCost: 20, stepCost: 20,
+ desc: '+20% Danno della Base Centrale per livello.'
+ },
+ {
+ id: 'startCoin', name: 'Fondo Cassa', icon: '🪙', branch: 'Economia',
+ x: 72, y: 54, req: 'baseHp', maxLv: 5, baseCost: 20, stepCost: 20,
+ desc: '+25 Monete iniziali a inizio partita per livello.'
+ },
+ {
+ id: 'critAll', name: 'Ottica Globale', icon: '🎯', branch: 'Offesa',
+ x: 22, y: 24, req: 'baseDmg', maxLv: 5, baseCost: 30, stepCost: 25,
+ desc: '+5% Probabilità Critico a tutte le torri per livello.'
+ },
+ {
+ id: 'slotDisc', name: 'Ingegneria', icon: '🔓', branch: 'Economia',
+ x: 54, y: 24, req: 'startCoin', maxLv: 5, baseCost: 25, stepCost: 20,
+ desc: '-10% Costo sblocco nuove piazzole in partita.'
+ },
+ {
+ id: 'bounty', name: 'Taglia d\'Oro', icon: '💰', branch: 'Economia',
+ x: 80, y: 24, req: 'startCoin', maxLv: 5, baseCost: 30, stepCost: 25,
+ desc: '+10% Monete droppate da ogni nemico per livello.'
+ }
+];
+
+function makeRingPads(count, radius, startAngle, unlockedIndices, bonusMap, unlockCostBase) {
+ const pads = [];
+ for (let i = 0; i < count; i++) {
+ const a = startAngle + (i * Math.PI * 2) / count;
+ pads.push({
+ x: Math.round(Math.cos(a) * radius),
+ y: Math.round(Math.sin(a) * radius),
+ unlocked: unlockedIndices.includes(i),
+ unlockCost: unlockCostBase + (i % 3) * 15,
+ bonus: bonusMap[i] || null
+ });
+ }
+ return pads;
+}
+
+const LEVELS = [
+ {
+ id: 1, name: 'Anello Esterno', diff: 'Facile', waves: 10, hpMult: 1.0, rewardTech: 35, rewardKeys: 1, rewardGems: 10,
+ desc: 'Disposizione simmetrica ideale per imparare le sinergie a 360°.',
+ pads: [
+ ...makeRingPads(6, 135, -Math.PI/2, [0, 1, 2, 3, 4, 5], { 0: 'spd', 3: 'spd' }, 60),
+ ...makeRingPads(6, 235, -Math.PI/2 + Math.PI/6, [], { 1: 'dmg', 4: 'rng' }, 75)
+ ]
+ },
+ {
+ id: 2, name: 'Crocevia Tattico', diff: 'Medio', waves: 10, hpMult: 1.35, rewardTech: 55, rewardKeys: 2, rewardGems: 15,
+ desc: 'Corridoi a croce con piazzole ad alto bonus danno da sbloccare.',
+ pads: [
+ { x: 0, y: -125, unlocked: true, unlockCost: 0, bonus: 'spd' },
+ { x: 125, y: 0, unlocked: true, unlockCost: 0, bonus: null },
+ { x: 0, y: 125, unlocked: true, unlockCost: 0, bonus: 'spd' },
+ { x: -125, y: 0, unlocked: true, unlockCost: 0, bonus: null },
+ { x: -125, y: -125, unlocked: true, unlockCost: 0, bonus: 'dmg' },
+ { x: 125, y: 125, unlocked: true, unlockCost: 0, bonus: 'dmg' },
+ { x: 125, y: -125, unlocked: false, unlockCost: 70, bonus: 'rng' },
+ { x: -125, y: 125, unlocked: false, unlockCost: 70, bonus: 'rng' },
+ { x: 0, y: -235, unlocked: false, unlockCost: 85, bonus: 'dmg' },
+ { x: 235, y: 0, unlocked: false, unlockCost: 85, bonus: 'spd' },
+ { x: 0, y: 235, unlocked: false, unlockCost: 85, bonus: 'dmg' },
+ { x: -235, y: 0, unlocked: false, unlockCost: 85, bonus: 'spd' }
+ ]
+ },
+ {
+ id: 3, name: 'Spirale Arcana', diff: 'Difficile', waves: 10, hpMult: 1.75, rewardTech: 80, rewardKeys: 2, rewardGems: 20,
+ desc: 'Piazzole a spirale con nemici corazzati fin dalle prime ondate.',
+ pads: Array.from({ length: 14 }, (_, i) => {
+ const a = i * 0.85;
+ const r = 115 + i * 14;
+ const bonuses = ['spd', null, 'dmg', null, 'rng'];
+ return {
+ x: Math.round(Math.cos(a) * r),
+ y: Math.round(Math.sin(a) * r),
+ unlocked: i < 6,
+ unlockCost: 65 + i * 10,
+ bonus: bonuses[i % bonuses.length]
+ };
+ })
+ },
+ {
+ id: 4, name: 'Cittadella Cristallo', diff: 'Estremo', waves: 10, hpMult: 2.25, rewardTech: 120, rewardKeys: 3, rewardGems: 35,
+ desc: 'La sfida finale: doppio bastione e Boss ad altissima resistenza.',
+ pads: [
+ ...makeRingPads(8, 145, 0, [0, 2, 4, 6], { 0: 'dmg', 2: 'spd', 4: 'dmg', 6: 'spd' }, 80),
+ ...makeRingPads(8, 255, Math.PI/8, [], { 1: 'rng', 3: 'dmg', 5: 'rng', 7: 'spd' }, 105)
+ ]
+ }
+];
+
+/* =========================================================================
+ 2. PROFILO GIOCATORE, DATABASE CLOUD (CON FALLBACK LOCALE) & AUDIO
+ ========================================================================= */
+function defaultProfile() {
+ return {
+ tech: 45,
+ keys: 2,
+ gems: 40,
+ unlockedLevel: 1,
+ deck: ['cannon', 'gatling', 'frost', 'mortar', 'barracks', 'generator'],
+ cards: {
+ cannon: { owned: true, level: 1, copies: 0 },
+ gatling: { owned: true, level: 1, copies: 0 },
+ frost: { owned: true, level: 1, copies: 0 },
+ generator: { owned: true, level: 1, copies: 0 },
+ barracks: { owned: true, level: 1, copies: 0 },
+ mortar: { owned: true, level: 1, copies: 0 },
+ inferno: { owned: false, level: 1, copies: 0 },
+ tesla: { owned: false, level: 1, copies: 0 },
+ prism: { owned: false, level: 1, copies: 0 }
+ },
+ skills: { baseHp: 0, baseDmg: 0, startCoin: 0, critAll: 0, slotDisc: 0, bounty: 0 },
+ settings: { sfx: true, floatingText: true, particles: true, grid: true }
+ };
+}
+
+function mergeProfile(parsed) {
+ const def = defaultProfile();
+ if (!parsed || typeof parsed !== 'object') return def;
+ return {
+ ...def,
+ ...parsed,
+ deck: Array.isArray(parsed.deck) && parsed.deck.length === 6 ? parsed.deck : def.deck,
+ cards: { ...def.cards, ...(parsed.cards || {}) },
+ skills: { ...def.skills, ...(parsed.skills || {}) },
+ settings: { ...def.settings, ...(parsed.settings || {}) }
+ };
+}
+
+let profile = defaultProfile();
+try {
+ const localRaw = localStorage.getItem(LOCAL_STORAGE_KEY);
+ if (localRaw) profile = mergeProfile(JSON.parse(localRaw));
+} catch (_) {
+ // Ignora errori localStorage
+}
+
+let selectedSkillId = 'baseHp';
+let db = null;
+let auth = null;
+let currentUser = null;
+let isSyncingFromCloud = false;
+
+function setCloudStatus(text, color = '#94a3b8') {
+ const el = document.getElementById('cloud-status');
+ if (el) {
+ el.textContent = text;
+ el.style.color = color;
+ }
+}
+
+async function initCloudStorage() {
+ if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+ setCloudStatus('💾 Salvato Locale', '#34d399');
+ return;
+ }
+ try {
+ setCloudStatus('☁️ Connessione...', '#38bdf8');
+ const firebaseConfig = typeof __firebase_config === 'string'
+ ? JSON.parse(__firebase_config)
+ : __firebase_config;
+
+ const app = initializeApp(firebaseConfig);
+ db = getFirestore(app);
+ auth = getAuth(app);
+
+ let cred;
+ if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+ cred = await signInWithCustomToken(auth, __initial_auth_token);
+ } else {
+ cred = await signInAnonymously(auth);
+ }
+ currentUser = cred.user;
+ if (!currentUser) return;
+
+ const profileRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'saveData', 'profile');
+
+ onSnapshot(profileRef, (snap) => {
+ if (snap.exists()) {
+ isSyncingFromCloud = true;
+ profile = mergeProfile(snap.data());
+ try { localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(profile)); } catch (_) {}
+ renderHub();
+ isSyncingFromCloud = false;
+ setCloudStatus('☁️ Salvato nel DB', '#34d399');
+ } else {
+ saveProfile();
+ }
+ }, (err) => {
+ console.error('Errore sincronizzazione database:', err);
+ setCloudStatus('💾 Salvato Locale', '#fbbf24');
+ });
+ } catch (err) {
+ console.error('Errore connessione database:', err);
+ setCloudStatus('💾 Salvato Locale', '#fbbf24');
+ }
+}
+
+async function saveProfile() {
+ try {
+ localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(profile));
+ } catch (_) {}
+
+ if (isSyncingFromCloud || !db || !currentUser) return;
+ try {
+ setCloudStatus('☁️ Salvataggio...', '#fbbf24');
+ const profileRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'saveData', 'profile');
+ await setDoc(profileRef, {
+ ...profile,
+ updatedAt: Date.now()
+ }, { merge: true });
+ setCloudStatus('☁️ Salvato nel DB', '#34d399');
+ } catch (err) {
+ console.error('Errore salvataggio database:', err);
+ setCloudStatus('💾 Salvato Locale', '#fbbf24');
+ }
+}
+
+/* Audio sintetizzato leggero via Web Audio API */
+let audioCtx = null;
+function playSfx(type) {
+ if (!profile.settings.sfx) return;
+ try {
+ if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+ if (audioCtx.state === 'suspended') audioCtx.resume();
+ const osc = audioCtx.createOscillator();
+ const gain = audioCtx.createGain();
+ osc.connect(gain);
+ gain.connect(audioCtx.destination);
+ const now = audioCtx.currentTime;
+
+ if (type === 'shoot') {
+ osc.type = 'triangle';
+ osc.frequency.setValueAtTime(420, now);
+ osc.frequency.exponentialRampToValueAtTime(140, now + 0.06);
+ gain.gain.setValueAtTime(0.04, now);
+ gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+ osc.start(now); osc.stop(now + 0.06);
+ } else if (type === 'build') {
+ osc.type = 'sine';
+ osc.frequency.setValueAtTime(320, now);
+ osc.frequency.exponentialRampToValueAtTime(640, now + 0.12);
+ gain.gain.setValueAtTime(0.07, now);
+ gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+ osc.start(now); osc.stop(now + 0.12);
+ } else if (type === 'coin') {
+ osc.type = 'sine';
+ osc.frequency.setValueAtTime(880, now);
+ osc.frequency.setValueAtTime(1180, now + 0.05);
+ gain.gain.setValueAtTime(0.05, now);
+ gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+ osc.start(now); osc.stop(now + 0.12);
+ } else if (type === 'boom') {
+ osc.type = 'sawtooth';
+ osc.frequency.setValueAtTime(130, now);
+ osc.frequency.exponentialRampToValueAtTime(40, now + 0.16);
+ gain.gain.setValueAtTime(0.06, now);
+ gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+ osc.start(now); osc.stop(now + 0.16);
+ }
+ } catch (_) {}
+}
+
+let toastTimer = null;
+function showToast(msg) {
+ const el = document.getElementById('hub-toast');
+ el.textContent = msg;
+ el.classList.add('show');
+ clearTimeout(toastTimer);
+ toastTimer = setTimeout(() => el.classList.remove('show'), 2300);
+}
+
+/* =========================================================================
+ 3. RENDERING HUB: LIVELLI, MAZZO, CASSE, NEGOZIO, ALBERO ABILITÀ
+ ========================================================================= */
+function renderHub() {
+ document.getElementById('curr-tech').textContent = profile.tech;
+ document.getElementById('curr-keys').textContent = profile.keys;
+ document.getElementById('curr-gems').textContent = profile.gems;
+ renderLevelsTab();
+ renderDeckTab();
+ renderShopTab();
+ renderSkillTreeTab();
+}
+
+function renderLevelsTab() {
+ const grid = document.getElementById('levels-grid');
+ grid.innerHTML = '';
+ LEVELS.forEach((lv) => {
+ const unlocked = lv.id <= profile.unlockedLevel;
+ const completed = lv.id < profile.unlockedLevel;
+ const starsHtml = completed ? '★★★★★' : (unlocked ? '★☆☆☆☆' : '🔒 Bloccato');
+ const card = document.createElement('div');
+ card.className = 'level-card' + (unlocked ? '' : ' locked');
+ card.innerHTML = `
+ <div style="display:flex; justify-content:space-between; align-items:center;">
+ <span class="badge" style="background:#0f172a; color:#38bdf8;">LIVELLO ${lv.id}</span>
+ <span style="color:#fbbf24; font-size:13px; font-weight:800;">${starsHtml}</span>
+ </div>
+ <div style="font-size:18px; font-weight:800;">${lv.name}</div>
+ <div style="font-size:12px; color:#94a3b8; line-height:1.4;">${lv.desc}</div>
+ <div style="display:flex; gap:8px; flex-wrap:wrap; font-size:11.5px; color:#cbd5e1;">
+ <span>⚔️ ${lv.diff}</span>
+ <span>🌊 ${lv.waves} Ondate</span>
+ <span>📍 ${lv.pads.length} Piazzole</span>
+ </div>
+ <div style="font-size:12px; color:#34d399; font-weight:700;">
+ Premio: +${lv.rewardTech} 🧬 • +${lv.rewardKeys} 🗝️ • +${lv.rewardGems} 💎
+ </div>
+ <button class="btn-primary" ${unlocked ? '' : 'disabled'}>
+ ${unlocked ? '▶️ Gioca Livello' : 'Completa il precedente'}
+ </button>
+ `;
+ if (unlocked) {
+ card.querySelector('button').addEventListener('click', () => startGame(lv.id));
+ }
+ grid.appendChild(card);
+ });
+}
+
+function renderDeckTab() {
+ document.getElementById('deck-count').textContent = profile.deck.length;
+ const preview = document.getElementById('deck-preview-slots');
+ preview.innerHTML = '';
+ profile.deck.forEach((tid) => {
+ const def = TOWER_DEFS[tid];
+ const st = profile.cards[tid];
+ const slot = document.createElement('div');
+ slot.className = 'deck-mini-slot ' + RARITY_INFO[def.rarity].cls;
+ slot.innerHTML = `
+ <div style="font-size:22px;">${def.icon}</div>
+ <div style="font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${def.name}</div>
+ <div style="font-size:11px; color:#fbbf24;">Lv.${st.level} ${'★'.repeat(Math.min(5, st.level))}</div>
+ `;
+ preview.appendChild(slot);
+ });
+
+ const grid = document.getElementById('collection-grid');
+ grid.innerHTML = '';
+ Object.values(TOWER_DEFS).forEach((def) => {
+ const st = profile.cards[def.id];
+ const rInfo = RARITY_INFO[def.rarity];
+ const inDeck = profile.deck.includes(def.id);
+ const needCopies = st.level * 2;
+ const upgTech = st.level * 20;
+ const canUpg = st.owned && st.level < 5 && st.copies >= needCopies && profile.tech >= upgTech;
+
+ const el = document.createElement('div');
+ el.className = `coll-card ${rInfo.cls}`;
+ el.style.opacity = st.owned ? '1' : '0.55';
+ el.innerHTML = `
+ <div style="display:flex; justify-content:space-between; align-items:center;">
+ <span style="font-size:26px;">${def.icon}</span>
+ <span class="badge" style="background:#0f172a; color:${rInfo.color};">${rInfo.label}</span>
+ </div>
+ <div style="font-weight:800; font-size:15px;">${def.name} ${st.owned ? `<span style="color:#fbbf24; font-size:12px;">Lv.${st.level}</span>` : '🔒'}</div>
+ <div style="font-size:11.5px; color:#94a3b8; min-height:32px;">${def.desc}</div>
+ <div style="font-size:11.5px; color:#cbd5e1;">
+ 🪙 ${def.cost} • ⚔️ ${def.dmg || def.income + '/ciclo'} • 📏 ${def.range}
+ </div>
+ ${st.owned ? `
+ <div style="font-size:11.5px; color:#38bdf8;">Copie: ${st.copies}/${st.level >= 5 ? 'MAX' : needCopies}</div>
+ <div style="display:flex; gap:6px; margin-top:4px;">
+ <button class="btn-secondary btn-toggle-deck" style="flex:1;">${inDeck ? '✅ In Mazzo' : '+ Usa'}</button>
+ <button class="btn-primary btn-upg-card" style="flex:1; padding:8px;" ${canUpg ? '' : 'disabled'}>
+ ${st.level >= 5 ? 'MAX' : `⬆️ ${upgTech}🧬`}
+ </button>
+ </div>
+ ` : `<div style="font-size:11.5px; color:#fbbf24; font-weight:700;">Trovabile nelle Casse!</div>`}
+ `;
+
+ if (st.owned) {
+ el.querySelector('.btn-toggle-deck').addEventListener('click', () => {
+ if (inDeck) {
+ if (profile.deck.length <= 1) return showToast('Devi avere almeno 1 torre nel mazzo!');
+ profile.deck = profile.deck.filter(x => x !== def.id);
+ } else {
+ if (profile.deck.length >= 6) {
+ profile.deck.shift();
+ }
+ profile.deck.push(def.id);
+ }
+ saveProfile();
+ renderDeckTab();
+ });
+ el.querySelector('.btn-upg-card').addEventListener('click', () => {
+ if (!canUpg) return;
+ profile.tech -= upgTech;
+ st.copies -= needCopies;
+ st.level++;
+ playSfx('build');
+ showToast(`${def.name} potenziata al Lv.${st.level}!`);
+ saveProfile();
+ renderHub();
+ });
+ }
+ grid.appendChild(el);
+ });
+}
+
+function renderShopTab() {
+ const grid = document.getElementById('crates-grid');
+ grid.innerHTML = '';
+ CRATES.forEach((c) => {
+ const canBuy = profile.keys >= c.costKeys;
+ const card = document.createElement('div');
+ card.className = 'crate-card';
+ card.innerHTML = `
+ <div style="display:flex; justify-content:space-between; align-items:center;">
+ <span style="font-size:32px;">${c.icon}</span>
+ <button class="btn-secondary" style="padding:5px 10px; font-size:12px;" onclick="showCrateInfo('${c.id}')">ℹ️ Info</button>
+ </div>
+ <div style="font-size:17px; font-weight:800;">${c.name}</div>
+ <div style="font-size:12px; color:#94a3b8;">${c.desc}</div>
+ <div style="font-size:11.5px; color:#cbd5e1; background:#0f172a; padding:8px; border-radius:10px;">
+ Contiene <strong>${c.cardsCount} carte</strong> •
+ <span style="color:#94a3b8;">Com ${c.weights.common}%</span> •
+ <span style="color:#38bdf8;">Rar ${c.weights.rare}%</span> •
+ <span style="color:#c084fc;">Epi ${c.weights.epic}%</span> •
+ <span style="color:#fbbf24;">Leg ${c.weights.legendary}%</span>
+ </div>
+ <button class="btn-primary" ${canBuy ? '' : 'disabled'} onclick="openCrate('${c.id}')">
+ Apri (${c.costKeys} 🗝️)
+ </button>
+ `;
+ grid.appendChild(card);
+ });
+}
+
+function showCrateInfo(crateId) {
+ const c = CRATES.find(x => x.id === crateId);
+ if (!c) return;
+ document.getElementById('crate-info-title').textContent = `${c.icon} ${c.name} — Dettagli Drop`;
+ const listByRarity = ['common', 'rare', 'epic', 'legendary'].map((r) => {
+ const towers = Object.values(TOWER_DEFS).filter(t => t.rarity === r);
+ const rInfo = RARITY_INFO[r];
+ return `
+ <div style="background:#1b2845; padding:10px; border-radius:10px; border-left:4px solid ${rInfo.color};">
+ <div style="display:flex; justify-content:space-between; font-weight:800; color:${rInfo.color};">
+ <span>${rInfo.label}</span>
+ <span>${c.weights[r]}%</span>
+ </div>
+ <div style="margin-top:4px; color:#cbd5e1;">
+ ${towers.map(t => `${t.icon} ${t.name}`).join(' • ')}
+ </div>
+ </div>
+ `;
+ }).join('');
+ document.getElementById('crate-info-body').innerHTML = `
+ <p style="color:#94a3b8;">Ogni apertura estrae <strong>${c.cardsCount} carte</strong> casuali (sbloccando nuove torri o aggiungendo copie per il level-up).</p>
+ ${listByRarity}
+ `;
+ document.getElementById('crate-info-modal').classList.add('open');
+}
+
+function closeCrateInfoModal() {
+ document.getElementById('crate-info-modal').classList.remove('open');
+}
+
+function rollRarity(weights) {
+ const r = Math.random() * 100;
+ let acc = 0;
+ for (const [key, w] of Object.entries(weights)) {
+ acc += w;
+ if (r <= acc) return key;
+ }
+ return 'common';
+}
+
+function openCrate(crateId) {
+ const c = CRATES.find(x => x.id === crateId);
+ if (!c || profile.keys < c.costKeys) return showToast('Chiavi insufficienti!');
+ profile.keys -= c.costKeys;
+ const rewards = [];
+ for (let i = 0; i < c.cardsCount; i++) {
+ const rar = rollRarity(c.weights);
+ const pool = Object.values(TOWER_DEFS).filter(t => t.rarity === rar);
+ const picked = pool[Math.floor(Math.random() * pool.length)];
+ const st = profile.cards[picked.id];
+ const isNew = !st.owned;
+ st.owned = true;
+ st.copies += isNew ? 1 : 2;
+ rewards.push({ def: picked, isNew, gained: isNew ? 1 : 2 });
+ }
+ playSfx('coin');
+ saveProfile();
+ renderHub();
+
+ document.getElementById('crate-modal-title').textContent = `${c.icon} ${c.name} Aperta!`;
+ document.getElementById('crate-modal-body').innerHTML = rewards.map(rw => {
+ const rInfo = RARITY_INFO[rw.def.rarity];
+ return `
+ <div style="display:flex; align-items:center; justify-content:space-between; background:#1b2845; padding:10px 12px; border-radius:12px; border:1px solid ${rInfo.color};">
+ <div style="display:flex; align-items:center; gap:10px;">
+ <span style="font-size:24px;">${rw.def.icon}</span>
+ <div style="text-align:left;">
+ <div style="font-weight:800;">${rw.def.name}</div>
+ <div style="font-size:11px; color:${rInfo.color};">${rInfo.label}</div>
+ </div>
+ </div>
+ <div style="font-weight:800; color:${rw.isNew ? '#fbbf24' : '#34d399'};">
+ ${rw.isNew ? '✨ SBLOCCATA!' : `+${rw.gained} Copie`}
+ </div>
+ </div>
+ `;
+ }).join('');
+ document.getElementById('crate-modal').classList.add('open');
+}
+
+function closeCrateModal() {
+ document.getElementById('crate-modal').classList.remove('open');
+}
+
+function claimFreeGems(amount) {
+ profile.gems += amount;
+ playSfx('coin');
+ saveProfile();
+ renderHub();
+ showToast(`Riscattati +${amount} 💎 Diamanti gratis!`);
+}
+
+function buyShopItem(curr, amount, gemCost) {
+ if (profile.gems < gemCost) return showToast('Diamanti insufficienti! Riscattali gratis sopra 💎');
+ profile.gems -= gemCost;
+ profile[curr] += amount;
+ playSfx('coin');
+ saveProfile();
+ renderHub();
+ showToast(`Acquistati +${amount} ${curr === 'tech' ? '🧬 Tech' : '🗝️ Chiavi'}!`);
+}
+
+/* --- ALBERO ABILITÀ RAMIFICATO --- */
+function renderSkillTreeTab() {
+ const wrap = document.getElementById('skill-tree-container');
+ const svg = document.getElementById('skill-svg');
+ wrap.querySelectorAll('.skill-node-btn').forEach(b => b.remove());
+ svg.innerHTML = '';
+
+ // Disegna rami SVG tra padre e figlio
+ SKILL_NODES.forEach((node) => {
+ if (!node.req) return;
+ const parent = SKILL_NODES.find(n => n.id === node.req);
+ if (!parent) return;
+ const parentLv = profile.skills[parent.id] || 0;
+ const myLv = profile.skills[node.id] || 0;
+ const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+ line.setAttribute('x1', parent.x);
+ line.setAttribute('y1', parent.y);
+ line.setAttribute('x2', node.x);
+ line.setAttribute('y2', node.y);
+ line.setAttribute('stroke', myLv > 0 ? '#38bdf8' : (parentLv > 0 ? '#64748b' : '#1e293b'));
+ line.setAttribute('stroke-width', myLv > 0 ? '1.3' : '0.8');
+ if (parentLv === 0) line.setAttribute('stroke-dasharray', '2 2');
+ svg.appendChild(line);
+ });
+
+ // Disegna nodi
+ SKILL_NODES.forEach((node) => {
+ const lv = profile.skills[node.id] || 0;
+ const reqOk = !node.req || (profile.skills[node.req] || 0) > 0;
+ const btn = document.createElement('button');
+ btn.className = 'skill-node-btn'
+ + (lv >= node.maxLv ? ' maxed' : (lv > 0 ? ' unlocked' : ''))
+ + (selectedSkillId === node.id ? ' selected' : '');
+ btn.style.left = node.x + '%';
+ btn.style.top = node.y + '%';
+ if (!reqOk) btn.style.opacity = '0.45';
+ btn.innerHTML = `
+ <span style="font-size:22px;">${node.icon}</span>
+ <span style="font-size:10.5px; font-weight:800; color:${lv >= node.maxLv ? '#fbbf24' : '#cbd5e1'};">${lv}/${node.maxLv}</span>
+ `;
+ btn.addEventListener('click', () => {
+ selectedSkillId = node.id;
+ renderSkillTreeTab();
+ });
+ wrap.appendChild(btn);
+ });
+
+ // Pannello dettaglio abilità selezionata
+ const node = SKILL_NODES.find(n => n.id === selectedSkillId) || SKILL_NODES[0];
+ const lv = profile.skills[node.id] || 0;
+ const reqNode = node.req ? SKILL_NODES.find(n => n.id === node.req) : null;
+ const reqOk = !reqNode || (profile.skills[reqNode.id] || 0) > 0;
+ const cost = node.baseCost + lv * node.stepCost;
+ const canBuy = reqOk && lv < node.maxLv && profile.tech >= cost;
+
+ const det = document.getElementById('skill-detail-card');
+ det.innerHTML = `
+ <div style="display:flex; align-items:center; gap:10px;">
+ <div style="font-size:34px;">${node.icon}</div>
+ <div>
+ <div style="font-size:11px; color:#38bdf8; font-weight:800; text-transform:uppercase;">Ramo ${node.branch}</div>
+ <div style="font-size:18px; font-weight:800;">${node.name}</div>
+ </div>
+ </div>
+ <div style="font-size:13px; color:#cbd5e1; line-height:1.45;">${node.desc}</div>
+ <div style="background:#0f172a; padding:10px; border-radius:10px; font-size:13px;">
+ Livello attuale: <strong style="color:#fbbf24;">${lv} / ${node.maxLv}</strong>
+ ${reqNode && !reqOk ? `<div style="color:#f87171; margin-top:4px; font-size:12px;">🔒 Richiede almeno Lv.1 di ${reqNode.name}</div>` : ''}
+ </div>
+ <button class="btn-primary" id="btn-buy-skill" ${canBuy ? '' : 'disabled'}>
+ ${lv >= node.maxLv ? '✨ LIVELLO MASSIMO' : `Potenzia (${cost} 🧬)`}
+ </button>
+ `;
+ det.querySelector('#btn-buy-skill').addEventListener('click', () => {
+ if (!canBuy) return;
+ profile.tech -= cost;
+ profile.skills[node.id] = lv + 1;
+ playSfx('build');
+ saveProfile();
+ renderHub();
+ showToast(`${node.name} salita al Lv.${lv + 1}!`);
+ });
+}
+
+/* =========================================================================
+ 4. MOTORE DI GIOCO: ARENA 360°, CAMERA, TORRI, NEMICI, COMBATTIMENTO
+ ========================================================================= */
+const canvas = document.getElementById('game-canvas');
+const ctx = canvas.getContext('2d');
+
+const game = {
+ active: false,
+ paused: false,
+ speed: 1,
+ level: null,
+ coins: 150,
+ wave: 1,
+ waveTimer: 2.5,
+ spawnQueue: [],
+ spawnCd: 0,
+ base: null,
+ pads: [],
+ enemies: [],
+ projectiles: [],
+ lightningArcs: [],
+ particles: [],
+ floatTexts: [],
+ selectedCard: null,
+ inspected: null, // { type: 'base' } | { type: 'pad', pad }
+ hoverPad: null,
+ cam: { x: 0, y: 0, zoom: 1, dragging: false, dragMoved: false, lastX: 0, lastY: 0 },
+ keysDown: {}
+};
+
+function getSkill(id) {
+ return profile.skills[id] || 0;
+}
+
+function startGame(levelId) {
+ const lvDef = LEVELS.find(l => l.id === levelId) || LEVELS[0];
+ if (profile.deck.length === 0) profile.deck = ['cannon'];
+
+ game.active = true;
+ game.paused = false;
+ game.speed = 1;
+ game.level = lvDef;
+ game.coins = 150 + getSkill('startCoin') * 25;
+ game.wave = 1;
+ game.waveTimer = 2.0;
+ game.spawnQueue = [];
+ game.spawnCd = 0;
+ game.enemies = [];
+ game.projectiles = [];
+ game.lightningArcs = [];
+ game.particles = [];
+ game.floatTexts = [];
+ game.selectedCard = null;
+ game.inspected = null;
+ game.hoverPad = null;
+ game.cam = { x: 0, y: 0, zoom: 1, dragging: false, dragMoved: false, lastX: 0, lastY: 0 };
+
+ const maxHp = 200 + getSkill('baseHp') * 45;
+ game.base = {
+ x: 0, y: 0, hp: maxHp, maxHp,
+ level: 1, angle: 0, cd: 0, recoil: 0,
+ baseDmg: Math.round(18 * (1 + getSkill('baseDmg') * 0.20)),
+ baseRate: 1.5, baseRange: 210
+ };
+
+ const slotDisc = Math.max(0.4, 1 - getSkill('slotDisc') * 0.10);
+ game.pads = lvDef.pads.map((p, idx) => ({
+ id: idx,
+ x: p.x, y: p.y,
+ unlocked: p.unlocked,
+ unlockCost: Math.round(p.unlockCost * slotDisc),
+ bonus: p.bonus,
+ tower: null
+ }));
+
+ document.getElementById('hub-screen').style.display = 'none';
+ document.getElementById('game-screen').style.display = 'flex';
+ document.getElementById('pause-modal').classList.remove('open');
+ document.getElementById('end-modal').classList.remove('open');
+ document.getElementById('ui-level-name').textContent = `Lv.${lvDef.id} • ${lvDef.name}`;
+ document.getElementById('btn-speed').textContent = '⏩ 1x';
+ document.getElementById('btn-pause').textContent = '⏸️ Pausa';
+
+ resizeCanvas();
+ buildWaveQueue(1);
+ renderGameDeck();
+ updateGameHud();
+ closeInspector();
+}
+
+function buildWaveQueue(waveNum) {
+ const q = [];
+ const total = 6 + waveNum * 2;
+ for (let i = 0; i < total; i++) {
+ let type = 'basic';
+ if (waveNum >= 2 && i % 4 === 1) type = 'runner';
+ if (waveNum >= 3 && i % 5 === 2) type = 'tank';
+ q.push(type);
+ }
+ if (waveNum === game.level.waves) {
+ q.push('boss');
+ }
+ game.spawnQueue = q;
+ game.spawnCd = 0.5;
+}
+
+function spawnEnemy(type) {
+ const angle = Math.random() * Math.PI * 2;
+ const dist = 470;
+ const wScale = (1 + (game.wave - 1) * 0.24) * game.level.hpMult;
+ const bountyMult = 1 + getSkill('bounty') * 0.10;
+
+ const stats = {
+ basic: { hp: 42, spd: 54, armor: 0.08, dmg: 12, reward: 10, r: 12, color: '#ef4444' },
+ runner: { hp: 26, spd: 92, armor: 0.00, dmg: 8, reward: 11, r: 10, color: '#facc15' },
+ tank: { hp: 115, spd: 34, armor: 0.36, dmg: 22, reward: 18, r: 16, color: '#94a3b8' },
+ boss: { hp: 620, spd: 26, armor: 0.42, dmg: 65, reward: 95, r: 26, color: '#c084fc' }
+ }[type];
+
+ const maxHp = Math.round(stats.hp * wScale);
+ game.enemies.push({
+ type,
+ x: Math.cos(angle) * dist,
+ y: Math.sin(angle) * dist,
+ hp: maxHp, maxHp,
+ speed: stats.spd,
+ armor: stats.armor,
+ baseDmg: stats.dmg,
+ reward: Math.round(stats.reward * bountyMult),
+ radius: stats.r,
+ color: stats.color,
+ slowTimer: 0, slowFactor: 1,
+ burnTimer: 0, burnDps: 0,
+ blockedBy: null,
+ atkCd: 0
+ });
+}
+
+function getTowerStats(tower, pad) {
+ const def = TOWER_DEFS[tower.id];
+ const tier = TIERS[tower.level - 1];
+ const cardLv = (profile.cards[tower.id]?.level || 1);
+ const cardMult = 1 + (cardLv - 1) * 0.15;
+
+ let dmg = def.dmg * tier.dmgMult * cardMult;
+ let rate = def.rate * tier.rateMult;
+ let range = def.range * tier.rngMult;
+ let crit = (def.crit || 0) + getSkill('critAll') * 0.05;
+ let critMult = 1.65;
+ let armorPen = def.armorPen || 0;
+
+ if (pad?.bonus === 'dmg') dmg *= 1.25;
+ if (pad?.bonus === 'spd') rate *= 1.20;
+ if (pad?.bonus === 'rng') range *= 1.20;
+
+ if (tower.module === 'crit') { crit += 0.22; critMult += 0.35; }
+ if (tower.module === 'pierce') { armorPen = Math.min(1, armorPen + 0.45); }
+ if (tower.module === 'overclk') { rate *= 1.28; }
+
+ return {
+ dmg: Math.round(dmg),
+ rate,
+ range: Math.round(range),
+ crit: Math.min(0.85, crit),
+ critMult,
+ armorPen,
+ income: def.income ? Math.round(def.income * tier.dmgMult) : 0
+ };
+}
+
+function getBaseStats() {
+ const tier = TIERS[game.base.level - 1];
+ return {
+ dmg: Math.round(game.base.baseDmg * tier.dmgMult),
+ rate: game.base.baseRate * tier.rateMult,
+ range: Math.round(game.base.baseRange * tier.rngMult),
+ crit: 0.10 + getSkill('critAll') * 0.05,
+ critMult: 1.7,
+ armorPen: 0.20
+ };
+}
+
+function applyDamage(enemy, rawDmg, dmgType, armorPen, critChance, critMult) {
+ if (!enemy || enemy.hp <= 0) return false;
+ let dmg = rawDmg;
+ let isCrit = false;
+ if (Math.random() < critChance) {
+ dmg *= critMult;
+ isCrit = true;
+ }
+ if (dmgType === 'physical') {
+ const effArmor = Math.max(0, enemy.armor * (1 - armorPen));
+ dmg *= (1 - effArmor);
+ } else if (dmgType === 'magic') {
+ dmg *= (1 - enemy.armor * 0.35);
+ }
+ dmg = Math.max(1, Math.round(dmg));
+ enemy.hp -= dmg;
+
+ if (profile.settings.floatingText) {
+ game.floatTexts.push({
+ x: enemy.x + (Math.random() - 0.5) * 14,
+ y: enemy.y - enemy.radius - 4,
+ text: isCrit ? `💥${dmg}` : `${dmg}`,
+ color: isCrit ? '#fbbf24' : (dmgType === 'pure' ? '#e879f9' : '#f8fafc'),
+ life: 0.65
+ });
+ }
+
+ if (enemy.hp <= 0) {
+ game.coins += enemy.reward;
+ if (enemy.blockedBy) {
+ enemy.blockedBy.target = null;
+ enemy.blockedBy = null;
+ }
+ spawnParticles(enemy.x, enemy.y, enemy.color, 9);
+ updateGameHud();
+ return true;
+ }
+ return false;
+}
+
+function spawnParticles(x, y, color, count) {
+ if (!profile.settings.particles) return;
+ for (let i = 0; i < count; i++) {
+ const a = Math.random() * Math.PI * 2;
+ const s = 30 + Math.random() * 90;
+ game.particles.push({
+ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s,
+ color, life: 0.35 + Math.random() * 0.25, size: 2 + Math.random() * 2.5
+ });
+ }
+}
+
+function updateGame(dt) {
+ // Movimento camera da tastiera (WASD / Frecce)
+ const panSpd = 320 / game.cam.zoom;
+ if (game.keysDown['KeyW'] || game.keysDown['ArrowUp']) game.cam.y += panSpd * dt;
+ if (game.keysDown['KeyS'] || game.keysDown['ArrowDown']) game.cam.y -= panSpd * dt;
+ if (game.keysDown['KeyA'] || game.keysDown['ArrowLeft']) game.cam.x += panSpd * dt;
+ if (game.keysDown['KeyD'] || game.keysDown['ArrowRight']) game.cam.x -= panSpd * dt;
+ game.cam.x = Math.max(-340, Math.min(340, game.cam.x));
+ game.cam.y = Math.max(-340, Math.min(340, game.cam.y));
+
+ if (game.paused) return;
+ const simDt = dt * game.speed;
+
+ // 1. Wave Spawner temporizzato
+ if (game.spawnQueue.length > 0) {
+ game.spawnCd -= simDt;
+ if (game.spawnCd <= 0) {
+ spawnEnemy(game.spawnQueue.shift());
+ game.spawnCd = Math.max(0.35, 1.15 - game.wave * 0.06);
+ }
+ document.getElementById('ui-wave-timer').textContent = `👾 ${game.spawnQueue.length + game.enemies.length}`;
+ } else if (game.enemies.length === 0) {
+ if (game.wave >= game.level.waves) {
+ finishGame(true);
+ return;
+ }
+ game.waveTimer -= simDt;
+ document.getElementById('ui-wave-timer').textContent = `⏱️ ${Math.max(0, game.waveTimer).toFixed(1)}s`;
+ if (game.waveTimer <= 0) {
+ game.wave++;
+ game.waveTimer = 4.0;
+ buildWaveQueue(game.wave);
+ updateGameHud();
+ }
+ } else {
+ document.getElementById('ui-wave-timer').textContent = `👾 ${game.enemies.length}`;
+ }
+
+ // 2. Base Centrale auto-targeting
+ const bSt = getBaseStats();
+ game.base.cd -= simDt;
+ game.base.recoil = Math.max(0, game.base.recoil - simDt * 6);
+ if (game.base.cd <= 0) {
+ let best = null, bestD = bSt.range;
+ for (const e of game.enemies) {
+ if (e.hp <= 0) continue;
+ const d = Math.hypot(e.x, e.y);
+ if (d <= bestD) { bestD = d; best = e; }
+ }
+ if (best) {
+ game.base.angle = Math.atan2(best.y, best.x);
+ game.base.cd = 1 / bSt.rate;
+ game.base.recoil = 1;
+ game.projectiles.push({
+ x: Math.cos(game.base.angle) * 24, y: Math.sin(game.base.angle) * 24,
+ target: best, speed: 460, dmg: bSt.dmg, dmgType: 'physical',
+ armorPen: bSt.armorPen, crit: bSt.crit, critMult: bSt.critMult,
+ color: '#38bdf8', radius: 4
+ });
+ playSfx('shoot');
+ }
+ }
+
+ // 3. Torri sulle piazzole
+ for (const pad of game.pads) {
+ const t = pad.tower;
+ if (!t) continue;
+ const def = TOWER_DEFS[t.id];
+ const st = getTowerStats(t, pad);
+ t.recoil = Math.max(0, t.recoil - simDt * 6);
+ t.spin = (t.spin || 0) + simDt * 2.4;
+
+ // Generatore economico
+ if (t.id === 'generator') {
+ if (game.enemies.length > 0 || game.spawnQueue.length > 0) {
+ t.cd -= simDt;
+ if (t.cd <= 0) {
+ t.cd = 1 / st.rate;
+ game.coins += st.income;
+ playSfx('coin');
+ if (profile.settings.floatingText) {
+ game.floatTexts.push({ x: pad.x, y: pad.y - 20, text: `+${st.income}🪙`, color: '#34d399', life: 0.9 });
+ }
+ updateGameHud();
+ }
+ }
+ continue;
+ }
+
+ // Caserma (2 soldati)
+ if (t.id === 'barracks') {
+ const maxSolHp = Math.round(def.soldierHp * TIERS[t.level - 1].dmgMult);
+ if (!t.soldiers) {
+ t.soldiers = [0, 1].map(idx => ({
+ homeX: pad.x + (idx === 0 ? -24 : 24),
+ homeY: pad.y + (idx === 0 ? -18 : 18),
+ x: pad.x, y: pad.y, hp: maxSolHp, maxHp: maxSolHp,
+ respawn: 0, atkCd: 0, target: null
+ }));
+ }
+ for (const s of t.soldiers) {
+ s.maxHp = maxSolHp;
+ if (s.hp <= 0) {
+ if (s.target) { s.target.blockedBy = null; s.target = null; }
+ s.respawn -= simDt;
+ if (s.respawn <= 0) { s.hp = s.maxHp; s.x = pad.x; s.y = pad.y; }
+ continue;
+ }
+ if (s.target && (s.target.hp <= 0 || Math.hypot(s.target.x - pad.x, s.target.y - pad.y) > st.range + 35)) {
+ s.target.blockedBy = null;
+ s.target = null;
+ }
+ if (!s.target) {
+ for (const e of game.enemies) {
+ if (e.hp > 0 && !e.blockedBy && Math.hypot(e.x - pad.x, e.y - pad.y) <= st.range) {
+ s.target = e;
+ e.blockedBy = s;
+ break;
+ }
+ }
+ }
+ if (s.target) {
+ const tx = s.target.x, ty = s.target.y;
+ const dist = Math.hypot(tx - s.x, ty - s.y);
+ if (dist > s.target.radius + 11) {
+ s.x += ((tx - s.x) / dist) * 95 * simDt;
+ s.y += ((ty - s.y) / dist) * 95 * simDt;
+ } else {
+ s.atkCd -= simDt;
+ if (s.atkCd <= 0) {
+ s.atkCd = 1 / st.rate;
+ const tgt = s.target;
+ const ex = tgt.x, ey = tgt.y;
+ const killed = applyDamage(tgt, st.dmg, 'physical', st.armorPen, st.crit, st.critMult);
+ spawnParticles(ex, ey, '#a78bfa', 4);
+ if (!killed && tgt.hp > 0) {
+ s.hp -= Math.max(4, Math.round(tgt.baseDmg * 0.55));
+ if (s.hp <= 0) {
+ tgt.blockedBy = null;
+ s.target = null;
+ s.respawn = 5.5;
+ }
+ }
+ }
+ }
+ } else {
+ const dh = Math.hypot(s.homeX - s.x, s.homeY - s.y);
+ if (dh > 2) {
+ s.x += ((s.homeX - s.x) / dh) * 75 * simDt;
+ s.y += ((s.homeY - s.y) / dh) * 75 * simDt;
+ }
+ s.hp = Math.min(s.maxHp, s.hp + 8 * simDt);
+ }
+ }
+ continue;
+ }
+
+ // Torri d'attacco standard / elementali
+ t.cd -= simDt;
+ if (t.cd <= 0) {
+ let target = null, bestCenterDist = Infinity;
+ for (const e of game.enemies) {
+ if (e.hp <= 0) continue;
+ if (Math.hypot(e.x - pad.x, e.y - pad.y) <= st.range) {
+ const cd = Math.hypot(e.x, e.y);
+ if (cd < bestCenterDist) { bestCenterDist = cd; target = e; }
+ }
+ }
+ if (target) {
+ t.angle = Math.atan2(target.y - pad.y, target.x - pad.x);
+ t.cd = 1 / st.rate;
+ t.recoil = 1;
+
+ if (t.id === 'tesla') {
+ // Scarica a catena immediata
+ let curr = target;
+ let prevX = pad.x, prevY = pad.y;
+ const hitSet = new Set();
+ for (let c = 0; c < (def.chain || 3) && curr; c++) {
+ hitSet.add(curr);
+ game.lightningArcs.push({ x1: prevX, y1: prevY, x2: curr.x, y2: curr.y, color: '#22d3ee', life: 0.16 });
+ applyDamage(curr, st.dmg * Math.pow(0.82, c), 'magic', st.armorPen, st.crit, st.critMult);
+ prevX = curr.x; prevY = curr.y;
+ let next = null, nd = 130;
+ for (const e of game.enemies) {
+ if (e.hp > 0 && !hitSet.has(e)) {
+ const d = Math.hypot(e.x - prevX, e.y - prevY);
+ if (d < nd) { nd = d; next = e; }
+ }
+ }
+ curr = next;
+ }
+ playSfx('shoot');
+ } else if (t.id === 'prism') {
+ game.lightningArcs.push({ x1: pad.x, y1: pad.y, x2: target.x, y2: target.y, color: '#e879f9', life: 0.20, thick: true });
+ applyDamage(target, st.dmg, 'pure', 1.0, st.crit, st.critMult);
+ spawnParticles(target.x, target.y, '#e879f9', 6);
+ playSfx('shoot');
+ } else {
+ game.projectiles.push({
+ x: pad.x + Math.cos(t.angle) * 16,
+ y: pad.y + Math.sin(t.angle) * 16,
+ target,
+ tx: target.x, ty: target.y,
+ speed: t.id === 'mortar' ? 280 : 470,
+ dmg: st.dmg, dmgType: def.dmgType,
+ armorPen: st.armorPen, crit: st.crit, critMult: st.critMult,
+ splash: def.splash || 0,
+ slow: def.slow || 0, slowDur: def.slowDur || 0,
+ burnDps: def.burnDps ? Math.round(def.burnDps * TIERS[t.level - 1].dmgMult) : 0,
+ burnDur: def.burnDur || 0,
+ color: def.color,
+ radius: t.id === 'mortar' ? 6 : 4
+ });
+ playSfx('shoot');
+ }
+ }
+ }
+ }
+
+ // 4. Proiettili
+ for (let i = game.projectiles.length - 1; i >= 0; i--) {
+ const p = game.projectiles[i];
+ if (p.target && p.target.hp > 0) {
+ p.tx = p.target.x;
+ p.ty = p.target.y;
+ }
+ const dx = p.tx - p.x, dy = p.ty - p.y;
+ const d = Math.hypot(dx, dy);
+ if (d <= p.speed * simDt + 6) {
+ if (p.splash > 0) {
+ playSfx('boom');
+ spawnParticles(p.tx, p.ty, '#fb923c', 12);
+ for (const e of game.enemies) {
+ if (e.hp > 0 && Math.hypot(e.x - p.tx, e.y - p.ty) <= p.splash) {
+ applyDamage(e, p.dmg, p.dmgType, p.armorPen, p.crit, p.critMult);
+ }
+ }
+ } else if (p.target && p.target.hp > 0) {
+ if (p.slow > 0) {
+ p.target.slowFactor = Math.min(p.target.slowFactor, 1 - p.slow);
+ p.target.slowTimer = Math.max(p.target.slowTimer, p.slowDur);
+ }
+ if (p.burnDps > 0) {
+ p.target.burnDps = Math.max(p.target.burnDps, p.burnDps);
+ p.target.burnTimer = Math.max(p.target.burnTimer, p.burnDur);
+ }
+ applyDamage(p.target, p.dmg, p.dmgType, p.armorPen, p.crit, p.critMult);
+ spawnParticles(p.tx, p.ty, p.color, 4);
+ }
+ game.projectiles.splice(i, 1);
+ } else {
+ p.x += (dx / d) * p.speed * simDt;
+ p.y += (dy / d) * p.speed * simDt;
+ }
+ }
+
+ // 5. Nemici
+ for (let i = game.enemies.length - 1; i >= 0; i--) {
+ const e = game.enemies[i];
+ if (e.hp <= 0) {
+ game.enemies.splice(i, 1);
+ continue;
+ }
+ if (e.slowTimer > 0) {
+ e.slowTimer -= simDt;
+ if (e.slowTimer <= 0) e.slowFactor = 1;
+ }
+ if (e.burnTimer > 0) {
+ e.burnTimer -= simDt;
+ e.hp -= e.burnDps * simDt;
+ if (e.hp <= 0) {
+ game.coins += e.reward;
+ if (e.blockedBy) { e.blockedBy.target = null; e.blockedBy = null; }
+ spawnParticles(e.x, e.y, '#f87171', 8);
+ updateGameHud();
+ game.enemies.splice(i, 1);
+ continue;
+ }
+ }
+ if (!e.blockedBy) {
+ const d = Math.hypot(e.x, e.y);
+ if (d <= 36 + e.radius) {
+ game.base.hp = Math.max(0, game.base.hp - e.baseDmg);
+ spawnParticles(e.x, e.y, '#ef4444', 10);
+ game.enemies.splice(i, 1);
+ updateGameHud();
+ if (game.base.hp <= 0) {
+ finishGame(false);
+ return;
+ }
+ continue;
+ }
+ const spd = e.speed * e.slowFactor;
+ e.x -= (e.x / d) * spd * simDt;
+ e.y -= (e.y / d) * spd * simDt;
+ }
+ }
+
+ // 6. Effetti visivi
+ for (let i = game.lightningArcs.length - 1; i >= 0; i--) {
+ game.lightningArcs[i].life -= simDt;
+ if (game.lightningArcs[i].life <= 0) game.lightningArcs.splice(i, 1);
+ }
+ for (let i = game.particles.length - 1; i >= 0; i--) {
+ const p = game.particles[i];
+ p.x += p.vx * simDt; p.y += p.vy * simDt;
+ p.life -= simDt;
+ if (p.life <= 0) game.particles.splice(i, 1);
+ }
+ for (let i = game.floatTexts.length - 1; i >= 0; i--) {
+ const f = game.floatTexts[i];
+ f.y -= 28 * simDt;
+ f.life -= simDt;
+ if (f.life <= 0) game.floatTexts.splice(i, 1);
+ }
+}
+
+/* =========================================================================
+ 5. RENDERING CANVAS (GRAFICA SPECIFICA, STELLE, OMBRE, ANTEPRIMA)
+ ========================================================================= */
+function resizeCanvas() {
+ const rect = canvas.getBoundingClientRect();
+ const dpr = window.devicePixelRatio || 1;
+ canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+ canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+}
+
+function screenToWorld(clientX, clientY) {
+ const rect = canvas.getBoundingClientRect();
+ const sx = clientX - rect.left;
+ const sy = clientY - rect.top;
+ const wx = (sx - rect.width / 2 - game.cam.x) / game.cam.zoom;
+ const wy = (sy - rect.height / 2 - game.cam.y) / game.cam.zoom;
+ return { x: wx, y: wy };
+}
+
+function drawPolygon(cx, cy, sides, r, rot = 0) {
+ ctx.beginPath();
+ for (let i = 0; i < sides; i++) {
+ const a = rot + (i * Math.PI * 2) / sides;
+ const x = cx + Math.cos(a) * r;
+ const y = cy + Math.sin(a) * r;
+ if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+ }
+ ctx.closePath();
+}
+
+function drawStarsBelow(x, y, level) {
+ const tier = TIERS[level - 1];
+ ctx.save();
+ ctx.font = 'bold 11px sans-serif';
+ ctx.textAlign = 'center';
+ ctx.fillStyle = 'rgba(2, 6, 23, 0.78)';
+ ctx.fillText(tier.stars, x + 1, y + 1);
+ ctx.fillStyle = tier.color;
+ ctx.fillText(tier.stars, x, y);
+ ctx.restore();
+}
+
+function drawTowerGraphic(x, y, tower, alpha = 1) {
+ const def = TOWER_DEFS[tower.id];
+ const tier = TIERS[(tower.level || 1) - 1];
+ const recoil = (tower.recoil || 0) * 4;
+ ctx.save();
+ ctx.globalAlpha = alpha;
+ ctx.translate(x, y);
+
+ // Ombra a terra
+ ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+ ctx.beginPath(); ctx.ellipse(2, 6, 19, 14, 0, 0, Math.PI * 2); ctx.fill();
+
+ // Basamento con bordo Tier
+ drawPolygon(0, 0, 8, 17, Math.PI / 8);
+ ctx.fillStyle = '#1e293b';
+ ctx.fill();
+ ctx.lineWidth = 2.5;
+ ctx.strokeStyle = tier.color;
+ ctx.stroke();
+
+ // Design specifico per ogni torre
+ if (tower.id === 'cannon') {
+ ctx.rotate(tower.angle || 0);
+ ctx.fillStyle = '#60a5fa';
+ ctx.fillRect(-4 - recoil, -5, 22, 10);
+ ctx.beginPath(); ctx.arc(0, 0, 9, 0, Math.PI * 2); ctx.fillStyle = '#3b82f6'; ctx.fill();
+ } else if (tower.id === 'gatling') {
+ ctx.rotate(tower.angle || 0);
+ ctx.fillStyle = '#fbbf24';
+ ctx.fillRect(-2 - recoil, -7, 21, 4);
+ ctx.fillRect(-2 - recoil, 3, 21, 4);
+ ctx.beginPath(); ctx.arc(0, 0, 8, 0, Math.PI * 2); ctx.fillStyle = '#d97706'; ctx.fill();
+ } else if (tower.id === 'frost') {
+ ctx.rotate(tower.spin || 0);
+ drawPolygon(0, 0, 6, 11, 0);
+ ctx.fillStyle = '#38bdf8'; ctx.fill();
+ drawPolygon(0, 0, 3, 7, Math.PI / 6);
+ ctx.fillStyle = '#e0f2fe'; ctx.fill();
+ } else if (tower.id === 'generator') {
+ const prog = tower.cd ? Math.max(0, 1 - tower.cd / 4) : 0.5;
+ ctx.beginPath();
+ ctx.arc(0, 0, 12, -Math.PI / 2, -Math.PI / 2 + prog * Math.PI * 2);
+ ctx.strokeStyle = '#34d399'; ctx.lineWidth = 3.5; ctx.stroke();
+ ctx.fillStyle = '#10b981';
+ ctx.beginPath(); ctx.arc(0, 0, 7, 0, Math.PI * 2); ctx.fill();
+ } else if (tower.id === 'barracks') {
+ ctx.fillStyle = '#7c3aed';
+ ctx.fillRect(-10, -10, 20, 20);
+ ctx.fillStyle = '#c4b5fd';
+ ctx.fillRect(-11, -11, 6, 5); ctx.fillRect(5, -11, 6, 5);
+ ctx.fillRect(-11, 6, 6, 5); ctx.fillRect(5, 6, 6, 5);
+ } else if (tower.id === 'mortar') {
+ ctx.rotate(tower.angle || 0);
+ ctx.fillStyle = '#9a3412';
+ ctx.beginPath(); ctx.arc(0, 0, 12, 0, Math.PI * 2); ctx.fill();
+ ctx.fillStyle = '#fb923c';
+ ctx.fillRect(-2 - recoil, -7, 17, 14);
+ } else if (tower.id === 'inferno') {
+ ctx.rotate(tower.angle || 0);
+ ctx.fillStyle = '#dc2626';
+ drawPolygon(0, 0, 5, 11, 0); ctx.fill();
+ ctx.fillStyle = '#fca5a5';
+ ctx.fillRect(4 - recoil, -4, 14, 8);
+ } else if (tower.id === 'tesla') {
+ ctx.beginPath(); ctx.arc(0, 0, 11, 0, Math.PI * 2);
+ ctx.strokeStyle = '#22d3ee'; ctx.lineWidth = 2; ctx.stroke();
+ ctx.beginPath(); ctx.arc(0, 0, 6, 0, Math.PI * 2);
+ ctx.fillStyle = '#cffafe'; ctx.fill();
+ } else if (tower.id === 'prism') {
+ ctx.rotate(-(tower.spin || 0));
+ drawPolygon(0, 0, 4, 13, 0);
+ ctx.fillStyle = '#e879f9'; ctx.fill();
+ drawPolygon(0, 0, 4, 7, Math.PI / 4);
+ ctx.fillStyle = '#fdf4ff'; ctx.fill();
+ }
+
+ ctx.restore();
+ if (alpha === 1) drawStarsBelow(x, y + 29, tower.level);
+}
+
+function drawGame() {
+ const rect = canvas.getBoundingClientRect();
+ const dpr = window.devicePixelRatio || 1;
+ ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+ // Sfondo
+ ctx.fillStyle = '#090f1e';
+ ctx.fillRect(0, 0, rect.width, rect.height);
+
+ ctx.save();
+ ctx.translate(rect.width / 2 + game.cam.x, rect.height / 2 + game.cam.y);
+ ctx.scale(game.cam.zoom, game.cam.zoom);
+
+ // Griglia tattica + anelli radar 360°
+ if (profile.settings.grid) {
+ ctx.strokeStyle = 'rgba(56, 189, 248, 0.06)';
+ ctx.lineWidth = 1;
+ for (let g = -900; g <= 900; g += 50) {
+ ctx.beginPath(); ctx.moveTo(g, -900); ctx.lineTo(g, 900); ctx.stroke();
+ ctx.beginPath(); ctx.moveTo(-900, g); ctx.lineTo(900, g); ctx.stroke();
+ }
+ for (const r of [140, 260, 390, 520]) {
+ ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2);
+ ctx.strokeStyle = 'rgba(56, 189, 248, 0.11)';
+ ctx.stroke();
+ }
+ }
+
+ // Gittata oggetto ispezionato
+ if (game.inspected) {
+ let rx = 0, ry = 0, rr = 0;
+ if (game.inspected.type === 'base') {
+ rr = getBaseStats().range;
+ } else if (game.inspected.type === 'pad' && game.inspected.pad.tower) {
+ rx = game.inspected.pad.x; ry = game.inspected.pad.y;
+ rr = getTowerStats(game.inspected.pad.tower, game.inspected.pad).range;
+ }
+ if (rr > 0) {
+ ctx.beginPath(); ctx.arc(rx, ry, rr, 0, Math.PI * 2);
+ ctx.fillStyle = 'rgba(56, 189, 248, 0.09)';
+ ctx.fill();
+ ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+ ctx.lineWidth = 1.5;
+ ctx.stroke();
+ }
+ }
+
+ const pulse = 0.5 + 0.5 * Math.sin(performance.now() * 0.006);
+
+ // Piazzole fisse (sbloccate, bloccate, bonus)
+ for (const pad of game.pads) {
+ const isSel = game.inspected?.type === 'pad' && game.inspected.pad === pad;
+ ctx.save();
+ ctx.beginPath(); ctx.arc(pad.x, pad.y, 24, 0, Math.PI * 2);
+
+ if (!pad.unlocked) {
+ ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+ ctx.fill();
+ ctx.setLineDash([4, 4]);
+ ctx.strokeStyle = game.coins >= pad.unlockCost ? '#fbbf24' : '#475569';
+ ctx.lineWidth = 2;
+ ctx.stroke();
+ ctx.setLineDash([]);
+ ctx.fillStyle = '#fbbf24';
+ ctx.font = 'bold 12px sans-serif';
+ ctx.textAlign = 'center';
+ ctx.fillText('🔒', pad.x, pad.y - 1);
+ ctx.font = 'bold 10px sans-serif';
+ ctx.fillText(`${pad.unlockCost}🪙`, pad.x, pad.y + 13);
+ } else {
+ ctx.fillStyle = pad.tower ? 'rgba(15, 23, 42, 0.9)' : 'rgba(30, 41, 59, 0.78)';
+ ctx.fill();
+ let bColor = '#334155';
+ if (pad.bonus === 'spd') bColor = '#fbbf24';
+ else if (pad.bonus === 'dmg') bColor = '#f87171';
+ else if (pad.bonus === 'rng') bColor = '#38bdf8';
+ if (!pad.tower && game.selectedCard) bColor = `rgba(52, 211, 153, ${0.45 + pulse * 0.55})`;
+ if (isSel) bColor = '#ffffff';
+ ctx.strokeStyle = bColor;
+ ctx.lineWidth = isSel ? 3 : 2;
+ ctx.stroke();
+
+ if (!pad.tower && pad.bonus) {
+ const lbl = pad.bonus === 'spd' ? '+20% VEL' : (pad.bonus === 'dmg' ? '+25% DMG' : '+20% RNG');
+ ctx.fillStyle = bColor;
+ ctx.font = 'bold 9px sans-serif';
+ ctx.textAlign = 'center';
+ ctx.fillText(lbl, pad.x, pad.y + 3);
+ }
+ }
+ ctx.restore();
+
+ if (pad.tower) {
+ drawTowerGraphic(pad.x, pad.y, pad.tower, 1);
+ // Soldati della Caserma
+ if (pad.tower.soldiers) {
+ for (const s of pad.tower.soldiers) {
+ if (s.hp <= 0) continue;
+ ctx.beginPath(); ctx.arc(s.x, s.y, 7, 0, Math.PI * 2);
+ ctx.fillStyle = '#c4b5fd'; ctx.fill();
+ ctx.strokeStyle = '#5b21b6'; ctx.lineWidth = 2; ctx.stroke();
+ ctx.fillStyle = '#0f172a'; ctx.fillRect(s.x - 8, s.y - 12, 16, 3);
+ ctx.fillStyle = '#34d399'; ctx.fillRect(s.x - 8, s.y - 12, 16 * (s.hp / s.maxHp), 3);
+ }
+ }
+ }
+ }
+
+ // Anteprima piazzamento su hover
+ if (game.selectedCard && game.hoverPad && game.hoverPad.unlocked && !game.hoverPad.tower) {
+ const def = TOWER_DEFS[game.selectedCard];
+ const previewRange = def.range * (game.hoverPad.bonus === 'rng' ? 1.2 : 1);
+ ctx.beginPath(); ctx.arc(game.hoverPad.x, game.hoverPad.y, previewRange, 0, Math.PI * 2);
+ ctx.fillStyle = 'rgba(52, 211, 153, 0.10)';
+ ctx.fill();
+ ctx.strokeStyle = 'rgba(52, 211, 153, 0.55)';
+ ctx.stroke();
+ drawTowerGraphic(game.hoverPad.x, game.hoverPad.y, { id: def.id, level: 1, angle: 0 }, 0.65);
+ }
+
+ // Base Centrale Ottagonale
+ const bTier = TIERS[game.base.level - 1];
+ ctx.save();
+ ctx.fillStyle = 'rgba(0,0,0,0.4)';
+ ctx.beginPath(); ctx.ellipse(3, 8, 36, 28, 0, 0, Math.PI * 2); ctx.fill();
+ drawPolygon(0, 0, 8, 33, Math.PI / 8);
+ ctx.fillStyle = '#1e293b'; ctx.fill();
+ ctx.lineWidth = 3.5; ctx.strokeStyle = bTier.color; ctx.stroke();
+ ctx.rotate(game.base.angle);
+ ctx.fillStyle = '#38bdf8';
+ ctx.fillRect(-4 - game.base.recoil * 5, -6, 30, 12);
+ ctx.beginPath(); ctx.arc(0, 0, 14, 0, Math.PI * 2);
+ ctx.fillStyle = '#0284c7'; ctx.fill();
+ ctx.restore();
+ drawStarsBelow(0, 45, game.base.level);
+
+ // Nemici (sagome differenziate)
+ for (const e of game.enemies) {
+ ctx.save();
+ ctx.translate(e.x, e.y);
+ ctx.fillStyle = 'rgba(0,0,0,0.32)';
+ ctx.beginPath(); ctx.ellipse(2, 5, e.radius, e.radius * 0.7, 0, 0, Math.PI * 2); ctx.fill();
+
+ if (e.type === 'runner') {
+ const a = Math.atan2(-e.y, -e.x);
+ ctx.rotate(a);
+ drawPolygon(0, 0, 3, e.radius + 2, 0);
+ } else if (e.type === 'tank') {
+ drawPolygon(0, 0, 6, e.radius, 0);
+ } else if (e.type === 'boss') {
+ drawPolygon(0, 0, 8, e.radius, Math.PI / 8);
+ } else {
+ ctx.beginPath(); ctx.arc(0, 0, e.radius, 0, Math.PI * 2);
+ }
+ ctx.fillStyle = e.slowTimer > 0 ? '#38bdf8' : e.color;
+ ctx.fill();
+ ctx.lineWidth = e.burnTimer > 0 ? 2.5 : 1.5;
+ ctx.strokeStyle = e.burnTimer > 0 ? '#fb923c' : '#0f172a';
+ ctx.stroke();
+
+ // Barra HP nemico
+ const bw = e.radius * 2.2;
+ ctx.fillStyle = '#0f172a'; ctx.fillRect(-bw / 2, -e.radius - 9, bw, 4);
+ ctx.fillStyle = e.type === 'boss' ? '#e879f9' : '#22c55e';
+ ctx.fillRect(-bw / 2, -e.radius - 9, bw * Math.max(0, e.hp / e.maxHp), 4);
+ ctx.restore();
+ }
+
+ // Proiettili & Fulmini
+ for (const p of game.projectiles) {
+ ctx.beginPath(); ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+ ctx.fillStyle = p.color; ctx.fill();
+ }
+ for (const a of game.lightningArcs) {
+ ctx.beginPath(); ctx.moveTo(a.x1, a.y1);
+ const mx = (a.x1 + a.x2) / 2 + (Math.random() - 0.5) * 14;
+ const my = (a.y1 + a.y2) / 2 + (Math.random() - 0.5) * 14;
+ ctx.lineTo(mx, my); ctx.lineTo(a.x2, a.y2);
+ ctx.strokeStyle = a.color; ctx.lineWidth = a.thick ? 3.5 : 2; ctx.stroke();
+ }
+
+ // Particelle & Testi fluttuanti
+ for (const p of game.particles) {
+ ctx.globalAlpha = Math.max(0, p.life * 2);
+ ctx.fillStyle = p.color;
+ ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
+ }
+ ctx.globalAlpha = 1;
+ for (const f of game.floatTexts) {
+ ctx.globalAlpha = Math.max(0, f.life * 1.4);
+ ctx.font = 'bold 12px sans-serif';
+ ctx.textAlign = 'center';
+ ctx.fillStyle = f.color;
+ ctx.fillText(f.text, f.x, f.y);
+ }
+ ctx.globalAlpha = 1;
+
+ ctx.restore();
+}
+
+/* =========================================================================
+ 6. INTERFACCIA PARTITA: HUD, MAZZO IN BASSO, INSPECTOR, PAUSA
+ ========================================================================= */
+function updateGameHud() {
+ if (!game.base) return;
+ document.getElementById('ui-hp').textContent = `${Math.ceil(game.base.hp)}/${game.base.maxHp}`;
+ document.getElementById('ui-hp-fill').style.width = `${(game.base.hp / game.base.maxHp) * 100}%`;
+ document.getElementById('ui-coins').textContent = game.coins;
+ document.getElementById('ui-wave').textContent = `${game.wave}/${game.level.waves}`;
+ renderGameDeck();
+ if (game.inspected) renderInspector();
+}
+
+function renderGameDeck() {
+ const bar = document.getElementById('game-deck-bar');
+ bar.innerHTML = '';
+ profile.deck.forEach((tid) => {
+ const def = TOWER_DEFS[tid];
+ const btn = document.createElement('button');
+ btn.className = 'deck-card-btn'
+ + (game.selectedCard === tid ? ' selected' : '')
+ + (game.coins < def.cost ? ' unaffordable' : '');
+ btn.innerHTML = `
+ <div style="font-size:20px;">${def.icon}</div>
+ <div style="font-size:12px; font-weight:800;">${def.name}</div>
+ <div style="font-size:11.5px; color:#fbbf24; font-weight:700;">🪙 ${def.cost}</div>
+ `;
+ btn.addEventListener('click', () => {
+ game.selectedCard = (game.selectedCard === tid) ? null : tid;
+ if (game.selectedCard) closeInspector();
+ renderGameDeck();
+ });
+ bar.appendChild(btn);
+ });
+}
+
+function closeInspector() {
+ game.inspected = null;
+ document.getElementById('inspector-panel').style.display = 'none';
+}
+
+function renderInspector() {
+ const panel = document.getElementById('inspector-panel');
+ if (!game.inspected) { panel.style.display = 'none'; return; }
+ panel.style.display = 'flex';
+
+ if (game.inspected.type === 'base') {
+ const b = game.base;
+ const tier = TIERS[b.level - 1];
+ const st = getBaseStats();
+ const upgCost = b.level * 85;
+ const repCost = 35;
+ const canUpg = b.level < 5 && game.coins >= upgCost;
+ const canRep = b.hp < b.maxHp && game.coins >= repCost;
+
+ panel.innerHTML = `
+ <div style="display:flex; justify-content:space-between; align-items:center;">
+ <strong>🛡️ Base Centrale</strong>
+ <button class="btn-secondary" style="padding:3px 8px;" id="insp-close">✕</button>
+ </div>
+ <div style="color:${tier.color}; font-weight:800; font-size:13px;">${tier.name} (Lv.${b.level}/5) ${tier.stars}</div>
+ <div class="insp-stat-grid">
+ <div class="insp-stat-box">⚔️ Danno: <strong>${st.dmg}</strong></div>
+ <div class="insp-stat-box">⚡ Rateo: <strong>${st.rate.toFixed(2)}/s</strong></div>
+ <div class="insp-stat-box">📏 Gittata: <strong>${st.range}</strong></div>
+ <div class="insp-stat-box">📊 DPS: <strong>${Math.round(st.dmg * st.rate)}</strong></div>
+ </div>
+ <button class="btn-primary" id="insp-upg-base" ${canUpg ? '' : 'disabled'}>
+ ${b.level >= 5 ? '✨ TIER CRISTALLO MAX' : `⬆️ Potenzia a ${TIERS[b.level].name} (${upgCost}🪙)`}
+ </button>
+ <button class="btn-secondary" id="insp-rep-base" ${canRep ? '' : 'disabled'}>
+ 🔧 Ripara +60 HP (${repCost}🪙)
+ </button>
+ `;
+ panel.querySelector('#insp-close').onclick = closeInspector;
+ panel.querySelector('#insp-upg-base').onclick = () => {
+ if (!canUpg) return;
+ game.coins -= upgCost;
+ b.level++;
+ b.maxHp += 40;
+ b.hp = Math.min(b.maxHp, b.hp + 40);
+ playSfx('build');
+ updateGameHud();
+ };
+ panel.querySelector('#insp-rep-base').onclick = () => {
+ if (!canRep) return;
+ game.coins -= repCost;
+ b.hp = Math.min(b.maxHp, b.hp + 60);
+ playSfx('build');
+ updateGameHud();
+ };
+ return;
+ }
+
+ const pad = game.inspected.pad;
+ const t = pad.tower;
+ if (!t) { closeInspector(); return; }
+ const def = TOWER_DEFS[t.id];
+ const tier = TIERS[t.level - 1];
+ const st = getTowerStats(t, pad);
+ const upgCost = Math.round(def.cost * (0.85 + t.level * 0.55));
+ const sellVal = Math.round(t.spent * 0.70);
+ const canUpg = t.level < 5 && game.coins >= upgCost;
+
+ panel.innerHTML = `
+ <div style="display:flex; justify-content:space-between; align-items:center;">
+ <strong>${def.icon} ${def.name}</strong>
+ <button class="btn-secondary" style="padding:3px 8px;" id="insp-close">✕</button>
+ </div>
+ <div style="color:${tier.color}; font-weight:800; font-size:13px;">${tier.name} (Lv.${t.level}/5) ${tier.stars}</div>
+ <div class="insp-stat-grid">
+ <div class="insp-stat-box">${t.id === 'generator' ? `🪙 Resa: <strong>${st.income}</strong>` : `⚔️ Danno: <strong>${st.dmg}</strong>`}</div>
+ <div class="insp-stat-box">⚡ Rateo: <strong>${st.rate.toFixed(2)}/s</strong></div>
+ <div class="insp-stat-box">📏 Gittata: <strong>${st.range}</strong></div>
+ <div class="insp-stat-box">🎯 Crit: <strong>${Math.round(st.crit * 100)}%</strong></div>
+ </div>
+ ${t.id !== 'generator' ? `
+ <div style="font-size:11.5px; color:#94a3b8; font-weight:700;">Modulo Speciale (una tantum):</div>
+ <div class="module-row">
+ ${['crit', 'pierce', 'overclk'].map(mid => {
+ const m = MODULES[mid];
+ const active = t.module === mid;
+ return `<button class="mod-btn ${active ? 'active' : ''}" data-mod="${mid}" title="${m.desc}">${m.label}<br>${active ? 'ATTIVO' : m.cost + '🪙'}</button>`;
+ }).join('')}
+ </div>
+ ` : ''}
+ <button class="btn-primary" id="insp-upg-tower" ${canUpg ? '' : 'disabled'}>
+ ${t.level >= 5 ? '✨ CRISTALLO MAX' : `⬆️ ${TIERS[t.level].name} (${upgCost}🪙)`}
+ </button>
+ <button class="btn-danger" id="insp-sell-tower">💸 Vendi (+${sellVal}🪙)</button>
+ `;
+
+ panel.querySelector('#insp-close').onclick = closeInspector;
+ panel.querySelector('#insp-upg-tower').onclick = () => {
+ if (!canUpg) return;
+ game.coins -= upgCost;
+ t.spent += upgCost;
+ t.level++;
+ playSfx('build');
+ updateGameHud();
+ };
+ panel.querySelector('#insp-sell-tower').onclick = () => {
+ if (t.soldiers) {
+ t.soldiers.forEach(s => { if (s.target) s.target.blockedBy = null; });
+ }
+ game.coins += sellVal;
+ pad.tower = null;
+ playSfx('coin');
+ closeInspector();
+ updateGameHud();
+ };
+ panel.querySelectorAll('.mod-btn').forEach(btn => {
+ btn.onclick = () => {
+ const mid = btn.dataset.mod;
+ const m = MODULES[mid];
+ if (t.module === mid) return;
+ if (game.coins < m.cost) return showToast('Monete insufficienti per questo modulo!');
+ game.coins -= m.cost;
+ t.spent += m.cost;
+ t.module = mid;
+ playSfx('build');
+ updateGameHud();
+ };
+ });
+}
+
+function handleArenaClick(clientX, clientY) {
+ const w = screenToWorld(clientX, clientY);
+
+ // 1. Clic sulla Base Centrale
+ if (Math.hypot(w.x, w.y) <= 36) {
+ game.selectedCard = null;
+ game.inspected = { type: 'base' };
+ renderGameDeck();
+ renderInspector();
+ return;
+ }
+
+ // 2. Clic su una Piazzola (hitbox generosa 34px)
+ let hitPad = null;
+ for (const p of game.pads) {
+ if (Math.hypot(w.x - p.x, w.y - p.y) <= 34) {
+ hitPad = p;
+ break;
+ }
+ }
+
+ if (!hitPad) {
+ closeInspector();
+ return;
+ }
+
+ // Sblocco piazzola chiusa
+ if (!hitPad.unlocked) {
+ if (game.coins >= hitPad.unlockCost) {
+ game.coins -= hitPad.unlockCost;
+ hitPad.unlocked = true;
+ playSfx('build');
+ spawnParticles(hitPad.x, hitPad.y, '#fbbf24', 10);
+ updateGameHud();
+ showToast('Piazzola sbloccata!');
+ } else {
+ showToast(`Servono ${hitPad.unlockCost}🪙 per sbloccare questa piazzola.`);
+ }
+ return;
+ }
+
+ // Piazzola con torre già presente -> Inspector
+ if (hitPad.tower) {
+ game.selectedCard = null;
+ game.inspected = { type: 'pad', pad: hitPad };
+ renderGameDeck();
+ renderInspector();
+ return;
+ }
+
+ // Piazzola libera -> Costruisci carta selezionata
+ if (game.selectedCard) {
+ const def = TOWER_DEFS[game.selectedCard];
+ if (game.coins < def.cost) {
+ showToast(`Monete insufficienti (${def.cost}🪙 richiesti)!`);
+ return;
+ }
+ game.coins -= def.cost;
+ hitPad.tower = {
+ id: def.id, level: 1, angle: 0, cd: 0, recoil: 0,
+ module: 'none', spent: def.cost
+ };
+ playSfx('build');
+ spawnParticles(hitPad.x, hitPad.y, def.color, 10);
+ game.selectedCard = null;
+ game.inspected = { type: 'pad', pad: hitPad };
+ updateGameHud();
+ } else {
+ showToast('Seleziona prima una torre dal mazzo in basso!');
+ }
+}
+
+/* =========================================================================
+ 7. MENU DI PAUSA, FINE PARTITA & EVENT LISTENERS
+ ========================================================================= */
+function openPauseMenu() {
+ if (!game.active) return;
+ game.paused = true;
+ document.getElementById('btn-pause').textContent = '▶️ Riprendi';
+ document.getElementById('pause-main-view').style.display = 'flex';
+ document.getElementById('pause-settings-view').style.display = 'none';
+ document.getElementById('set-sfx').checked = profile.settings.sfx;
+ document.getElementById('set-floating').checked = profile.settings.floatingText;
+ document.getElementById('set-particles').checked = profile.settings.particles;
+ document.getElementById('set-grid').checked = profile.settings.grid;
+ document.getElementById('pause-modal').classList.add('open');
+}
+
+function closePauseMenu(resume = true) {
+ document.getElementById('pause-modal').classList.remove('open');
+ if (resume) {
+ game.paused = false;
+ document.getElementById('btn-pause').textContent = '⏸️ Pausa';
+ }
+}
+
+function exitToHub() {
+ game.active = false;
+ document.getElementById('pause-modal').classList.remove('open');
+ document.getElementById('end-modal').classList.remove('open');
+ document.getElementById('game-screen').style.display = 'none';
+ document.getElementById('hub-screen').style.display = 'flex';
+ renderHub();
+}
+
+function finishGame(victory) {
+ game.active = false;
+ const lv = game.level;
+ let rTech = victory ? lv.rewardTech : Math.max(8, Math.round((game.wave / lv.waves) * lv.rewardTech * 0.45));
+ let rKeys = victory ? lv.rewardKeys : 0;
+ let rGems = victory ? lv.rewardGems : 0;
+
+ profile.tech += rTech;
+ profile.keys += rKeys;
+ profile.gems += rGems;
+ if (victory && lv.id >= profile.unlockedLevel && lv.id < LEVELS.length) {
+ profile.unlockedLevel = lv.id + 1;
+ }
+ saveProfile();
+
+ document.getElementById('end-title').textContent = victory ? '🏆 Vittoria!' : '💀 Base Distrutta';
+ document.getElementById('end-subtitle').textContent = victory
+ ? `Hai superato tutte le ${lv.waves} ondate di ${lv.name}!`
+ : `Sei arrivato all'ondata ${game.wave} di ${lv.waves}. Potenzia l'Albero o il Mazzo!`;
+ document.getElementById('end-rewards').textContent =
+ `Ricompense: +${rTech} 🧬 Tech` + (rKeys ? ` • +${rKeys} 🗝️ Chiavi` : '') + (rGems ? ` • +${rGems} 💎 Diamanti` : '');
+ document.getElementById('end-modal').classList.add('open');
+}
+
+/* Tab Hub */
+document.querySelectorAll('.tab-btn').forEach(btn => {
+ btn.addEventListener('click', () => {
+ document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+ document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+ btn.classList.add('active');
+ document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+ });
+});
+
+/* Pulsanti Topbar & Modali */
+document.getElementById('btn-menu').onclick = openPauseMenu;
+document.getElementById('btn-resume-game').onclick = () => closePauseMenu(true);
+document.getElementById('btn-exit-hub').onclick = exitToHub;
+document.getElementById('btn-open-settings').onclick = () => {
+ document.getElementById('pause-main-view').style.display = 'none';
+ document.getElementById('pause-settings-view').style.display = 'flex';
+};
+document.getElementById('btn-back-pause').onclick = () => {
+ document.getElementById('pause-settings-view').style.display = 'none';
+ document.getElementById('pause-main-view').style.display = 'flex';
+};
+document.getElementById('btn-end-hub').onclick = exitToHub;
+document.getElementById('btn-end-retry').onclick = () => startGame(game.level.id);
+
+document.getElementById('btn-pause').onclick = () => {
+ game.paused = !game.paused;
+ document.getElementById('btn-pause').textContent = game.paused ? '▶️ Riprendi' : '⏸️ Pausa';
+};
+document.getElementById('btn-speed').onclick = () => {
+ game.speed = game.speed === 1 ? 2 : 1;
+ document.getElementById('btn-speed').textContent = `⏩ ${game.speed}x`;
+};
+
+/* Salvataggio Impostazioni */
+['sfx', 'floating', 'particles', 'grid'].forEach((k) => {
+ const mapKey = k === 'floating' ? 'floatingText' : k;
+ document.getElementById('set-' + k).addEventListener('change', (e) => {
+ profile.settings[mapKey] = e.target.checked;
+ saveProfile();
+ });
+});
+
+/* Controlli Camera */
+document.getElementById('cam-zoom-in').onclick = () => { game.cam.zoom = Math.min(1.85, game.cam.zoom + 0.15); };
+document.getElementById('cam-zoom-out').onclick = () => { game.cam.zoom = Math.max(0.6, game.cam.zoom - 0.15); };
+document.getElementById('cam-reset').onclick = () => { game.cam.x = 0; game.cam.y = 0; game.cam.zoom = 1; };
+
+/* Eventi Mouse & Touch sul Canvas */
+canvas.addEventListener('pointerdown', (e) => {
+ game.cam.dragging = true;
+ game.cam.dragMoved = false;
+ game.cam.lastX = e.clientX;
+ game.cam.lastY = e.clientY;
+});
+
+window.addEventListener('pointermove', (e) => {
+ if (!game.active) return;
+ if (game.cam.dragging) {
+ const dx = e.clientX - game.cam.lastX;
+ const dy = e.clientY - game.cam.lastY;
+ if (Math.hypot(dx, dy) > 4) game.cam.dragMoved = true;
+ game.cam.x = Math.max(-340, Math.min(340, game.cam.x + dx));
+ game.cam.y = Math.max(-340, Math.min(340, game.cam.y + dy));
+ game.cam.lastX = e.clientX;
+ game.cam.lastY = e.clientY;
+ } else {
+ const w = screenToWorld(e.clientX, e.clientY);
+ game.hoverPad = game.pads.find(p => Math.hypot(w.x - p.x, w.y - p.y) <= 34) || null;
+ }
+});
+
+window.addEventListener('pointerup', (e) => {
+ if (!game.active) return;
+ if (game.cam.dragging && !game.cam.dragMoved && e.target === canvas) {
+ handleArenaClick(e.clientX, e.clientY);
+ }
+ game.cam.dragging = false;
+});
+
+window.addEventListener('pointercancel', () => {
+ game.cam.dragging = false;
+});
+
+canvas.addEventListener('wheel', (e) => {
+ e.preventDefault();
+ const delta = e.deltaY < 0 ? 0.1 : -0.1;
+ game.cam.zoom = Math.max(0.6, Math.min(1.85, game.cam.zoom + delta));
+}, { passive: false });
+
+window.addEventListener('keydown', (e) => {
+ game.keysDown[e.code] = true;
+ if (e.code === 'Escape' && game.active) {
+ if (document.getElementById('pause-modal').classList.contains('open')) {
+ closePauseMenu(true);
+ } else {
+ openPauseMenu();
+ }
+ }
+});
+window.addEventListener('keyup', (e) => { game.keysDown[e.code] = false; });
+window.addEventListener('resize', () => { if (game.active) resizeCanvas(); });
+if (typeof ResizeObserver !== 'undefined') {
+ new ResizeObserver(() => {
+ if (game.active) resizeCanvas();
+ }).observe(canvas);
+}
+
+/* --- ESPOSIZIONE FUNZIONI PER EVENTI INLINE HTML --- */
+window.showCrateInfo = showCrateInfo;
+window.openCrate = openCrate;
+window.closeCrateModal = closeCrateModal;
+window.closeCrateInfoModal = closeCrateInfoModal;
+window.claimFreeGems = claimFreeGems;
+window.buyShopItem = buyShopItem;
+
+/* --- MAIN LOOP & AVVIO --- */
+let lastTs = 0;
+function loop(ts) {
+ const dt = Math.min(0.05, (ts - lastTs) / 1000 || 0.016);
+ lastTs = ts;
+ if (game.active) {
+ const rect = canvas.getBoundingClientRect();
+ const dpr = window.devicePixelRatio || 1;
+ const targetW = Math.max(1, Math.floor(rect.width * dpr));
+ const targetH = Math.max(1, Math.floor(rect.height * dpr));
+ if (canvas.width !== targetW || canvas.height !== targetH) {
+ canvas.width = targetW;
+ canvas.height = targetH;
+ }
+ updateGame(dt);
+ drawGame();
+ }
+ requestAnimationFrame(loop);
+}
+
+function initApp() {
+ renderHub();
+ initCloudStorage();
+ requestAnimationFrame(loop);
+}
+
+if (document.readyState === 'complete') {
+ initApp();
+} else {
+ window.addEventListener('load', initApp);
+}
+</script>
+</body>
+</html>
