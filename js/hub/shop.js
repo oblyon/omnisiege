@@ -172,6 +172,12 @@ export function openCrateDirect(crateId, isFreeReward = false) {
         const isNew = !st.owned;
         st.owned = true;
         st.copies += copiesGained;
+        const existing = rewards.find(r => r.def.id === picked.id);
+        if (existing) {
+            existing.gained += copiesGained;
+            existing.totalCopies = st.copies;
+            continue;
+        }
         rewards.push({
             def: picked,
             isNew,

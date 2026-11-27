@@ -1,10 +1,10 @@
 /* --- HOME (BATTAGLIA: STAGE ZONA + CONTROLLI SOTTO + OPERAZIONI TATTICHE + DOCK) --- */
 .home-stack {
-    max-width: 780px;
+    max-width: 1040px;
     margin: 0 auto;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 10px;
 }
 
 .zone-hero-card {
@@ -18,18 +18,74 @@
 
 .zone-preview-wrap {
     position: relative;
-    height: 182px;
+    height: 236px;
     width: 100%;
     background: #070d1a;
     overflow: hidden;
 }
 
 @media (max-width: 700px) {
-    .zone-preview-wrap { height: 168px; }
+    .zone-preview-wrap { height: 186px; }
     .home-stack .zone-hero-card { order: 1; }
     .home-stack .zone-control-bar { order: 2; }
     .home-stack .battle-dock { order: 3; }
-    .home-stack .battle-ops-grid { order: 4; }
+    .home-stack .home-pass-strip { order: 4; }
+    .home-stack .battle-ops-grid { order: 5; }
+}
+
+.home-pass-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    padding: 9px 12px;
+    border-radius: 14px;
+    border: 1px solid rgba(251, 191, 36, 0.32);
+    background: linear-gradient(90deg, rgba(58, 42, 12, 0.72) 0%, rgba(17, 25, 45, 0.86) 62%);
+    color: #f8fafc;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    transition: border-color 0.15s ease, transform 0.15s ease;
+}
+.home-pass-strip:hover { border-color: rgba(251, 191, 36, 0.62); }
+.home-pass-strip:active { transform: scale(0.99); }
+.hps-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+.hps-badge {
+    flex-shrink: 0;
+    font-size: 11px;
+    font-weight: 900;
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid rgba(148, 163, 184, 0.4);
+    color: #e2e8f0;
+    white-space: nowrap;
+}
+.hps-badge.prem { border-color: rgba(251, 191, 36, 0.7); color: #fde68a; background: rgba(120, 83, 10, 0.5); }
+.hps-meta { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+.hps-title { font-size: 12px; font-weight: 800; color: #fde68a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hps-bar { height: 6px; border-radius: 999px; background: #0b1120; overflow: hidden; }
+.hps-fill { height: 100%; background: linear-gradient(90deg, #f59e0b, #fde047); border-radius: inherit; transition: width 0.4s ease; }
+.hps-cta {
+    flex-shrink: 0;
+    font-size: 11.5px;
+    font-weight: 800;
+    color: #cbd5e1;
+    white-space: nowrap;
+}
+.hps-cta.ready {
+    color: #0f172a;
+    background: #fbbf24;
+    padding: 4px 10px;
+    border-radius: 999px;
+    animation: hpsGlow 1.6s ease-in-out infinite;
+}
+@keyframes hpsGlow {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.0); }
+    50%      { box-shadow: 0 0 12px 2px rgba(251, 191, 36, 0.55); }
 }
 
 #home-preview-canvas {
@@ -855,6 +911,51 @@
     background: rgba(24, 38, 68, 0.88);
 }
 
+.coll-card.in-deck-locked {
+    opacity: 0.48;
+    filter: saturate(0.45);
+    cursor: pointer;
+    touch-action: auto;
+    border-style: dashed;
+}
+.coll-card.in-deck-locked:hover { transform: none; opacity: 0.62; }
+.coll-card.in-deck-locked:active { cursor: pointer; }
+.coll-card.in-deck-locked .coll-equipped-tag { filter: saturate(2.2); }
+
+.coll-card.card-maxed,
+.deck-mini-slot.card-maxed {
+    border-color: #fbbf24 !important;
+    background:
+        linear-gradient(160deg, rgba(251, 191, 36, 0.16) 0%, rgba(18, 28, 50, 0.9) 46%),
+        rgba(18, 28, 50, 0.9);
+    box-shadow: 0 0 0 1px rgba(253, 224, 71, 0.25), 0 0 18px rgba(251, 191, 36, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+.coll-card.card-maxed.in-deck-locked { box-shadow: none; }
+
+.card-max-pill {
+    font-size: 9.5px;
+    font-weight: 900;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #f59e0b, #fde047);
+    color: #3b2604;
+    letter-spacing: 0.3px;
+    white-space: nowrap;
+}
+
+.slot-max-crown {
+    position: absolute;
+    top: 4px;
+    right: 5px;
+    font-size: 8.5px;
+    font-weight: 900;
+    padding: 1px 5px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #f59e0b, #fde047);
+    color: #3b2604;
+    letter-spacing: 0.4px;
+}
+
 .coll-equipped-tag {
     font-size: 9.5px;
     font-weight: 900;
@@ -913,6 +1014,7 @@
 }
 
 .copies-fill.ready { background: #22c55e; }
+.copies-fill.maxed { background: linear-gradient(90deg, #f59e0b, #fde047); box-shadow: 0 0 8px rgba(251, 191, 36, 0.55); }
 
 .rarity-common    { border-color: #52637d; }
 .rarity-rare      { border-color: #38bdf8; }
@@ -936,8 +1038,12 @@
 
 .crates-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
     gap: 14px;
+}
+
+@media (min-width: 1000px) {
+    .crates-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
 .crate-card {
@@ -961,6 +1067,57 @@
 .crate-card.tier-bronze  { border-color: rgba(205, 127, 50, 0.55); }
 .crate-card.tier-gold    { border-color: rgba(251, 191, 36, 0.6); }
 .crate-card.tier-crystal { border-color: rgba(232, 121, 249, 0.65); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 0 22px rgba(232, 121, 249, 0.14); }
+.crate-card.tier-mythic  {
+    border-color: rgba(248, 113, 113, 0.75);
+    background:
+        radial-gradient(circle at 50% 0%, rgba(239, 68, 68, 0.2), transparent 60%),
+        linear-gradient(180deg, rgba(42, 18, 30, 0.9) 0%, rgba(18, 28, 52, 0.88) 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0 0 1px rgba(251, 191, 36, 0.22), 0 0 26px rgba(239, 68, 68, 0.22);
+}
+
+.shop-pass-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 16px;
+    padding: 13px 15px;
+    border-radius: 16px;
+    border: 1px solid rgba(251, 191, 36, 0.45);
+    background:
+        radial-gradient(circle at 0% 50%, rgba(251, 191, 36, 0.2), transparent 55%),
+        linear-gradient(90deg, rgba(64, 44, 10, 0.78) 0%, rgba(18, 28, 52, 0.88) 70%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 8px 22px rgba(0, 0, 0, 0.28);
+}
+.shop-pass-banner:empty { display: none; }
+
+@media (max-width: 520px) {
+    .shop-pass-banner { flex-direction: column; align-items: stretch; text-align: left; }
+}
+
+.shop-item.admin-gem-card {
+    border-color: rgba(251, 191, 36, 0.5);
+    background: linear-gradient(180deg, rgba(48, 36, 12, 0.6) 0%, rgba(18, 28, 52, 0.86) 100%);
+}
+
+.crate-reward-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 13px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    border-left-width: 4px;
+    background: rgba(11, 17, 32, 0.78);
+    font-size: 13.5px;
+    animation: crateRowIn 0.36s ease both;
+}
+.crate-reward-row strong { display: inline-flex; align-items: center; gap: 6px; }
+@keyframes crateRowIn {
+    from { opacity: 0; transform: translate3d(0, 8px, 0); }
+    to   { opacity: 1; transform: none; }
+}
 
 .crate-stage {
     position: relative;
@@ -1030,7 +1187,7 @@
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
 }
 
-/* --- ALBERO RICERCA / ABILITÀ (4 TIER + 3 RAMI + APEX) --- */
+/* --- ALBERO RICERCA / ABILITÀ (5 TIER + 4 RAMI + APEX) --- */
 .skill-header-bar {
     display: flex;
     flex-wrap: wrap;
@@ -1066,23 +1223,40 @@
 
 .skill-tree-layout {
     display: grid;
-    grid-template-columns: 1fr 315px;
-    gap: 16px;
+    grid-template-columns: minmax(0, 1fr) 330px;
+    gap: 18px;
     align-items: start;
 }
 
-@media (max-width: 840px) {
+@media (max-width: 900px) {
     .skill-tree-layout { grid-template-columns: 1fr; }
+}
+
+.skill-canvas-scroll {
+    overflow-x: auto;
+    overflow-y: hidden;
+    border-radius: 22px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    scrollbar-color: #334155 transparent;
+}
+
+.skill-detail-card { position: sticky; top: 8px; }
+@media (max-width: 900px) {
+    .skill-detail-card { position: static; }
 }
 
 .skill-canvas-wrap {
     position: relative;
-    height: 540px;
+    height: 760px;
+    min-width: 700px;
     background:
-        radial-gradient(circle at 50% 10%, rgba(232, 121, 249, 0.14), transparent 38%),
-        radial-gradient(circle at 20% 50%, rgba(248, 113, 113, 0.08), transparent 40%),
-        radial-gradient(circle at 80% 50%, rgba(251, 191, 36, 0.08), transparent 40%),
-        radial-gradient(circle at 50% 90%, rgba(56, 189, 248, 0.16), rgba(9, 14, 28, 0.86) 65%);
+        radial-gradient(circle at 50% 6%, rgba(232, 121, 249, 0.18), transparent 30%),
+        radial-gradient(circle at 14% 46%, rgba(248, 113, 113, 0.10), transparent 30%),
+        radial-gradient(circle at 39% 46%, rgba(56, 189, 248, 0.08), transparent 26%),
+        radial-gradient(circle at 62% 46%, rgba(251, 191, 36, 0.09), transparent 26%),
+        radial-gradient(circle at 86% 46%, rgba(52, 211, 153, 0.10), transparent 30%),
+        radial-gradient(circle at 50% 94%, rgba(56, 189, 248, 0.16), rgba(9, 14, 28, 0.88) 70%);
     border: 1px solid rgba(58, 79, 120, 0.65);
     border-radius: 22px;
     overflow: hidden;
@@ -1100,8 +1274,8 @@
 .skill-node-btn {
     position: absolute;
     transform: translate(-50%, -50%);
-    width: 58px;
-    height: 58px;
+    width: 52px;
+    height: 52px;
     border-radius: 50%;
     background: linear-gradient(180deg, #1b2845 0%, #0f172a 100%);
     border: 2.5px solid #334155;
@@ -1117,14 +1291,14 @@
 }
 
 .skill-node-btn.keystone {
-    width: 64px;
-    height: 64px;
+    width: 58px;
+    height: 58px;
     border-radius: 18px;
 }
 
 .skill-node-btn.apex {
-    width: 68px;
-    height: 68px;
+    width: 64px;
+    height: 64px;
     border-radius: 50%;
     border-width: 3px;
 }
@@ -1135,8 +1309,8 @@
 .skill-node-btn.selected { outline: 3px solid #ffffff; outline-offset: 3px; z-index: 5; }
 
 .skill-node-icon {
-    width: 24px;
-    height: 24px;
+    width: 22px;
+    height: 22px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1157,7 +1331,10 @@
     left: 50%;
     transform: translateX(-50%);
     white-space: nowrap;
-    font-size: 9.5px;
+    max-width: 92px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 9px;
     font-weight: 800;
     color: #e2e8f0;
     background: rgba(11, 17, 32, 0.9);
@@ -1190,10 +1367,218 @@
 }
 
 @media (max-width: 520px) {
-    .skill-canvas-wrap { height: 500px; }
-    .skill-node-btn { width: 50px; height: 50px; }
-    .skill-node-btn.keystone { width: 54px; height: 54px; }
+    .skill-canvas-wrap { height: 680px; min-width: 680px; }
+    .skill-node-btn { width: 48px; height: 48px; }
+    .skill-node-btn.keystone { width: 52px; height: 52px; }
     .skill-node-btn.apex { width: 58px; height: 58px; }
     .skill-node-icon { width: 20px; height: 20px; }
     .skill-node-label { font-size: 8.5px; }
+}
+
+/* --- PASS BATTAGLIA (20 LIVELLI • TRACCIA GRATUITA + PREMIUM) --- */
+.pass-shell {
+    max-width: 980px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.pass-hero-card {
+    position: relative;
+    overflow: hidden;
+    padding: 16px 18px;
+    border-radius: 20px;
+    border: 1px solid rgba(251, 191, 36, 0.38);
+    background:
+        radial-gradient(circle at 100% 0%, rgba(251, 191, 36, 0.18), transparent 46%),
+        radial-gradient(circle at 0% 100%, rgba(56, 189, 248, 0.12), transparent 50%),
+        linear-gradient(180deg, #172440 0%, #10182c 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 14px 32px rgba(0, 0, 0, 0.4);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.pass-hero-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+
+.pass-hero-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.pass-hero-actions button:disabled { opacity: 0.6; cursor: default; }
+.pass-prem-active-btn { border-color: rgba(251, 191, 36, 0.6) !important; color: #fde68a !important; opacity: 1 !important; }
+
+@media (max-width: 560px) {
+    .pass-hero-actions { width: 100%; }
+    .pass-hero-actions button { flex: 1; }
+}
+
+.pass-progress-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.pass-xp-bar {
+    height: 10px;
+    border-radius: 999px;
+    background: #0b1120;
+    border: 1px solid rgba(51, 70, 107, 0.7);
+    overflow: hidden;
+}
+
+.pass-xp-fill {
+    height: 100%;
+    width: 0;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #f59e0b, #fde047);
+    box-shadow: 0 0 10px rgba(251, 191, 36, 0.5);
+    transition: width 0.5s cubic-bezier(.2, .8, .2, 1);
+}
+
+.pass-track-header {
+    display: grid;
+    grid-template-columns: 62px 1fr 1fr;
+    gap: 8px;
+    padding: 0 4px;
+    font-size: 10.5px;
+    font-weight: 900;
+    letter-spacing: 0.6px;
+    color: #94a3b8;
+    text-align: center;
+}
+
+.pass-tiers-list { display: flex; flex-direction: column; gap: 7px; }
+
+.pass-tier-row {
+    display: grid;
+    grid-template-columns: 62px 1fr 1fr;
+    gap: 8px;
+    align-items: stretch;
+}
+
+.pass-tier-num {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border-radius: 14px;
+    background: rgba(11, 17, 32, 0.8);
+    border: 1.5px solid rgba(51, 70, 107, 0.7);
+    font-size: 17px;
+    font-weight: 900;
+    color: #64748b;
+}
+.pass-tier-num.reached {
+    color: #0f172a;
+    background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
+    border-color: #fbbf24;
+    box-shadow: 0 0 12px rgba(251, 191, 36, 0.35);
+}
+
+.pass-cell {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    min-height: 92px;
+    padding: 8px 8px 7px;
+    border-radius: 14px;
+    border: 1.5px solid rgba(58, 79, 120, 0.65);
+    background: rgba(18, 28, 50, 0.84);
+    color: #f8fafc;
+    font: inherit;
+    cursor: default;
+    transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+.pass-cell.prem {
+    background: linear-gradient(180deg, rgba(56, 40, 12, 0.7) 0%, rgba(18, 28, 50, 0.86) 100%);
+    border-color: rgba(251, 191, 36, 0.32);
+}
+.pass-cell.ready {
+    cursor: pointer;
+    border-color: #34d399;
+    box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.25), 0 0 16px rgba(52, 211, 153, 0.25);
+}
+.pass-cell.ready:hover { transform: translate3d(0, -2px, 0); }
+.pass-cell.ready:active { transform: scale(0.98); }
+.pass-cell.claimed { opacity: 0.5; }
+.pass-cell.locked { opacity: 0.78; }
+.pass-cell.prem-locked { cursor: pointer; filter: saturate(0.7); }
+.pass-cell.prem-locked:hover { border-color: rgba(251, 191, 36, 0.6); }
+
+.pass-cell-tag {
+    align-self: flex-start;
+    font-size: 8.5px;
+    font-weight: 900;
+    letter-spacing: 0.5px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.14);
+    color: #7dd3fc;
+}
+.pass-cell-tag.prem-tag { background: rgba(251, 191, 36, 0.16); color: #fde68a; }
+
+.pass-cell-main {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-width: 0;
+    max-width: 100%;
+}
+
+.pass-rw-ico {
+    width: 34px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+.pass-rw-ico svg { width: 100%; height: 100%; }
+.pass-rw-ico.curr { width: 30px; height: 30px; }
+.pass-rw-ico.curr .inline-curr-ico { width: 100%; height: 100%; vertical-align: middle; }
+.pass-rw-ico.chest { width: 42px; height: 34px; }
+.pass-rw-ico.tower {
+    border-radius: 10px;
+    border: 2px solid #52637d;
+    background: #0b1120;
+    padding: 4px;
+}
+
+.pass-rw-val {
+    font-size: 13px;
+    font-weight: 900;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+}
+
+.pass-cell-state {
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 0.3px;
+    color: #94a3b8;
+}
+.pass-cell.ready .pass-cell-state { color: #34d399; }
+.pass-cell.claimed .pass-cell-state { color: #64748b; }
+.pass-cell.prem-locked .pass-cell-state { color: #fbbf24; }
+
+@media (max-width: 480px) {
+    .pass-track-header, .pass-tier-row { grid-template-columns: 44px 1fr 1fr; gap: 6px; }
+    .pass-tier-num { font-size: 14px; border-radius: 12px; }
+    .pass-cell { min-height: 84px; padding: 7px 5px 6px; }
+    .pass-cell-main { flex-direction: column; gap: 2px; }
+    .pass-rw-val { font-size: 11.5px; }
 }
