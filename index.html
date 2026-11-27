@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0b1120">
 <meta name="description" content="OmniSiege — Tower Defense tattico 360° con 6 Zone tematiche, 12 Torri, casse animate, Albero Ricerca e salvataggi Cloud.">
-<title>OmniSiege - Tower Defense 360°</title>
+<title>OmniSiege v0.3 - Tower Defense 360°</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2338bdf8'/%3E%3Cstop offset='100%25' stop-color='%236366f1'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='%230b1120'/%3E%3Cpolygon points='32,8 50,16 50,34 32,56 14,34 14,16' fill='url(%23g)' stroke='%23e0f2fe' stroke-width='2.5'/%3E%3Ccircle cx='32' cy='30' r='7' fill='%230b1120'/%3E%3C/svg%3E">
 <style>
     :root {
@@ -947,25 +947,62 @@
         position: relative;
     }
 
-    /* --- ALBERO RICERCA / ABILITÀ --- */
+    /* --- ALBERO RICERCA / ABILITÀ v0.3 (4 TIER + 3 RAMI + APEX) --- */
+    .skill-header-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        background: var(--bg-panel);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 12px 14px;
+        margin-bottom: 14px;
+    }
+
+    .skill-legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+        font-size: 11px;
+        font-weight: 800;
+    }
+
+    .legend-dot {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 3px 8px;
+        border-radius: 999px;
+        background: rgba(11, 17, 32, 0.8);
+        border: 1px solid var(--border);
+    }
+
     .skill-tree-layout {
         display: grid;
-        grid-template-columns: 1fr 310px;
+        grid-template-columns: 1fr 315px;
         gap: 16px;
         align-items: start;
     }
 
-    @media (max-width: 820px) {
+    @media (max-width: 840px) {
         .skill-tree-layout { grid-template-columns: 1fr; }
     }
 
     .skill-canvas-wrap {
         position: relative;
-        height: 450px;
-        background: radial-gradient(circle at 50% 88%, rgba(56, 189, 248, 0.14), rgba(11, 17, 32, 0.96) 66%);
+        height: 540px;
+        background:
+            radial-gradient(circle at 50% 10%, rgba(232, 121, 249, 0.14), transparent 38%),
+            radial-gradient(circle at 20% 50%, rgba(248, 113, 113, 0.08), transparent 40%),
+            radial-gradient(circle at 80% 50%, rgba(251, 191, 36, 0.08), transparent 40%),
+            radial-gradient(circle at 50% 90%, rgba(56, 189, 248, 0.16), rgba(9, 14, 28, 0.98) 65%);
         border: 1px solid var(--border);
-        border-radius: 20px;
+        border-radius: 22px;
         overflow: hidden;
+        box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.45);
     }
 
     .skill-svg {
@@ -979,25 +1016,56 @@
     .skill-node-btn {
         position: absolute;
         transform: translate(-50%, -50%);
-        width: 68px;
-        height: 68px;
+        width: 58px;
+        height: 58px;
         border-radius: 50%;
-        background: #131c31;
-        border: 3px solid #334155;
+        background: linear-gradient(180deg, #1b2845 0%, #0f172a 100%);
+        border: 2.5px solid #334155;
         color: #f8fafc;
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
         cursor: pointer;
-        transition: transform 0.16s, box-shadow 0.16s, border-color 0.16s;
+        transition: transform 0.16s, box-shadow 0.16s, border-color 0.16s, opacity 0.16s;
         z-index: 2;
+        padding: 0;
     }
 
-    .skill-node-btn:hover { transform: translate(-50%, -50%) scale(1.08); }
-    .skill-node-btn.unlocked { border-color: #38bdf8; box-shadow: 0 0 16px rgba(56, 189, 248, 0.35); }
-    .skill-node-btn.maxed    { border-color: #fbbf24; box-shadow: 0 0 18px rgba(251, 191, 36, 0.45); }
-    .skill-node-btn.selected { outline: 3px solid #fff; outline-offset: 3px; }
+    .skill-node-btn.keystone {
+        width: 64px;
+        height: 64px;
+        border-radius: 18px;
+    }
+
+    .skill-node-btn.apex {
+        width: 68px;
+        height: 68px;
+        border-radius: 50%;
+        border-width: 3px;
+    }
+
+    .skill-node-btn:hover { transform: translate(-50%, -50%) scale(1.09); z-index: 4; }
+    .skill-node-btn.unlocked { border-color: var(--node-color, #38bdf8); box-shadow: 0 0 18px color-mix(in srgb, var(--node-color, #38bdf8) 42%, transparent); }
+    .skill-node-btn.maxed    { border-color: #fbbf24; box-shadow: 0 0 20px rgba(251, 191, 36, 0.55); }
+    .skill-node-btn.selected { outline: 3px solid #ffffff; outline-offset: 3px; z-index: 5; }
+
+    .skill-node-icon {
+        width: 24px;
+        height: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .skill-node-icon svg { width: 100%; height: 100%; }
+
+    .skill-node-lv {
+        font-size: 9.5px;
+        font-weight: 900;
+        line-height: 1;
+        margin-top: 2px;
+    }
 
     .skill-node-label {
         position: absolute;
@@ -1005,23 +1073,45 @@
         left: 50%;
         transform: translateX(-50%);
         white-space: nowrap;
-        font-size: 10px;
+        font-size: 9.5px;
         font-weight: 800;
-        color: #cbd5e1;
-        background: rgba(11, 17, 32, 0.88);
-        padding: 1px 6px;
+        color: #e2e8f0;
+        background: rgba(11, 17, 32, 0.9);
+        padding: 1px 5px;
         border-radius: 6px;
         pointer-events: none;
+        border: 1px solid rgba(44, 62, 102, 0.65);
     }
 
     .skill-detail-card {
-        background: var(--bg-panel);
+        background: linear-gradient(180deg, #16223d 0%, #11192d 100%);
         border: 1px solid var(--border);
-        border-radius: 18px;
+        border-radius: 20px;
         padding: 18px;
         display: flex;
         flex-direction: column;
         gap: 12px;
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    .ver-badge {
+        font-size: 10px;
+        font-weight: 800;
+        padding: 2px 7px;
+        border-radius: 999px;
+        background: rgba(15, 23, 42, 0.82);
+        border: 1px solid rgba(148, 163, 184, 0.35);
+        color: #94a3b8;
+        letter-spacing: 0.4px;
+    }
+
+    @media (max-width: 520px) {
+        .skill-canvas-wrap { height: 500px; }
+        .skill-node-btn { width: 50px; height: 50px; }
+        .skill-node-btn.keystone { width: 54px; height: 54px; }
+        .skill-node-btn.apex { width: 58px; height: 58px; }
+        .skill-node-icon { width: 20px; height: 20px; }
+        .skill-node-label { font-size: 8.5px; }
     }
 
     /* --- SCHERMATA DI GIOCO --- */
@@ -1652,7 +1742,10 @@
                     <div class="zone-preview-wrap">
                         <canvas id="home-preview-canvas"></canvas>
                         <div class="zone-overlay-top">
-                            <span class="badge" id="home-zone-badge" style="background:rgba(11,17,32,0.85); color:#38bdf8; border:1px solid rgba(56,189,248,0.4);">ZONA 1 / 6</span>
+                            <div style="display:flex; align-items:center; gap:6px;">
+                                <span class="badge" id="home-zone-badge" style="background:rgba(11,17,32,0.85); color:#38bdf8; border:1px solid rgba(56,189,248,0.4);">ZONA 1 / 6</span>
+                                <span class="ver-badge">v0.3</span>
+                            </div>
                             <div class="zone-nav-arrows">
                                 <button class="zone-arrow-btn" id="btn-zone-prev" title="Zona Precedente">‹</button>
                                 <button class="zone-arrow-btn" id="btn-zone-next" title="Zona Successiva">›</button>
@@ -1782,6 +1875,18 @@
 
         <!-- TAB 4: ALBERO RICERCA -->
         <section id="tab-skills" class="tab-panel">
+            <div class="skill-header-bar">
+                <div style="display:flex; flex-direction:column; gap:5px;">
+                    <div style="font-size:14px; font-weight:900;">Albero Ricerca <span id="skill-total-progress" style="color:#38bdf8;">0/65</span></div>
+                    <div class="skill-legend">
+                        <span class="legend-dot" style="color:#f87171;">● Offesa</span>
+                        <span class="legend-dot" style="color:#38bdf8;">● Difesa</span>
+                        <span class="legend-dot" style="color:#fbbf24;">● Economia</span>
+                        <span class="legend-dot" style="color:#e879f9;">◆ Apex</span>
+                    </div>
+                </div>
+                <button class="btn-secondary" id="btn-reset-skills" style="min-height:36px; padding:6px 12px; font-size:12px;" title="Rimborsa il 100% dei punti Tech spesi nell'albero">🔄 Reset (100% 🧬)</button>
+            </div>
             <div class="skill-tree-layout">
                 <div class="skill-canvas-wrap" id="skill-tree-container">
                     <svg class="skill-svg" id="skill-svg" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
@@ -2211,54 +2316,111 @@ const CRATES = [
     }
 ];
 
+function getSkillSvg(id) {
+    const map = {
+        baseHp:      '<svg viewBox="0 0 24 24" fill="none"><path d="M12 20s-7-4.5-7-10a4.2 4.2 0 0 1 7-3.1A4.2 4.2 0 0 1 19 10c0 5.5-7 10-7 10z" fill="#38bdf8" fill-opacity="0.25" stroke="#38bdf8" stroke-width="2" stroke-linejoin="round"/></svg>',
+        baseDmg:     '<svg viewBox="0 0 24 24" fill="none"><path d="M4 20l6-6m4-8l6 6-8 8-6-6 8-8z" stroke="#f87171" stroke-width="2" stroke-linejoin="round"/><circle cx="15" cy="9" r="2" fill="#fca5a5"/></svg>',
+        baseRegen:   '<svg viewBox="0 0 24 24" fill="none"><path d="M12 3l7 3v5c0 4.5-3 8-7 9.5C8 19 5 15.5 5 11V6l7-3z" fill="#38bdf8" fill-opacity="0.2" stroke="#38bdf8" stroke-width="2"/><path d="M12 8v6M9 11h6" stroke="#7dd3fc" stroke-width="2.2" stroke-linecap="round"/></svg>',
+        startCoin:   '<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8" fill="#fbbf24" fill-opacity="0.2" stroke="#fbbf24" stroke-width="2"/><path d="M12 8v8M9.5 10.5c0-1 1.1-1.5 2.5-1.5s2.5.6 2.5 1.5-1 1.5-2.5 1.5-2.5.6-2.5 1.5 1.1 1.5 2.5 1.5 2.5-.6 2.5-1.5" stroke="#fde68a" stroke-width="1.6" stroke-linecap="round"/></svg>',
+        critAll:     '<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="7" stroke="#f87171" stroke-width="2"/><circle cx="12" cy="12" r="2.5" fill="#fca5a5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3" stroke="#f87171" stroke-width="2" stroke-linecap="round"/></svg>',
+        towerRange:  '<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="2.5" fill="#fb923c"/><path d="M8.5 8.5a5 5 0 0 1 7 0M5.5 5.5a9.5 9.5 0 0 1 13 0M8.5 15.5a5 5 0 0 0 7 0M5.5 18.5a9.5 9.5 0 0 0 13 0" stroke="#fb923c" stroke-width="1.8" stroke-linecap="round"/></svg>',
+        baseArmor:   '<svg viewBox="0 0 24 24" fill="none"><polygon points="12,3 20,7 19,15 12,21 5,15 4,7" fill="#6366f1" fill-opacity="0.25" stroke="#818cf8" stroke-width="2" stroke-linejoin="round"/><polygon points="12,8 16,10 15,14 12,17 9,14 8,10" fill="#a5b4fc"/></svg>',
+        slotDisc:    '<svg viewBox="0 0 24 24" fill="none"><rect x="4" y="11" width="16" height="9" rx="2.5" stroke="#fbbf24" stroke-width="2"/><path d="M8 11V8a4 4 0 0 1 7.6-1.7" stroke="#fde68a" stroke-width="2" stroke-linecap="round"/></svg>',
+        bounty:      '<svg viewBox="0 0 24 24" fill="none"><path d="M5 17l3-9 4 4 4-4 3 9H5z" fill="#34d399" fill-opacity="0.22" stroke="#34d399" stroke-width="2" stroke-linejoin="round"/><line x1="5" y1="20" x2="19" y2="20" stroke="#6ee7b7" stroke-width="2" stroke-linecap="round"/></svg>',
+        overcharge:  '<svg viewBox="0 0 24 24" fill="none"><path d="M13 2L4 14h7l-1 8 10-12h-7l0-8z" fill="#f97316" fill-opacity="0.32" stroke="#fb923c" stroke-width="2" stroke-linejoin="round"/></svg>',
+        aegisPulse:  '<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#38bdf8" stroke-width="1.8" stroke-dasharray="3 2"/><circle cx="12" cy="12" r="5" fill="#38bdf8" fill-opacity="0.28" stroke="#7dd3fc" stroke-width="2"/><circle cx="12" cy="12" r="2" fill="#e0f2fe"/></svg>',
+        upgradeDisc: '<svg viewBox="0 0 24 24" fill="none"><path d="M12 4l7 7h-4.5v9h-5v-9H5l7-7z" fill="#fbbf24" fill-opacity="0.25" stroke="#fbbf24" stroke-width="2" stroke-linejoin="round"/></svg>',
+        apexCore:    '<svg viewBox="0 0 24 24" fill="none"><polygon points="12,2 21,12 12,22 3,12" fill="#e879f9" fill-opacity="0.28" stroke="#f0abfc" stroke-width="2.2"/><polygon points="12,7 16,12 12,17 8,12" fill="#fdf4ff"/></svg>'
+    };
+    return map[id] || map.baseHp;
+}
+
+const BRANCH_COLORS = {
+    Radice:   '#38bdf8',
+    Offesa:   '#f87171',
+    Difesa:   '#38bdf8',
+    Economia: '#fbbf24',
+    Apex:     '#e879f9'
+};
+
 const SKILL_NODES = [
     {
-        id: 'baseHp', name: 'Scafo Rinforzato', icon: '❤️', branch: 'Radice',
-        x: 50, y: 84, req: null, maxLv: 5, baseCost: 15, stepCost: 15,
+        id: 'baseHp', name: 'Scafo Base', branch: 'Radice', tier: 'Radice',
+        x: 50, y: 88, req: [], maxLv: 5, baseCost: 15, stepCost: 15,
         desc: '+45 HP massimi alla Base Centrale per livello.',
         bonusText: (lv) => `+${lv * 45} HP Base`
     },
     {
-        id: 'baseDmg', name: 'Nucleo Offensivo', icon: '🔫', branch: 'Offesa',
-        x: 26, y: 58, req: 'baseHp', maxLv: 5, baseCost: 20, stepCost: 20,
+        id: 'baseDmg', name: 'Nucleo Offens.', branch: 'Offesa', tier: 'Tier 1',
+        x: 20, y: 68, req: ['baseHp'], maxLv: 5, baseCost: 20, stepCost: 20,
         desc: '+20% Danno della Base Centrale per livello.',
         bonusText: (lv) => `+${lv * 20}% Danno Base`
     },
     {
-        id: 'baseRegen', name: 'Nanobot Riparatori', icon: '🛡️', branch: 'Difesa',
-        x: 50, y: 54, req: 'baseHp', maxLv: 5, baseCost: 25, stepCost: 20,
+        id: 'baseRegen', name: 'Nanobot', branch: 'Difesa', tier: 'Tier 1',
+        x: 50, y: 68, req: ['baseHp'], maxLv: 5, baseCost: 20, stepCost: 20,
         desc: 'Rigenera +2 HP/sec alla Base Centrale durante il combattimento.',
         bonusText: (lv) => `+${lv * 2} HP/s Base`
     },
     {
-        id: 'startCoin', name: 'Fondo Cassa', icon: '🪙', branch: 'Economia',
-        x: 74, y: 58, req: 'baseHp', maxLv: 5, baseCost: 20, stepCost: 20,
+        id: 'startCoin', name: 'Fondo Cassa', branch: 'Economia', tier: 'Tier 1',
+        x: 80, y: 68, req: ['baseHp'], maxLv: 5, baseCost: 20, stepCost: 20,
         desc: '+25 Monete iniziali a inizio partita per livello.',
         bonusText: (lv) => `+${lv * 25} 🪙 Iniziali`
     },
     {
-        id: 'critAll', name: 'Ottica Globale', icon: '🎯', branch: 'Offesa',
-        x: 16, y: 26, req: 'baseDmg', maxLv: 5, baseCost: 30, stepCost: 25,
-        desc: '+5% Probabilità Critico a tutte le torri per livello.',
+        id: 'critAll', name: 'Ottica Glob.', branch: 'Offesa', tier: 'Tier 2',
+        x: 11, y: 48, req: ['baseDmg'], maxLv: 5, baseCost: 30, stepCost: 25,
+        desc: '+5% Probabilità Critico a tutte le torri e alla Base per livello.',
         bonusText: (lv) => `+${lv * 5}% Crit Globale`
     },
     {
-        id: 'towerRange', name: 'Radar Avanzato', icon: '📡', branch: 'Offesa',
-        x: 38, y: 24, req: 'baseDmg', maxLv: 5, baseCost: 30, stepCost: 25,
-        desc: '+4% Gittata a tutte le torri (e alla Base) per livello.',
+        id: 'towerRange', name: 'Radar Avanz.', branch: 'Offesa', tier: 'Tier 2',
+        x: 31, y: 48, req: ['baseDmg'], maxLv: 5, baseCost: 30, stepCost: 25,
+        desc: '+4% Gittata a tutte le torri e alla Base Centrale per livello.',
         bonusText: (lv) => `+${lv * 4}% Gittata`
     },
     {
-        id: 'slotDisc', name: 'Ingegneria', icon: '🔓', branch: 'Economia',
-        x: 62, y: 24, req: 'startCoin', maxLv: 5, baseCost: 25, stepCost: 20,
-        desc: '-10% Costo sblocco nuove piazzole in partita.',
+        id: 'baseArmor', name: 'Scudo Deflett.', branch: 'Difesa', tier: 'Tier 2',
+        x: 50, y: 48, req: ['baseRegen'], maxLv: 5, baseCost: 30, stepCost: 25,
+        desc: '-7% danno subito dalla Base e +10% HP ai soldati Caserma per livello.',
+        bonusText: (lv) => `-${lv * 7}% Danno • +${lv * 10}% HP Sold.`
+    },
+    {
+        id: 'slotDisc', name: 'Ingegneria', branch: 'Economia', tier: 'Tier 2',
+        x: 69, y: 48, req: ['startCoin'], maxLv: 5, baseCost: 25, stepCost: 20,
+        desc: '-10% Costo sblocco nuove piazzole in partita per livello.',
         bonusText: (lv) => `-${lv * 10}% Costo Piazzole`
     },
     {
-        id: 'bounty', name: 'Taglia d\'Oro', icon: '💰', branch: 'Economia',
-        x: 84, y: 26, req: 'startCoin', maxLv: 5, baseCost: 30, stepCost: 25,
-        desc: '+10% Monete droppate da ogni nemico per livello.',
+        id: 'bounty', name: 'Taglia d\'Oro', branch: 'Economia', tier: 'Tier 2',
+        x: 89, y: 48, req: ['startCoin'], maxLv: 5, baseCost: 30, stepCost: 25,
+        desc: '+10% Monete droppate da ogni nemico eliminato per livello.',
         bonusText: (lv) => `+${lv * 10}% Monete Kill`
+    },
+    {
+        id: 'overcharge', name: 'Sovraccarico', branch: 'Offesa', tier: 'Keystone', kind: 'keystone',
+        x: 20, y: 28, reqAny: ['critAll', 'towerRange'], maxLv: 5, baseCost: 45, stepCost: 35,
+        desc: 'Keystone Offesa: +8% Velocità d\'attacco a tutte le torri e alla Base per livello.',
+        bonusText: (lv) => `+${lv * 8}% Vel. Globale`
+    },
+    {
+        id: 'aegisPulse', name: 'Onda Aegis', branch: 'Difesa', tier: 'Keystone', kind: 'keystone',
+        x: 50, y: 28, req: ['baseArmor'], maxLv: 5, baseCost: 45, stepCost: 35,
+        desc: 'Keystone Difesa: ogni 12s la Base emette un impulso EMP ad area che danneggia e rallenta i nemici vicini.',
+        bonusText: (lv) => lv > 0 ? `EMP ${lv * 26} DMG • r.${165 + lv * 15}` : 'Inattivo'
+    },
+    {
+        id: 'upgradeDisc', name: 'Logistica', branch: 'Economia', tier: 'Keystone', kind: 'keystone',
+        x: 80, y: 28, reqAny: ['slotDisc', 'bounty'], maxLv: 5, baseCost: 45, stepCost: 35,
+        desc: 'Keystone Economia: -6% al costo di tutti i potenziamenti Tier (torri e Base) in partita.',
+        bonusText: (lv) => `-${lv * 6}% Costo Upgrade`
+    },
+    {
+        id: 'apexCore', name: 'Protocollo Apex', branch: 'Apex', tier: 'Apex', kind: 'apex',
+        x: 50, y: 10, reqAny: ['overcharge', 'aegisPulse', 'upgradeDisc'], maxLv: 5, baseCost: 70, stepCost: 50,
+        desc: 'Nucleo Supremo: +10% Danno globale, +10% Monete da ogni fonte e 1 colpo Critico garantito ogni 6 colpi della Base!',
+        bonusText: (lv) => `+${lv * 10}% DMG & 🪙${lv > 0 ? ' • Crit 6° colpo' : ''}`
     }
 ];
 
@@ -2454,7 +2616,11 @@ function defaultProfile() {
             prism:     { owned: false, level: 1, copies: 0 },
             orbital:   { owned: false, level: 1, copies: 0 }
         },
-        skills: { baseHp: 0, baseDmg: 0, baseRegen: 0, startCoin: 0, critAll: 0, towerRange: 0, slotDisc: 0, bounty: 0 },
+        skills: {
+            baseHp: 0, baseDmg: 0, baseRegen: 0, startCoin: 0,
+            critAll: 0, towerRange: 0, baseArmor: 0, slotDisc: 0, bounty: 0,
+            overcharge: 0, aegisPulse: 0, upgradeDisc: 0, apexCore: 0
+        },
         settings: { sfx: true, floatingText: true, particles: true, grid: true },
         levelStars: {},
         zoneProgress: {},
@@ -3253,6 +3419,22 @@ function switchHubTab(tabName) {
     document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + tabName));
 }
 
+function isSkillUnlocked(node) {
+    if (Array.isArray(node.reqAny) && node.reqAny.length > 0) {
+        return node.reqAny.some(id => (profile.skills[id] || 0) > 0);
+    }
+    if (Array.isArray(node.req) && node.req.length > 0) {
+        return node.req.every(id => (profile.skills[id] || 0) > 0);
+    }
+    return true;
+}
+
+function getSkillParents(node) {
+    if (Array.isArray(node.reqAny) && node.reqAny.length > 0) return node.reqAny;
+    if (Array.isArray(node.req) && node.req.length > 0) return node.req;
+    return [];
+}
+
 function updateNavBadges() {
     // 1. Badge Home: casse milestone riscattabili su qualsiasi zona sbloccata
     let claimableCount = 0;
@@ -3285,8 +3467,7 @@ function updateNavBadges() {
     let buySkills = 0;
     for (const n of SKILL_NODES) {
         const lv = profile.skills[n.id] || 0;
-        const reqOk = !n.req || (profile.skills[n.req] || 0) > 0;
-        if (reqOk && lv < n.maxLv && profile.tech >= n.baseCost + lv * n.stepCost) buySkills++;
+        if (isSkillUnlocked(n) && lv < n.maxLv && profile.tech >= n.baseCost + lv * n.stepCost) buySkills++;
     }
     const bSkills = document.getElementById('badge-skills');
     bSkills.textContent = buySkills;
@@ -3666,42 +3847,118 @@ function buyShopItem(curr, amount, gemCost) {
     showToast(`Acquistati +${amount} ${curr === 'tech' ? '🧬 Tech' : '🗝️ Chiavi'}!`);
 }
 
+let resetConfirmArmed = false;
+let resetConfirmTimer = null;
+
+function computeSpentSkillTech() {
+    let total = 0;
+    for (const node of SKILL_NODES) {
+        const lv = profile.skills[node.id] || 0;
+        for (let i = 0; i < lv; i++) total += node.baseCost + i * node.stepCost;
+    }
+    return total;
+}
+
+function resetSkillTree() {
+    const spent = computeSpentSkillTech();
+    if (spent <= 0) return showToast('Nessun punto Tech investito nell\'albero.');
+    if (!resetConfirmArmed) {
+        resetConfirmArmed = true;
+        const btn = document.getElementById('btn-reset-skills');
+        if (btn) {
+            btn.textContent = `Conferma (+${spent} 🧬)`;
+            btn.style.borderColor = '#fbbf24';
+            btn.style.color = '#fbbf24';
+        }
+        clearTimeout(resetConfirmTimer);
+        resetConfirmTimer = setTimeout(() => {
+            resetConfirmArmed = false;
+            renderSkillTreeTab();
+        }, 3500);
+        return;
+    }
+    resetConfirmArmed = false;
+    clearTimeout(resetConfirmTimer);
+    for (const node of SKILL_NODES) profile.skills[node.id] = 0;
+    profile.tech += spent;
+    playSfx('coin');
+    saveProfile();
+    renderHub();
+    bumpElement('curr-tech');
+    showToast(`Albero resettato! Rimborsati +${spent} 🧬 Tech.`);
+}
+
 function renderSkillTreeTab() {
     const wrap = document.getElementById('skill-tree-container');
     const svg = document.getElementById('skill-svg');
     wrap.querySelectorAll('.skill-node-btn').forEach(b => b.remove());
     svg.innerHTML = '';
 
+    // Aggiorna contatore totale e pulsante Reset
+    const totalLv = SKILL_NODES.reduce((acc, n) => acc + (profile.skills[n.id] || 0), 0);
+    const maxTotalLv = SKILL_NODES.reduce((acc, n) => acc + n.maxLv, 0);
+    const progEl = document.getElementById('skill-total-progress');
+    if (progEl) progEl.textContent = `${totalLv}/${maxTotalLv}`;
+
+    const resetBtn = document.getElementById('btn-reset-skills');
+    if (resetBtn && !resetConfirmArmed) {
+        const spent = computeSpentSkillTech();
+        resetBtn.disabled = spent <= 0;
+        resetBtn.textContent = spent > 0 ? `🔄 Reset (+${spent} 🧬)` : '🔄 Reset (0 🧬)';
+        resetBtn.style.borderColor = '';
+        resetBtn.style.color = '';
+    }
+
+    // Disegna curve di Bézier SVG colorate per ramo
     SKILL_NODES.forEach((node) => {
-        if (!node.req) return;
-        const parent = SKILL_NODES.find(n => n.id === node.req);
-        if (!parent) return;
-        const parentLv = profile.skills[parent.id] || 0;
-        const myLv = profile.skills[node.id] || 0;
-        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-        line.setAttribute('x1', parent.x);
-        line.setAttribute('y1', parent.y);
-        line.setAttribute('x2', node.x);
-        line.setAttribute('y2', node.y);
-        line.setAttribute('stroke', myLv > 0 ? '#38bdf8' : (parentLv > 0 ? '#64748b' : '#1e293b'));
-        line.setAttribute('stroke-width', myLv > 0 ? '1.4' : '0.9');
-        if (parentLv === 0) line.setAttribute('stroke-dasharray', '2 2');
-        svg.appendChild(line);
+        const parents = getSkillParents(node);
+        const branchColor = BRANCH_COLORS[node.branch] || '#38bdf8';
+        parents.forEach((pid) => {
+            const parent = SKILL_NODES.find(n => n.id === pid);
+            if (!parent) return;
+            const parentLv = profile.skills[parent.id] || 0;
+            const myLv = profile.skills[node.id] || 0;
+            const midY = (parent.y + node.y) / 2;
+            const d = `M ${parent.x} ${parent.y} C ${parent.x} ${midY}, ${node.x} ${midY}, ${node.x} ${node.y}`;
+            const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            path.setAttribute('d', d);
+            path.setAttribute('fill', 'none');
+            path.setAttribute('stroke-linecap', 'round');
+            if (myLv > 0 && parentLv > 0) {
+                path.setAttribute('stroke', branchColor);
+                path.setAttribute('stroke-width', '1.45');
+                path.setAttribute('stroke-opacity', '0.95');
+            } else if (parentLv > 0) {
+                path.setAttribute('stroke', branchColor);
+                path.setAttribute('stroke-width', '0.95');
+                path.setAttribute('stroke-opacity', '0.45');
+            } else {
+                path.setAttribute('stroke', '#334155');
+                path.setAttribute('stroke-width', '0.75');
+                path.setAttribute('stroke-dasharray', '1.8 1.8');
+                path.setAttribute('stroke-opacity', '0.6');
+            }
+            svg.appendChild(path);
+        });
     });
 
+    // Disegna nodi con icona SVG custom e colore del ramo
     SKILL_NODES.forEach((node) => {
         const lv = profile.skills[node.id] || 0;
-        const reqOk = !node.req || (profile.skills[node.req] || 0) > 0;
+        const reqOk = isSkillUnlocked(node);
+        const bColor = BRANCH_COLORS[node.branch] || '#38bdf8';
         const btn = document.createElement('button');
         btn.className = 'skill-node-btn'
+            + (node.kind ? ' ' + node.kind : '')
             + (lv >= node.maxLv ? ' maxed' : (lv > 0 ? ' unlocked' : ''))
             + (selectedSkillId === node.id ? ' selected' : '');
         btn.style.left = node.x + '%';
         btn.style.top = node.y + '%';
-        if (!reqOk) btn.style.opacity = '0.45';
+        btn.style.setProperty('--node-color', bColor);
+        if (!reqOk && lv === 0) btn.style.opacity = '0.42';
         btn.innerHTML = `
-            <span style="font-size:20px;">${node.icon}</span>
-            <span style="font-size:10px; font-weight:800; color:${lv >= node.maxLv ? '#fbbf24' : '#cbd5e1'};">${lv}/${node.maxLv}</span>
+            <span class="skill-node-icon">${getSkillSvg(node.id)}</span>
+            <span class="skill-node-lv" style="color:${lv >= node.maxLv ? '#fbbf24' : (lv > 0 ? bColor : '#94a3b8')};">${lv}/${node.maxLv}</span>
             <span class="skill-node-label">${node.name}</span>
         `;
         btn.addEventListener('click', () => {
@@ -3711,33 +3968,61 @@ function renderSkillTreeTab() {
         wrap.appendChild(btn);
     });
 
+    // Pannello dettaglio abilità
     const node = SKILL_NODES.find(n => n.id === selectedSkillId) || SKILL_NODES[0];
     const lv = profile.skills[node.id] || 0;
-    const reqNode = node.req ? SKILL_NODES.find(n => n.id === node.req) : null;
-    const reqOk = !reqNode || (profile.skills[reqNode.id] || 0) > 0;
+    const reqOk = isSkillUnlocked(node);
+    const parents = getSkillParents(node).map(id => SKILL_NODES.find(n => n.id === id)).filter(Boolean);
     const cost = node.baseCost + lv * node.stepCost;
     const canBuy = reqOk && lv < node.maxLv && profile.tech >= cost;
+    const bColor = BRANCH_COLORS[node.branch] || '#38bdf8';
+
+    const reqHtml = (!reqOk && parents.length > 0)
+        ? `<div style="margin-top:6px; font-size:12px; color:#f87171;">
+            🔒 Richiede ${node.reqAny ? 'almeno uno tra' : ''}:
+            <div style="display:flex; flex-wrap:wrap; gap:5px; margin-top:5px;">
+                ${parents.map(p => `<button type="button" class="btn-secondary btn-jump-req" data-req="${p.id}" style="min-height:28px; padding:3px 9px; font-size:11px;">→ ${p.name}</button>`).join('')}
+            </div>
+           </div>`
+        : '';
 
     const det = document.getElementById('skill-detail-card');
     det.innerHTML = `
-        <div style="display:flex; align-items:center; gap:10px;">
-            <div style="font-size:32px;">${node.icon}</div>
+        <div style="display:flex; align-items:center; gap:12px;">
+            <div style="width:46px; height:46px; border-radius:14px; background:#0b1120; border:2px solid ${bColor}; display:flex; align-items:center; justify-content:center; padding:8px; flex-shrink:0;">
+                ${getSkillSvg(node.id)}
+            </div>
             <div>
-                <div style="font-size:11px; color:#38bdf8; font-weight:800; text-transform:uppercase;">Ramo ${node.branch}</div>
-                <div style="font-size:17px; font-weight:800;">${node.name}</div>
+                <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                    <span class="badge" style="background:rgba(15,23,42,0.9); color:${bColor}; border:1px solid ${bColor};">${node.branch}</span>
+                    <span class="badge" style="background:#0f172a; color:#94a3b8;">${node.tier}</span>
+                </div>
+                <div style="font-size:17px; font-weight:900; margin-top:3px;">${node.name}</div>
             </div>
         </div>
         <div style="font-size:13px; color:#cbd5e1; line-height:1.45;">${node.desc}</div>
-        <div style="background:#0f172a; padding:10px 12px; border-radius:12px; font-size:13px; display:flex; flex-direction:column; gap:4px;">
-            <div>Livello attuale: <strong style="color:#fbbf24;">${lv} / ${node.maxLv}</strong></div>
-            <div>Bonus attivo: <strong style="color:#34d399;">${node.bonusText(lv)}</strong></div>
-            ${lv < node.maxLv ? `<div style="font-size:12px; color:#94a3b8;">Prossimo: ${node.bonusText(lv + 1)}</div>` : ''}
-            ${reqNode && !reqOk ? `<div style="color:#f87171; margin-top:4px; font-size:12px;">🔒 Richiede Lv.1 di ${reqNode.name}</div>` : ''}
+        <div style="background:#0b1120; border:1px solid var(--border); padding:11px 12px; border-radius:13px; font-size:13px; display:flex; flex-direction:column; gap:5px;">
+            <div style="display:flex; justify-content:space-between;">
+                <span style="color:#94a3b8;">Livello attuale</span>
+                <strong style="color:#fbbf24;">${lv} / ${node.maxLv}</strong>
+            </div>
+            <div style="display:flex; justify-content:space-between;">
+                <span style="color:#94a3b8;">Bonus attivo</span>
+                <strong style="color:#34d399;">${node.bonusText(lv)}</strong>
+            </div>
+            ${lv < node.maxLv ? `<div style="display:flex; justify-content:space-between; font-size:12px;"><span style="color:#64748b;">Prossimo livello</span><span style="color:#38bdf8; font-weight:700;">${node.bonusText(lv + 1)}</span></div>` : ''}
+            ${reqHtml}
         </div>
         <button class="btn-primary" id="btn-buy-skill" ${canBuy ? '' : 'disabled'}>
-            ${lv >= node.maxLv ? '✨ LIVELLO MASSIMO' : `Potenzia (${cost} 🧬)`}
+            ${lv >= node.maxLv ? '✨ LIVELLO MASSIMO' : `Potenzia • ${cost} 🧬`}
         </button>
     `;
+    det.querySelectorAll('.btn-jump-req').forEach(b => {
+        b.addEventListener('click', () => {
+            selectedSkillId = b.dataset.req;
+            renderSkillTreeTab();
+        });
+    });
     det.querySelector('#btn-buy-skill').addEventListener('click', () => {
         if (!canBuy) return;
         profile.tech -= cost;
@@ -3745,6 +4030,7 @@ function renderSkillTreeTab() {
         playSfx('upgrade');
         saveProfile();
         renderHub();
+        bumpElement('curr-tech');
         showToast(`${node.name} → Lv.${lv + 1}!`);
     });
 }
@@ -3955,7 +4241,8 @@ function startGame(zoneId) {
         level: 1, angle: 0, cd: 0, recoil: 0,
         baseDmg: Math.round(18 * (1 + getSkill('baseDmg') * 0.20)),
         baseRate: 1.5, baseRange: 210,
-        kills: 0, totalDmg: 0
+        kills: 0, totalDmg: 0,
+        aegisCd: 6, shotCount: 0
     };
 
     const slotDisc = Math.max(0.4, 1 - getSkill('slotDisc') * 0.10);
@@ -4056,7 +4343,7 @@ function spawnEnemy(entry, customPos = null) {
     const angle = Math.random() * Math.PI * 2;
     const dist = 470;
     const wScale = (1 + (game.wave - 1) * 0.19) * game.level.hpMult * (isObj && entry.mult ? entry.mult : 1);
-    const bountyMult = 1 + getSkill('bounty') * 0.10;
+    const bountyMult = 1 + getSkill('bounty') * 0.10 + getSkill('apexCore') * 0.10;
 
     const maxHp = Math.round(def.hp * wScale);
     const maxShield = def.shieldRatio ? Math.round(maxHp * def.shieldRatio) : 0;
@@ -4109,6 +4396,10 @@ function getBeaconBuffsForPad(targetPad) {
     return { dmgBonus, rateBonus };
 }
 
+function getUpgradeDiscountMult() {
+    return Math.max(0.65, 1 - getSkill('upgradeDisc') * 0.06);
+}
+
 function getTowerStats(tower, pad, overrideLevel = null) {
     const def = TOWER_DEFS[tower.id];
     const lv = overrideLevel !== null ? overrideLevel : tower.level;
@@ -4116,9 +4407,12 @@ function getTowerStats(tower, pad, overrideLevel = null) {
     const cardLv = (profile.cards[tower.id]?.level || 1);
     const cardMult = 1 + (cardLv - 1) * 0.15;
     const rangeSkillMult = 1 + getSkill('towerRange') * 0.04;
+    const overchargeMult = 1 + getSkill('overcharge') * 0.08;
+    const apexMult = 1 + getSkill('apexCore') * 0.10;
+    const soldierHpSkillMult = 1 + getSkill('baseArmor') * 0.10;
 
-    let dmg = def.dmg * tier.dmgMult * cardMult;
-    let rate = def.rate * tier.rateMult;
+    let dmg = def.dmg * tier.dmgMult * cardMult * apexMult;
+    let rate = def.rate * tier.rateMult * overchargeMult;
     let range = def.range * tier.rngMult * rangeSkillMult;
     let crit = (def.crit || 0) + getSkill('critAll') * 0.05;
     let critMult = 1.65;
@@ -4145,10 +4439,10 @@ function getTowerStats(tower, pad, overrideLevel = null) {
         crit: Math.min(0.85, crit),
         critMult,
         armorPen,
-        income: def.income ? Math.round(def.income * tier.dmgMult * cardMult) : 0,
-        soldierHp: def.soldierHp ? Math.round(def.soldierHp * tier.dmgMult * cardMult) : 0,
-        burnDps: def.burnDps ? Math.round(def.burnDps * tier.dmgMult * cardMult) : 0,
-        acidDps: def.acidDps ? Math.round(def.acidDps * tier.dmgMult * cardMult) : 0,
+        income: def.income ? Math.round(def.income * tier.dmgMult * cardMult * apexMult) : 0,
+        soldierHp: def.soldierHp ? Math.round(def.soldierHp * tier.dmgMult * cardMult * soldierHpSkillMult) : 0,
+        burnDps: def.burnDps ? Math.round(def.burnDps * tier.dmgMult * cardMult * apexMult) : 0,
+        acidDps: def.acidDps ? Math.round(def.acidDps * tier.dmgMult * cardMult * apexMult) : 0,
         buffDmgPct: def.buffDmg ? Math.round(def.buffDmg * (1 + (lv - 1) * 0.25) * cardMult * 100) : 0,
         buffRatePct: def.buffRate ? Math.round(def.buffRate * (1 + (lv - 1) * 0.22) * cardMult * 100) : 0
     };
@@ -4157,9 +4451,11 @@ function getTowerStats(tower, pad, overrideLevel = null) {
 function getBaseStats(overrideLevel = null) {
     const lv = overrideLevel !== null ? overrideLevel : game.base.level;
     const tier = TIERS[Math.max(0, Math.min(4, lv - 1))];
+    const apexMult = 1 + getSkill('apexCore') * 0.10;
+    const overchargeMult = 1 + getSkill('overcharge') * 0.08;
     return {
-        dmg: Math.round(game.base.baseDmg * tier.dmgMult),
-        rate: game.base.baseRate * tier.rateMult,
+        dmg: Math.round(game.base.baseDmg * tier.dmgMult * apexMult),
+        rate: game.base.baseRate * tier.rateMult * overchargeMult,
         range: Math.round(game.base.baseRange * tier.rngMult * (1 + getSkill('towerRange') * 0.04)),
         crit: 0.10 + getSkill('critAll') * 0.05,
         critMult: 1.7,
@@ -4299,10 +4595,36 @@ function setWaveTimerUI(text) {
 }
 
 function stepSimulation(simDt) {
-    // 0. Rigenerazione passiva Base (Nanobot Riparatori)
+    // 0. Rigenerazione passiva Base (Nanobot) + Onda Aegis EMP
     const regenRate = getSkill('baseRegen') * 2;
     if (regenRate > 0 && game.base.hp > 0 && game.base.hp < game.base.maxHp && (game.enemies.length > 0 || game.spawnQueue.length > 0)) {
         game.base.hp = Math.min(game.base.maxHp, game.base.hp + regenRate * simDt);
+    }
+
+    const aegisLv = getSkill('aegisPulse');
+    if (aegisLv > 0 && game.enemies.length > 0) {
+        game.base.aegisCd -= simDt;
+        if (game.base.aegisCd <= 0) {
+            const pulseR = 165 + aegisLv * 15;
+            const pulseDmg = aegisLv * 26;
+            let hitAny = false;
+            for (const e of game.enemies) {
+                if (e.hp > 0 && Math.hypot(e.x, e.y) <= pulseR) {
+                    hitAny = true;
+                    const resist = e.def.slowResist || 0;
+                    e.slowFactor = Math.min(e.slowFactor, 1 - 0.32 * (1 - resist));
+                    e.slowTimer = Math.max(e.slowTimer, 2.2);
+                    applyDamage(e, pulseDmg, 'magic', 0.35, 0, 1, game.base);
+                }
+            }
+            if (hitAny) {
+                game.base.aegisCd = 12;
+                spawnShockwave(0, 0, '#38bdf8', pulseR, 0.48);
+                playSfx('frost');
+            } else {
+                game.base.aegisCd = 1.2;
+            }
+        }
     }
 
     // 1. Wave Spawner temporizzato (20 Round)
@@ -4337,7 +4659,7 @@ function stepSimulation(simDt) {
         setWaveTimerUI(`👾 ${game.enemies.length}`);
     }
 
-    // 2. Base Centrale auto-targeting
+    // 2. Base Centrale auto-targeting (+ Crit garantito ogni 6° colpo con Protocollo Apex)
     const bSt = getBaseStats();
     game.base.cd -= simDt;
     game.base.recoil = Math.max(0, game.base.recoil - simDt * 6);
@@ -4352,14 +4674,20 @@ function stepSimulation(simDt) {
             game.base.angle = Math.atan2(best.y, best.x);
             game.base.cd = 1 / bSt.rate;
             game.base.recoil = 1;
+            game.base.shotCount = (game.base.shotCount || 0) + 1;
+            const isApexCrit = getSkill('apexCore') > 0 && (game.base.shotCount % 6 === 0);
             game.projectiles.push({
                 x: Math.cos(game.base.angle) * 24, y: Math.sin(game.base.angle) * 24,
                 target: best, tx: best.x, ty: best.y,
-                speed: 460, dmg: bSt.dmg, dmgType: 'physical',
-                armorPen: bSt.armorPen, crit: bSt.crit, critMult: bSt.critMult,
-                color: '#38bdf8', radius: 4, source: game.base
+                speed: 460, dmg: bSt.dmg, dmgType: isApexCrit ? 'pure' : 'physical',
+                armorPen: isApexCrit ? 1.0 : bSt.armorPen,
+                crit: isApexCrit ? 1.0 : bSt.crit,
+                critMult: bSt.critMult,
+                color: isApexCrit ? '#e879f9' : '#38bdf8',
+                radius: isApexCrit ? 5.5 : 4,
+                source: game.base
             });
-            playSfx('shoot');
+            playSfx(isApexCrit ? 'laser' : 'shoot');
         }
     }
 
@@ -4657,7 +4985,9 @@ function stepSimulation(simDt) {
         if (!e.blockedBy) {
             const d = Math.hypot(e.x, e.y);
             if (d <= 36 + e.radius) {
-                game.base.hp = Math.max(0, game.base.hp - e.baseDmg);
+                const dmgRed = Math.max(0.55, 1 - getSkill('baseArmor') * 0.07);
+                const finalDmg = Math.max(1, Math.round(e.baseDmg * dmgRed));
+                game.base.hp = Math.max(0, game.base.hp - finalDmg);
                 spawnParticles(e.x, e.y, '#ef4444', 12);
                 spawnShockwave(0, 0, '#ef4444', 52, 0.3);
                 playSfx('hitBase');
@@ -5232,14 +5562,14 @@ function getInspectorSignature() {
     if (!game.inspected) return '';
     if (game.inspected.type === 'base') {
         const b = game.base;
-        const upgCost = b.level * 85;
+        const upgCost = Math.round(b.level * 85 * getUpgradeDiscountMult());
         return `base|${b.level}|${b.hp < b.maxHp}|${game.coins >= upgCost}|${game.coins >= 35}|${b.kills}`;
     }
     const pad = game.inspected.pad;
     const t = pad?.tower;
     if (!t) return '';
     const def = TOWER_DEFS[t.id];
-    const upgCost = Math.round(def.cost * (0.85 + t.level * 0.55));
+    const upgCost = Math.round(def.cost * (0.85 + t.level * 0.55) * getUpgradeDiscountMult());
     return `pad|${pad.id}|${t.id}|${t.level}|${t.module}|${t.targetMode || ''}|${game.coins >= upgCost}|${t.spent}|${t.kills || 0}`;
 }
 
@@ -5256,7 +5586,7 @@ function renderInspector(force = false) {
         const tier = TIERS[b.level - 1];
         const st = getBaseStats();
         const nextSt = b.level < 5 ? getBaseStats(b.level + 1) : null;
-        const upgCost = b.level * 85;
+        const upgCost = Math.round(b.level * 85 * getUpgradeDiscountMult());
         const repCost = 35;
         const canUpg = b.level < 5 && game.coins >= upgCost;
         const canRep = b.hp < b.maxHp && game.coins >= repCost;
@@ -5306,7 +5636,7 @@ function renderInspector(force = false) {
     const tier = TIERS[t.level - 1];
     const st = getTowerStats(t, pad);
     const nextSt = t.level < 5 ? getTowerStats(t, pad, t.level + 1) : null;
-    const upgCost = Math.round(def.cost * (0.85 + t.level * 0.55));
+    const upgCost = Math.round(def.cost * (0.85 + t.level * 0.55) * getUpgradeDiscountMult());
     const sellVal = Math.round(t.spent * 0.70);
     const canUpg = t.level < 5 && game.coins >= upgCost;
     const bonusBadge = pad.bonus === 'spd'
@@ -5597,6 +5927,7 @@ document.getElementById('btn-hub-sfx').onclick = () => {
     saveProfile(); renderHub();
     showToast(profile.settings.sfx ? '🔊 Audio attivato' : '🔇 Audio disattivato');
 };
+document.getElementById('btn-reset-skills').onclick = resetSkillTree;
 
 /* Pulsanti Topbar & Modali Partita */
 document.getElementById('btn-menu').onclick = openPauseMenu;
