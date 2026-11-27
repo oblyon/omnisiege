@@ -2,7 +2,8 @@
 import { TIERS, TOWER_DEFS } from '../config/towers.js';
 import { ENEMY_DEFS } from '../config/enemies.js';
 import { LEVELS } from '../config/levels.js';
-import { profile, game, getZoneProg, getSkill, callbacks } from '../core/state.js';
+import { inlineCurrSvg } from '../assets/svg-icons.js';
+import { profile, game, getZoneProg, getSkill, addBountyProgress, callbacks } from '../core/state.js';
 import { playSfx } from '../core/audio.js';
 import { showToast, showWaveBanner, setWaveTimerUI } from '../core/ui-utils.js';
 import { saveProfile } from '../core/storage.js';
@@ -28,11 +29,12 @@ export function startGame(zoneId) {
     game.paused = false;
     game.speed = 1;
     game.level = lvDef;
-    game.coins = 160 + getSkill('startCoin') * 25;
+    game.coins = 130 + getSkill('startCoin') * 25;
     game.wave = 1;
     game.waveTimer = 2.0;
     game.inInterWave = false;
     game.kills = 0;
+    game.matchBuilds = 0;
     game.highestCompletedRound = 0;
     game.newlyReachedMilestones = [];
     game.spawnQueue = [];
@@ -52,12 +54,12 @@ export function startGame(zoneId) {
     game.inspectorSignature = '';
     game.cam = { x: 0, y: 0, zoom: 1, dragging: false, dragMoved: false, lastX: 0, lastY: 0 };
 
-    const maxHp = 220 + getSkill('baseHp') * 45;
+    const maxHp = 180 + getSkill('baseHp') * 45;
     game.base = {
         x: 0, y: 0, hp: maxHp, maxHp,
         level: 1, angle: 0, cd: 0, recoil: 0,
-        baseDmg: Math.round(18 * (1 + getSkill('baseDmg') * 0.20)),
-        baseRate: 1.5, baseRange: 210,
+        baseDmg: Math.round(15 * (1 + getSkill('baseDmg') * 0.20)),
+        baseRate: 1.4, baseRange: 205,
         kills: 0, totalDmg: 0,
         aegisCd: 6, shotCount: 0
     };
@@ -92,7 +94,7 @@ export function startGame(zoneId) {
 function buildWaveQueue(waveNum) {
     const q = [];
     const eSet = game.level.enemies;
-    const total = 5 + Math.floor(waveNum * 1.45);
+    const total = 6 + Math.floor(waveNum * 1.55);
     for (let i = 0; i < total; i++) {
         let type = eSet.basic;
         if (waveNum >= 2 && i % 4 === 1) type = eSet.fast;
@@ -103,20 +105,20 @@ function buildWaveQueue(waveNum) {
     }
 
     if (waveNum === 10) {
-        q.push({ type: eSet.boss, mini: true, mult: 0.52 });
+        q.push({ type: eSet.boss, mini: true, mult: 0.65 });
         showWaveBanner(`⚠️ MINIBOSS — ROUND 10 / 20`, 'boss');
     } else if (waveNum === 15) {
-        q.push({ type: eSet.boss, mini: true, mult: 0.78 });
+        q.push({ type: eSet.boss, mini: true, mult: 0.88 });
         showWaveBanner(`⚠️ MINIBOSS ELITE — ROUND 15 / 20`, 'boss');
     } else if (waveNum === 20) {
-        q.push({ type: eSet.boss, mini: false, mult: 1.0 });
+        q.push({ type: eSet.boss, mini: false, mult: 1.05 });
         showWaveBanner(`👑 BOSS FINALE — ROUND 20 / 20`, 'boss');
     } else {
         showWaveBanner(`ROUND ${waveNum} / ${game.level.waves}`);
     }
 
     game.spawnQueue = q;
-    game.spawnCd = 0.55;
+    game.spawnCd = 0.52;
     game.inInterWave = false;
     document.getElementById('btn-next-wave').style.display = 'none';
 }
@@ -159,7 +161,11 @@ function spawnEnemy(entry, customPos = null) {
 
     const angle = Math.random() * Math.PI * 2;
     const dist = 470;
-    const wScale = (1 + (game.wave - 1) * 0.19) * game.level.hpMult * (isObj && entry.mult ? entry.mult : 1);
+    // Curva progressiva roguelite: accessibile nei primi round, muro tattico ai round 10-20 finché non si potenzia
+    const lateSurge = Math.pow(Math.max(0, game.wave - 8), 1.35) * 0.065;
+    const wScale = (1 + (game.wave - 1) * 0.22 + lateSurge) * game.level.hpMult * (isObj && entry.mult ? entry.mult : 1);
+    const dmgScale = (game.level.dmgMult || 1) * (1 + (game.wave - 1) * 0.025);
+    const spdScale = game.level.spdMult || 1;
     const bountyMult = 1 + getSkill('bounty') * 0.10 + getSkill('apexCore') * 0.10;
 
     const maxHp = Math.round(def.hp * wScale);
@@ -180,10 +186,10 @@ function spawnEnemy(entry, customPos = null) {
         x: sx, y: sy,
         hp: maxHp, maxHp,
         shield: maxShield, maxShield,
-        speed: def.spd,
+        speed: def.spd * spdScale,
         armor: def.armor,
-        baseDmg: Math.round(def.dmg * (isObj && entry.mini ? 0.65 : 1)),
-        reward: Math.round(def.reward * bountyMult * (isObj && entry.mini ? 0.65 : 1)),
+        baseDmg: Math.round(def.dmg * dmgScale * (isObj && entry.mini ? 0.7 : 1)),
+        reward: Math.round(def.reward * bountyMult * (isObj && entry.mini ? 0.7 : 1)),
         radius: isObj && entry.mini ? Math.round(def.r * 0.85) : def.r,
         color: def.color,
         slowTimer: 0, slowFactor: 1,
@@ -826,6 +832,7 @@ export function finishGame(victory) {
     const hpMax = game.base.maxHp;
     const completedRounds = victory ? lv.waves : Math.max(game.highestCompletedRound, game.wave - 1);
     const matchKills = game.kills;
+    const matchBuilds = game.matchBuilds || 0;
 
     if (completedRounds > 0) recordRoundCompletion(completedRounds);
 
@@ -833,10 +840,22 @@ export function finishGame(victory) {
     game.cam.dragging = false;
     document.getElementById('wave-banner').classList.remove('show');
 
-    const rTech = Math.max(10, Math.round(completedRounds * (2.5 + lv.id * 0.9)));
-    profile.tech += rTech;
+    // Ricompense calibrate per alimentare il loop di potenziamento dopo 2+ partite perse
+    const rawGears = 14 + completedRounds * (3.2 + lv.id * 1.45) + Math.floor(matchKills * 0.14);
+    const rGears = Math.max(18, Math.round(victory ? rawGears * 1.35 : rawGears));
+    const rKeys = victory ? 2 : (completedRounds >= 12 ? 1 : 0);
+
+    profile.tech += rGears;
+    profile.keys += rKeys;
     profile.stats.gamesPlayed = (profile.stats.gamesPlayed || 0) + 1;
     profile.stats.totalKills = (profile.stats.totalKills || 0) + matchKills;
+    profile.stats.totalBuilds = (profile.stats.totalBuilds || 0) + matchBuilds;
+
+    // Aggiorna Ordini Tattici e ricarica Rifornimento Orbitale dopo una partita reale
+    addBountyProgress('kills', matchKills);
+    addBountyProgress('rounds', completedRounds);
+    addBountyProgress('builds', matchBuilds);
+    if (completedRounds >= 3 || victory) profile.supplyReadyAt = 0;
 
     let unlockedNewZone = false;
     if (victory) {
@@ -853,14 +872,16 @@ export function finishGame(victory) {
     document.getElementById('end-title').textContent = victory ? `🏆 Zona ${lv.id} Completata!` : '💀 Base Distrutta';
     document.getElementById('end-subtitle').textContent = victory
         ? (unlockedNewZone ? `Hai sbloccato la Zona ${lv.id + 1}: ${LEVELS[lv.id].name}!` : `Hai superato tutti i 20 round di ${lv.name}!`)
-        : `Round superati: ${completedRounds} / ${lv.waves}. Potenzia Mazzo e Ricerca!`;
+        : `Round superati: ${completedRounds} / ${lv.waves}. Usa gli Ingranaggi raccolti per potenziare Ricerca e Mazzo!`;
     document.getElementById('end-stats').innerHTML = `
         <div class="insp-stat-box">🌊 Round: <strong>${completedRounds}/${lv.waves}</strong></div>
         <div class="insp-stat-box">👾 Nemici: <strong>${matchKills}</strong></div>
         <div class="insp-stat-box">❤️ HP Base: <strong>${hpRemain}/${hpMax}</strong></div>
         <div class="insp-stat-box">🪙 Monete: <strong>${game.coins}</strong></div>
     `;
-    document.getElementById('end-rewards').textContent = `Bottino Battaglia: +${rTech} 🧬 Tech`;
+    document.getElementById('end-rewards').innerHTML = rKeys > 0
+        ? `Bottino Battaglia: +${rGears} ${inlineCurrSvg('gear')} Ingranaggi &bull; +${rKeys} ${inlineCurrSvg('key')} ${rKeys === 1 ? 'Chiave' : 'Chiavi'}`
+        : `Bottino Battaglia: +${rGears} ${inlineCurrSvg('gear')} Ingranaggi`;
 
     const msNote = document.getElementById('end-milestones-note');
     if (game.newlyReachedMilestones.length > 0) {

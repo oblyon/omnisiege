@@ -1,6 +1,6 @@
 /* Tab Mazzo & Collezione: Drag & Drop, Riordino, Rimozione e Dettaglio Carta */
 import { TOWER_DEFS, RARITY_INFO } from '../config/towers.js';
-import { getTowerSvg } from '../assets/svg-icons.js';
+import { getTowerSvg, inlineCurrSvg } from '../assets/svg-icons.js';
 import { profile, uiState, deckDrag, callbacks } from '../core/state.js';
 import { playSfx } from '../core/audio.js';
 import { showToast } from '../core/ui-utils.js';
@@ -135,7 +135,7 @@ export function openCardDetailModal(towerId) {
     const needCopies = st.level * 2;
     const upgTech = st.level * 20;
     const canUpg = st.owned && st.level < 5 && st.copies >= needCopies && profile.tech >= upgTech;
-    const cardMult = 1 + (st.level - 1) * 0.15;
+    const cardMult = 1 + (st.level - 1) * 0.24;
     const copyPct = st.level >= 5 ? 100 : Math.min(100, (st.copies / needCopies) * 100);
 
     const primaryStat = def.id === 'generator'
@@ -191,7 +191,7 @@ export function openCardDetailModal(towerId) {
                     : `<button type="button" class="btn-accent" id="cd-btn-equip" style="flex:1;">${profile.deck.length < 6 ? 'Aggiungi al Mazzo' : 'Sostituisci nel Mazzo'}</button>`
                 }
                 <button type="button" class="btn-primary" id="cd-btn-upg" style="flex:1;" ${canUpg ? '' : 'disabled'}>
-                    ${st.level >= 5 ? 'Livello Max' : `Potenzia • ${upgTech} 🧬`}
+                    ${st.level >= 5 ? 'Livello Max' : `Potenzia • ${upgTech} ${inlineCurrSvg('gear')}`}
                 </button>
             </div>
         ` : `

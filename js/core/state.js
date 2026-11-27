@@ -5,9 +5,9 @@ import { LEVELS } from '../config/levels.js';
 
 export function defaultProfile() {
     return {
-        tech: 45,
-        keys: 2,
-        gems: 40,
+        tech: 15,
+        keys: 1,
+        gems: 20,
         unlockedLevel: 1,
         currentZone: 1,
         deck: ['cannon', 'gatling', 'frost', 'mortar', 'barracks', 'generator'],
@@ -33,7 +33,13 @@ export function defaultProfile() {
         settings: { sfx: true, floatingText: true, particles: true, grid: true },
         levelStars: {},
         zoneProgress: {},
-        stats: { gamesPlayed: 0, victories: 0, totalKills: 0 },
+        bounties: {
+            kills:  { progress: 0, tier: 0 },
+            rounds: { progress: 0, tier: 0 },
+            builds: { progress: 0, tier: 0 }
+        },
+        supplyReadyAt: 0,
+        stats: { gamesPlayed: 0, victories: 0, totalKills: 0, totalBuilds: 0 },
         accountMeta: { displayName: '', updatedAt: 0 }
     };
 }
@@ -112,6 +118,17 @@ export function mergeProfile(parsed) {
         }
     }
 
+    const mergedBounties = {};
+    for (const [bKey, bDef] of Object.entries(def.bounties)) {
+        const src = parsed.bounties && parsed.bounties[bKey];
+        mergedBounties[bKey] = src && typeof src === 'object'
+            ? {
+                progress: Math.max(0, Number(src.progress) || 0),
+                tier: Math.max(0, Number(src.tier) || 0)
+            }
+            : { ...bDef };
+    }
+
     return {
         ...def,
         tech: Math.max(0, Number.isFinite(Number(parsed.tech)) ? Number(parsed.tech) : def.tech),
@@ -125,6 +142,8 @@ export function mergeProfile(parsed) {
         settings: { ...def.settings, ...(parsed.settings && typeof parsed.settings === 'object' ? parsed.settings : {}) },
         levelStars: { ...(parsed.levelStars && typeof parsed.levelStars === 'object' ? parsed.levelStars : {}) },
         zoneProgress: mergedZoneProg,
+        bounties: mergedBounties,
+        supplyReadyAt: Math.max(0, Number(parsed.supplyReadyAt) || 0),
         stats: { ...def.stats, ...(parsed.stats && typeof parsed.stats === 'object' ? parsed.stats : {}) },
         accountMeta: { ...def.accountMeta, ...(parsed.accountMeta && typeof parsed.accountMeta === 'object' ? parsed.accountMeta : {}) }
     };
@@ -151,6 +170,37 @@ export function setProfile(nextProfile) {
 
 export function getSkill(id) {
     return profile.skills[id] || 0;
+}
+
+export function computeCommanderPower(prof = profile) {
+    let deckScore = 0;
+    for (const tid of (prof.deck || [])) {
+        const st = prof.cards?.[tid];
+        const def = TOWER_DEFS[tid];
+        if (!st || !def) continue;
+        const rarMult = def.rarity === 'legendary' ? 1.5 : (def.rarity === 'epic' ? 1.3 : (def.rarity === 'rare' ? 1.15 : 1.0));
+        deckScore += Math.round((15 + (st.level - 1) * 28) * rarMult);
+    }
+    let skillScore = 0;
+    for (const [k, lv] of Object.entries(prof.skills || {})) {
+        const weight = k === 'apexCore' ? 38 : (['overcharge', 'aegisPulse', 'upgradeDisc'].includes(k) ? 26 : 16);
+        skillScore += (lv || 0) * weight;
+    }
+    return Math.max(60, deckScore + skillScore);
+}
+
+export function computeCommanderRank(prof = profile) {
+    const skillLv = Object.values(prof.skills || {}).reduce((a, b) => a + (b || 0), 0);
+    const cardUpg = Object.values(prof.cards || {}).reduce((a, c) => a + (c.owned ? (c.level - 1) : 0), 0);
+    const zonesCleared = Math.max(0, (prof.unlockedLevel || 1) - 1);
+    return 1 + Math.floor((skillLv + cardUpg * 2 + zonesCleared * 4) / 3);
+}
+
+export function addBountyProgress(key, delta) {
+    if (!delta || delta <= 0) return;
+    if (!profile.bounties) profile.bounties = defaultProfile().bounties;
+    if (!profile.bounties[key]) profile.bounties[key] = { progress: 0, tier: 0 };
+    profile.bounties[key].progress += delta;
 }
 
 export const uiState = {
@@ -188,11 +238,12 @@ export const game = {
     paused: false,
     speed: 1,
     level: null,
-    coins: 150,
+    coins: 130,
     wave: 1,
     waveTimer: 2.5,
     inInterWave: false,
     kills: 0,
+    matchBuilds: 0,
     highestCompletedRound: 0,
     newlyReachedMilestones: [],
     spawnQueue: [],

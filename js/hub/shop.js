@@ -1,7 +1,7 @@
 /* Tab Negozio: Casse Animate, Probabilità, Tesoreria e Conversione Valute */
 import { TOWER_DEFS, RARITY_INFO } from '../config/towers.js';
 import { CRATES } from '../config/progression.js';
-import { getChestSvg, getTowerSvg } from '../assets/svg-icons.js';
+import { getChestSvg, getTowerSvg, inlineCurrSvg } from '../assets/svg-icons.js';
 import { profile, callbacks } from '../core/state.js';
 import { playSfx } from '../core/audio.js';
 import { showToast, bumpElement } from '../core/ui-utils.js';
@@ -31,7 +31,7 @@ export function renderShopTab() {
                 <span style="color:#fbbf24;">Leg ${c.weights.legendary}%</span>
             </div>
             <button class="btn-primary" ${canBuy ? '' : 'disabled'} onclick="openCrate('${c.id}')">
-                Apri (${c.cardsCount} carte) • ${c.costKeys} 🗝️
+                Apri (${c.cardsCount} carte) • ${c.costKeys} ${inlineCurrSvg('key')}
             </button>
         `;
         grid.appendChild(card);
@@ -148,5 +148,5 @@ export function buyShopItem(curr, amount, gemCost) {
     saveProfile();
     callbacks.renderHub();
     bumpElement(curr === 'tech' ? 'curr-tech' : 'curr-keys');
-    showToast(`Acquistati +${amount} ${curr === 'tech' ? '🧬 Tech' : '🗝️ Chiavi'}!`);
+    showToast(`Acquistati +${amount} ${curr === 'tech' ? '⚙️ Ingranaggi' : '🗝️ Chiavi'}!`);
 }

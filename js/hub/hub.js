@@ -1,6 +1,6 @@
 /* Coordinatore Hub: Navigazione Direzionale, Indicatore Sliding, Render Lazy per Tab & Badge */
 import { TOWER_DEFS } from '../config/towers.js';
-import { SKILL_NODES } from '../config/progression.js';
+import { SKILL_NODES, BOUNTY_DEFS, getBountySpec } from '../config/progression.js';
 import { SVG_SPEAKER_ON, SVG_SPEAKER_OFF } from '../assets/svg-icons.js';
 import { profile, getZoneProg, uiState, callbacks } from '../core/state.js';
 import { updateAccountHeaderUI } from '../core/storage.js';
@@ -76,7 +76,7 @@ export function switchHubTab(tabName) {
 }
 
 export function updateNavBadges() {
-    // 1. Badge Home: casse milestone riscattabili su qualsiasi zona sbloccata
+    // 1. Badge Home: casse milestone + ordini tattici pronti + rifornimento orbitale pronto
     let claimableCount = 0;
     for (let z = 1; z <= profile.unlockedLevel; z++) {
         const zp = getZoneProg(profile, z);
@@ -84,6 +84,12 @@ export function updateNavBadges() {
             if (zp.bestRound >= ms && !zp.claimed[ms]) claimableCount++;
         }
     }
+    for (const def of BOUNTY_DEFS) {
+        const st = profile.bounties?.[def.key];
+        if (st && st.progress >= getBountySpec(def, st.tier).target) claimableCount++;
+    }
+    if (Date.now() >= (profile.supplyReadyAt || 0)) claimableCount++;
+
     const bHome = document.getElementById('badge-home');
     bHome.textContent = claimableCount;
     bHome.classList.toggle('show', claimableCount > 0);

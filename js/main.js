@@ -1,6 +1,6 @@
 /* Entrypoint OmniSiege: Event Listeners Globali, Esportazioni Inline, Main Loop & Avvio */
 import { TOWER_DEFS } from './config/towers.js';
-import { getTowerSvg } from './assets/svg-icons.js';
+import { getTowerSvg, SVG_GEAR, SVG_KEY, SVG_GEM } from './assets/svg-icons.js';
 import { profile, uiState, deckDrag, game, canvas } from './core/state.js';
 import { showToast } from './core/ui-utils.js';
 import {
@@ -12,7 +12,7 @@ import {
 } from './core/storage.js';
 import { switchHubTab, renderHub, updateNavIndicator } from './hub/hub.js';
 import { drawHubAmbient } from './hub/ambient.js';
-import { renderHomeTab, claimMilestoneReward, drawHomePreview } from './hub/home.js';
+import { renderHomeTab, claimMilestoneReward, claimOrbitalSupply, updateSupplyUI, drawHomePreview } from './hub/home.js';
 import {
     clearDeckSwapMode, equipTowerAtSlot, removeTowerFromDeckById,
     cleanupDeckDragUI, findDeckSlotAtPoint, isPointInRemoveArea,
@@ -30,6 +30,13 @@ import {
     openPauseMenu, closePauseMenu, exitToHub
 } from './game/simulation.js';
 
+/* Idrata icone SVG valute unificate (Ingranaggi, Chiavi, Diamanti) nei nodi statici */
+const CURR_SVGS = { gear: SVG_GEAR, key: SVG_KEY, gem: SVG_GEM };
+document.querySelectorAll('[data-curr-ico]').forEach(el => {
+    const svg = CURR_SVGS[el.dataset.currIco];
+    if (svg) el.innerHTML = svg;
+});
+
 /* Navigazione Bottom Dock & Home Controls */
 document.querySelectorAll('.nav-btn').forEach(btn => {
     btn.addEventListener('click', () => switchHubTab(btn.dataset.tab));
@@ -37,6 +44,10 @@ document.querySelectorAll('.nav-btn').forEach(btn => {
 document.getElementById('pill-gems-shop').onclick = () => switchHubTab('shop');
 document.getElementById('home-deck-strip').onclick = () => switchHubTab('deck');
 document.getElementById('btn-home-play').onclick = () => startGame(profile.currentZone || 1);
+document.getElementById('btn-orbital-supply').onclick = claimOrbitalSupply;
+setInterval(() => {
+    if (!game.active && uiState.activeHubTab === 'home') updateSupplyUI();
+}, 1000);
 document.getElementById('btn-zone-prev').onclick = () => {
     if (profile.currentZone > 1) {
         profile.currentZone--;

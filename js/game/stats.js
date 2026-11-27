@@ -11,7 +11,7 @@ export function getBeaconBuffsForPad(targetPad) {
         if (!bt || bt.id !== 'beacon' || p === targetPad) continue;
         const tier = TIERS[Math.max(0, Math.min(4, bt.level - 1))];
         const cardLv = profile.cards.beacon?.level || 1;
-        const cardMult = 1 + (cardLv - 1) * 0.15;
+        const cardMult = 1 + (cardLv - 1) * 0.24;
         const range = TOWER_DEFS.beacon.range * tier.rngMult * (p.bonus === 'rng' ? 1.2 : 1) * (1 + getSkill('towerRange') * 0.04);
         if (Math.hypot(targetPad.x - p.x, targetPad.y - p.y) <= range) {
             dmgBonus = Math.max(dmgBonus, TOWER_DEFS.beacon.buffDmg * (1 + (bt.level - 1) * 0.25) * cardMult);
@@ -30,7 +30,7 @@ export function getTowerStats(tower, pad, overrideLevel = null) {
     const lv = overrideLevel !== null ? overrideLevel : tower.level;
     const tier = TIERS[Math.max(0, Math.min(4, lv - 1))];
     const cardLv = (profile.cards[tower.id]?.level || 1);
-    const cardMult = 1 + (cardLv - 1) * 0.15;
+    const cardMult = 1 + (cardLv - 1) * 0.24;
     const rangeSkillMult = 1 + getSkill('towerRange') * 0.04;
     const overchargeMult = 1 + getSkill('overcharge') * 0.08;
     const apexMult = 1 + getSkill('apexCore') * 0.10;

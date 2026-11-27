@@ -1,12 +1,32 @@
-/* Tab Home: Zona Corrente, 20 Round, Casse Traguardo e Stage Preview Animato (30fps cached) */
+/* Tab Home: Stage Zona, Controlli Sotto, Traguardi, Ricognizione Nemici, Ordini Tattici & Rifornimento */
 import { LEVELS } from '../config/levels.js';
 import { TOWER_DEFS, RARITY_INFO } from '../config/towers.js';
-import { getChestSvg, getTowerSvg } from '../assets/svg-icons.js';
-import { profile, getZoneProg, uiState, game, callbacks } from '../core/state.js';
+import { ENEMY_DEFS } from '../config/enemies.js';
+import { BOUNTY_DEFS, getBountySpec } from '../config/progression.js';
+import { getChestSvg, getTowerSvg, inlineCurrSvg, getEnemyMiniSvg } from '../assets/svg-icons.js';
+import { profile, getZoneProg, uiState, game, computeCommanderPower, callbacks } from '../core/state.js';
 import { playSfx } from '../core/audio.js';
 import { showToast, bumpElement } from '../core/ui-utils.js';
 import { saveProfile } from '../core/storage.js';
 import { applyHubThemeVars, hasOpenModal } from './ambient.js';
+
+const SUPPLY_COOLDOWN_MS = 3 * 60 * 1000;
+
+function getEnemyTraitLabel(def) {
+    if (!def) return 'Standard';
+    if (def.boss) return 'Boss R.20';
+    if (def.splitInto) return 'Scissione';
+    if (def.explodeOnDeath) return 'Esplode';
+    if (def.magicResist) return 'Antimagia';
+    if (def.regenPct) return 'Rigenera';
+    if (def.shieldRatio) return 'Scudo';
+    if (def.burnImmune) return 'No Fuoco';
+    if (def.slowResist) return 'No Gelo';
+    if (def.frenzyLowHp) return 'Frenesia';
+    if (def.armor >= 0.30) return `Arm. ${Math.round(def.armor * 100)}%`;
+    if (def.spd >= 85) return 'Veloce';
+    return 'Assalto';
+}
 
 export function renderHomeTab() {
     const zId = Math.max(1, Math.min(profile.unlockedLevel, profile.currentZone || profile.unlockedLevel));
@@ -21,13 +41,22 @@ export function renderHomeTab() {
     badge.style.color = lv.theme.accent;
     badge.style.borderColor = lv.theme.accent;
 
-    // Indicatori 6 zone
+    // Indicatori 6 zone + confronto Potenza Comandante vs Zona consigliata
     const dotsWrap = document.getElementById('home-zone-dots');
     if (dotsWrap) {
         dotsWrap.innerHTML = LEVELS.map(z => {
             const cls = z.id === lv.id ? 'current' : (z.id <= profile.unlockedLevel ? 'unlocked' : '');
             return `<span class="zone-dot ${cls}" title="Zona ${z.id}: ${z.name}"></span>`;
         }).join('');
+    }
+
+    const powerPill = document.getElementById('home-power-pill');
+    if (powerPill) {
+        const myPower = computeCommanderPower(profile);
+        const rec = lv.powerRec || 130;
+        const isReady = myPower >= rec;
+        powerPill.className = 'power-pill ' + (isReady ? 'ready' : 'warn');
+        powerPill.textContent = `⚡ ${myPower} / Cons. ${rec}`;
     }
 
     document.getElementById('home-zone-title').textContent = lv.name;
@@ -42,6 +71,7 @@ export function renderHomeTab() {
     prevBtn.disabled = zId <= 1;
     nextBtn.disabled = zId >= profile.unlockedLevel;
 
+    // 1. Traguardi 20 Round (con icone SVG custom Ingranaggi / Chiavi / Diamanti)
     document.getElementById('home-best-round').textContent = zp.bestRound;
     document.getElementById('home-milestone-fill').style.width = `${Math.min(100, (zp.bestRound / 20) * 100)}%`;
 
@@ -56,11 +86,11 @@ export function renderHomeTab() {
         btn.className = `milestone-btn ${stateCls}`;
         btn.dataset.ms = ms;
         btn.innerHTML = `
-            <div style="font-size:10.5px; font-weight:900; color:${claimed ? '#34d399' : (reached ? '#fbbf24' : '#94a3b8')};">ROUND ${ms}</div>
+            <div style="font-size:10px; font-weight:900; color:${claimed ? '#34d399' : (reached ? '#fbbf24' : '#94a3b8')};">ROUND ${ms}</div>
             <div class="ms-chest-svg">${getChestSvg(rw.chest, claimed)}</div>
-            <div class="ms-rewards-line">${rw.tech}🧬 · ${rw.keys}🗝️ · ${rw.gems}💎</div>
+            <div class="ms-rewards-line">${rw.tech}${inlineCurrSvg('tech')} ${rw.keys}${inlineCurrSvg('keys')}</div>
             <span class="ms-tag" style="background:${claimed ? 'rgba(52,211,153,0.18)' : (reached ? '#fbbf24' : 'rgba(15,23,42,0.8)')}; color:${claimed ? '#34d399' : (reached ? '#0b1120' : '#64748b')};">
-                ${claimed ? '✓ Riscattata' : (reached ? 'Riscatta!' : 'Bloccata')}
+                ${claimed ? '✓ Presa' : (reached ? 'Riscatta!' : 'Bloccata')}
             </span>
         `;
         if (reached && !claimed) {
@@ -69,7 +99,68 @@ export function renderHomeTab() {
         nodesWrap.appendChild(btn);
     });
 
-    // Anteprima rapida mazzo compatta (griglia 3x2 nel Battle Dock)
+    // 2. Ricognizione Nemici della Zona
+    const intelWrap = document.getElementById('home-enemy-intel');
+    if (intelWrap) {
+        const keys = ['basic', 'fast', 'heavy', 'boss'];
+        intelWrap.innerHTML = keys.map((k) => {
+            const def = ENEMY_DEFS[lv.enemies[k]];
+            if (!def) return '';
+            return `
+                <div class="enemy-intel-chip ${def.boss ? 'boss' : ''}" title="${def.name} — ${getEnemyTraitLabel(def)}">
+                    <div class="enemy-intel-ico">${getEnemyMiniSvg(def)}</div>
+                    <div class="enemy-intel-meta">
+                        <span class="enemy-intel-name">${def.name}</span>
+                        <span class="enemy-intel-trait">${getEnemyTraitLabel(def)}</span>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    // 3. Ordini Tattici (Missioni progressive)
+    const bountiesWrap = document.getElementById('home-bounties-list');
+    const bStatus = document.getElementById('home-bounties-status');
+    if (bountiesWrap) {
+        bountiesWrap.innerHTML = '';
+        let readyCount = 0;
+        for (const def of BOUNTY_DEFS) {
+            const st = profile.bounties?.[def.key] || { progress: 0, tier: 0 };
+            const spec = getBountySpec(def, st.tier);
+            const cur = Math.min(spec.target, st.progress);
+            const pct = Math.min(100, (cur / spec.target) * 100);
+            const isReady = st.progress >= spec.target;
+            if (isReady) readyCount++;
+
+            const row = document.createElement('div');
+            row.className = 'bounty-row' + (isReady ? ' ready' : '');
+            row.innerHTML = `
+                <div class="bounty-info">
+                    <div class="bounty-top">
+                        <span>${def.title}</span>
+                        <span class="bounty-prog-txt">${cur}/${spec.target}</span>
+                    </div>
+                    <div class="bounty-bar"><div class="bounty-bar-fill" style="width:${pct}%;"></div></div>
+                </div>
+                ${isReady
+                    ? `<button type="button" class="btn-primary bounty-claim-btn" data-bounty="${def.key}">+${spec.reward} ${inlineCurrSvg(spec.rewardType)}</button>`
+                    : `<span class="bounty-reward-pill">+${spec.reward}${inlineCurrSvg(spec.rewardType)}</span>`
+                }
+            `;
+            const cBtn = row.querySelector('.bounty-claim-btn');
+            if (cBtn) cBtn.addEventListener('click', () => claimBounty(def.key));
+            bountiesWrap.appendChild(row);
+        }
+        if (bStatus) {
+            bStatus.textContent = readyCount > 0 ? `${readyCount} pront${readyCount === 1 ? 'o' : 'i'}!` : 'Avanza in battaglia';
+            bStatus.style.color = readyCount > 0 ? '#34d399' : '#94a3b8';
+        }
+    }
+
+    // 4. Rifornimento Orbitale
+    updateSupplyUI();
+
+    // 5. Anteprima rapida mazzo compatta (griglia 3x2 nel Battle Dock)
     const deckCountEl = document.getElementById('home-deck-count');
     if (deckCountEl) deckCountEl.textContent = `${profile.deck.length}/6`;
 
@@ -93,8 +184,73 @@ export function renderHomeTab() {
 
     document.getElementById('btn-home-play-label').textContent = 'GIOCA';
     document.getElementById('btn-home-play-sub').textContent = `Zona ${lv.id} • 20 Round`;
-    // Forza rigenerazione cache gradiente preview al cambio zona
     cachedPreviewGradKey = '';
+}
+
+export function updateSupplyUI() {
+    const btn = document.getElementById('btn-orbital-supply');
+    const sub = document.getElementById('supply-sub-text');
+    if (!btn || !sub) return;
+    const now = Date.now();
+    const readyAt = profile.supplyReadyAt || 0;
+    const rewardGears = 20 + (profile.unlockedLevel || 1) * 10;
+    if (now >= readyAt) {
+        btn.disabled = false;
+        btn.className = 'btn-primary supply-btn';
+        btn.innerHTML = `+${rewardGears} ${inlineCurrSvg('tech')}`;
+        sub.textContent = 'Scorta pronta • Ricarica dopo ogni battaglia';
+    } else {
+        const remSec = Math.max(1, Math.ceil((readyAt - now) / 1000));
+        const m = Math.floor(remSec / 60);
+        const s = String(remSec % 60).padStart(2, '0');
+        btn.disabled = true;
+        btn.className = 'btn-secondary supply-btn';
+        btn.textContent = `${m}:${s}`;
+        sub.textContent = 'Gioca una partita per ricaricare subito';
+    }
+}
+
+export function claimBounty(bountyKey) {
+    const def = BOUNTY_DEFS.find(b => b.key === bountyKey);
+    if (!def) return;
+    if (!profile.bounties) return;
+    const st = profile.bounties[bountyKey];
+    if (!st) return;
+    const spec = getBountySpec(def, st.tier);
+    if (st.progress < spec.target) return;
+
+    st.progress = Math.max(0, st.progress - spec.target);
+    st.tier += 1;
+
+    if (spec.rewardType === 'keys') {
+        profile.keys += spec.reward;
+        bumpElement('curr-keys');
+    } else if (spec.rewardType === 'gems') {
+        profile.gems += spec.reward;
+        bumpElement('curr-gems');
+    } else {
+        profile.tech += spec.reward;
+        bumpElement('curr-tech');
+    }
+
+    playSfx('coin');
+    saveProfile();
+    callbacks.renderHub();
+    const lbl = spec.rewardType === 'keys' ? '🗝️ Chiavi' : (spec.rewardType === 'gems' ? '💎 Diamanti' : '⚙️ Ingranaggi');
+    showToast(`Ordine completato: +${spec.reward} ${lbl}!`);
+}
+
+export function claimOrbitalSupply() {
+    const now = Date.now();
+    if (now < (profile.supplyReadyAt || 0)) return;
+    const rewardGears = 20 + (profile.unlockedLevel || 1) * 10;
+    profile.tech += rewardGears;
+    profile.supplyReadyAt = now + SUPPLY_COOLDOWN_MS;
+    playSfx('chest');
+    saveProfile();
+    callbacks.renderHub();
+    bumpElement('curr-tech');
+    showToast(`Rifornimento ricevuto: +${rewardGears} ⚙️ Ingranaggi!`);
 }
 
 export function claimMilestoneReward(zoneId, milestone) {
@@ -119,15 +275,15 @@ export function claimMilestoneReward(zoneId, milestone) {
     document.getElementById('crate-hero-svg').innerHTML = getChestSvg(rw.chest, true);
     document.getElementById('crate-modal-body').innerHTML = `
         <div class="crate-reward-row" style="border-color:#38bdf8; animation-delay:0.08s;">
-            <strong style="color:#38bdf8;">🧬 Punti Tecnologia</strong>
+            <strong style="color:#38bdf8;">${inlineCurrSvg('tech')} Ingranaggi</strong>
             <strong style="color:#34d399;">+${rw.tech}</strong>
         </div>
         <div class="crate-reward-row" style="border-color:#fbbf24; animation-delay:0.16s;">
-            <strong style="color:#fbbf24;">🗝️ Chiavi Cassa</strong>
+            <strong style="color:#fbbf24;">${inlineCurrSvg('keys')} Chiavi Cassa</strong>
             <strong style="color:#34d399;">+${rw.keys}</strong>
         </div>
         <div class="crate-reward-row" style="border-color:#c084fc; animation-delay:0.24s;">
-            <strong style="color:#c084fc;">💎 Diamanti</strong>
+            <strong style="color:#c084fc;">${inlineCurrSvg('gems')} Diamanti</strong>
             <strong style="color:#34d399;">+${rw.gems}</strong>
         </div>
     `;
@@ -185,7 +341,6 @@ export function drawHomePreview(ts) {
     const cy = previewH * 0.45;
     const scale = Math.min(previewW / 600, previewH / 490);
 
-    // Bagliore tematico cached
     const gradKey = `${previewW}x${previewH}_${lv.id}`;
     if (cachedPreviewGradKey !== gradKey) {
         const grad = c.createRadialGradient(cx, cy, 8, cx, cy, previewW * 0.52);
@@ -197,7 +352,6 @@ export function drawHomePreview(ts) {
     c.fillStyle = cachedPreviewGrad;
     c.fillRect(0, 0, previewW, previewH);
 
-    // Griglia tattica leggera dello stage
     c.strokeStyle = lv.theme.grid;
     c.lineWidth = 1;
     c.beginPath();
@@ -214,7 +368,6 @@ export function drawHomePreview(ts) {
     c.translate(cx, cy);
     c.scale(scale, scale);
 
-    // Anelli radar
     for (const r of [125, 225, 320]) {
         c.beginPath(); c.arc(0, 0, r, 0, Math.PI * 2);
         c.strokeStyle = lv.theme.ring;
@@ -222,7 +375,6 @@ export function drawHomePreview(ts) {
         c.stroke();
     }
 
-    // Spazzata radar animata
     const sweep = (ts * 0.0011) % (Math.PI * 2);
     c.beginPath();
     c.moveTo(0, 0);
@@ -231,7 +383,6 @@ export function drawHomePreview(ts) {
     c.fillStyle = lv.theme.glow;
     c.fill();
 
-    // Piazzole della mappa con mini-torrette del mazzo attivo su quelle sbloccate
     let deckIdx = 0;
     for (const p of lv.pads) {
         c.beginPath();
@@ -259,7 +410,6 @@ export function drawHomePreview(ts) {
         }
     }
 
-    // Droni difensivi in orbita attorno alla Base
     for (let d = 0; d < 2; d++) {
         const a = ts * 0.0014 + d * Math.PI;
         const dx = Math.cos(a) * 66;
@@ -270,7 +420,6 @@ export function drawHomePreview(ts) {
         c.fill();
     }
 
-    // Nucleo centrale ottagonale pulsante
     const pulse = 1 + 0.045 * Math.sin(ts * 0.0038);
     c.save();
     c.scale(pulse, pulse);
@@ -294,7 +443,6 @@ export function drawHomePreview(ts) {
 
     c.restore();
 
-    // Particelle ambientali leggere nello stage
     for (let i = 0; i < 16; i++) {
         const px = ((i * 73 + ts * 0.02 * (1 + (i % 3) * 0.35)) % (previewW + 20)) - 10;
         const py = ((i * 41 + ts * 0.014 * (lv.theme.weather === 'embers' ? -1 : 1)) % previewH + previewH) % previewH;

@@ -51,6 +51,40 @@ export function getTowerSvg(id) {
     return icons[id] || icons.cannon;
 }
 
+export const SVG_GEAR = '<svg viewBox="0 0 28 28" fill="none"><path d="M12.1 2.6h3.8l.7 2.8c.7.2 1.4.5 2 .9l2.6-1.4 2.7 2.7-1.4 2.6c.4.6.7 1.3.9 2l2.8.7v3.8l-2.8.7c-.2.7-.5 1.4-.9 2l1.4 2.6-2.7 2.7-2.6-1.4c-.6.4-1.3.7-2 .9l-.7 2.8h-3.8l-.7-2.8c-.7-.2-1.4-.5-2-.9l-2.6 1.4-2.7-2.7 1.4-2.6c-.4-.6-.7-1.3-.9-2l-2.8-.7v-3.8l2.8-.7c.2-.7.5-1.4.9-2L4.1 7.6l2.7-2.7 2.6 1.4c.6-.4 1.3-.7 2-.9l.7-2.8z" fill="#38bdf8" stroke="#0c4a6e" stroke-width="1.5" stroke-linejoin="round"/><circle cx="14" cy="14" r="6" fill="#0f172a" stroke="#bae6fd" stroke-width="1.6"/><circle cx="14" cy="14" r="2.7" fill="#fbbf24"/></svg>';
+
+export const SVG_KEY = '<svg viewBox="0 0 28 28" fill="none"><circle cx="9.5" cy="14" r="6.2" fill="#f59e0b" stroke="#78350f" stroke-width="1.5"/><circle cx="9.5" cy="14" r="2.6" fill="#fef3c7" stroke="#b45309" stroke-width="1.2"/><path d="M15.2 12h10.2l1.2 2-1.2 2H23v2.5h-2.6V16h-2v2h-2.4v-2h-.8z" fill="#fbbf24" stroke="#78350f" stroke-width="1.3" stroke-linejoin="round"/><path d="M7.5 10.6a3.8 3.8 0 0 1 4-.5" stroke="#fffbeb" stroke-width="1.3" stroke-linecap="round"/></svg>';
+
+export const SVG_GEM = '<svg viewBox="0 0 28 28" fill="none"><polygon points="8.5,4.2 19.5,4.2 25.2,11 14,24.8 2.8,11" fill="#38bdf8" stroke="#1e3a8a" stroke-width="1.5" stroke-linejoin="round"/><polygon points="8.5,4.2 19.5,4.2 17.5,11 10.5,11" fill="#e0f2fe" opacity="0.85"/><polygon points="10.5,11 17.5,11 14,24.8" fill="#6366f1" opacity="0.72"/><polygon points="2.8,11 10.5,11 14,24.8" fill="#0284c7" opacity="0.55"/><path d="M2.8 11h22.4" stroke="#bae6fd" stroke-width="1.2"/></svg>';
+
+export function inlineCurrSvg(kind) {
+    const svg = (kind === 'keys' || kind === 'key')
+        ? SVG_KEY
+        : ((kind === 'gems' || kind === 'gem') ? SVG_GEM : SVG_GEAR);
+    return `<span class="inline-curr-ico">${svg}</span>`;
+}
+
+export function getEnemyMiniSvg(def) {
+    if (!def) return '';
+    const c = def.color || '#ef4444';
+    const sh = def.shieldRatio
+        ? `<circle cx="14" cy="14" r="12" stroke="#67e8f9" stroke-width="1.4" stroke-dasharray="3 2" opacity="0.85"/>`
+        : '';
+    let body = '';
+    if (def.shape === 'tri') {
+        body = `<polygon points="23,14 7,6 10,14 7,22" fill="${c}" stroke="#fff" stroke-opacity="0.45" stroke-width="1.3" stroke-linejoin="round"/>`;
+    } else if (def.shape === 'hex') {
+        body = `<polygon points="14,4 22,8.5 22,19.5 14,24 6,19.5 6,8.5" fill="${c}" stroke="#fff" stroke-opacity="0.45" stroke-width="1.4" stroke-linejoin="round"/>`;
+    } else if (def.shape === 'diamond') {
+        body = `<polygon points="14,4 23,14 14,24 5,14" fill="${c}" stroke="#fff" stroke-opacity="0.45" stroke-width="1.4" stroke-linejoin="round"/>`;
+    } else if (def.shape === 'oct') {
+        body = `<polygon points="10,4 18,4 24,10 24,18 18,24 10,24 4,18 4,10" fill="${c}" stroke="#fef08a" stroke-width="1.8" stroke-linejoin="round"/><circle cx="14" cy="14" r="4" fill="#0f172a" stroke="#fff" stroke-width="1.2"/>`;
+    } else {
+        body = `<circle cx="14" cy="14" r="8.5" fill="${c}" stroke="#fff" stroke-opacity="0.45" stroke-width="1.4"/>`;
+    }
+    return `<svg viewBox="0 0 28 28" fill="none">${sh}${body}</svg>`;
+}
+
 export function getSkillSvg(id) {
     const map = {
         baseHp:      '<svg viewBox="0 0 24 24" fill="none"><path d="M12 20s-7-4.5-7-10a4.2 4.2 0 0 1 7-3.1A4.2 4.2 0 0 1 19 10c0 5.5-7 10-7 10z" fill="#38bdf8" fill-opacity="0.25" stroke="#38bdf8" stroke-width="2" stroke-linejoin="round"/></svg>',

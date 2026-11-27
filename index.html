@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0b1120">
 <meta name="description" content="OmniSiege — Tower Defense tattico 360° con 6 Zone tematiche, 12 Torri, casse animate, Albero Ricerca e salvataggi Cloud.">
-<title>OmniSiege v0.5 - Tower Defense 360°</title>
+<title>OmniSiege v0.6 - Tower Defense 360°</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2338bdf8'/%3E%3Cstop offset='100%25' stop-color='%236366f1'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='%230b1120'/%3E%3Cpolygon points='32,8 50,16 50,34 32,56 14,34 14,16' fill='url(%23g)' stroke='%23e0f2fe' stroke-width='2.5'/%3E%3Ccircle cx='32' cy='30' r='7' fill='%230b1120'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/hub.css">
@@ -18,37 +18,49 @@
 <div id="hub-screen" data-zone="1" data-tab="home">
     <canvas id="hub-ambient-canvas" aria-hidden="true"></canvas>
 
+    <!-- RIBBON COMMAND BAR DA GIOCO -->
     <header class="app-topbar">
-        <button id="btn-account" class="player-pill" title="Account, Login e Salvataggio DB">
-            <span class="player-avatar-mini" id="topbar-avatar">O<span class="sync-dot" id="topbar-sync-dot"></span></span>
-            <span class="player-meta">
+        <button id="btn-account" class="cmdr-badge" title="Account Comandante, Profilo e Sync DB">
+            <span class="cmdr-crest-wrap">
+                <span class="cmdr-crest" id="topbar-avatar">O</span>
+                <span class="cmdr-rank" id="topbar-rank">Lv.1</span>
+                <span class="sync-dot" id="topbar-sync-dot"></span>
+            </span>
+            <span class="cmdr-meta">
                 <span class="player-name" id="topbar-name">Ospite</span>
-                <span class="player-sub" id="topbar-sub">Accedi • Sync DB</span>
+                <span class="player-sub" id="topbar-sub">⚡ 98 • Locale</span>
             </span>
         </button>
 
-        <div class="currencies-bar">
-            <div class="curr-pill" title="Punti Tecnologia">
-                <svg viewBox="0 0 24 24" fill="none"><path d="M9 3v2m6-2v2M7 7c0 4 10 4 10 8s-10 4-10 6m10-14c0 4-10 4-10 8s10 4 10 6" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/></svg>
-                <span id="curr-tech">0</span>
+        <div class="res-tray">
+            <div class="res-slot" title="Ingranaggi — Ricerca e potenziamento carte">
+                <span class="res-ico gear" aria-hidden="true">
+                    <svg viewBox="0 0 28 28" fill="none"><path d="M12.1 2.6h3.8l.7 2.8c.7.2 1.4.5 2 .9l2.6-1.4 2.7 2.7-1.4 2.6c.4.6.7 1.3.9 2l2.8.7v3.8l-2.8.7c-.2.7-.5 1.4-.9 2l1.4 2.6-2.7 2.7-2.6-1.4c-.6.4-1.3.7-2 .9l-.7 2.8h-3.8l-.7-2.8c-.7-.2-1.4-.5-2-.9l-2.6 1.4-2.7-2.7 1.4-2.6c-.4-.6-.7-1.3-.9-2l-2.8-.7v-3.8l2.8-.7c.2-.7.5-1.4.9-2L4.1 7.6l2.7-2.7 2.6 1.4c.6-.4 1.3-.7 2-.9l.7-2.8z" fill="#38bdf8" stroke="#0c4a6e" stroke-width="1.5" stroke-linejoin="round"/><circle cx="14" cy="14" r="6" fill="#0f172a" stroke="#bae6fd" stroke-width="1.6"/><circle cx="14" cy="14" r="2.7" fill="#fbbf24"/></svg>
+                </span>
+                <span class="res-val" id="curr-tech">0</span>
             </div>
-            <div class="curr-pill" title="Chiavi Casse">
-                <svg viewBox="0 0 24 24" fill="none"><circle cx="8" cy="12" r="4" stroke="#fbbf24" stroke-width="2.2"/><path d="M12 12h9m-3 0v3m3-3v2" stroke="#fbbf24" stroke-width="2.2" stroke-linecap="round"/></svg>
-                <span id="curr-keys">0</span>
+            <div class="res-slot" title="Chiavi Casse — Apri casse nel Negozio">
+                <span class="res-ico key" aria-hidden="true">
+                    <svg viewBox="0 0 28 28" fill="none"><circle cx="9.5" cy="14" r="6.2" fill="#f59e0b" stroke="#78350f" stroke-width="1.5"/><circle cx="9.5" cy="14" r="2.6" fill="#fef3c7" stroke="#b45309" stroke-width="1.2"/><path d="M15.2 12h10.2l1.2 2-1.2 2H23v2.5h-2.6V16h-2v2h-2.4v-2h-.8z" fill="#fbbf24" stroke="#78350f" stroke-width="1.3" stroke-linejoin="round"/><path d="M7.5 10.6a3.8 3.8 0 0 1 4-.5" stroke="#fffbeb" stroke-width="1.3" stroke-linecap="round"/></svg>
+                </span>
+                <span class="res-val" id="curr-keys">0</span>
             </div>
-            <div class="curr-pill clickable" id="pill-gems-shop" title="Diamanti — Tocca per il Negozio">
-                <svg viewBox="0 0 24 24" fill="none"><polygon points="12,3 20,9 12,21 4,9" fill="#38bdf8" fill-opacity="0.25" stroke="#38bdf8" stroke-width="2" stroke-linejoin="round"/><path d="M4 9h16M9 3l3 18 3-18" stroke="#7dd3fc" stroke-width="1.4"/></svg>
-                <span id="curr-gems">0</span>
-                <span class="curr-plus">+</span>
+            <div class="res-slot clickable" id="pill-gems-shop" title="Diamanti — Tocca per il Negozio">
+                <span class="res-ico gem" aria-hidden="true">
+                    <svg viewBox="0 0 28 28" fill="none"><polygon points="8.5,4.2 19.5,4.2 25.2,11 14,24.8 2.8,11" fill="#38bdf8" stroke="#1e3a8a" stroke-width="1.5" stroke-linejoin="round"/><polygon points="8.5,4.2 19.5,4.2 17.5,11 10.5,11" fill="#e0f2fe" opacity="0.85"/><polygon points="10.5,11 17.5,11 14,24.8" fill="#6366f1" opacity="0.72"/><polygon points="2.8,11 10.5,11 14,24.8" fill="#0284c7" opacity="0.55"/><path d="M2.8 11h22.4" stroke="#bae6fd" stroke-width="1.2"/></svg>
+                </span>
+                <span class="res-val" id="curr-gems">0</span>
+                <span class="res-plus">+</span>
             </div>
-            <button id="btn-hub-sfx" class="icon-btn" title="Attiva/Disattiva Audio"></button>
+            <button id="btn-hub-sfx" class="icon-btn ribbon-sfx" title="Attiva/Disattiva Audio"></button>
         </div>
     </header>
 
     <main class="hub-content" id="hub-content">
-        <!-- TAB 1: HOME BATTAGLIA (STAGE ZONA + TRAGUARDI + DOCK LANCIO COMPATTO) -->
+        <!-- TAB 1: HOME BATTAGLIA (STAGE ZONA PULITO + CONTROLLI SOTTO + OPERAZIONI TATTICHE + DOCK LANCIO) -->
         <section id="tab-home" class="tab-panel active">
             <div class="home-stack">
+                <!-- 1. STAGE ZONA PULITO (SENZA FRECCE AI LATI) -->
                 <div class="zone-hero-card">
                     <div class="zone-preview-wrap">
                         <canvas id="home-preview-canvas"></canvas>
@@ -56,15 +68,10 @@
                         <div class="zone-overlay-top">
                             <div style="display:flex; align-items:center; gap:6px;">
                                 <span class="badge zone-id-pill" id="home-zone-badge">ZONA 1 / 6</span>
-                                <span class="ver-badge">v0.5</span>
+                                <span class="ver-badge">v0.6</span>
                             </div>
-                            <div class="zone-dots" id="home-zone-dots" aria-label="Progresso Zone"></div>
-                            <span class="badge zone-diff-pill" id="home-zone-diff">Facile</span>
+                            <span class="badge zone-diff-pill" id="home-zone-diff">Tattico</span>
                         </div>
-
-                        <button class="zone-side-arrow left" id="btn-zone-prev" title="Zona Precedente" aria-label="Zona Precedente">‹</button>
-                        <button class="zone-side-arrow right" id="btn-zone-next" title="Zona Successiva" aria-label="Zona Successiva">›</button>
-
                         <div class="zone-overlay-bottom">
                             <div>
                                 <div class="zone-title" id="home-zone-title">Cintura Orbitale</div>
@@ -74,21 +81,63 @@
                     </div>
                 </div>
 
-                <!-- PROGRESSIONE 20 ROUND + CASSE REWARD 10 / 15 / 20 -->
-                <div class="milestone-card">
-                    <div class="milestone-header">
-                        <span class="milestone-label">Traguardi Zona</span>
-                        <span class="milestone-record">Record <strong id="home-best-round">0</strong> / 20</span>
+                <!-- 2. BARRA NAVIGAZIONE ZONA & POTENZA CONSIGLIATA (SOTTO LA ZONA) -->
+                <div class="zone-control-bar">
+                    <button type="button" class="zone-nav-btn" id="btn-zone-prev" title="Zona Precedente" aria-label="Zona Precedente">
+                        <span>‹</span><span class="zone-nav-lbl">Prec.</span>
+                    </button>
+                    <div class="zone-control-mid">
+                        <div class="zone-dots" id="home-zone-dots" aria-label="Progresso Zone"></div>
+                        <div class="power-pill" id="home-power-pill" title="Potenza del tuo Mazzo + Ricerca rispetto alla Zona">⚡ Potenza 98 / 130</div>
                     </div>
-                    <div class="milestone-track-wrap">
+                    <button type="button" class="zone-nav-btn" id="btn-zone-next" title="Zona Successiva" aria-label="Zona Successiva">
+                        <span class="zone-nav-lbl">Succ.</span><span>›</span>
+                    </button>
+                </div>
+
+                <!-- 3. OPERAZIONI TATTICHE: TRAGUARDI + RICOGNIZIONE NEMICI | ORDINI TATTICI + RIFORNIMENTO -->
+                <div class="battle-ops-grid">
+                    <!-- PANNELLO SX: TRAGUARDI 20 ROUND + RICOGNIZIONE NEMICI -->
+                    <div class="ops-panel">
+                        <div class="ops-head">
+                            <span class="ops-title">Traguardi Zona</span>
+                            <span class="milestone-record">Record <strong id="home-best-round">0</strong>/20</span>
+                        </div>
                         <div class="milestone-bar-bg">
                             <div class="milestone-bar-fill" id="home-milestone-fill"></div>
                         </div>
                         <div class="milestone-nodes" id="home-milestone-nodes"></div>
+
+                        <div class="ops-divider"></div>
+
+                        <div class="ops-head">
+                            <span class="ops-title">Ricognizione Nemici</span>
+                            <span class="ops-sub">Minacce Zona</span>
+                        </div>
+                        <div class="enemy-intel-grid" id="home-enemy-intel"></div>
+                    </div>
+
+                    <!-- PANNELLO DX: ORDINI TATTICI + RIFORNIMENTO ORBITALE -->
+                    <div class="ops-panel">
+                        <div class="ops-head">
+                            <span class="ops-title">Ordini Tattici</span>
+                            <span class="ops-sub" id="home-bounties-status">Progresso attivo</span>
+                        </div>
+                        <div class="bounties-list" id="home-bounties-list"></div>
+
+                        <div class="ops-divider"></div>
+
+                        <div class="supply-box">
+                            <div class="supply-info">
+                                <div class="supply-title">Rifornimento Orbitale</div>
+                                <div class="supply-sub" id="supply-sub-text">Scorta gratuita pronta al lancio</div>
+                            </div>
+                            <button type="button" class="btn-accent supply-btn" id="btn-orbital-supply">Riscatta</button>
+                        </div>
                     </div>
                 </div>
 
-                <!-- DOCK LANCIO BATTAGLIA (COMPATTO, BILANCIATO, NON ALLUNGATO) -->
+                <!-- 4. DOCK LANCIO BATTAGLIA (COMPATTO & BILANCIATO) -->
                 <div class="battle-dock">
                     <button type="button" class="home-deck-strip" id="home-deck-strip" title="Tocca per modificare il mazzo">
                         <div class="home-deck-head">
@@ -137,37 +186,37 @@
             <div class="shop-row-grid">
                 <div class="shop-item">
                     <div>
-                        <div style="font-weight:800; font-size:14.5px; color:#38bdf8;">+60 Punti Tech</div>
+                        <div style="font-weight:800; font-size:14px; color:#38bdf8; white-space:nowrap;">+60 Ingranaggi <span class="inline-curr-ico" data-curr-ico="gear"></span></div>
                         <div style="font-size:11.5px; color:#94a3b8; margin-top:2px;">Ricerca e potenziamento carte</div>
                     </div>
-                    <button class="btn-secondary" onclick="buyShopItem('tech', 60, 20)">Compra • 20 💎</button>
+                    <button class="btn-secondary" onclick="buyShopItem('tech', 60, 20)">Compra • 20 <span class="inline-curr-ico" data-curr-ico="gem"></span></button>
                 </div>
                 <div class="shop-item">
                     <div>
-                        <div style="display:flex; justify-content:space-between; align-items:center;">
-                            <span style="font-weight:800; font-size:14.5px; color:#38bdf8;">+200 Punti Tech</span>
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                            <span style="font-weight:800; font-size:14px; color:#38bdf8; white-space:nowrap;">+200 Ingranaggi <span class="inline-curr-ico" data-curr-ico="gear"></span></span>
                             <span class="badge" style="background:rgba(52,211,153,0.18); color:#34d399;">-17%</span>
                         </div>
                         <div style="font-size:11.5px; color:#94a3b8; margin-top:2px;">Pacchetto risparmio</div>
                     </div>
-                    <button class="btn-secondary" onclick="buyShopItem('tech', 200, 55)">Compra • 55 💎</button>
+                    <button class="btn-secondary" onclick="buyShopItem('tech', 200, 55)">Compra • 55 <span class="inline-curr-ico" data-curr-ico="gem"></span></button>
                 </div>
                 <div class="shop-item">
                     <div>
-                        <div style="font-weight:800; font-size:14.5px; color:#fbbf24;">+2 Chiavi Cassa</div>
+                        <div style="font-weight:800; font-size:14px; color:#fbbf24; white-space:nowrap;">+2 Chiavi Cassa <span class="inline-curr-ico" data-curr-ico="key"></span></div>
                         <div style="font-size:11.5px; color:#94a3b8; margin-top:2px;">Per Casse Bronzo e Oro</div>
                     </div>
-                    <button class="btn-secondary" onclick="buyShopItem('keys', 2, 25)">Compra • 25 💎</button>
+                    <button class="btn-secondary" onclick="buyShopItem('keys', 2, 25)">Compra • 25 <span class="inline-curr-ico" data-curr-ico="gem"></span></button>
                 </div>
                 <div class="shop-item">
                     <div>
-                        <div style="display:flex; justify-content:space-between; align-items:center;">
-                            <span style="font-weight:800; font-size:14.5px; color:#fbbf24;">+6 Chiavi Cassa</span>
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                            <span style="font-weight:800; font-size:14px; color:#fbbf24; white-space:nowrap;">+6 Chiavi Cassa <span class="inline-curr-ico" data-curr-ico="key"></span></span>
                             <span class="badge" style="background:rgba(52,211,153,0.18); color:#34d399;">-13%</span>
                         </div>
                         <div style="font-size:11.5px; color:#94a3b8; margin-top:2px;">Scorta per Cassa Cristallo</div>
                     </div>
-                    <button class="btn-secondary" onclick="buyShopItem('keys', 6, 65)">Compra • 65 💎</button>
+                    <button class="btn-secondary" onclick="buyShopItem('keys', 6, 65)">Compra • 65 <span class="inline-curr-ico" data-curr-ico="gem"></span></button>
                 </div>
             </div>
 
@@ -175,24 +224,24 @@
             <div class="shop-row-grid">
                 <div class="shop-item">
                     <div>
-                        <div style="font-weight:800; font-size:14.5px;">Sacchetto +50 💎</div>
+                        <div style="font-weight:800; font-size:14.5px;">Sacchetto +50 <span class="inline-curr-ico" data-curr-ico="gem"></span></div>
                         <div style="font-size:11.5px; color:#94a3b8; margin-top:2px;">Ricarica rapida gratuita</div>
                     </div>
-                    <button class="btn-primary" onclick="claimFreeGems(50)">GRATIS (+50 💎)</button>
+                    <button class="btn-primary" onclick="claimFreeGems(50)">GRATIS (+50 <span class="inline-curr-ico" data-curr-ico="gem"></span>)</button>
                 </div>
                 <div class="shop-item">
                     <div>
-                        <div style="font-weight:800; font-size:14.5px;">Scrigno +200 💎</div>
-                        <div style="font-size:11.5px; color:#94a3b8; margin-top:2px;">Perfetto per Chiavi e Tech</div>
+                        <div style="font-weight:800; font-size:14.5px;">Scrigno +200 <span class="inline-curr-ico" data-curr-ico="gem"></span></div>
+                        <div style="font-size:11.5px; color:#94a3b8; margin-top:2px;">Perfetto per Chiavi e Ingranaggi</div>
                     </div>
-                    <button class="btn-primary" onclick="claimFreeGems(200)">GRATIS (+200 💎)</button>
+                    <button class="btn-primary" onclick="claimFreeGems(200)">GRATIS (+200 <span class="inline-curr-ico" data-curr-ico="gem"></span>)</button>
                 </div>
                 <div class="shop-item">
                     <div>
-                        <div style="font-weight:800; font-size:14.5px;">Forziere +500 💎</div>
+                        <div style="font-weight:800; font-size:14.5px;">Forziere +500 <span class="inline-curr-ico" data-curr-ico="gem"></span></div>
                         <div style="font-size:11.5px; color:#94a3b8; margin-top:2px;">Maxi ricarica Beta</div>
                     </div>
-                    <button class="btn-primary" onclick="claimFreeGems(500)">GRATIS (+500 💎)</button>
+                    <button class="btn-primary" onclick="claimFreeGems(500)">GRATIS (+500 <span class="inline-curr-ico" data-curr-ico="gem"></span>)</button>
                 </div>
             </div>
         </section>
@@ -209,7 +258,7 @@
                         <span class="legend-dot" style="color:#e879f9;">◆ Apex</span>
                     </div>
                 </div>
-                <button class="btn-secondary" id="btn-reset-skills" style="min-height:36px; padding:6px 12px; font-size:12px;" title="Rimborsa il 100% dei punti Tech spesi nell'albero">🔄 Reset (100% 🧬)</button>
+                <button class="btn-secondary" id="btn-reset-skills" style="min-height:36px; padding:6px 12px; font-size:12px;" title="Rimborsa il 100% degli Ingranaggi spesi nell'albero">🔄 Reset (0 <span class="inline-curr-ico" data-curr-ico="gear"></span>)</button>
             </div>
             <div class="skill-tree-layout">
                 <div class="skill-canvas-wrap" id="skill-tree-container">

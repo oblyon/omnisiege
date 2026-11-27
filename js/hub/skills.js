@@ -1,6 +1,6 @@
 /* Tab Albero Ricerca: 13 Nodi, 4 Tier, Connessioni Bezier SVG e Reset 100% Tech */
 import { SKILL_NODES, BRANCH_COLORS } from '../config/progression.js';
-import { getSkillSvg } from '../assets/svg-icons.js';
+import { getSkillSvg, inlineCurrSvg } from '../assets/svg-icons.js';
 import { profile, callbacks } from '../core/state.js';
 import { playSfx } from '../core/audio.js';
 import { showToast, bumpElement } from '../core/ui-utils.js';
@@ -38,12 +38,12 @@ export function computeSpentSkillTech() {
 
 export function resetSkillTree() {
     const spent = computeSpentSkillTech();
-    if (spent <= 0) return showToast('Nessun punto Tech investito nell\'albero.');
+    if (spent <= 0) return showToast('Nessun Ingranaggio investito nell\'albero.');
     if (!resetConfirmArmed) {
         resetConfirmArmed = true;
         const btn = document.getElementById('btn-reset-skills');
         if (btn) {
-            btn.textContent = `Conferma (+${spent} 🧬)`;
+            btn.innerHTML = `Conferma (+${spent} ${inlineCurrSvg('gear')})`;
             btn.style.borderColor = '#fbbf24';
             btn.style.color = '#fbbf24';
         }
@@ -62,7 +62,7 @@ export function resetSkillTree() {
     saveProfile();
     callbacks.renderHub();
     bumpElement('curr-tech');
-    showToast(`Albero resettato! Rimborsati +${spent} 🧬 Tech.`);
+    showToast(`Albero resettato! Rimborsati +${spent} ⚙️ Ingranaggi.`);
 }
 
 export function renderSkillTreeTab() {
@@ -81,7 +81,7 @@ export function renderSkillTreeTab() {
     if (resetBtn && !resetConfirmArmed) {
         const spent = computeSpentSkillTech();
         resetBtn.disabled = spent <= 0;
-        resetBtn.textContent = spent > 0 ? `🔄 Reset (+${spent} 🧬)` : '🔄 Reset (0 🧬)';
+        resetBtn.innerHTML = spent > 0 ? `🔄 Reset (+${spent} ${inlineCurrSvg('gear')})` : `🔄 Reset (0 ${inlineCurrSvg('gear')})`;
         resetBtn.style.borderColor = '';
         resetBtn.style.color = '';
     }
@@ -191,7 +191,7 @@ export function renderSkillTreeTab() {
             ${reqHtml}
         </div>
         <button class="btn-primary" id="btn-buy-skill" ${canBuy ? '' : 'disabled'}>
-            ${lv >= node.maxLv ? '✨ LIVELLO MASSIMO' : `Potenzia • ${cost} 🧬`}
+            ${lv >= node.maxLv ? '✨ LIVELLO MASSIMO' : `Potenzia • ${cost} ${inlineCurrSvg('gear')}`}
         </button>
     `;
     det.querySelectorAll('.btn-jump-req').forEach(b => {

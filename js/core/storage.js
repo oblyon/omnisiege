@@ -2,7 +2,7 @@
 import { appId, LOCAL_USERS_KEY, LOCAL_SESSION_KEY, CUSTOM_FB_CONFIG_KEY, FIREBASE_CONFIG } from '../config/progression.js';
 import { LEVELS } from '../config/levels.js';
 import { TOWER_DEFS } from '../config/towers.js';
-import { profile, setProfile, accountState, defaultProfile, mergeProfile, loadGuestProfile, saveGuestProfile, callbacks } from './state.js';
+import { profile, setProfile, accountState, defaultProfile, mergeProfile, loadGuestProfile, saveGuestProfile, computeCommanderPower, computeCommanderRank, callbacks } from './state.js';
 import { playSfx } from './audio.js';
 import { showToast } from './ui-utils.js';
 
@@ -23,7 +23,10 @@ export function setCloudStatus(text, color = '#34d399') {
     const dot = document.getElementById('topbar-sync-dot');
     if (dot) dot.style.background = color;
     const sub = document.getElementById('topbar-sub');
-    if (sub) sub.textContent = accountState.loggedIn ? text : 'Accedi • Sync DB';
+    if (sub) {
+        const pwr = computeCommanderPower(profile);
+        sub.textContent = `⚡ ${pwr} • ${accountState.loggedIn ? text : 'Accedi'}`;
+    }
 }
 
 export function getActiveFirebaseConfig() {
@@ -123,13 +126,17 @@ function formatTimeAgo(ts) {
 export function updateAccountHeaderUI() {
     const btn = document.getElementById('btn-account');
     const avatar = document.getElementById('topbar-avatar');
+    const rankEl = document.getElementById('topbar-rank');
     const nameEl = document.getElementById('topbar-name');
     const subEl = document.getElementById('topbar-sub');
     if (!btn) return;
     const label = accountState.loggedIn ? (accountState.displayName || 'Comandante') : 'Ospite';
+    const pwr = computeCommanderPower(profile);
+    const rank = computeCommanderRank(profile);
     nameEl.textContent = label;
-    subEl.textContent = accountState.loggedIn ? accountState.statusText : 'Accedi • Sync DB';
-    avatar.childNodes[0].nodeValue = label.charAt(0).toUpperCase();
+    subEl.textContent = `⚡ ${pwr} • ${accountState.loggedIn ? accountState.statusText : 'Accedi'}`;
+    avatar.textContent = label.charAt(0).toUpperCase();
+    if (rankEl) rankEl.textContent = `Lv.${rank}`;
     btn.classList.toggle('logged-in', accountState.loggedIn);
     const dot = document.getElementById('topbar-sync-dot');
     if (dot) dot.style.background = accountState.dotColor;

@@ -211,6 +211,7 @@ export function renderInspector(force = false) {
     panel.querySelector('#insp-upg-tower').onclick = () => {
         if (t.level >= 5 || game.coins < upgCost) return;
         game.coins -= upgCost; t.spent += upgCost; t.level++;
+        game.matchBuilds = (game.matchBuilds || 0) + 1;
         playSfx('upgrade'); spawnShockwave(pad.x, pad.y, TIERS[t.level - 1].color, 40, 0.3);
         updateGameHud(true);
     };
@@ -279,6 +280,7 @@ export function handleArenaClick(clientX, clientY) {
             module: 'none', targetMode: def.id === 'orbital' ? 'strong' : 'closest',
             spent: def.cost, kills: 0, totalDmg: 0
         };
+        game.matchBuilds = (game.matchBuilds || 0) + 1;
         playSfx('build');
         spawnParticles(hitPad.x, hitPad.y, def.color, 10);
         game.selectedCard = null;

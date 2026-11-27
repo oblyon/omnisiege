@@ -120,3 +120,41 @@ export const SKILL_NODES = [
         bonusText: (lv) => `+${lv * 10}% DMG & 🪙${lv > 0 ? ' • Crit 6° colpo' : ''}`
     }
 ];
+
+/* ORDINI TATTICI PROGRESSIVI (alimentano Ingranaggi, Chiavi e Diamanti anche dalle sconfitte) */
+export const BOUNTY_DEFS = [
+    {
+        key: 'kills',
+        title: 'Elimina Nemici',
+        baseTarget: 35,
+        stepTarget: 30,
+        rewardType: 'tech',
+        baseReward: 35,
+        stepReward: 18
+    },
+    {
+        key: 'rounds',
+        title: 'Supera Round',
+        baseTarget: 10,
+        stepTarget: 8,
+        rewardType: 'keys',
+        baseReward: 1,
+        stepReward: 0.5
+    },
+    {
+        key: 'builds',
+        title: 'Costruisci / Potenzia Torri',
+        baseTarget: 6,
+        stepTarget: 5,
+        rewardType: 'gems',
+        baseReward: 15,
+        stepReward: 8
+    }
+];
+
+export function getBountySpec(def, tier = 0) {
+    const t = Math.max(0, Math.floor(tier));
+    const target = Math.round(def.baseTarget + t * def.stepTarget);
+    const reward = Math.max(1, Math.round(def.baseReward + t * def.stepReward));
+    return { target, reward, rewardType: def.rewardType };
+}
