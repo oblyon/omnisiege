@@ -887,6 +887,193 @@
         cursor: pointer;
     }
 
+    /* --- ACCOUNT & MODALE AUTH --- */
+    .account-btn {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        max-width: 190px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .account-btn.logged-in {
+        border-color: #38bdf8;
+        background: linear-gradient(135deg, rgba(2, 132, 199, 0.28), rgba(79, 70, 229, 0.28));
+        color: #e0f2fe;
+        box-shadow: 0 0 12px rgba(56, 189, 248, 0.22);
+    }
+
+    .auth-tabs {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+        background: #0b1120;
+        padding: 4px;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+    }
+
+    .auth-tab {
+        background: transparent;
+        color: var(--text-muted);
+        border: none;
+        border-radius: 9px;
+        padding: 8px 10px;
+        font-size: 13px;
+        font-weight: 800;
+        cursor: pointer;
+        transition: all 0.15s;
+    }
+
+    .auth-tab.active {
+        background: linear-gradient(135deg, #0284c7, #4f46e5);
+        color: #fff;
+        box-shadow: 0 2px 10px rgba(56, 189, 248, 0.3);
+    }
+
+    .auth-form {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .auth-field {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .auth-label {
+        font-size: 12px;
+        font-weight: 700;
+        color: #cbd5e1;
+    }
+
+    .auth-input, .auth-textarea {
+        width: 100%;
+        background: #0b1120;
+        color: #f8fafc;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 9px 12px;
+        font-size: 13.5px;
+        outline: none;
+        user-select: text;
+        -webkit-user-select: text;
+        transition: border-color 0.15s;
+    }
+
+    .auth-input:focus, .auth-textarea:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
+    }
+
+    .auth-textarea {
+        min-height: 92px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 11.5px;
+        resize: vertical;
+    }
+
+    .auth-check-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 12px;
+        color: #cbd5e1;
+        cursor: pointer;
+    }
+
+    .auth-check-row input {
+        width: 16px;
+        height: 16px;
+        accent-color: #38bdf8;
+    }
+
+    .auth-feedback {
+        display: none;
+        font-size: 12.5px;
+        font-weight: 700;
+        padding: 9px 12px;
+        border-radius: 10px;
+        line-height: 1.4;
+    }
+
+    .auth-feedback.error {
+        display: block;
+        background: rgba(239, 68, 68, 0.14);
+        border: 1px solid rgba(248, 113, 113, 0.45);
+        color: #fca5a5;
+    }
+
+    .auth-feedback.success {
+        display: block;
+        background: rgba(16, 185, 129, 0.14);
+        border: 1px solid rgba(52, 211, 153, 0.45);
+        color: #6ee7b7;
+    }
+
+    .auth-feedback.info {
+        display: block;
+        background: rgba(56, 189, 248, 0.14);
+        border: 1px solid rgba(56, 189, 248, 0.45);
+        color: #7dd3fc;
+    }
+
+    .auth-profile-head {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background: #1b2845;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 12px;
+    }
+
+    .auth-avatar {
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+        background: linear-gradient(135deg, #38bdf8, #6366f1);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        font-weight: 900;
+        color: #fff;
+        flex-shrink: 0;
+        box-shadow: 0 4px 14px rgba(56, 189, 248, 0.3);
+    }
+
+    .auth-config-box {
+        background: rgba(11, 17, 32, 0.8);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 10px 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        font-size: 12px;
+        color: var(--text-muted);
+    }
+
+    .link-btn {
+        background: none;
+        border: none;
+        color: var(--accent);
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        text-align: center;
+        padding: 2px 4px;
+    }
+
+    .link-btn:hover {
+        text-decoration: underline;
+    }
+
     /* --- TOAST --- */
     #hub-toast {
         position: fixed;
@@ -921,7 +1108,7 @@
         <div class="hub-brand">
             <div class="hub-logo">🛡️</div>
             <div>
-                <div class="hub-title">OMNISIEGE <span class="ver-pill">v2.1</span></div>
+                <div class="hub-title">OMNISIEGE <span class="ver-pill">v2.2</span></div>
                 <div class="hub-subtitle">Tower Defense 360° • Tutto-Mouse</div>
             </div>
         </div>
@@ -930,6 +1117,7 @@
             <div class="curr-pill" title="Punti Tecnologia (Albero Abilità & Level-Up)">🧬 <span id="curr-tech">0</span></div>
             <div class="curr-pill" title="Chiavi (Apri Casse)">🗝️ <span id="curr-keys">0</span></div>
             <div class="curr-pill" title="Diamanti (Shop)">💎 <span id="curr-gems">0</span></div>
+            <button id="btn-account" class="curr-pill-btn account-btn" title="Account, Login e Salvataggio DB">👤 Accedi</button>
             <button id="btn-hub-sfx" class="curr-pill-btn" title="Attiva/Disattiva Audio">🔊</button>
         </div>
     </div>
@@ -1138,6 +1326,108 @@
     </div>
 </div>
 
+<!-- ==================== MODALE ACCOUNT, LOGIN & REGISTRAZIONE ==================== -->
+<div class="modal-overlay" id="auth-modal">
+    <div class="modal-box" style="max-width:460px;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+            <h2 id="auth-modal-title" style="font-size:19px;">👤 Account Comandante</h2>
+            <button class="btn-secondary" style="padding:4px 10px;" onclick="closeAuthModal()">✕</button>
+        </div>
+
+        <div id="auth-feedback" class="auth-feedback"></div>
+
+        <!-- VISTA NON LOGGATO (LOGIN / REGISTER) -->
+        <div id="auth-logged-out-view" style="display:flex; flex-direction:column; gap:12px;">
+            <div class="auth-tabs">
+                <button type="button" class="auth-tab active" data-auth-tab="login">🔑 Accedi</button>
+                <button type="button" class="auth-tab" data-auth-tab="register">✨ Registrati</button>
+            </div>
+
+            <form id="auth-login-form" class="auth-form">
+                <div class="auth-field">
+                    <label class="auth-label" for="auth-login-email">Email</label>
+                    <input class="auth-input" type="email" id="auth-login-email" placeholder="comandante@esempio.it" autocomplete="email" required>
+                </div>
+                <div class="auth-field">
+                    <label class="auth-label" for="auth-login-pass">Password</label>
+                    <input class="auth-input" type="password" id="auth-login-pass" placeholder="••••••••" autocomplete="current-password" required>
+                </div>
+                <button type="submit" class="btn-primary" id="btn-auth-login">🔑 Accedi al Profilo</button>
+                <button type="button" class="link-btn" id="btn-auth-reset">Password dimenticata?</button>
+            </form>
+
+            <form id="auth-register-form" class="auth-form" style="display:none;">
+                <div class="auth-field">
+                    <label class="auth-label" for="auth-reg-name">Nome Comandante</label>
+                    <input class="auth-input" type="text" id="auth-reg-name" placeholder="Es. Comandante Nova" minlength="2" maxlength="24" autocomplete="username" required>
+                </div>
+                <div class="auth-field">
+                    <label class="auth-label" for="auth-reg-email">Email</label>
+                    <input class="auth-input" type="email" id="auth-reg-email" placeholder="comandante@esempio.it" autocomplete="email" required>
+                </div>
+                <div class="auth-field">
+                    <label class="auth-label" for="auth-reg-pass">Password (min. 6 caratteri)</label>
+                    <input class="auth-input" type="password" id="auth-reg-pass" placeholder="Almeno 6 caratteri" minlength="6" autocomplete="new-password" required>
+                </div>
+                <div class="auth-field">
+                    <label class="auth-label" for="auth-reg-pass2">Conferma Password</label>
+                    <input class="auth-input" type="password" id="auth-reg-pass2" placeholder="Ripeti la password" minlength="6" autocomplete="new-password" required>
+                </div>
+                <label class="auth-check-row">
+                    <input type="checkbox" id="auth-reg-import" checked>
+                    <span>Importa i progressi locali attuali nel nuovo account</span>
+                </label>
+                <button type="submit" class="btn-primary" id="btn-auth-register">✨ Crea Account & Salva</button>
+            </form>
+        </div>
+
+        <!-- VISTA LOGGATO (PROFILO UTENTE & SYNC DB) -->
+        <div id="auth-logged-in-view" style="display:none; flex-direction:column; gap:12px;">
+            <div class="auth-profile-head">
+                <div class="auth-avatar" id="auth-profile-avatar">C</div>
+                <div style="min-width:0; flex:1;">
+                    <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                        <strong id="auth-profile-name" style="font-size:15px;">Comandante</strong>
+                        <span class="badge" id="auth-mode-badge" style="background:#0f172a; color:#34d399;">💾 DB Locale</span>
+                    </div>
+                    <div id="auth-profile-email" style="font-size:12px; color:#94a3b8; overflow:hidden; text-overflow:ellipsis;"></div>
+                    <div id="auth-profile-sync" style="font-size:11px; color:#64748b; margin-top:2px;"></div>
+                </div>
+            </div>
+
+            <div class="insp-stat-grid" id="auth-profile-stats"></div>
+
+            <div style="display:flex; gap:6px;">
+                <input class="auth-input" type="text" id="auth-edit-name" placeholder="Nuovo Nome Comandante" minlength="2" maxlength="24" style="flex:1;">
+                <button type="button" class="btn-secondary" id="btn-auth-save-name">✏️ Rinomina</button>
+            </div>
+
+            <div style="display:flex; gap:8px;">
+                <button type="button" class="btn-secondary" id="btn-auth-sync" style="flex:1;">🔄 Sincronizza DB</button>
+                <button type="button" class="btn-danger" id="btn-auth-logout" style="flex:1;">🚪 Esci</button>
+            </div>
+        </div>
+
+        <!-- CONFIGURAZIONE FIREBASE OPZIONALE -->
+        <div class="auth-config-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                <span id="auth-db-banner">💾 Modalità DB Locale (Firebase non configurato)</span>
+                <button type="button" class="link-btn" id="btn-toggle-fb-config">⚙️ Firebase</button>
+            </div>
+            <div id="auth-fb-panel" style="display:none; flex-direction:column; gap:8px; margin-top:4px;">
+                <div style="font-size:11.5px; line-height:1.4; color:#94a3b8;">
+                    Incolla l'oggetto JSON <code>firebaseConfig</code> del tuo progetto Firebase (oppure inseriscilo nella costante <code>FIREBASE_CONFIG</code> in <code>index.html</code> per renderlo attivo per tutti i giocatori).
+                </div>
+                <textarea class="auth-textarea" id="auth-fb-json" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}'></textarea>
+                <div style="display:flex; gap:6px;">
+                    <button type="button" class="btn-primary" id="btn-save-fb-config" style="flex:1; padding:8px; font-size:12.5px;">☁️ Collega Firebase</button>
+                    <button type="button" class="btn-secondary" id="btn-clear-fb-config" style="padding:8px; font-size:12.5px;">Reset</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
 <!-- Toast Globale -->
 <div id="hub-toast">Messaggio</div>
 
@@ -1147,6 +1437,21 @@
    ========================================================================= */
 const appId = typeof __app_id !== 'undefined' ? __app_id : 'omnisiege-app';
 const LOCAL_STORAGE_KEY = 'difesa360_profile_v3';
+const LOCAL_USERS_KEY = 'omnisiege_local_users_v1';
+const LOCAL_SESSION_KEY = 'omnisiege_local_session_v1';
+const CUSTOM_FB_CONFIG_KEY = 'omnisiege_firebase_config_v1';
+
+/* Inserisci qui la configurazione del tuo progetto Firebase per attivare
+   Autenticazione e Cloud Firestore per tutti i giocatori su Netlify.
+   Lasciando apiKey/projectId vuoti, il gioco usa automaticamente il DB Locale multi-utente. */
+const FIREBASE_CONFIG = {
+    apiKey: '',
+    authDomain: '',
+    projectId: '',
+    storageBucket: '',
+    messagingSenderId: '',
+    appId: ''
+};
 
 const TIERS = [
     { level: 1, name: 'Bronzo',    color: '#cd7f32', stars: '★',     dmgMult: 1.00, rateMult: 1.00, rngMult: 1.00 },
@@ -1374,7 +1679,8 @@ function defaultProfile() {
         skills: { baseHp: 0, baseDmg: 0, startCoin: 0, critAll: 0, slotDisc: 0, bounty: 0 },
         settings: { sfx: true, floatingText: true, particles: true, grid: true },
         levelStars: {},
-        stats: { gamesPlayed: 0, victories: 0, totalKills: 0 }
+        stats: { gamesPlayed: 0, victories: 0, totalKills: 0 },
+        accountMeta: { displayName: '', updatedAt: 0 }
     };
 }
 
@@ -1432,24 +1738,47 @@ function mergeProfile(parsed) {
         skills: mergedSkills,
         settings: { ...def.settings, ...(parsed.settings && typeof parsed.settings === 'object' ? parsed.settings : {}) },
         levelStars: mergedStars,
-        stats: { ...def.stats, ...(parsed.stats && typeof parsed.stats === 'object' ? parsed.stats : {}) }
+        stats: { ...def.stats, ...(parsed.stats && typeof parsed.stats === 'object' ? parsed.stats : {}) },
+        accountMeta: { ...def.accountMeta, ...(parsed.accountMeta && typeof parsed.accountMeta === 'object' ? parsed.accountMeta : {}) }
     };
 }
 
-let profile = defaultProfile();
-try {
-    const localRaw = localStorage.getItem(LOCAL_STORAGE_KEY);
-    if (localRaw) profile = mergeProfile(JSON.parse(localRaw));
-} catch (_) {
-    // Ignora errori localStorage
+function loadGuestProfile() {
+    try {
+        const localRaw = localStorage.getItem(LOCAL_STORAGE_KEY);
+        if (localRaw) return mergeProfile(JSON.parse(localRaw));
+    } catch (_) {}
+    return defaultProfile();
 }
 
+function saveGuestProfile(prof) {
+    try {
+        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(prof));
+    } catch (_) {}
+}
+
+let profile = loadGuestProfile();
+
 let selectedSkillId = 'baseHp';
+let firebaseApp = null;
 let db = null;
 let auth = null;
-let currentUser = null;
+let authMod = null;
 let fsMod = null;
+let currentUser = null;
+let unsubscribeProfileSnap = null;
 let isSyncingFromCloud = false;
+let pendingRegisterSeedProfile = null;
+let activeAuthTab = 'login';
+
+const accountState = {
+    mode: 'local', // 'firebase' | 'local'
+    loggedIn: false,
+    uid: null,
+    email: '',
+    displayName: 'Ospite',
+    lastSyncedAt: 0
+};
 
 function setCloudStatus(text, color = '#94a3b8') {
     const el = document.getElementById('cloud-status');
@@ -1459,78 +1788,620 @@ function setCloudStatus(text, color = '#94a3b8') {
     }
 }
 
+function getActiveFirebaseConfig() {
+    if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+        try {
+            const parsed = typeof __firebase_config === 'string'
+                ? JSON.parse(__firebase_config)
+                : __firebase_config;
+            if (parsed && parsed.apiKey && parsed.projectId) return { source: 'runtime', config: parsed };
+        } catch (_) {}
+    }
+    if (FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId) {
+        return { source: 'inline', config: FIREBASE_CONFIG };
+    }
+    try {
+        const raw = localStorage.getItem(CUSTOM_FB_CONFIG_KEY);
+        if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.apiKey && parsed.projectId) return { source: 'custom', config: parsed };
+        }
+    } catch (_) {}
+    return null;
+}
+
+/* --- DB LOCALE MULTI-UTENTE (FALLBACK QUANDO FIREBASE NON È CONFIGURATO) --- */
+function loadLocalUsers() {
+    try {
+        const raw = localStorage.getItem(LOCAL_USERS_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return parsed && typeof parsed === 'object' ? parsed : {};
+    } catch (_) {
+        return {};
+    }
+}
+
+function saveLocalUsers(usersMap) {
+    try {
+        localStorage.setItem(LOCAL_USERS_KEY, JSON.stringify(usersMap));
+    } catch (_) {}
+}
+
+function generateSalt() {
+    const arr = new Uint8Array(12);
+    if (window.crypto && window.crypto.getRandomValues) {
+        window.crypto.getRandomValues(arr);
+    } else {
+        for (let i = 0; i < arr.length; i++) arr[i] = Math.floor(Math.random() * 256);
+    }
+    return Array.from(arr, b => b.toString(16).padStart(2, '0')).join('');
+}
+
+async function hashPassword(password, salt) {
+    const input = `${salt}:${password}`;
+    if (window.crypto && window.crypto.subtle) {
+        const buf = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(input));
+        return Array.from(new Uint8Array(buf), b => b.toString(16).padStart(2, '0')).join('');
+    }
+    // Fallback deterministico se SubtleCrypto non è disponibile su contesti HTTP non sicuri
+    let h = 2166136261;
+    for (let i = 0; i < input.length; i++) {
+        h ^= input.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+    }
+    return 'fnv_' + (h >>> 0).toString(16);
+}
+
+function normalizeEmail(email) {
+    return String(email || '').trim().toLowerCase();
+}
+
+function formatAuthError(err) {
+    const code = err?.code || '';
+    const map = {
+        'auth/email-already-in-use': 'Questa email è già registrata. Prova ad accedere.',
+        'auth/invalid-email': 'Indirizzo email non valido.',
+        'auth/weak-password': 'La password deve contenere almeno 6 caratteri.',
+        'auth/user-not-found': 'Nessun account trovato con questa email.',
+        'auth/wrong-password': 'Password errata. Riprova.',
+        'auth/invalid-credential': 'Email o password non corretti.',
+        'auth/too-many-requests': 'Troppi tentativi ravvicinati. Attendi qualche minuto e riprova.',
+        'auth/network-request-failed': 'Errore di rete. Controlla la connessione internet.',
+        'auth/operation-not-allowed': 'Abilita il provider Email/Password nella Firebase Console → Authentication.'
+    };
+    return map[code] || err?.message || 'Errore imprevisto durante l\'autenticazione.';
+}
+
+function setAuthFeedback(msg = '', kind = '') {
+    const el = document.getElementById('auth-feedback');
+    if (!el) return;
+    el.className = 'auth-feedback' + (kind ? ' ' + kind : '');
+    el.textContent = msg;
+}
+
+function formatTimeAgo(ts) {
+    if (!ts) return 'Mai sincronizzato';
+    try {
+        return new Date(ts).toLocaleString('it-IT', {
+            day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'
+        });
+    } catch (_) {
+        return 'Sincronizzato';
+    }
+}
+
+function updateAccountHeaderUI() {
+    const btn = document.getElementById('btn-account');
+    if (!btn) return;
+    if (accountState.loggedIn) {
+        btn.textContent = `👤 ${accountState.displayName || 'Comandante'}`;
+        btn.classList.add('logged-in');
+        btn.title = `Connesso come ${accountState.displayName} (${accountState.email})`;
+    } else {
+        btn.textContent = '👤 Accedi';
+        btn.classList.remove('logged-in');
+        btn.title = 'Accedi o Registrati per collegare i tuoi salvataggi al DB';
+    }
+}
+
+function attachFirestoreProfileListener(user) {
+    if (unsubscribeProfileSnap) {
+        unsubscribeProfileSnap();
+        unsubscribeProfileSnap = null;
+    }
+    if (!db || !fsMod || !user) return;
+
+    const profileRef = fsMod.doc(db, 'artifacts', appId, 'users', user.uid, 'saveData', 'profile');
+    setCloudStatus('☁️ Sincronizzazione...', '#38bdf8');
+
+    unsubscribeProfileSnap = fsMod.onSnapshot(profileRef, async (snap) => {
+        if (snap.exists()) {
+            const data = snap.data();
+            isSyncingFromCloud = true;
+            profile = mergeProfile(data);
+            if (!profile.accountMeta.displayName && user.displayName) {
+                profile.accountMeta.displayName = user.displayName;
+            }
+            accountState.displayName = profile.accountMeta.displayName || user.displayName || (user.email ? user.email.split('@')[0] : 'Comandante');
+            accountState.lastSyncedAt = Number(data.updatedAt) || Date.now();
+            try { localStorage.setItem(`omnisiege_user_cache_${user.uid}`, JSON.stringify(profile)); } catch (_) {}
+            isSyncingFromCloud = false;
+            setCloudStatus('☁️ Salvato nel DB', '#34d399');
+            renderHub();
+            if (document.getElementById('auth-modal').classList.contains('open')) renderAuthModal();
+        } else {
+            // Primo accesso dell'utente su Firestore: crea il documento collegato all'UID
+            if (pendingRegisterSeedProfile) {
+                profile = mergeProfile(pendingRegisterSeedProfile);
+                pendingRegisterSeedProfile = null;
+            } else {
+                profile = defaultProfile();
+            }
+            profile.accountMeta.displayName = accountState.displayName || user.displayName || 'Comandante';
+            profile.accountMeta.updatedAt = Date.now();
+            await saveProfile();
+            renderHub();
+            if (document.getElementById('auth-modal').classList.contains('open')) renderAuthModal();
+        }
+    }, (err) => {
+        console.error('Errore sincronizzazione database:', err);
+        setCloudStatus('⚠️ Errore Sync DB', '#fbbf24');
+    });
+}
+
+function restoreLocalSession() {
+    accountState.mode = 'local';
+    try {
+        const activeUid = localStorage.getItem(LOCAL_SESSION_KEY);
+        const users = loadLocalUsers();
+        if (activeUid && users[activeUid]) {
+            const u = users[activeUid];
+            accountState.loggedIn = true;
+            accountState.uid = u.uid;
+            accountState.email = u.email;
+            accountState.displayName = u.username;
+            accountState.lastSyncedAt = u.updatedAt || Date.now();
+            profile = mergeProfile(u.profile);
+            setCloudStatus('💾 DB Utente', '#34d399');
+            updateAccountHeaderUI();
+            renderHub();
+            return;
+        }
+    } catch (_) {}
+
+    accountState.loggedIn = false;
+    accountState.uid = null;
+    accountState.email = '';
+    accountState.displayName = 'Ospite';
+    accountState.lastSyncedAt = 0;
+    profile = loadGuestProfile();
+    setCloudStatus('💾 Salvato Locale', '#34d399');
+    updateAccountHeaderUI();
+    renderHub();
+}
+
 async function initCloudStorage() {
-    if (typeof __firebase_config === 'undefined' || !__firebase_config) {
-        setCloudStatus('💾 Salvato Locale', '#34d399');
+    const fbCfg = getActiveFirebaseConfig();
+    if (!fbCfg) {
+        restoreLocalSession();
         return;
     }
     try {
         setCloudStatus('☁️ Connessione...', '#38bdf8');
-        const [appMod, authMod, firestoreMod] = await Promise.all([
+        const [appMod, aMod, firestoreMod] = await Promise.all([
             import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js'),
             import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js'),
             import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js')
         ]);
+        authMod = aMod;
         fsMod = firestoreMod;
 
-        const firebaseConfig = typeof __firebase_config === 'string'
-            ? JSON.parse(__firebase_config)
-            : __firebase_config;
+        const existingApps = appMod.getApps ? appMod.getApps() : [];
+        firebaseApp = existingApps.length > 0 ? existingApps[0] : appMod.initializeApp(fbCfg.config);
+        db = firestoreMod.getFirestore(firebaseApp);
+        auth = authMod.getAuth(firebaseApp);
+        accountState.mode = 'firebase';
 
-        const app = appMod.initializeApp(firebaseConfig);
-        db = firestoreMod.getFirestore(app);
-        auth = authMod.getAuth(app);
-
-        let cred;
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-            cred = await authMod.signInWithCustomToken(auth, __initial_auth_token);
-        } else {
-            cred = await authMod.signInAnonymously(auth);
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token && !auth.currentUser) {
+            await authMod.signInWithCustomToken(auth, __initial_auth_token);
         }
-        currentUser = cred.user;
-        if (!currentUser) return;
 
-        const profileRef = firestoreMod.doc(db, 'artifacts', appId, 'users', currentUser.uid, 'saveData', 'profile');
-
-        firestoreMod.onSnapshot(profileRef, (snap) => {
-            if (snap.exists()) {
-                isSyncingFromCloud = true;
-                profile = mergeProfile(snap.data());
-                try { localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(profile)); } catch (_) {}
-                renderHub();
-                isSyncingFromCloud = false;
-                setCloudStatus('☁️ Salvato nel DB', '#34d399');
+        authMod.onAuthStateChanged(auth, (user) => {
+            currentUser = user || null;
+            if (user && !user.isAnonymous) {
+                accountState.loggedIn = true;
+                accountState.uid = user.uid;
+                accountState.email = user.email || '';
+                accountState.displayName = user.displayName || (user.email ? user.email.split('@')[0] : 'Comandante');
+                updateAccountHeaderUI();
+                attachFirestoreProfileListener(user);
+            } else if (user && user.isAnonymous) {
+                // Utente anonimo (host custom): sincronizza comunque su Firestore
+                accountState.loggedIn = false;
+                accountState.uid = user.uid;
+                accountState.email = '';
+                accountState.displayName = 'Ospite';
+                updateAccountHeaderUI();
+                attachFirestoreProfileListener(user);
             } else {
-                saveProfile();
+                if (unsubscribeProfileSnap) {
+                    unsubscribeProfileSnap();
+                    unsubscribeProfileSnap = null;
+                }
+                accountState.loggedIn = false;
+                accountState.uid = null;
+                accountState.email = '';
+                accountState.displayName = 'Ospite';
+                accountState.lastSyncedAt = 0;
+                profile = loadGuestProfile();
+                setCloudStatus('☁️ Ospite (Accedi)', '#38bdf8');
+                updateAccountHeaderUI();
+                renderHub();
+                if (document.getElementById('auth-modal').classList.contains('open')) renderAuthModal();
             }
-        }, (err) => {
-            console.error('Errore sincronizzazione database:', err);
-            setCloudStatus('💾 Salvato Locale', '#fbbf24');
         });
     } catch (err) {
-        console.error('Errore connessione database:', err);
+        console.error('Errore connessione database Firebase:', err);
+        restoreLocalSession();
         setCloudStatus('💾 Salvato Locale', '#fbbf24');
     }
 }
 
 async function saveProfile() {
+    const now = Date.now();
+    profile.accountMeta = {
+        displayName: accountState.loggedIn ? accountState.displayName : (profile.accountMeta?.displayName || ''),
+        updatedAt: now
+    };
+
+    // Modalità Ospite -> salva sempre su difesa360_profile_v3
+    if (!accountState.loggedIn && accountState.mode !== 'firebase') {
+        saveGuestProfile(profile);
+        return;
+    }
+
+    // Modalità DB Locale Multi-Utente
+    if (accountState.mode === 'local' && accountState.loggedIn && accountState.uid) {
+        const users = loadLocalUsers();
+        if (users[accountState.uid]) {
+            users[accountState.uid].profile = mergeProfile(profile);
+            users[accountState.uid].username = accountState.displayName;
+            users[accountState.uid].updatedAt = now;
+            saveLocalUsers(users);
+            accountState.lastSyncedAt = now;
+            setCloudStatus('💾 DB Utente', '#34d399');
+        }
+        return;
+    }
+
+    // Modalità Firebase Cloud
+    if (!currentUser) {
+        saveGuestProfile(profile);
+        return;
+    }
+
     try {
-        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(profile));
+        localStorage.setItem(`omnisiege_user_cache_${currentUser.uid}`, JSON.stringify(profile));
     } catch (_) {}
 
-    if (isSyncingFromCloud || !db || !currentUser || !fsMod) return;
+    if (isSyncingFromCloud || !db || !fsMod) return;
     try {
         setCloudStatus('☁️ Salvataggio...', '#fbbf24');
         const profileRef = fsMod.doc(db, 'artifacts', appId, 'users', currentUser.uid, 'saveData', 'profile');
         await fsMod.setDoc(profileRef, {
             ...profile,
-            updatedAt: Date.now()
+            userEmail: currentUser.email || '',
+            displayName: accountState.displayName || currentUser.displayName || 'Comandante',
+            updatedAt: now
         }, { merge: true });
+        accountState.lastSyncedAt = now;
         setCloudStatus('☁️ Salvato nel DB', '#34d399');
     } catch (err) {
         console.error('Errore salvataggio database:', err);
-        setCloudStatus('💾 Salvato Locale', '#fbbf24');
+        setCloudStatus('⚠️ Errore Sync DB', '#fbbf24');
     }
+}
+
+async function registerAccount(username, email, password, importGuest = true) {
+    const cleanName = String(username || '').trim();
+    const cleanEmail = normalizeEmail(email);
+
+    if (cleanName.length < 2 || cleanName.length > 24) {
+        return setAuthFeedback('Il Nome Comandante deve avere tra 2 e 24 caratteri.', 'error');
+    }
+    if (!cleanEmail || !cleanEmail.includes('@')) {
+        return setAuthFeedback('Inserisci un indirizzo email valido.', 'error');
+    }
+    if (!password || password.length < 6) {
+        return setAuthFeedback('La password deve contenere almeno 6 caratteri.', 'error');
+    }
+
+    const seedProfile = importGuest ? mergeProfile(loadGuestProfile()) : defaultProfile();
+    seedProfile.accountMeta.displayName = cleanName;
+
+    if (accountState.mode === 'firebase' && auth && authMod && db && fsMod) {
+        setAuthFeedback('Creazione account su Firebase in corso...', 'info');
+        try {
+            pendingRegisterSeedProfile = seedProfile;
+            const cred = await authMod.createUserWithEmailAndPassword(auth, cleanEmail, password);
+            await authMod.updateProfile(cred.user, { displayName: cleanName });
+            const now = Date.now();
+            const profileRef = fsMod.doc(db, 'artifacts', appId, 'users', cred.user.uid, 'saveData', 'profile');
+            await fsMod.setDoc(profileRef, {
+                ...seedProfile,
+                userEmail: cleanEmail,
+                displayName: cleanName,
+                createdAt: now,
+                updatedAt: now
+            }, { merge: true });
+            pendingRegisterSeedProfile = null;
+            accountState.displayName = cleanName;
+            playSfx('upgrade');
+            setAuthFeedback(`Benvenuto, ${cleanName}! Account creato e salvato su Cloud Firestore.`, 'success');
+            showToast(`Account ${cleanName} creato su Cloud!`);
+            renderAuthModal();
+        } catch (err) {
+            pendingRegisterSeedProfile = null;
+            setAuthFeedback(formatAuthError(err), 'error');
+        }
+        return;
+    }
+
+    // Registrazione nel DB Locale Multi-Utente
+    const users = loadLocalUsers();
+    const exists = Object.values(users).some(u => normalizeEmail(u.email) === cleanEmail);
+    if (exists) {
+        return setAuthFeedback('Questa email è già registrata. Passa alla scheda Accedi.', 'error');
+    }
+
+    const uid = 'usr_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+    const salt = generateSalt();
+    const passwordHash = await hashPassword(password, salt);
+    const now = Date.now();
+
+    users[uid] = {
+        uid,
+        username: cleanName,
+        email: cleanEmail,
+        salt,
+        passwordHash,
+        createdAt: now,
+        updatedAt: now,
+        profile: seedProfile
+    };
+    saveLocalUsers(users);
+    try { localStorage.setItem(LOCAL_SESSION_KEY, uid); } catch (_) {}
+
+    accountState.loggedIn = true;
+    accountState.uid = uid;
+    accountState.email = cleanEmail;
+    accountState.displayName = cleanName;
+    accountState.lastSyncedAt = now;
+    profile = mergeProfile(seedProfile);
+
+    playSfx('upgrade');
+    clearAuthPasswordFields();
+    setCloudStatus('💾 DB Utente', '#34d399');
+    updateAccountHeaderUI();
+    renderHub();
+    renderAuthModal();
+    setAuthFeedback(`Account "${cleanName}" creato! I tuoi progressi sono ora collegati al profilo.`, 'success');
+    showToast(`Benvenuto, Comandante ${cleanName}!`);
+}
+
+function clearAuthPasswordFields() {
+    ['auth-login-pass', 'auth-reg-pass', 'auth-reg-pass2'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+    });
+}
+
+async function loginAccount(email, password) {
+    const cleanEmail = normalizeEmail(email);
+    if (!cleanEmail || !password) {
+        return setAuthFeedback('Inserisci email e password.', 'error');
+    }
+
+    if (accountState.mode === 'firebase' && auth && authMod) {
+        setAuthFeedback('Accesso in corso...', 'info');
+        try {
+            await authMod.signInWithEmailAndPassword(auth, cleanEmail, password);
+            clearAuthPasswordFields();
+            playSfx('build');
+            renderAuthModal();
+            setAuthFeedback('Accesso effettuato! Sincronizzazione dal Cloud completata.', 'success');
+            showToast('Accesso effettuato!');
+        } catch (err) {
+            setAuthFeedback(formatAuthError(err), 'error');
+        }
+        return;
+    }
+
+    // Login nel DB Locale Multi-Utente
+    const users = loadLocalUsers();
+    const found = Object.values(users).find(u => normalizeEmail(u.email) === cleanEmail);
+    if (!found) {
+        return setAuthFeedback('Nessun account trovato con questa email.', 'error');
+    }
+    const checkHash = await hashPassword(password, found.salt);
+    if (checkHash !== found.passwordHash) {
+        return setAuthFeedback('Password errata. Riprova.', 'error');
+    }
+
+    try { localStorage.setItem(LOCAL_SESSION_KEY, found.uid); } catch (_) {}
+    accountState.loggedIn = true;
+    accountState.uid = found.uid;
+    accountState.email = found.email;
+    accountState.displayName = found.username;
+    accountState.lastSyncedAt = found.updatedAt || Date.now();
+    profile = mergeProfile(found.profile);
+
+    clearAuthPasswordFields();
+    playSfx('build');
+    setCloudStatus('💾 DB Utente', '#34d399');
+    updateAccountHeaderUI();
+    renderHub();
+    renderAuthModal();
+    setAuthFeedback(`Bentornato, ${found.username}! Dati caricati dal tuo profilo.`, 'success');
+    showToast(`Bentornato, ${found.username}!`);
+}
+
+async function logoutAccount() {
+    activeAuthTab = 'login';
+    clearAuthPasswordFields();
+    if (accountState.mode === 'firebase' && auth && authMod) {
+        try {
+            await authMod.signOut(auth);
+            renderAuthModal();
+            setAuthFeedback('Disconnesso. Sei tornato in modalità Ospite.', 'info');
+            showToast('Disconnesso dall\'account');
+        } catch (err) {
+            setAuthFeedback(formatAuthError(err), 'error');
+        }
+        return;
+    }
+
+    try { localStorage.removeItem(LOCAL_SESSION_KEY); } catch (_) {}
+    restoreLocalSession();
+    renderAuthModal();
+    setAuthFeedback('Disconnesso. I dati del tuo account restano al sicuro nel DB.', 'info');
+    showToast('Disconnesso (modalità Ospite)');
+}
+
+async function resetAccountPassword(email) {
+    const cleanEmail = normalizeEmail(email);
+    if (!cleanEmail || !cleanEmail.includes('@')) {
+        return setAuthFeedback('Inserisci la tua email nel campo Email prima di richiedere il reset.', 'error');
+    }
+    if (accountState.mode === 'firebase' && auth && authMod) {
+        try {
+            await authMod.sendPasswordResetEmail(auth, cleanEmail);
+            setAuthFeedback(`Email di ripristino inviata a ${cleanEmail}. Controlla anche lo spam.`, 'success');
+        } catch (err) {
+            setAuthFeedback(formatAuthError(err), 'error');
+        }
+    } else {
+        setAuthFeedback('Il reset password via email è disponibile dopo aver collegato Firebase Cloud.', 'info');
+    }
+}
+
+async function updateCommanderName(newName) {
+    const clean = String(newName || '').trim();
+    if (clean.length < 2 || clean.length > 24) {
+        return setAuthFeedback('Il nome deve avere tra 2 e 24 caratteri.', 'error');
+    }
+    accountState.displayName = clean;
+    profile.accountMeta.displayName = clean;
+
+    if (accountState.mode === 'firebase' && currentUser && authMod) {
+        try {
+            await authMod.updateProfile(currentUser, { displayName: clean });
+        } catch (err) {
+            return setAuthFeedback(formatAuthError(err), 'error');
+        }
+    }
+    await saveProfile();
+    updateAccountHeaderUI();
+    renderAuthModal();
+    setAuthFeedback(`Nome Comandante aggiornato in "${clean}".`, 'success');
+    showToast(`Nome aggiornato: ${clean}`);
+}
+
+async function syncProfileNow() {
+    await saveProfile();
+    renderAuthModal();
+    setAuthFeedback('Salvataggio sincronizzato sul database!', 'success');
+    showToast('Profilo sincronizzato!');
+}
+
+function applyFirebaseConfigJson(rawText) {
+    const trimmed = String(rawText || '').trim();
+    if (!trimmed) {
+        return setAuthFeedback('Incolla il JSON di firebaseConfig prima di salvare.', 'error');
+    }
+    try {
+        const parsed = JSON.parse(trimmed);
+        if (!parsed.apiKey || !parsed.projectId) {
+            return setAuthFeedback('Il JSON deve includere almeno "apiKey" e "projectId".', 'error');
+        }
+        localStorage.setItem(CUSTOM_FB_CONFIG_KEY, JSON.stringify(parsed));
+        showToast('Firebase configurato! Ricarico...');
+        window.location.reload();
+    } catch (_) {
+        setAuthFeedback('JSON non valido. Assicurati di usare virgolette doppie per le chiavi (es. {"apiKey":"..."}).', 'error');
+    }
+}
+
+function clearCustomFirebaseConfig() {
+    try { localStorage.removeItem(CUSTOM_FB_CONFIG_KEY); } catch (_) {}
+    showToast('Configurazione Firebase locale rimossa. Ricarico...');
+    window.location.reload();
+}
+
+function switchAuthTab(tab) {
+    activeAuthTab = tab === 'register' ? 'register' : 'login';
+    document.querySelectorAll('.auth-tab').forEach(b => {
+        b.classList.toggle('active', b.dataset.authTab === activeAuthTab);
+    });
+    document.getElementById('auth-login-form').style.display = activeAuthTab === 'login' ? 'flex' : 'none';
+    document.getElementById('auth-register-form').style.display = activeAuthTab === 'register' ? 'flex' : 'none';
+    setAuthFeedback('', '');
+}
+
+function renderAuthModal() {
+    const loggedOutView = document.getElementById('auth-logged-out-view');
+    const loggedInView = document.getElementById('auth-logged-in-view');
+    const titleEl = document.getElementById('auth-modal-title');
+    const dbBanner = document.getElementById('auth-db-banner');
+
+    const isCloud = accountState.mode === 'firebase';
+    dbBanner.textContent = isCloud
+        ? '☁️ Firebase Auth & Cloud Firestore attivi'
+        : '💾 Modalità DB Locale (pronto per Firebase Cloud)';
+
+    if (accountState.loggedIn) {
+        titleEl.textContent = '🛡️ Profilo Comandante';
+        loggedOutView.style.display = 'none';
+        loggedInView.style.display = 'flex';
+
+        const name = accountState.displayName || 'Comandante';
+        document.getElementById('auth-profile-avatar').textContent = name.charAt(0).toUpperCase();
+        document.getElementById('auth-profile-name').textContent = name;
+        document.getElementById('auth-profile-email').textContent = accountState.email || 'Account attivo';
+        document.getElementById('auth-profile-sync').textContent = `Ultimo salvataggio: ${formatTimeAgo(accountState.lastSyncedAt)}`;
+
+        const modeBadge = document.getElementById('auth-mode-badge');
+        modeBadge.textContent = isCloud ? '☁️ Cloud Firestore' : '💾 DB Locale';
+        modeBadge.style.color = isCloud ? '#38bdf8' : '#34d399';
+
+        const totalStars = Object.values(profile.levelStars || {}).reduce((a, b) => a + b, 0);
+        const ownedCount = Object.values(profile.cards).filter(c => c.owned).length;
+        document.getElementById('auth-profile-stats').innerHTML = `
+            <div class="insp-stat-box">🗺️ Livello Max: <strong>${profile.unlockedLevel}/${LEVELS.length}</strong></div>
+            <div class="insp-stat-box">⭐ Stelle: <strong>${totalStars}/${LEVELS.length * 5}</strong></div>
+            <div class="insp-stat-box">🃏 Torri: <strong>${ownedCount}/${Object.keys(TOWER_DEFS).length}</strong></div>
+            <div class="insp-stat-box">🏆 Vittorie: <strong>${profile.stats.victories || 0}</strong></div>
+            <div class="insp-stat-box">🧬 Tech: <strong>${profile.tech}</strong></div>
+            <div class="insp-stat-box">🗝️/💎: <strong>${profile.keys} / ${profile.gems}</strong></div>
+        `;
+        document.getElementById('auth-edit-name').value = name;
+    } else {
+        titleEl.textContent = '👤 Account Comandante';
+        loggedInView.style.display = 'none';
+        loggedOutView.style.display = 'flex';
+        switchAuthTab(activeAuthTab);
+    }
+}
+
+function openAuthModal(tab = 'login') {
+    activeAuthTab = tab;
+    setAuthFeedback('', '');
+    renderAuthModal();
+    document.getElementById('auth-modal').classList.add('open');
+}
+
+function closeAuthModal() {
+    document.getElementById('auth-modal').classList.remove('open');
 }
 
 /* Audio sintetizzato leggero via Web Audio API con throttling */
@@ -1622,6 +2493,7 @@ function renderHub() {
     document.getElementById('curr-gems').textContent = profile.gems;
     const sfxBtn = document.getElementById('btn-hub-sfx');
     if (sfxBtn) sfxBtn.textContent = profile.settings.sfx ? '🔊' : '🔇';
+    updateAccountHeaderUI();
     renderLevelsTab();
     renderDeckTab();
     renderShopTab();
@@ -3751,9 +4623,71 @@ canvas.addEventListener('wheel', (e) => {
     }
 }, { passive: false });
 
+/* Eventi Modale Account, Login, Registrazione & Config Firebase */
+document.getElementById('btn-account').onclick = () => openAuthModal('login');
+document.getElementById('auth-modal').addEventListener('click', (e) => {
+    if (e.target.id === 'auth-modal') closeAuthModal();
+});
+document.querySelectorAll('.auth-tab').forEach(btn => {
+    btn.addEventListener('click', () => switchAuthTab(btn.dataset.authTab));
+});
+document.getElementById('auth-login-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = document.getElementById('auth-login-email').value;
+    const pass = document.getElementById('auth-login-pass').value;
+    const btn = document.getElementById('btn-auth-login');
+    btn.disabled = true;
+    await loginAccount(email, pass);
+    btn.disabled = false;
+});
+document.getElementById('auth-register-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const name = document.getElementById('auth-reg-name').value;
+    const email = document.getElementById('auth-reg-email').value;
+    const pass = document.getElementById('auth-reg-pass').value;
+    const pass2 = document.getElementById('auth-reg-pass2').value;
+    const importGuest = document.getElementById('auth-reg-import').checked;
+    if (pass !== pass2) {
+        return setAuthFeedback('Le due password non coincidono.', 'error');
+    }
+    const btn = document.getElementById('btn-auth-register');
+    btn.disabled = true;
+    await registerAccount(name, email, pass, importGuest);
+    btn.disabled = false;
+});
+document.getElementById('btn-auth-reset').onclick = () => {
+    resetAccountPassword(document.getElementById('auth-login-email').value);
+};
+document.getElementById('btn-auth-save-name').onclick = () => {
+    updateCommanderName(document.getElementById('auth-edit-name').value);
+};
+document.getElementById('btn-auth-sync').onclick = syncProfileNow;
+document.getElementById('btn-auth-logout').onclick = logoutAccount;
+document.getElementById('btn-toggle-fb-config').onclick = () => {
+    const panel = document.getElementById('auth-fb-panel');
+    const isHidden = panel.style.display === 'none' || !panel.style.display;
+    panel.style.display = isHidden ? 'flex' : 'none';
+    if (isHidden) {
+        const cur = getActiveFirebaseConfig();
+        if (cur && cur.config) {
+            document.getElementById('auth-fb-json').value = JSON.stringify(cur.config, null, 2);
+        }
+    }
+};
+document.getElementById('btn-save-fb-config').onclick = () => {
+    applyFirebaseConfigJson(document.getElementById('auth-fb-json').value);
+};
+document.getElementById('btn-clear-fb-config').onclick = clearCustomFirebaseConfig;
+
 window.addEventListener('keydown', (e) => {
-    game.keysDown[e.code] = true;
+    const tag = document.activeElement?.tagName;
+    const isTyping = tag === 'INPUT' || tag === 'TEXTAREA';
+
     if (e.code === 'Escape') {
+        if (document.getElementById('auth-modal').classList.contains('open')) {
+            closeAuthModal();
+            return;
+        }
         if (document.getElementById('crate-modal').classList.contains('open')) {
             closeCrateModal();
             return;
@@ -3771,6 +4705,9 @@ window.addEventListener('keydown', (e) => {
         }
         return;
     }
+
+    if (isTyping) return;
+    game.keysDown[e.code] = true;
 
     if (!game.active) return;
     if (document.getElementById('pause-modal').classList.contains('open')) return;
@@ -3805,6 +4742,8 @@ window.closeCrateModal = closeCrateModal;
 window.closeCrateInfoModal = closeCrateInfoModal;
 window.claimFreeGems = claimFreeGems;
 window.buyShopItem = buyShopItem;
+window.openAuthModal = openAuthModal;
+window.closeAuthModal = closeAuthModal;
 
 /* --- MAIN LOOP & AVVIO --- */
 let lastTs = 0;
