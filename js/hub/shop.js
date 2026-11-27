@@ -1,64 +1,138 @@
-/* Tab Negozio: Casse Animate, Probabilità, Tesoreria e Conversione Valute */
-import { TOWER_DEFS, RARITY_INFO } from '../config/towers.js';
-import { CRATES } from '../config/progression.js';
+/* Tab Negozio: 4 Casse con Copie Variabili per Rarità, Reveal Animato Torrette, Offerte Espande & Diamanti (Gratis solo Admin) */
+import { TOWER_DEFS, RARITY_INFO, MAX_CARD_LEVEL, getCardCopyCost } from '../config/towers.js';
+import { CRATES, SHOP_CONVERSIONS, GEM_PACKS, PASS_PREMIUM_PRICE } from '../config/progression.js';
 import { getChestSvg, getTowerSvg, inlineCurrSvg } from '../assets/svg-icons.js';
-import { profile, callbacks } from '../core/state.js';
+import { profile, isAdmin, callbacks } from '../core/state.js';
 import { playSfx } from '../core/audio.js';
 import { showToast, bumpElement } from '../core/ui-utils.js';
 import { saveProfile } from '../core/storage.js';
 
+function randInt(min, max) {
+    return min + Math.floor(Math.random() * (max - min + 1));
+}
+
 export function renderShopTab() {
+    const admin = isAdmin();
+
+    // 1. 4 Casse Torri (Bronzo, Oro, Cristallo, Mitica)
     const grid = document.getElementById('crates-grid');
-    grid.innerHTML = '';
-    CRATES.forEach((c) => {
-        const canBuy = profile.keys >= c.costKeys;
-        const card = document.createElement('div');
-        card.className = `crate-card tier-${c.id}`;
-        card.innerHTML = `
-            <button class="crate-info-pill" onclick="showCrateInfo('${c.id}')" title="Probabilità Drop">i</button>
-            <div class="crate-stage">
-                <div class="crate-aura" style="background:${c.aura};"></div>
-                <div class="crate-svg-art">${getChestSvg(c.id, false)}</div>
+    if (grid) {
+        grid.innerHTML = '';
+        CRATES.forEach((c) => {
+            const canBuy = profile.keys >= c.costKeys;
+            const card = document.createElement('div');
+            card.className = `crate-card tier-${c.id}`;
+            card.innerHTML = `
+                <button class="crate-info-pill" onclick="showCrateInfo('${c.id}')" title="Probabilità e Copie">i</button>
+                <div class="crate-stage">
+                    <div class="crate-aura" style="background:${c.aura};"></div>
+                    <div class="crate-svg-art">${getChestSvg(c.id, false)}</div>
+                </div>
+                <div style="text-align:center;">
+                    <div style="font-size:16.5px; font-weight:900;">${c.name}</div>
+                    <div style="font-size:11px; color:#94a3b8; margin-top:2px;">${c.desc}</div>
+                </div>
+                <div style="display:flex; justify-content:space-around; font-size:10.5px; font-weight:800; background:rgba(11,17,32,0.75); padding:6px 6px; border-radius:10px;">
+                    ${c.weights.common > 0 ? `<span style="color:#94a3b8;">Com ${c.weights.common}%</span>` : ''}
+                    <span style="color:#38bdf8;">Rar ${c.weights.rare}%</span>
+                    <span style="color:#c084fc;">Epi ${c.weights.epic}%</span>
+                    <span style="color:#fbbf24;">Leg ${c.weights.legendary}%</span>
+                </div>
+                <button class="btn-primary" ${canBuy ? '' : 'disabled'} onclick="openCrate('${c.id}')">
+                    Apri (${c.cardsCount} estraz.) • ${c.costKeys} ${inlineCurrSvg('key')}
+                </button>
+            `;
+            grid.appendChild(card);
+        });
+    }
+
+    // 2. Convertitore Risorse Espanso (6 Pacchetti)
+    const convEl = document.getElementById('shop-conversions-grid');
+    if (convEl) {
+        convEl.innerHTML = SHOP_CONVERSIONS.map(item => `
+            <div class="shop-item">
+                <div>
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                        <span style="font-weight:800; font-size:14px; color:${item.color}; white-space:nowrap;">
+                            ${item.title} ${inlineCurrSvg(item.curr === 'tech' ? 'gear' : 'key')}
+                        </span>
+                        ${item.badge ? `<span class="badge" style="background:rgba(52,211,153,0.18); color:#34d399;">${item.badge}</span>` : ''}
+                    </div>
+                    <div style="font-size:11.5px; color:#94a3b8; margin-top:2px;">${item.sub}</div>
+                </div>
+                <button class="btn-secondary" onclick="buyShopItem('${item.curr}', ${item.amount}, ${item.gemCost})">
+                    Compra • ${item.gemCost} ${inlineCurrSvg('gem')}
+                </button>
             </div>
-            <div style="text-align:center;">
-                <div style="font-size:17px; font-weight:900;">${c.name}</div>
-                <div style="font-size:11.5px; color:#94a3b8; margin-top:2px;">${c.desc}</div>
+        `).join('');
+    }
+
+    // 3. Banner Pass Premium nel Negozio
+    const passPromo = document.getElementById('shop-pass-banner');
+    if (passPromo) {
+        const hasPrem = Boolean(profile.battlePass?.premium);
+        passPromo.innerHTML = `
+            <div style="min-width:0;">
+                <div style="font-size:15px; font-weight:900; color:#fde68a;">👑 Pass Battaglia Premium — Stagione 1</div>
+                <div style="font-size:11.5px; color:#cbd5e1; margin-top:2px;">Sblocca 20 livelli di ricompense extra: Diamanti, Casse Cristallo/Mitiche e Torri Epiche!</div>
             </div>
-            <div style="display:flex; justify-content:space-around; font-size:11px; font-weight:800; background:rgba(11,17,32,0.75); padding:7px 8px; border-radius:10px;">
-                <span style="color:#94a3b8;">Com ${c.weights.common}%</span>
-                <span style="color:#38bdf8;">Rar ${c.weights.rare}%</span>
-                <span style="color:#c084fc;">Epi ${c.weights.epic}%</span>
-                <span style="color:#fbbf24;">Leg ${c.weights.legendary}%</span>
-            </div>
-            <button class="btn-primary" ${canBuy ? '' : 'disabled'} onclick="openCrate('${c.id}')">
-                Apri (${c.cardsCount} carte) • ${c.costKeys} ${inlineCurrSvg('key')}
+            <button type="button" class="${hasPrem ? 'btn-secondary' : (admin ? 'btn-primary' : 'btn-gold')}" ${hasPrem ? 'disabled' : 'onclick="activatePremiumPass()"'} style="white-space:nowrap; flex-shrink:0;">
+                ${hasPrem ? '✓ ATTIVO' : (admin ? '👑 GRATIS ADMIN' : `🔒 ${PASS_PREMIUM_PRICE}`)}
             </button>
         `;
-        grid.appendChild(card);
-    });
+    }
+
+    // 4. Tesoreria Diamanti (A pagamento per giocatori, GRATIS solo per Admin)
+    const gemsTitle = document.getElementById('shop-gems-title');
+    if (gemsTitle) {
+        gemsTitle.textContent = admin
+            ? 'Tesoreria Diamanti (👑 Modalità Admin: Riscatto Gratuito)'
+            : 'Tesoreria Diamanti (Negozio Ufficiale)';
+    }
+    const gemsGrid = document.getElementById('shop-gems-grid');
+    if (gemsGrid) {
+        gemsGrid.innerHTML = GEM_PACKS.map(pk => `
+            <div class="shop-item ${admin ? 'admin-gem-card' : ''}">
+                <div>
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                        <span style="font-weight:800; font-size:14px; white-space:nowrap;">${pk.name}</span>
+                        ${pk.badge ? `<span class="badge" style="background:rgba(251,191,36,0.2); color:#fbbf24;">${pk.badge}</span>` : ''}
+                    </div>
+                    <div style="font-size:17px; font-weight:900; color:#38bdf8; margin-top:4px;">+${pk.amount} ${inlineCurrSvg('gem')}</div>
+                    <div style="font-size:11px; color:#94a3b8; margin-top:2px;">${pk.sub}</div>
+                </div>
+                ${admin
+                    ? `<button class="btn-primary" onclick="claimFreeGems(${pk.amount})">👑 GRATIS ADMIN (+${pk.amount} ${inlineCurrSvg('gem')})</button>`
+                    : `<button class="btn-gold" onclick="purchaseGemPack('${pk.id}')">🔒 Acquista • ${pk.priceLabel}</button>`
+                }
+            </div>
+        `).join('');
+    }
 }
 
 export function showCrateInfo(crateId) {
     const c = CRATES.find(x => x.id === crateId);
     if (!c) return;
-    document.getElementById('crate-info-title').textContent = `${c.name} — Probabilità`;
+    document.getElementById('crate-info-title').textContent = `${c.name} — Probabilità & Copie`;
     const listByRarity = ['common', 'rare', 'epic', 'legendary'].map((r) => {
         const towers = Object.values(TOWER_DEFS).filter(t => t.rarity === r);
         const rInfo = RARITY_INFO[r];
+        const range = c.copyRanges?.[r] || [1, 2];
+        const copyLbl = range[0] === range[1] ? `${range[0]} copia` : `${range[0]}–${range[1]} copie`;
         return `
             <div style="background:#1b2845; padding:10px; border-radius:12px; border-left:4px solid ${rInfo.color};">
-                <div style="display:flex; justify-content:space-between; font-weight:800; color:${rInfo.color};">
+                <div style="display:flex; justify-content:space-between; font-weight:800; color:${rInfo.color}; gap:8px;">
                     <span>${rInfo.label}</span>
-                    <span>${c.weights[r]}%</span>
+                    <span>${c.weights[r]}% • ${copyLbl}</span>
                 </div>
-                <div style="margin-top:4px; color:#cbd5e1; font-size:12px;">
+                <div style="margin-top:4px; color:#cbd5e1; font-size:11.5px;">
                     ${towers.map(t => t.name).join(' • ')}
                 </div>
             </div>
         `;
     }).join('');
     document.getElementById('crate-info-body').innerHTML = `
-        <p style="color:#94a3b8;">Ogni apertura estrae <strong>${c.cardsCount} carte</strong> casuali (sbloccando nuove torri o aggiungendo copie per il level-up).</p>
+        <p style="color:#94a3b8;">Ogni apertura estrae <strong>${c.cardsCount} slot torre</strong> con quantità di copie variabile in proporzione alla rarità.</p>
         ${listByRarity}
     `;
     document.getElementById('crate-info-modal').classList.add('open');
@@ -72,32 +146,50 @@ function rollRarity(weights) {
     const r = Math.random() * 100;
     let acc = 0;
     for (const [key, w] of Object.entries(weights)) {
+        if (w <= 0) continue;
         acc += w;
         if (r <= acc) return key;
     }
-    return 'common';
+    return 'rare';
 }
 
-export function openCrate(crateId) {
-    const c = CRATES.find(x => x.id === crateId);
-    if (!c || profile.keys < c.costKeys) return showToast('Chiavi insufficienti!');
-    profile.keys -= c.costKeys;
+export function openCrateDirect(crateId, isFreeReward = false) {
+    const c = CRATES.find(x => x.id === crateId) || CRATES[0];
+    if (!isFreeReward) {
+        if (profile.keys < c.costKeys) return showToast('Chiavi insufficienti!');
+        profile.keys -= c.costKeys;
+    }
+
     const rewards = [];
     for (let i = 0; i < c.cardsCount; i++) {
         const rar = rollRarity(c.weights);
         const pool = Object.values(TOWER_DEFS).filter(t => t.rarity === rar);
         const picked = pool[Math.floor(Math.random() * pool.length)];
+        const range = c.copyRanges?.[rar] || [1, 2];
+        const copiesGained = randInt(range[0], range[1]);
+
         const st = profile.cards[picked.id];
         const isNew = !st.owned;
         st.owned = true;
-        st.copies += isNew ? 1 : 2;
-        rewards.push({ def: picked, isNew, gained: isNew ? 1 : 2 });
+        st.copies += copiesGained;
+        rewards.push({
+            def: picked,
+            isNew,
+            gained: copiesGained,
+            totalCopies: st.copies,
+            level: st.level
+        });
     }
+
     playSfx('chest');
     saveProfile();
     callbacks.renderHub();
 
     document.getElementById('crate-modal-title').textContent = `${c.name} Aperta!`;
+    const heroWrap = document.getElementById('crate-open-hero');
+    if (heroWrap) {
+        heroWrap.style.setProperty('--crate-aura', c.aura);
+    }
     const heroSvg = document.getElementById('crate-hero-svg');
     heroSvg.style.animation = 'none';
     heroSvg.innerHTML = getChestSvg(c.id, false);
@@ -105,26 +197,41 @@ export function openCrate(crateId) {
     heroSvg.style.animation = 'chestOpenShake 0.65s ease';
     setTimeout(() => {
         heroSvg.innerHTML = getChestSvg(c.id, true);
-    }, 380);
+    }, 360);
 
-    document.getElementById('crate-modal-body').innerHTML = rewards.map((rw, idx) => {
-        const rInfo = RARITY_INFO[rw.def.rarity];
-        return `
-            <div class="crate-reward-row" style="border-color:${rInfo.color}; animation-delay:${(0.18 + idx * 0.11).toFixed(2)}s;">
-                <div style="display:flex; align-items:center; gap:10px;">
-                    <div class="tower-svg-box" style="width:34px; height:34px;">${getTowerSvg(rw.def.id)}</div>
-                    <div style="text-align:left;">
-                        <div style="font-weight:800; font-size:13.5px;">${rw.def.name}</div>
-                        <div style="font-size:11px; color:${rInfo.color}; font-weight:700;">${rInfo.label}</div>
+    document.getElementById('crate-modal-body').innerHTML = `
+        <div class="crate-reveal-grid">
+            ${rewards.map((rw, idx) => {
+                const rInfo = RARITY_INFO[rw.def.rarity];
+                const isMax = rw.level >= MAX_CARD_LEVEL;
+                const need = getCardCopyCost(rw.level);
+                const pct = isMax ? 100 : Math.min(100, (rw.totalCopies / Math.max(1, need)) * 100);
+                return `
+                    <div class="crate-reveal-card ${rw.isNew ? 'is-new' : ''} ${rInfo.cls}" style="--card-rar:${rInfo.color}; animation-delay:${(0.32 + idx * 0.14).toFixed(2)}s;">
+                        ${rw.isNew
+                            ? '<span class="reveal-new-ribbon">✨ NUOVA!</span>'
+                            : `<span class="reveal-lv-pill">Lv.${rw.level}${isMax ? ' MAX' : ''}</span>`}
+                        <div class="reveal-turret-stage">
+                            <div class="reveal-turret-glow" style="background:${rInfo.color};"></div>
+                            <div class="reveal-turret-ico">${getTowerSvg(rw.def.id)}</div>
+                        </div>
+                        <div class="reveal-turret-name">${rw.def.name}</div>
+                        <div class="reveal-turret-rar" style="color:${rInfo.color};">${rInfo.label}</div>
+                        <div class="reveal-copies-badge ${rw.isNew ? 'new' : ''}">+${rw.gained} ${rw.gained === 1 ? 'Copia' : 'Copie'}</div>
+                        <div class="reveal-copy-bar">
+                            <div class="reveal-copy-fill ${!isMax && rw.totalCopies >= need ? 'ready' : ''}" style="width:${pct}%;"></div>
+                        </div>
+                        <div class="reveal-copy-sub">${isMax ? '★ MAX Lv.25' : `${rw.totalCopies}/${need} copie`}</div>
                     </div>
-                </div>
-                <div style="font-weight:900; font-size:12.5px; color:${rw.isNew ? '#fbbf24' : '#34d399'};">
-                    ${rw.isNew ? '✨ SBLOCCATA!' : `+${rw.gained} Copie`}
-                </div>
-            </div>
-        `;
-    }).join('');
+                `;
+            }).join('')}
+        </div>
+    `;
     document.getElementById('crate-modal').classList.add('open');
+}
+
+export function openCrate(crateId) {
+    openCrateDirect(crateId, false);
 }
 
 export function closeCrateModal() {
@@ -132,16 +239,26 @@ export function closeCrateModal() {
 }
 
 export function claimFreeGems(amount) {
+    if (!isAdmin()) {
+        return showToast('🔒 I Diamanti gratuiti sono riservati agli account Admin.');
+    }
     profile.gems += amount;
     playSfx('coin');
     saveProfile();
     callbacks.renderHub();
     bumpElement('curr-gems');
-    showToast(`Riscattati +${amount} 💎!`);
+    showToast(`👑 Admin: riscattati +${amount} 💎 Diamanti!`);
+}
+
+export function purchaseGemPack(packId) {
+    const pk = GEM_PACKS.find(p => p.id === packId);
+    if (!pk) return;
+    if (isAdmin()) return claimFreeGems(pk.amount);
+    showToast(`🔒 ${pk.name} (${pk.priceLabel}) — Store pagamenti non ancora attivo in Beta v0.7.`);
 }
 
 export function buyShopItem(curr, amount, gemCost) {
-    if (profile.gems < gemCost) return showToast('Diamanti insufficienti! Riscattali gratis sotto 💎');
+    if (profile.gems < gemCost) return showToast('Diamanti insufficienti! Guadagnali con Ordini Tattici, Zone e Pass.');
     profile.gems -= gemCost;
     profile[curr] += amount;
     playSfx('coin');

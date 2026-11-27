@@ -1,5 +1,8 @@
-/* Tab Mazzo & Collezione: Drag & Drop, Riordino, Rimozione e Dettaglio Carta */
-import { TOWER_DEFS, RARITY_INFO } from '../config/towers.js';
+/* Tab Mazzo & Collezione: Cap Lv.25, Highlight MAX, Carte in Mazzo Disattivate in Collezione, Drag & Drop + Moduli */
+import {
+    TOWER_DEFS, RARITY_INFO, MAX_CARD_LEVEL,
+    getCardCopyCost, getCardGearCost, getCardStatMult, getTowerModules
+} from '../config/towers.js';
 import { getTowerSvg, inlineCurrSvg } from '../assets/svg-icons.js';
 import { profile, uiState, deckDrag, callbacks } from '../core/state.js';
 import { playSfx } from '../core/audio.js';
@@ -28,7 +31,6 @@ export function equipTowerAtSlot(towerId, targetSlotIdx) {
     const existingIdx = profile.deck.indexOf(towerId);
 
     if (existingIdx !== -1) {
-        // Già nel mazzo: riordina / scambia posizione
         if (targetSlotIdx < profile.deck.length) {
             const tmp = profile.deck[targetSlotIdx];
             profile.deck[targetSlotIdx] = towerId;
@@ -132,11 +134,13 @@ export function openCardDetailModal(towerId) {
 
     const rInfo = RARITY_INFO[def.rarity];
     const inDeck = profile.deck.includes(towerId);
-    const needCopies = st.level * 2;
-    const upgTech = st.level * 20;
-    const canUpg = st.owned && st.level < 5 && st.copies >= needCopies && profile.tech >= upgTech;
-    const cardMult = 1 + (st.level - 1) * 0.24;
-    const copyPct = st.level >= 5 ? 100 : Math.min(100, (st.copies / needCopies) * 100);
+    const isMax = st.level >= MAX_CARD_LEVEL;
+    const needCopies = getCardCopyCost(st.level);
+    const upgTech = getCardGearCost(st.level);
+    const canUpg = st.owned && !isMax && st.copies >= needCopies && profile.tech >= upgTech;
+    const cardMult = getCardStatMult(st.level);
+    const copyPct = isMax ? 100 : Math.min(100, (st.copies / Math.max(1, needCopies)) * 100);
+    const mods = getTowerModules(def.id);
 
     const primaryStat = def.id === 'generator'
         ? { lbl: 'Resa / Ciclo', val: `${Math.round(def.income * cardMult)} 🪙` }
@@ -153,21 +157,22 @@ export function openCardDetailModal(towerId) {
     box.innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
             <div style="display:flex; align-items:center; gap:12px;">
-                <div style="width:58px; height:58px; border-radius:15px; background:#0b1120; border:2px solid ${rInfo.color}; padding:8px; flex-shrink:0;">
+                <div style="width:58px; height:58px; border-radius:15px; background:#0b1120; border:2px solid ${isMax ? '#fbbf24' : rInfo.color}; padding:8px; flex-shrink:0; ${isMax ? 'box-shadow:0 0 18px rgba(251,191,36,0.4);' : ''}">
                     ${getTowerSvg(def.id)}
                 </div>
                 <div>
                     <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
                         <span class="badge" style="background:#0f172a; color:${rInfo.color}; border:1px solid ${rInfo.color};">${rInfo.label}</span>
                         ${inDeck ? '<span class="coll-equipped-tag">IN MAZZO</span>' : ''}
+                        ${isMax ? '<span class="card-max-pill">★ MAX Lv.25</span>' : ''}
                     </div>
-                    <h2 style="font-size:19px; margin-top:4px;">${def.name} ${st.owned ? `<span style="color:#fbbf24; font-size:13px;">Lv.${st.level}</span>` : ''}</h2>
+                    <h2 style="font-size:19px; margin-top:4px;">${def.name} ${st.owned ? `<span style="color:#fbbf24; font-size:13px;">Lv.${st.level}/${MAX_CARD_LEVEL}</span>` : ''}</h2>
                 </div>
             </div>
             <button type="button" class="icon-btn" onclick="closeCardDetailModal()" title="Chiudi">✕</button>
         </div>
 
-        <p style="font-size:13px; color:#cbd5e1; line-height:1.45;">${def.desc}</p>
+        <p style="font-size:12.5px; color:#cbd5e1; line-height:1.45;">${def.desc}</p>
 
         <div class="insp-stat-grid">
             <div class="insp-stat-box">Costo: <strong>${def.cost} 🪙</strong></div>
@@ -176,13 +181,24 @@ export function openCardDetailModal(towerId) {
             <div class="insp-stat-box">Gittata: <strong>${def.range}</strong></div>
         </div>
 
+        <div style="background:#0b1120; border:1px solid var(--border); border-radius:12px; padding:9px 11px;">
+            <div style="font-size:11px; font-weight:800; color:#94a3b8; margin-bottom:6px; text-transform:uppercase; letter-spacing:0.35px;">Moduli Speciali in Partita</div>
+            <div style="display:flex; flex-direction:column; gap:5px;">
+                ${mods.map(m => `
+                    <div style="font-size:11.5px; line-height:1.35;">
+                        <strong style="color:${m.color};">${m.label}:</strong> <span style="color:#cbd5e1;">${m.desc}</span>
+                    </div>
+                `).join('')}
+            </div>
+        </div>
+
         ${st.owned ? `
-            <div style="background:#0b1120; border:1px solid var(--border); border-radius:12px; padding:10px 12px;">
+            <div style="background:#0b1120; border:1px solid ${isMax ? 'rgba(251,191,36,0.55)' : 'var(--border)'}; border-radius:12px; padding:10px 12px;">
                 <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:700; color:#94a3b8;">
-                    <span>Copie per Lv.${Math.min(5, st.level + 1)}</span>
-                    <span style="color:${canUpg ? '#34d399' : '#38bdf8'};">${st.copies} / ${st.level >= 5 ? 'MAX' : needCopies}</span>
+                    <span>${isMax ? 'Livello Massimo Raggiunto' : `Copie per Lv.${st.level + 1}`}</span>
+                    <span style="color:${isMax ? '#fbbf24' : (canUpg ? '#34d399' : '#38bdf8')};">${isMax ? '★ MAX 25/25' : `${st.copies} / ${needCopies}`}</span>
                 </div>
-                <div class="copies-bar" style="height:7px; margin-top:6px;"><div class="copies-fill ${canUpg ? 'ready' : ''}" style="width:${copyPct}%;"></div></div>
+                <div class="copies-bar" style="height:7px; margin-top:6px;"><div class="copies-fill ${isMax ? 'maxed' : (canUpg ? 'ready' : '')}" style="width:${copyPct}%;"></div></div>
             </div>
 
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -190,13 +206,13 @@ export function openCardDetailModal(towerId) {
                     ? `<button type="button" class="btn-danger" id="cd-btn-remove" style="flex:1;">Rimuovi dal Mazzo</button>`
                     : `<button type="button" class="btn-accent" id="cd-btn-equip" style="flex:1;">${profile.deck.length < 6 ? 'Aggiungi al Mazzo' : 'Sostituisci nel Mazzo'}</button>`
                 }
-                <button type="button" class="btn-primary" id="cd-btn-upg" style="flex:1;" ${canUpg ? '' : 'disabled'}>
-                    ${st.level >= 5 ? 'Livello Max' : `Potenzia • ${upgTech} ${inlineCurrSvg('gear')}`}
+                <button type="button" class="${isMax ? 'btn-gold' : 'btn-primary'}" id="cd-btn-upg" style="flex:1;" ${canUpg ? '' : 'disabled'}>
+                    ${isMax ? '★ LIVELLO MAX 25' : `Potenzia • ${upgTech} ${inlineCurrSvg('gear')}`}
                 </button>
             </div>
         ` : `
             <div style="background:rgba(245,158,11,0.12); border:1px solid rgba(251,191,36,0.4); border-radius:12px; padding:11px; text-align:center; font-size:12.5px; font-weight:800; color:#fbbf24;">
-                Torre bloccata — Apri le Casse nel Negozio per sbloccarla!
+                Torre bloccata — Apri le Casse nel Negozio o avanza nel Pass per sbloccarla!
             </div>
         `}
     `;
@@ -206,11 +222,8 @@ export function openCardDetailModal(towerId) {
         if (btnEq) {
             btnEq.onclick = () => {
                 closeCardDetailModal();
-                if (profile.deck.length < 6) {
-                    equipTowerAtSlot(towerId, profile.deck.length);
-                } else {
-                    enterDeckSwapMode(towerId);
-                }
+                if (profile.deck.length < 6) equipTowerAtSlot(towerId, profile.deck.length);
+                else enterDeckSwapMode(towerId);
             };
         }
         const btnRem = box.querySelector('#cd-btn-remove');
@@ -256,13 +269,19 @@ export function renderDeckTab() {
         if (tid && TOWER_DEFS[tid]) {
             const def = TOWER_DEFS[tid];
             const st = profile.cards[tid];
-            slot.className = 'deck-mini-slot ' + RARITY_INFO[def.rarity].cls + (uiState.deckSwapPendingId ? ' swap-pick' : '');
+            const isMax = st.level >= MAX_CARD_LEVEL;
+            slot.className = 'deck-mini-slot ' + RARITY_INFO[def.rarity].cls
+                + (isMax ? ' card-maxed' : '')
+                + (uiState.deckSwapPendingId ? ' swap-pick' : '');
             slot.title = uiState.deckSwapPendingId ? `Tocca per sostituire ${def.name}` : 'Trascina per spostare o rimuovere • Tocca per dettagli';
             slot.innerHTML = `
                 <span class="slot-index-tag">${i + 1}</span>
+                ${isMax ? '<span class="slot-max-crown">MAX</span>' : ''}
                 <div class="tower-svg-box">${getTowerSvg(tid)}</div>
                 <div style="font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; width:100%;">${def.name}</div>
-                <div style="font-size:10.5px; color:#fbbf24; font-weight:800;">Lv.${st.level} ${'★'.repeat(Math.min(5, st.level))}</div>
+                <div style="font-size:10.5px; color:${isMax ? '#fde047' : '#fbbf24'}; font-weight:800;">
+                    ${isMax ? '★ MAX 25' : `Lv.${st.level}`}
+                </div>
             `;
             slot.addEventListener('pointerdown', (e) => {
                 if (uiState.deckSwapPendingId) {
@@ -287,15 +306,21 @@ export function renderDeckTab() {
         const st = profile.cards[def.id];
         const rInfo = RARITY_INFO[def.rarity];
         const inDeck = profile.deck.includes(def.id);
-        const needCopies = st.level * 2;
-        const upgTech = st.level * 20;
-        const canUpg = st.owned && st.level < 5 && st.copies >= needCopies && profile.tech >= upgTech;
-        const copyPct = st.level >= 5 ? 100 : Math.min(100, (st.copies / needCopies) * 100);
+        const isMax = st.level >= MAX_CARD_LEVEL;
+        const needCopies = getCardCopyCost(st.level);
+        const upgTech = getCardGearCost(st.level);
+        const canUpg = st.owned && !isMax && st.copies >= needCopies && profile.tech >= upgTech;
+        const copyPct = isMax ? 100 : Math.min(100, (st.copies / Math.max(1, needCopies)) * 100);
 
         const el = document.createElement('div');
-        el.className = `coll-card ${rInfo.cls}` + (st.owned ? '' : ' locked-card') + (inDeck ? ' in-deck-card' : '');
+        el.className = `coll-card ${rInfo.cls}`
+            + (st.owned ? '' : ' locked-card')
+            + (inDeck ? ' in-deck-locked' : '')
+            + (isMax && st.owned ? ' card-maxed' : '');
         el.dataset.towerId = def.id;
-        el.title = st.owned ? 'Trascina in uno slot sopra oppure tocca per dettagli' : 'Trovabile nelle Casse';
+        el.title = !st.owned
+            ? 'Trovabile nelle Casse o nel Pass'
+            : (inDeck ? 'Già nel Mazzo (spostala o rimuovila dagli slot in alto • tocca per dettagli/potenzia)' : 'Trascina in uno slot sopra oppure tocca per dettagli');
 
         el.innerHTML = `
             <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:6px;">
@@ -303,6 +328,7 @@ export function renderDeckTab() {
                 <div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px;">
                     <span class="badge" style="background:#0f172a; color:${rInfo.color}; font-size:10px;">${rInfo.label}</span>
                     ${inDeck ? '<span class="coll-equipped-tag">IN MAZZO</span>' : ''}
+                    ${isMax && st.owned ? '<span class="card-max-pill">★ MAX</span>' : ''}
                     ${canUpg ? '<span class="coll-ready-dot">UPGRADE</span>' : ''}
                 </div>
             </div>
@@ -311,26 +337,28 @@ export function renderDeckTab() {
                     ${def.name}
                 </div>
                 <div style="font-size:11px; color:#94a3b8; display:flex; justify-content:space-between; margin-top:2px;">
-                    <span>${st.owned ? `Lv.${st.level}` : 'Bloccata'}</span>
+                    <span style="${isMax && st.owned ? 'color:#fde047;font-weight:900;' : ''}">${st.owned ? (isMax ? '★ MAX Lv.25' : `Lv.${st.level}/${MAX_CARD_LEVEL}`) : 'Bloccata'}</span>
                     <span style="color:#fbbf24; font-weight:800;">${def.cost} 🪙</span>
                 </div>
             </div>
             ${st.owned ? `
                 <div>
                     <div style="display:flex; justify-content:space-between; font-size:10.5px; color:#94a3b8; font-weight:700;">
-                        <span>Copie</span>
-                        <span style="color:${canUpg ? '#34d399' : '#cbd5e1'};">${st.copies}/${st.level >= 5 ? 'MAX' : needCopies}</span>
+                        <span>${isMax ? 'Potenziamento' : 'Copie'}</span>
+                        <span style="color:${isMax ? '#fbbf24' : (canUpg ? '#34d399' : '#cbd5e1')};">${isMax ? 'MAX' : `${st.copies}/${needCopies}`}</span>
                     </div>
-                    <div class="copies-bar"><div class="copies-fill ${canUpg ? 'ready' : ''}" style="width:${copyPct}%;"></div></div>
+                    <div class="copies-bar"><div class="copies-fill ${isMax ? 'maxed' : (canUpg ? 'ready' : '')}" style="width:${copyPct}%;"></div></div>
                 </div>
-            ` : `<div style="font-size:11px; color:#fbbf24; font-weight:700;">Trovabile nelle Casse</div>`}
+            ` : `<div style="font-size:11px; color:#fbbf24; font-weight:700;">Casse & Pass Battaglia</div>`}
         `;
 
-        if (st.owned) {
+        if (st.owned && !inDeck) {
+            // Trascinabile solo se NON già presente nel Mazzo
             el.addEventListener('pointerdown', (e) => {
                 startDeckPointer(e, 'collection', def.id, -1, el);
             });
         } else {
+            // Se bloccata o già nel mazzo: disattivato il drag dalla collezione, tap apre dettagli/potenziamento
             el.addEventListener('click', () => openCardDetailModal(def.id));
         }
         grid.appendChild(el);

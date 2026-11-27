@@ -1,22 +1,25 @@
-/* Tab Home: Stage Zona, Controlli Sotto, Traguardi, Ricognizione Nemici, Ordini Tattici & Rifornimento */
+/* Tab Home: Stage Zona, Controlli Sotto, Pass Rapido, Traguardi, Ricognizione Nemici, Ordini Tattici & Rifornimento */
 import { LEVELS } from '../config/levels.js';
 import { TOWER_DEFS, RARITY_INFO } from '../config/towers.js';
 import { ENEMY_DEFS } from '../config/enemies.js';
-import { BOUNTY_DEFS, getBountySpec } from '../config/progression.js';
+import { BOUNTY_DEFS, getBountySpec, BATTLE_PASS_TIERS, PASS_XP_PER_TIER } from '../config/progression.js';
 import { getChestSvg, getTowerSvg, inlineCurrSvg, getEnemyMiniSvg } from '../assets/svg-icons.js';
-import { profile, getZoneProg, uiState, game, computeCommanderPower, callbacks } from '../core/state.js';
+import { profile, getZoneProg, uiState, game, computeCommanderPower, getPassTier, addPassXp, callbacks } from '../core/state.js';
 import { playSfx } from '../core/audio.js';
 import { showToast, bumpElement } from '../core/ui-utils.js';
 import { saveProfile } from '../core/storage.js';
 import { applyHubThemeVars, hasOpenModal } from './ambient.js';
+import { countClaimablePassRewards } from './pass.js';
 
 const SUPPLY_COOLDOWN_MS = 3 * 60 * 1000;
 
 function getEnemyTraitLabel(def) {
     if (!def) return 'Standard';
     if (def.boss) return 'Boss R.20';
+    if (def.healAura) return 'Medico Cura';
     if (def.splitInto) return 'Scissione';
     if (def.explodeOnDeath) return 'Esplode';
+    if (def.dashBurst) return 'Scatto Fase';
     if (def.magicResist) return 'Antimagia';
     if (def.regenPct) return 'Rigenera';
     if (def.shieldRatio) return 'Scudo';
@@ -41,7 +44,6 @@ export function renderHomeTab() {
     badge.style.color = lv.theme.accent;
     badge.style.borderColor = lv.theme.accent;
 
-    // Indicatori 6 zone + confronto Potenza Comandante vs Zona consigliata
     const dotsWrap = document.getElementById('home-zone-dots');
     if (dotsWrap) {
         dotsWrap.innerHTML = LEVELS.map(z => {
@@ -71,7 +73,29 @@ export function renderHomeTab() {
     prevBtn.disabled = zId <= 1;
     nextBtn.disabled = zId >= profile.unlockedLevel;
 
-    // 1. Traguardi 20 Round (con icone SVG custom Ingranaggi / Chiavi / Diamanti)
+    // 0. Barra Rapida Pass Battaglia nella pagina Battaglia
+    const passStrip = document.getElementById('home-pass-strip');
+    if (passStrip) {
+        const curTier = getPassTier(profile);
+        const maxTier = BATTLE_PASS_TIERS.length;
+        const xp = profile.battlePass?.xp || 0;
+        const xpIn = curTier >= maxTier ? PASS_XP_PER_TIER : (xp % PASS_XP_PER_TIER);
+        const pct = curTier >= maxTier ? 100 : Math.min(100, (xpIn / PASS_XP_PER_TIER) * 100);
+        const ready = countClaimablePassRewards();
+        const prem = Boolean(profile.battlePass?.premium);
+        passStrip.innerHTML = `
+            <div class="hps-left">
+                <span class="hps-badge ${prem ? 'prem' : ''}">${prem ? '👑' : '🎖️'} Lv.${curTier}/${maxTier}</span>
+                <div class="hps-meta">
+                    <div class="hps-title">Pass Battaglia • Stagione 1</div>
+                    <div class="hps-bar"><div class="hps-fill" style="width:${pct}%;"></div></div>
+                </div>
+            </div>
+            <span class="hps-cta ${ready > 0 ? 'ready' : ''}">${ready > 0 ? `🎁 ${ready} Pront${ready === 1 ? 'o' : 'i'}` : `${xpIn}/${PASS_XP_PER_TIER} XP ›`}</span>
+        `;
+    }
+
+    // 1. Traguardi 20 Round
     document.getElementById('home-best-round').textContent = zp.bestRound;
     document.getElementById('home-milestone-fill').style.width = `${Math.min(100, (zp.bestRound / 20) * 100)}%`;
 
@@ -99,13 +123,19 @@ export function renderHomeTab() {
         nodesWrap.appendChild(btn);
     });
 
-    // 2. Ricognizione Nemici della Zona
+    // 2. Ricognizione Nemici della Zona (fino a 4-5 minacce uniche inclusi Medici/Speciali)
     const intelWrap = document.getElementById('home-enemy-intel');
     if (intelWrap) {
-        const keys = ['basic', 'fast', 'heavy', 'boss'];
-        intelWrap.innerHTML = keys.map((k) => {
-            const def = ENEMY_DEFS[lv.enemies[k]];
-            if (!def) return '';
+        const seenIds = new Set();
+        const enemyKeys = ['basic', 'fast', 'heavy', 'special', 'boss']
+            .map(k => lv.enemies[k])
+            .filter(id => {
+                if (!id || seenIds.has(id) || !ENEMY_DEFS[id]) return false;
+                seenIds.add(id);
+                return true;
+            });
+        intelWrap.innerHTML = enemyKeys.map((id) => {
+            const def = ENEMY_DEFS[id];
             return `
                 <div class="enemy-intel-chip ${def.boss ? 'boss' : ''}" title="${def.name} — ${getEnemyTraitLabel(def)}">
                     <div class="enemy-intel-ico">${getEnemyMiniSvg(def)}</div>
@@ -118,7 +148,7 @@ export function renderHomeTab() {
         }).join('');
     }
 
-    // 3. Ordini Tattici (Missioni progressive)
+    // 3. Ordini Tattici (Missioni progressive + XP Pass)
     const bountiesWrap = document.getElementById('home-bounties-list');
     const bStatus = document.getElementById('home-bounties-status');
     if (bountiesWrap) {
@@ -152,7 +182,7 @@ export function renderHomeTab() {
             bountiesWrap.appendChild(row);
         }
         if (bStatus) {
-            bStatus.textContent = readyCount > 0 ? `${readyCount} pront${readyCount === 1 ? 'o' : 'i'}!` : 'Avanza in battaglia';
+            bStatus.textContent = readyCount > 0 ? `${readyCount} pront${readyCount === 1 ? 'o' : 'i'}!` : '+25 XP Pass per ordine';
             bStatus.style.color = readyCount > 0 ? '#34d399' : '#94a3b8';
         }
     }
@@ -160,7 +190,7 @@ export function renderHomeTab() {
     // 4. Rifornimento Orbitale
     updateSupplyUI();
 
-    // 5. Anteprima rapida mazzo compatta (griglia 3x2 nel Battle Dock)
+    // 5. Anteprima rapida mazzo compatta
     const deckCountEl = document.getElementById('home-deck-count');
     if (deckCountEl) deckCountEl.textContent = `${profile.deck.length}/6`;
 
@@ -232,12 +262,13 @@ export function claimBounty(bountyKey) {
         profile.tech += spec.reward;
         bumpElement('curr-tech');
     }
+    const gainedXp = addPassXp(25);
 
     playSfx('coin');
     saveProfile();
     callbacks.renderHub();
     const lbl = spec.rewardType === 'keys' ? '🗝️ Chiavi' : (spec.rewardType === 'gems' ? '💎 Diamanti' : '⚙️ Ingranaggi');
-    showToast(`Ordine completato: +${spec.reward} ${lbl}!`);
+    showToast(`Ordine completato: +${spec.reward} ${lbl} • +${gainedXp} XP Pass!`);
 }
 
 export function claimOrbitalSupply() {

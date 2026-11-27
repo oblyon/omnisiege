@@ -1,18 +1,20 @@
-/* Entrypoint OmniSiege: Event Listeners Globali, Esportazioni Inline, Main Loop & Avvio */
+/* Entrypoint OmniSiege v0.7: Event Listeners Globali, Admin Speed (3x/5x), Pass, Esportazioni Inline & Main Loop */
 import { TOWER_DEFS } from './config/towers.js';
 import { getTowerSvg, SVG_GEAR, SVG_KEY, SVG_GEM } from './assets/svg-icons.js';
-import { profile, uiState, deckDrag, game, canvas } from './core/state.js';
+import { profile, uiState, deckDrag, game, canvas, isAdmin } from './core/state.js';
 import { showToast } from './core/ui-utils.js';
 import {
     initCloudStorage, saveProfile, getActiveFirebaseConfig, setAuthFeedback,
     openAuthModal, closeAuthModal, switchAuthTab,
     loginAccount, registerAccount, logoutAccount,
     resetAccountPassword, updateCommanderName, syncProfileNow,
-    applyFirebaseConfigJson, clearCustomFirebaseConfig
+    applyFirebaseConfigJson, clearCustomFirebaseConfig,
+    resetOwnAccount, adminQuickGrant
 } from './core/storage.js';
 import { switchHubTab, renderHub, updateNavIndicator } from './hub/hub.js';
 import { drawHubAmbient } from './hub/ambient.js';
 import { renderHomeTab, claimMilestoneReward, claimOrbitalSupply, updateSupplyUI, drawHomePreview } from './hub/home.js';
+import { claimPassReward, claimAllPassRewards, activatePremiumPass } from './hub/pass.js';
 import {
     clearDeckSwapMode, equipTowerAtSlot, removeTowerFromDeckById,
     cleanupDeckDragUI, findDeckSlotAtPoint, isPointInRemoveArea,
@@ -20,7 +22,7 @@ import {
 } from './hub/deck.js';
 import {
     showCrateInfo, openCrate, closeCrateModal, closeCrateInfoModal,
-    claimFreeGems, buyShopItem
+    claimFreeGems, purchaseGemPack, buyShopItem
 } from './hub/shop.js';
 import { resetSkillTree } from './hub/skills.js';
 import { resizeCanvas, screenToWorld, findClosestPad, drawGame } from './game/renderer.js';
@@ -30,7 +32,7 @@ import {
     openPauseMenu, closePauseMenu, exitToHub
 } from './game/simulation.js';
 
-/* Idrata icone SVG valute unificate (Ingranaggi, Chiavi, Diamanti) nei nodi statici */
+/* Idrata icone SVG valute unificate nei nodi statici */
 const CURR_SVGS = { gear: SVG_GEAR, key: SVG_KEY, gem: SVG_GEM };
 document.querySelectorAll('[data-curr-ico]').forEach(el => {
     const svg = CURR_SVGS[el.dataset.currIco];
@@ -43,11 +45,16 @@ document.querySelectorAll('.nav-btn').forEach(btn => {
 });
 document.getElementById('pill-gems-shop').onclick = () => switchHubTab('shop');
 document.getElementById('home-deck-strip').onclick = () => switchHubTab('deck');
+document.getElementById('home-pass-strip').onclick = () => switchHubTab('pass');
 document.getElementById('btn-home-play').onclick = () => startGame(profile.currentZone || 1);
 document.getElementById('btn-orbital-supply').onclick = claimOrbitalSupply;
+document.getElementById('btn-pass-claim-all').onclick = claimAllPassRewards;
+document.getElementById('btn-pass-premium').onclick = activatePremiumPass;
+
 setInterval(() => {
     if (!game.active && uiState.activeHubTab === 'home') updateSupplyUI();
 }, 1000);
+
 document.getElementById('btn-zone-prev').onclick = () => {
     if (profile.currentZone > 1) {
         profile.currentZone--;
@@ -90,9 +97,16 @@ document.getElementById('btn-pause').onclick = () => {
     game.paused = !game.paused;
     document.getElementById('btn-pause').textContent = game.paused ? '▶️' : '⏸️';
 };
+
+/* Velocità partita: 1x / 2x standard • 1x / 2x / 3x / 5x per account Admin! */
 document.getElementById('btn-speed').onclick = () => {
-    game.speed = game.speed === 1 ? 2 : (game.speed === 2 ? 3 : 1);
-    document.getElementById('btn-speed').textContent = `⏩ ${game.speed}x`;
+    const speeds = isAdmin() ? [1, 2, 3, 5] : [1, 2];
+    const idx = speeds.indexOf(game.speed);
+    game.speed = speeds[(idx + 1) % speeds.length];
+    const btn = document.getElementById('btn-speed');
+    const isHighAdmin = game.speed >= 3;
+    btn.textContent = isHighAdmin ? `👑 ${game.speed}x` : `⏩ ${game.speed}x`;
+    btn.classList.toggle('admin-speed', isHighAdmin);
 };
 
 document.getElementById('crate-modal').addEventListener('click', (e) => { if (e.target.id === 'crate-modal') closeCrateModal(); });
@@ -226,7 +240,7 @@ canvas.addEventListener('wheel', (e) => {
     }
 }, { passive: false });
 
-/* Eventi Modale Account */
+/* Eventi Modale Account & Console Admin */
 document.getElementById('btn-account').onclick = () => openAuthModal('login');
 document.getElementById('auth-modal').addEventListener('click', (e) => { if (e.target.id === 'auth-modal') closeAuthModal(); });
 document.querySelectorAll('.auth-tab').forEach(btn => btn.addEventListener('click', () => switchAuthTab(btn.dataset.authTab)));
@@ -256,6 +270,7 @@ document.getElementById('btn-auth-reset').onclick = () => resetAccountPassword(d
 document.getElementById('btn-auth-save-name').onclick = () => updateCommanderName(document.getElementById('auth-edit-name').value);
 document.getElementById('btn-auth-sync').onclick = syncProfileNow;
 document.getElementById('btn-auth-logout').onclick = logoutAccount;
+document.getElementById('btn-admin-reset-account').onclick = resetOwnAccount;
 document.getElementById('btn-toggle-fb-config').onclick = () => {
     const panel = document.getElementById('auth-fb-panel');
     const isHidden = panel.style.display === 'none' || !panel.style.display;
@@ -320,10 +335,14 @@ window.closeCrateModal = closeCrateModal;
 window.closeCrateInfoModal = closeCrateInfoModal;
 window.closeCardDetailModal = closeCardDetailModal;
 window.claimFreeGems = claimFreeGems;
+window.purchaseGemPack = purchaseGemPack;
 window.buyShopItem = buyShopItem;
 window.openAuthModal = openAuthModal;
 window.closeAuthModal = closeAuthModal;
 window.claimMilestoneReward = claimMilestoneReward;
+window.claimPassReward = claimPassReward;
+window.activatePremiumPass = activatePremiumPass;
+window.adminQuickGrant = adminQuickGrant;
 
 /* --- MAIN LOOP & AVVIO --- */
 let lastTs = 0;
@@ -352,8 +371,4 @@ function initApp() {
     }
 }
 
-if (document.readyState === 'complete') {
-    initApp();
-} else {
-    window.addEventListener('load', initApp);
-}
+initApp();

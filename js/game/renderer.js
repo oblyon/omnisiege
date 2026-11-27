@@ -150,6 +150,37 @@ export function drawTowerGraphic(x, y, tower, alpha = 1) {
         ctx.rotate(-(tower.spin || 0));
         drawPolygon(0, 0, 4, 13, 0); ctx.fillStyle = '#e879f9'; ctx.fill();
         drawPolygon(0, 0, 4, 7, Math.PI / 4); ctx.fillStyle = '#fdf4ff'; ctx.fill();
+    } else if (tower.id === 'sniper') {
+        ctx.rotate(tower.angle || 0);
+        ctx.fillStyle = '#1d4ed8'; ctx.beginPath(); ctx.arc(0, 0, 9, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#93c5fd'; ctx.fillRect(0 - recoil * 1.4, -2.5, 24, 5);
+        ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(6, -6, 2.5, 0, Math.PI * 2); ctx.fill();
+    } else if (tower.id === 'flamethrower') {
+        ctx.rotate(tower.angle || 0);
+        ctx.fillStyle = '#9a3412'; ctx.fillRect(-10, -8, 16, 16);
+        ctx.fillStyle = '#fb923c'; ctx.fillRect(4 - recoil, -5, 13, 10);
+        ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(16 - recoil, 0, 3.5, 0, Math.PI * 2); ctx.fill();
+    } else if (tower.id === 'emp') {
+        ctx.rotate(tower.spin || 0);
+        ctx.beginPath(); ctx.arc(0, 0, 12, 0, Math.PI * 2);
+        ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2; ctx.setLineDash([5, 3]); ctx.stroke(); ctx.setLineDash([]);
+        ctx.beginPath(); ctx.arc(0, 0, 7, 0, Math.PI * 2); ctx.fillStyle = '#0369a1'; ctx.fill();
+        ctx.beginPath(); ctx.arc(0, 0, 3.5, 0, Math.PI * 2); ctx.fillStyle = '#fde047'; ctx.fill();
+    } else if (tower.id === 'missile') {
+        ctx.rotate(tower.angle || 0);
+        ctx.fillStyle = '#881337'; ctx.fillRect(-10, -10, 20, 20);
+        ctx.fillStyle = '#fb7185'; ctx.fillRect(-4 - recoil, -8, 16, 6); ctx.fillRect(-4 - recoil, 2, 16, 6);
+        ctx.fillStyle = '#fef08a'; ctx.fillRect(10 - recoil, -7, 3, 4); ctx.fillRect(10 - recoil, 3, 3, 4);
+    } else if (tower.id === 'cryobeam') {
+        ctx.rotate(tower.angle || 0);
+        drawPolygon(0, 0, 6, 11, 0); ctx.fillStyle = '#0891b2'; ctx.fill();
+        ctx.fillStyle = '#67e8f9'; ctx.fillRect(2 - recoil, -3, 17, 6);
+        ctx.beginPath(); ctx.arc(0, 0, 4.5, 0, Math.PI * 2); ctx.fillStyle = '#ecfeff'; ctx.fill();
+    } else if (tower.id === 'railgun') {
+        ctx.rotate(tower.angle || 0);
+        ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(-2, 0, 10, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#0284c7'; ctx.fillRect(-4 - recoil, -8, 25, 4); ctx.fillRect(-4 - recoil, 4, 25, 4);
+        ctx.fillStyle = '#e0f2fe'; ctx.fillRect(-2 - recoil, -1.8, 22, 3.6);
     } else if (tower.id === 'orbital') {
         ctx.rotate(tower.angle || 0);
         ctx.beginPath(); ctx.arc(0, 0, 12, 0, Math.PI * 2);
@@ -348,6 +379,10 @@ export function drawGame() {
     ctx.rotate(game.base.angle);
     ctx.fillStyle = '#38bdf8'; ctx.fillRect(-4 - game.base.recoil * 5, -6, 30, 12);
     ctx.beginPath(); ctx.arc(0, 0, 14, 0, Math.PI * 2); ctx.fillStyle = '#0284c7'; ctx.fill();
+    if (game.base.shield > 0) {
+        ctx.beginPath(); ctx.arc(0, 0, 38, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(103, 232, 249, 0.78)'; ctx.lineWidth = 2.5; ctx.setLineDash([6, 4]); ctx.stroke(); ctx.setLineDash([]);
+    }
     ctx.restore();
     drawStarsBelow(0, 45, game.base.level);
 
@@ -372,7 +407,7 @@ export function drawGame() {
         ctx.restore();
     }
 
-    // Nemici tematici (sagome + scudi + status)
+    // Nemici tematici (sagome + scudi + medico + stun + status)
     for (const e of game.enemies) {
         ctx.save();
         ctx.translate(e.x, e.y);
@@ -395,9 +430,19 @@ export function drawGame() {
         }
         ctx.fillStyle = e.slowTimer > 0 ? '#38bdf8' : e.color;
         ctx.fill();
-        ctx.lineWidth = (e.burnTimer > 0 || e.acidTimer > 0) ? 2.5 : 1.5;
-        ctx.strokeStyle = e.acidTimer > 0 ? '#a3e635' : (e.burnTimer > 0 ? '#fb923c' : '#0f172a');
+        ctx.lineWidth = (e.burnTimer > 0 || e.acidTimer > 0 || e.stunTimer > 0) ? 2.5 : 1.5;
+        ctx.strokeStyle = e.stunTimer > 0 ? '#fde047' : (e.acidTimer > 0 ? '#a3e635' : (e.burnTimer > 0 ? '#fb923c' : '#0f172a'));
         ctx.stroke();
+
+        // Croce verde per nemici Medici
+        if (e.def.healAura) {
+            ctx.strokeStyle = '#ecfdf5';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(-4, 0); ctx.lineTo(4, 0);
+            ctx.moveTo(0, -4); ctx.lineTo(0, 4);
+            ctx.stroke();
+        }
 
         // Scudo energetico blu se presente
         if (e.shield > 0) {
@@ -417,17 +462,21 @@ export function drawGame() {
         ctx.restore();
     }
 
-    // Proiettili & Fulmini
+    // Proiettili & Fulmini / Raggi Laser
     for (const p of game.projectiles) {
         ctx.beginPath(); ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
         ctx.fillStyle = p.color; ctx.fill();
     }
     for (const a of game.lightningArcs) {
         ctx.beginPath(); ctx.moveTo(a.x1, a.y1);
-        const mx = (a.x1 + a.x2) / 2 + (Math.random() - 0.5) * 14;
-        const my = (a.y1 + a.y2) / 2 + (Math.random() - 0.5) * 14;
-        ctx.lineTo(mx, my); ctx.lineTo(a.x2, a.y2);
-        ctx.strokeStyle = a.color; ctx.lineWidth = a.thick ? 3.5 : 2; ctx.stroke();
+        if (a.straight) {
+            ctx.lineTo(a.x2, a.y2);
+        } else {
+            const mx = (a.x1 + a.x2) / 2 + (Math.random() - 0.5) * 14;
+            const my = (a.y1 + a.y2) / 2 + (Math.random() - 0.5) * 14;
+            ctx.lineTo(mx, my); ctx.lineTo(a.x2, a.y2);
+        }
+        ctx.strokeStyle = a.color; ctx.lineWidth = a.thick ? 3.8 : 2; ctx.stroke();
     }
 
     // Meteo ambientale leggero

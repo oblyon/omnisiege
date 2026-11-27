@@ -1,9 +1,19 @@
-/* Stato Condiviso Applicazione, Profilo Giocatore e Stato Partita */
-import { LOCAL_STORAGE_KEY } from '../config/progression.js';
-import { TOWER_DEFS } from '../config/towers.js';
+/* Stato Condiviso Applicazione, Profilo Giocatore (Lv.25, Pass Battaglia, Admin) e Stato Partita */
+import { LOCAL_STORAGE_KEY, ADMIN_EMAILS, SKILL_NODES, BATTLE_PASS_TIERS, PASS_XP_PER_TIER } from '../config/progression.js';
+import { TOWER_DEFS, MAX_CARD_LEVEL } from '../config/towers.js';
 import { LEVELS } from '../config/levels.js';
 
+const STARTER_TOWERS = new Set(['cannon', 'gatling', 'frost', 'generator', 'barracks', 'mortar']);
+
 export function defaultProfile() {
+    const cards = {};
+    for (const tid of Object.keys(TOWER_DEFS)) {
+        cards[tid] = { owned: STARTER_TOWERS.has(tid), level: 1, copies: 0 };
+    }
+    const skills = {};
+    for (const node of SKILL_NODES) {
+        skills[node.id] = 0;
+    }
     return {
         tech: 15,
         keys: 1,
@@ -11,25 +21,8 @@ export function defaultProfile() {
         unlockedLevel: 1,
         currentZone: 1,
         deck: ['cannon', 'gatling', 'frost', 'mortar', 'barracks', 'generator'],
-        cards: {
-            cannon:    { owned: true,  level: 1, copies: 0 },
-            gatling:   { owned: true,  level: 1, copies: 0 },
-            frost:     { owned: true,  level: 1, copies: 0 },
-            generator: { owned: true,  level: 1, copies: 0 },
-            barracks:  { owned: true,  level: 1, copies: 0 },
-            mortar:    { owned: true,  level: 1, copies: 0 },
-            toxic:     { owned: false, level: 1, copies: 0 },
-            inferno:   { owned: false, level: 1, copies: 0 },
-            tesla:     { owned: false, level: 1, copies: 0 },
-            beacon:    { owned: false, level: 1, copies: 0 },
-            prism:     { owned: false, level: 1, copies: 0 },
-            orbital:   { owned: false, level: 1, copies: 0 }
-        },
-        skills: {
-            baseHp: 0, baseDmg: 0, baseRegen: 0, startCoin: 0,
-            critAll: 0, towerRange: 0, baseArmor: 0, slotDisc: 0, bounty: 0,
-            overcharge: 0, aegisPulse: 0, upgradeDisc: 0, apexCore: 0
-        },
+        cards,
+        skills,
         settings: { sfx: true, floatingText: true, particles: true, grid: true },
         levelStars: {},
         zoneProgress: {},
@@ -37,6 +30,12 @@ export function defaultProfile() {
             kills:  { progress: 0, tier: 0 },
             rounds: { progress: 0, tier: 0 },
             builds: { progress: 0, tier: 0 }
+        },
+        battlePass: {
+            xp: 0,
+            premium: false,
+            claimedFree: {},
+            claimedPrem: {}
         },
         supplyReadyAt: 0,
         stats: { gamesPlayed: 0, victories: 0, totalKills: 0, totalBuilds: 0 },
@@ -64,7 +63,7 @@ export function mergeProfile(parsed) {
         mergedCards[tid] = src && typeof src === 'object'
             ? {
                 owned: Boolean(src.owned),
-                level: Math.max(1, Math.min(5, Number(src.level) || 1)),
+                level: Math.max(1, Math.min(MAX_CARD_LEVEL, Number(src.level) || 1)),
                 copies: Math.max(0, Number(src.copies) || 0)
             }
             : { ...cDef };
@@ -87,9 +86,9 @@ export function mergeProfile(parsed) {
 
     const mergedSkills = { ...def.skills };
     if (parsed.skills && typeof parsed.skills === 'object') {
-        for (const k of Object.keys(def.skills)) {
-            if (parsed.skills[k] !== undefined) {
-                mergedSkills[k] = Math.max(0, Math.min(5, Number(parsed.skills[k]) || 0));
+        for (const node of SKILL_NODES) {
+            if (parsed.skills[node.id] !== undefined) {
+                mergedSkills[node.id] = Math.max(0, Math.min(node.maxLv, Number(parsed.skills[node.id]) || 0));
             }
         }
     }
@@ -109,7 +108,6 @@ export function mergeProfile(parsed) {
             }
         }
     }
-    // Migrazione retrocompatibile per profili precedenti che avevano già superato zone
     for (let id = 1; id < unlockedLevel; id++) {
         if (!mergedZoneProg[id]) {
             mergedZoneProg[id] = { bestRound: 20, claimed: { 10: false, 15: false, 20: false } };
@@ -129,6 +127,14 @@ export function mergeProfile(parsed) {
             : { ...bDef };
     }
 
+    const bpSrc = parsed.battlePass && typeof parsed.battlePass === 'object' ? parsed.battlePass : {};
+    const mergedPass = {
+        xp: Math.max(0, Number(bpSrc.xp) || 0),
+        premium: Boolean(bpSrc.premium),
+        claimedFree: bpSrc.claimedFree && typeof bpSrc.claimedFree === 'object' ? { ...bpSrc.claimedFree } : {},
+        claimedPrem: bpSrc.claimedPrem && typeof bpSrc.claimedPrem === 'object' ? { ...bpSrc.claimedPrem } : {}
+    };
+
     return {
         ...def,
         tech: Math.max(0, Number.isFinite(Number(parsed.tech)) ? Number(parsed.tech) : def.tech),
@@ -143,6 +149,7 @@ export function mergeProfile(parsed) {
         levelStars: { ...(parsed.levelStars && typeof parsed.levelStars === 'object' ? parsed.levelStars : {}) },
         zoneProgress: mergedZoneProg,
         bounties: mergedBounties,
+        battlePass: mergedPass,
         supplyReadyAt: Math.max(0, Number(parsed.supplyReadyAt) || 0),
         stats: { ...def.stats, ...(parsed.stats && typeof parsed.stats === 'object' ? parsed.stats : {}) },
         accountMeta: { ...def.accountMeta, ...(parsed.accountMeta && typeof parsed.accountMeta === 'object' ? parsed.accountMeta : {}) }
@@ -172,6 +179,26 @@ export function getSkill(id) {
     return profile.skills[id] || 0;
 }
 
+export function isAdmin() {
+    if (!accountState.loggedIn || !accountState.email) return false;
+    return ADMIN_EMAILS.includes(String(accountState.email).trim().toLowerCase());
+}
+
+export function getPassTier(prof = profile) {
+    const xp = prof?.battlePass?.xp || 0;
+    return Math.min(BATTLE_PASS_TIERS.length, Math.floor(xp / PASS_XP_PER_TIER));
+}
+
+export function addPassXp(rawXp) {
+    if (!rawXp || rawXp <= 0) return 0;
+    if (!profile.battlePass) profile.battlePass = defaultProfile().battlePass;
+    const mult = 1 + getSkill('passBoost') * 0.12;
+    const gained = Math.max(1, Math.round(rawXp * mult));
+    const maxXp = BATTLE_PASS_TIERS.length * PASS_XP_PER_TIER;
+    profile.battlePass.xp = Math.min(maxXp, (profile.battlePass.xp || 0) + gained);
+    return gained;
+}
+
 export function computeCommanderPower(prof = profile) {
     let deckScore = 0;
     for (const tid of (prof.deck || [])) {
@@ -179,11 +206,11 @@ export function computeCommanderPower(prof = profile) {
         const def = TOWER_DEFS[tid];
         if (!st || !def) continue;
         const rarMult = def.rarity === 'legendary' ? 1.5 : (def.rarity === 'epic' ? 1.3 : (def.rarity === 'rare' ? 1.15 : 1.0));
-        deckScore += Math.round((15 + (st.level - 1) * 28) * rarMult);
+        deckScore += Math.round((15 + (st.level - 1) * 24) * rarMult);
     }
     let skillScore = 0;
     for (const [k, lv] of Object.entries(prof.skills || {})) {
-        const weight = k === 'apexCore' ? 38 : (['overcharge', 'aegisPulse', 'upgradeDisc'].includes(k) ? 26 : 16);
+        const weight = k === 'apexCore' ? 38 : (['overcharge', 'aegisPulse', 'upgradeDisc', 'elemSurge'].includes(k) ? 26 : 16);
         skillScore += (lv || 0) * weight;
     }
     return Math.max(60, deckScore + skillScore);
@@ -193,7 +220,8 @@ export function computeCommanderRank(prof = profile) {
     const skillLv = Object.values(prof.skills || {}).reduce((a, b) => a + (b || 0), 0);
     const cardUpg = Object.values(prof.cards || {}).reduce((a, c) => a + (c.owned ? (c.level - 1) : 0), 0);
     const zonesCleared = Math.max(0, (prof.unlockedLevel || 1) - 1);
-    return 1 + Math.floor((skillLv + cardUpg * 2 + zonesCleared * 4) / 3);
+    const passLv = getPassTier(prof);
+    return 1 + Math.floor((skillLv + cardUpg * 1.5 + zonesCleared * 4 + passLv) / 3);
 }
 
 export function addBountyProgress(key, delta) {
@@ -238,9 +266,9 @@ export const game = {
     paused: false,
     speed: 1,
     level: null,
-    coins: 130,
+    coins: 0,
     wave: 1,
-    waveTimer: 2.5,
+    waveTimer: 2.0,
     inInterWave: false,
     kills: 0,
     matchBuilds: 0,
@@ -256,17 +284,18 @@ export const game = {
     orbitalStrikes: [],
     shockwaves: [],
     particles: [],
-    weatherMotes: [],
     floatTexts: [],
+    weatherMotes: [],
     selectedCard: null,
     inspected: null,
     hoverPad: null,
-    cam: { x: 0, y: 0, zoom: 1, dragging: false, dragMoved: false, lastX: 0, lastY: 0 },
     keysDown: {},
     lastWaveTimerText: '',
-    inspectorSignature: ''
+    inspectorSignature: '',
+    cam: { x: 0, y: 0, zoom: 1, dragging: false, dragMoved: false, lastX: 0, lastY: 0 }
 };
 
+/* Registry callback per evitare dipendenze circolari tra storage/hub/game */
 export const callbacks = {
     renderHub: () => {}
 };

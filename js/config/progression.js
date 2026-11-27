@@ -1,9 +1,12 @@
-/* Configurazione chiavi persistenza, Firebase, Casse e Albero Ricerca */
+/* Configurazione Persistenza, Admin, 4 Casse con Copie Variabili, Negozio, 24 Nodi Ricerca & Pass Battaglia (20 Livelli) */
 export const appId = typeof __app_id !== 'undefined' ? __app_id : 'omnisiege-app';
 export const LOCAL_STORAGE_KEY = 'difesa360_profile_v3';
 export const LOCAL_USERS_KEY = 'omnisiege_local_users_v1';
 export const LOCAL_SESSION_KEY = 'omnisiege_local_session_v1';
 export const CUSTOM_FB_CONFIG_KEY = 'omnisiege_firebase_config_v1';
+
+/* Lista Account Amministratori (velocità 3x/5x, reset account, diamanti gratis, pass premium gratis) */
+export const ADMIN_EMAILS = ['lollo.audisio@gmail.com'];
 
 export const FIREBASE_CONFIG = {
     apiKey: '',
@@ -14,22 +17,50 @@ export const FIREBASE_CONFIG = {
     appId: ''
 };
 
+/* 4 CASSE CON NUMERO COPIE VARIABILE IN PROPORZIONE ALLA RARITÀ */
 export const CRATES = [
     {
         id: 'bronze', name: 'Cassa di Bronzo', costKeys: 1, cardsCount: 2,
-        aura: '#d97706', weights: { common: 68, rare: 26, epic: 5, legendary: 1 },
-        desc: 'Perfetta per accumulare copie e potenziare il tuo mazzo.'
+        aura: '#d97706', weights: { common: 66, rare: 27, epic: 6, legendary: 1 },
+        copyRanges: { common: [3, 6], rare: [2, 4], epic: [1, 2], legendary: [1, 1] },
+        desc: 'Ottima per accumulare rapidamente copie Comuni e Rare.'
     },
     {
         id: 'gold', name: 'Cassa d\'Oro', costKeys: 3, cardsCount: 4,
-        aura: '#eab308', weights: { common: 26, rare: 46, epic: 22, legendary: 6 },
-        desc: 'Alta probabilità di torri Rare ed Epiche come Faro e Tossica.'
+        aura: '#eab308', weights: { common: 25, rare: 45, epic: 24, legendary: 6 },
+        copyRanges: { common: [6, 11], rare: [4, 7], epic: [2, 4], legendary: [1, 2] },
+        desc: 'Tante copie Rare ed Epiche (EMP, Lanciamissili, Spira Crio).'
     },
     {
         id: 'crystal', name: 'Cassa di Cristallo', costKeys: 6, cardsCount: 5,
         aura: '#c026d3', weights: { common: 8, rare: 28, epic: 42, legendary: 22 },
-        desc: 'Massima probabilità per Prisma Arcano e Cannone Orbitale!'
+        copyRanges: { common: [10, 16], rare: [6, 10], epic: [3, 6], legendary: [1, 3] },
+        desc: 'Alta probabilità di Leggendarie: Prisma, Railgun e Orbitale!'
+    },
+    {
+        id: 'mythic', name: 'Cassa Mitica', costKeys: 10, cardsCount: 6,
+        aura: '#f43f5e', weights: { common: 0, rare: 20, epic: 46, legendary: 34 },
+        copyRanges: { common: [14, 20], rare: [9, 14], epic: [5, 9], legendary: [2, 4] },
+        desc: 'Zero Comuni! Solo torri Rare, Epiche e Leggendarie con copie maxi.'
     }
+];
+
+/* OFFERTE CONVERSIONE NEGOZIO (ESPANSE) */
+export const SHOP_CONVERSIONS = [
+    { id: 'gears_s',  curr: 'tech', amount: 80,   gemCost: 20,  title: '+80 Ingranaggi',   sub: 'Ricerca e potenziamento carte', color: '#38bdf8', badge: '' },
+    { id: 'gears_m',  curr: 'tech', amount: 260,  gemCost: 55,  title: '+260 Ingranaggi',  sub: 'Pacchetto tattico risparmio',   color: '#38bdf8', badge: '-18%' },
+    { id: 'gears_xl', curr: 'tech', amount: 650,  gemCost: 120, title: '+650 Ingranaggi',  sub: 'Scorta XL per albero Ricerca',  color: '#38bdf8', badge: '-26%' },
+    { id: 'keys_s',   curr: 'keys', amount: 2,    gemCost: 25,  title: '+2 Chiavi Cassa',  sub: 'Per Casse Bronzo e Oro',        color: '#fbbf24', badge: '' },
+    { id: 'keys_m',   curr: 'keys', amount: 6,    gemCost: 65,  title: '+6 Chiavi Cassa',  sub: 'Scorta per Cassa Cristallo',    color: '#fbbf24', badge: '-14%' },
+    { id: 'keys_xl',  curr: 'keys', amount: 14,   gemCost: 135, title: '+14 Chiavi Cassa', sub: 'Pronto per Casse Mitiche',      color: '#fbbf24', badge: '-23%' }
+];
+
+/* PACCHETTI DIAMANTI (A PAGAMENTO PER UTENTI NORMALI, GRATIS SOLO PER ADMIN) */
+export const GEM_PACKS = [
+    { id: 'gem_80',   name: 'Sacchetto Diamanti', amount: 80,   priceLabel: '€0,99',  sub: 'Ricarica rapida',              badge: '' },
+    { id: 'gem_260',  name: 'Scrigno Diamanti',   amount: 260,  priceLabel: '€2,99',  sub: 'Ideale per Chiavi e Pacchetti', badge: '+10%' },
+    { id: 'gem_650',  name: 'Forziere Diamanti',  amount: 650,  priceLabel: '€6,99',  sub: 'Ottimo valore tattico',        badge: '+20%' },
+    { id: 'gem_1500', name: 'Caveau Imperiale',   amount: 1500, priceLabel: '€14,99', sub: 'Massima convenienza',          badge: 'MIGLIORE' }
 ];
 
 export const BRANCH_COLORS = {
@@ -37,119 +68,208 @@ export const BRANCH_COLORS = {
     Offesa:   '#f87171',
     Difesa:   '#38bdf8',
     Economia: '#fbbf24',
+    Elementi: '#a855f7',
     Apex:     '#e879f9'
 };
 
+/* ALBERO RICERCA AMPLIATO: 24 NODI, 5 TIER, 4 RAMI (OFFESA, DIFESA, ECONOMIA, ELEMENTI) + APEX */
 export const SKILL_NODES = [
+    // TIER 0 — RADICE (y=93)
     {
         id: 'baseHp', name: 'Scafo Base', branch: 'Radice', tier: 'Radice',
-        x: 50, y: 88, req: [], maxLv: 5, baseCost: 15, stepCost: 15,
+        x: 50, y: 93, req: [], maxLv: 5, baseCost: 15, stepCost: 15,
         desc: '+45 HP massimi alla Base Centrale per livello.',
         bonusText: (lv) => `+${lv * 45} HP Base`
     },
+
+    // TIER 1 — 4 RAMI PRINCIPALI (y=77)
     {
         id: 'baseDmg', name: 'Nucleo Offens.', branch: 'Offesa', tier: 'Tier 1',
-        x: 20, y: 68, req: ['baseHp'], maxLv: 5, baseCost: 20, stepCost: 20,
+        x: 16, y: 77, req: ['baseHp'], maxLv: 5, baseCost: 20, stepCost: 18,
         desc: '+20% Danno della Base Centrale per livello.',
         bonusText: (lv) => `+${lv * 20}% Danno Base`
     },
     {
         id: 'baseRegen', name: 'Nanobot', branch: 'Difesa', tier: 'Tier 1',
-        x: 50, y: 68, req: ['baseHp'], maxLv: 5, baseCost: 20, stepCost: 20,
+        x: 39, y: 77, req: ['baseHp'], maxLv: 5, baseCost: 20, stepCost: 18,
         desc: 'Rigenera +2 HP/sec alla Base Centrale durante il combattimento.',
         bonusText: (lv) => `+${lv * 2} HP/s Base`
     },
     {
         id: 'startCoin', name: 'Fondo Cassa', branch: 'Economia', tier: 'Tier 1',
-        x: 80, y: 68, req: ['baseHp'], maxLv: 5, baseCost: 20, stepCost: 20,
+        x: 61, y: 77, req: ['baseHp'], maxLv: 5, baseCost: 20, stepCost: 18,
         desc: '+25 Monete iniziali a inizio partita per livello.',
         bonusText: (lv) => `+${lv * 25} 🪙 Iniziali`
     },
     {
+        id: 'elemMastery', name: 'Maestria Elem.', branch: 'Elementi', tier: 'Tier 1',
+        x: 84, y: 77, req: ['baseHp'], maxLv: 5, baseCost: 22, stepCost: 20,
+        desc: '+8% Danno a tutte le armi elementali (Fuoco, Elettro, Gelo, Acido, Arcano).',
+        bonusText: (lv) => `+${lv * 8}% DMG Elem.`
+    },
+
+    // TIER 2 — 8 NODI SPECIALISTICI (y=60)
+    {
         id: 'critAll', name: 'Ottica Glob.', branch: 'Offesa', tier: 'Tier 2',
-        x: 11, y: 48, req: ['baseDmg'], maxLv: 5, baseCost: 30, stepCost: 25,
+        x: 8, y: 60, req: ['baseDmg'], maxLv: 5, baseCost: 28, stepCost: 24,
         desc: '+5% Probabilità Critico a tutte le torri e alla Base per livello.',
         bonusText: (lv) => `+${lv * 5}% Crit Globale`
     },
     {
         id: 'towerRange', name: 'Radar Avanz.', branch: 'Offesa', tier: 'Tier 2',
-        x: 31, y: 48, req: ['baseDmg'], maxLv: 5, baseCost: 30, stepCost: 25,
+        x: 22, y: 60, req: ['baseDmg'], maxLv: 5, baseCost: 28, stepCost: 24,
         desc: '+4% Gittata a tutte le torri e alla Base Centrale per livello.',
         bonusText: (lv) => `+${lv * 4}% Gittata`
     },
     {
         id: 'baseArmor', name: 'Scudo Deflett.', branch: 'Difesa', tier: 'Tier 2',
-        x: 50, y: 48, req: ['baseRegen'], maxLv: 5, baseCost: 30, stepCost: 25,
-        desc: '-7% danno subito dalla Base e +10% HP ai soldati Caserma per livello.',
-        bonusText: (lv) => `-${lv * 7}% Danno • +${lv * 10}% HP Sold.`
+        x: 34, y: 60, req: ['baseRegen'], maxLv: 5, baseCost: 28, stepCost: 24,
+        desc: '-7% Danno subito dalla Base Centrale per livello.',
+        bonusText: (lv) => `-${lv * 7}% Danno Base`
+    },
+    {
+        id: 'soldierPower', name: 'Addestramento', branch: 'Difesa', tier: 'Tier 2',
+        x: 46, y: 60, req: ['baseRegen'], maxLv: 5, baseCost: 28, stepCost: 24,
+        desc: '+16% HP e +14% Danno ai soldati della Caserma per livello.',
+        bonusText: (lv) => `+${lv * 16}% HP • +${lv * 14}% DMG`
     },
     {
         id: 'slotDisc', name: 'Ingegneria', branch: 'Economia', tier: 'Tier 2',
-        x: 69, y: 48, req: ['startCoin'], maxLv: 5, baseCost: 25, stepCost: 20,
+        x: 56, y: 60, req: ['startCoin'], maxLv: 5, baseCost: 25, stepCost: 20,
         desc: '-10% Costo sblocco nuove piazzole in partita per livello.',
-        bonusText: (lv) => `-${lv * 10}% Costo Piazzole`
+        bonusText: (lv) => `-${lv * 10}% Piazzole`
     },
     {
         id: 'bounty', name: 'Taglia d\'Oro', branch: 'Economia', tier: 'Tier 2',
-        x: 89, y: 48, req: ['startCoin'], maxLv: 5, baseCost: 30, stepCost: 25,
-        desc: '+10% Monete droppate da ogni nemico eliminato per livello.',
+        x: 68, y: 60, req: ['startCoin'], maxLv: 5, baseCost: 28, stepCost: 24,
+        desc: '+10% Monete ottenute da ogni nemico eliminato per livello.',
         bonusText: (lv) => `+${lv * 10}% Monete Kill`
     },
     {
+        id: 'fireAmp', name: 'Combustione+', branch: 'Elementi', tier: 'Tier 2',
+        x: 80, y: 60, req: ['elemMastery'], maxLv: 5, baseCost: 30, stepCost: 25,
+        desc: '+14% DPS Bruciatura & Acido e +12% durata effetti DoT per livello.',
+        bonusText: (lv) => `+${lv * 14}% DoT • +${lv * 12}% Dur.`
+    },
+    {
+        id: 'chainAmp', name: 'Conduttore', branch: 'Elementi', tier: 'Tier 2',
+        x: 92, y: 60, req: ['elemMastery'], maxLv: 5, baseCost: 30, stepCost: 25,
+        desc: '+10% Potenza rallentamento Gelo/Crio e +12% danni Elettro per livello.',
+        bonusText: (lv) => `+${lv * 10}% Gelo • +${lv * 12}% Elettro`
+    },
+
+    // TIER 3 — 7 NODI AVANZATI (y=42)
+    {
+        id: 'critDmg', name: 'Impatto Letale', branch: 'Offesa', tier: 'Tier 3',
+        x: 9, y: 42, req: ['critAll'], maxLv: 5, baseCost: 38, stepCost: 30,
+        desc: '+14% Moltiplicatore Danno Critico su tutte le torri e la Base.',
+        bonusText: (lv) => `+${lv * 14}% Danno Crit`
+    },
+    {
+        id: 'armorBreak', name: 'Perforatore', branch: 'Offesa', tier: 'Tier 3',
+        x: 22, y: 42, req: ['towerRange'], maxLv: 5, baseCost: 38, stepCost: 30,
+        desc: '+7% Perforazione Armatura globale su tutte le torri fisiche.',
+        bonusText: (lv) => `+${lv * 7}% Perf. Arm.`
+    },
+    {
+        id: 'baseShield', name: 'Barriera Base', branch: 'Difesa', tier: 'Tier 3',
+        x: 39, y: 42, reqAny: ['baseArmor', 'soldierPower'], maxLv: 5, baseCost: 40, stepCost: 32,
+        desc: 'Fornisce uno Scudo energetico alla Base (+40 scudo max, si ricarica tra i round).',
+        bonusText: (lv) => `+${lv * 40} Scudo Base`
+    },
+    {
+        id: 'moduleDisc', name: 'Officina Mod.', branch: 'Economia', tier: 'Tier 3',
+        x: 55, y: 42, req: ['slotDisc'], maxLv: 5, baseCost: 35, stepCost: 28,
+        desc: '-9% al costo in monete di tutti i Moduli Speciali in partita.',
+        bonusText: (lv) => `-${lv * 9}% Costo Moduli`
+    },
+    {
+        id: 'gearLoot', name: 'Recupero Bell.', branch: 'Economia', tier: 'Tier 3',
+        x: 68, y: 42, req: ['bounty'], maxLv: 5, baseCost: 40, stepCost: 32,
+        desc: '+10% Ingranaggi extra raccolti al termine di ogni partita.',
+        bonusText: (lv) => `+${lv * 10}% Ingranaggi`
+    },
+    {
+        id: 'elemRadius', name: 'Onde Espansive', branch: 'Elementi', tier: 'Tier 3',
+        x: 80, y: 42, req: ['fireAmp'], maxLv: 5, baseCost: 40, stepCost: 32,
+        desc: '+8% Raggio esplosioni, coni di fuoco e aure di supporto per livello.',
+        bonusText: (lv) => `+${lv * 8}% Area & Aure`
+    },
+    {
+        id: 'passBoost', name: 'Onore Tattico', branch: 'Elementi', tier: 'Tier 3',
+        x: 92, y: 42, req: ['chainAmp'], maxLv: 5, baseCost: 35, stepCost: 28,
+        desc: '+12% Punti Pass Battaglia guadagnati in partita per livello.',
+        bonusText: (lv) => `+${lv * 12}% XP Pass`
+    },
+
+    // TIER 4 — 4 KEYSTONE (y=24)
+    {
         id: 'overcharge', name: 'Sovraccarico', branch: 'Offesa', tier: 'Keystone', kind: 'keystone',
-        x: 20, y: 28, reqAny: ['critAll', 'towerRange'], maxLv: 5, baseCost: 45, stepCost: 35,
-        desc: 'Keystone Offesa: +8% Velocità d\'attacco a tutte le torri e alla Base per livello.',
+        x: 16, y: 24, reqAny: ['critDmg', 'armorBreak'], maxLv: 5, baseCost: 52, stepCost: 40,
+        desc: 'Keystone Offesa: +8% Velocità d\'attacco a tutte le torri e alla Base.',
         bonusText: (lv) => `+${lv * 8}% Vel. Globale`
     },
     {
         id: 'aegisPulse', name: 'Onda Aegis', branch: 'Difesa', tier: 'Keystone', kind: 'keystone',
-        x: 50, y: 28, req: ['baseArmor'], maxLv: 5, baseCost: 45, stepCost: 35,
-        desc: 'Keystone Difesa: ogni 12s la Base emette un impulso EMP ad area che danneggia e rallenta i nemici vicini.',
-        bonusText: (lv) => lv > 0 ? `EMP ${lv * 26} DMG • r.${165 + lv * 15}` : 'Inattivo'
+        x: 39, y: 24, req: ['baseShield'], maxLv: 5, baseCost: 52, stepCost: 40,
+        desc: 'Keystone Difesa: ogni 12s la Base emette un impulso EMP ad area che danneggia e rallenta.',
+        bonusText: (lv) => lv > 0 ? `EMP ${lv * 28} DMG • r.${165 + lv * 15}` : 'Inattivo'
     },
     {
         id: 'upgradeDisc', name: 'Logistica', branch: 'Economia', tier: 'Keystone', kind: 'keystone',
-        x: 80, y: 28, reqAny: ['slotDisc', 'bounty'], maxLv: 5, baseCost: 45, stepCost: 35,
-        desc: 'Keystone Economia: -6% al costo di tutti i potenziamenti Tier (torri e Base) in partita.',
+        x: 61, y: 24, reqAny: ['moduleDisc', 'gearLoot'], maxLv: 5, baseCost: 52, stepCost: 40,
+        desc: 'Keystone Economia: -6% al costo di tutti i potenziamenti Tier in partita.',
         bonusText: (lv) => `-${lv * 6}% Costo Upgrade`
     },
     {
+        id: 'elemSurge', name: 'Sovratensione', branch: 'Elementi', tier: 'Keystone', kind: 'keystone',
+        x: 84, y: 24, reqAny: ['elemRadius', 'passBoost'], maxLv: 5, baseCost: 55, stepCost: 42,
+        desc: 'Keystone Elementi: +1 salto extra per catene Elettro (a Lv.1/3/5) e +10% Danno vs Scudi.',
+        bonusText: (lv) => `+${Math.ceil(lv / 2)} Catene • +${lv * 10}% vs Scudi`
+    },
+
+    // TIER 5 — APEX SUPREMO (y=8)
+    {
         id: 'apexCore', name: 'Protocollo Apex', branch: 'Apex', tier: 'Apex', kind: 'apex',
-        x: 50, y: 10, reqAny: ['overcharge', 'aegisPulse', 'upgradeDisc'], maxLv: 5, baseCost: 70, stepCost: 50,
-        desc: 'Nucleo Supremo: +10% Danno globale, +10% Monete da ogni fonte e 1 colpo Critico garantito ogni 6 colpi della Base!',
+        x: 50, y: 8, reqAny: ['overcharge', 'aegisPulse', 'upgradeDisc', 'elemSurge'], maxLv: 5, baseCost: 80, stepCost: 55,
+        desc: 'Nucleo Supremo: +10% Danno globale, +10% Monete da ogni fonte e Critico garantito ogni 6 colpi Base!',
         bonusText: (lv) => `+${lv * 10}% DMG & 🪙${lv > 0 ? ' • Crit 6° colpo' : ''}`
     }
 ];
 
-/* ORDINI TATTICI PROGRESSIVI (alimentano Ingranaggi, Chiavi e Diamanti anche dalle sconfitte) */
+/* PASS BATTAGLIA — STAGIONE 1: AVANGUARDIA ORBITALE (20 LIVELLI, TRACCIA GRATUITA + PREMIUM) */
+export const PASS_SEASON_NAME = 'Stagione 1 • Avanguardia Orbitale';
+export const PASS_XP_PER_TIER = 100;
+export const PASS_PREMIUM_PRICE = '€4,99';
+
+export const BATTLE_PASS_TIERS = [
+    { tier: 1,  free: { type: 'tech', amount: 40 },                           prem: { type: 'gems', amount: 25 } },
+    { tier: 2,  free: { type: 'keys', amount: 1 },                            prem: { type: 'tech', amount: 90 } },
+    { tier: 3,  free: { type: 'card', towerId: 'cannon', amount: 6 },         prem: { type: 'keys', amount: 2 } },
+    { tier: 4,  free: { type: 'tech', amount: 60 },                           prem: { type: 'card', towerId: 'sniper', amount: 5 } },
+    { tier: 5,  free: { type: 'crate', crateId: 'bronze' },                   prem: { type: 'crate', crateId: 'gold' } },
+    { tier: 6,  free: { type: 'tech', amount: 75 },                           prem: { type: 'gems', amount: 40 } },
+    { tier: 7,  free: { type: 'keys', amount: 2 },                            prem: { type: 'card', towerId: 'flamethrower', amount: 6 } },
+    { tier: 8,  free: { type: 'card', towerId: 'frost', amount: 8 },          prem: { type: 'tech', amount: 140 } },
+    { tier: 9,  free: { type: 'tech', amount: 90 },                           prem: { type: 'keys', amount: 3 } },
+    { tier: 10, free: { type: 'crate', crateId: 'gold' },                     prem: { type: 'crate', crateId: 'crystal' } },
+    { tier: 11, free: { type: 'tech', amount: 110 },                          prem: { type: 'gems', amount: 55 } },
+    { tier: 12, free: { type: 'keys', amount: 2 },                            prem: { type: 'card', towerId: 'emp', amount: 4 } },
+    { tier: 13, free: { type: 'card', towerId: 'mortar', amount: 8 },         prem: { type: 'tech', amount: 180 } },
+    { tier: 14, free: { type: 'tech', amount: 125 },                          prem: { type: 'keys', amount: 4 } },
+    { tier: 15, free: { type: 'crate', crateId: 'gold' },                     prem: { type: 'card', towerId: 'missile', amount: 5 } },
+    { tier: 16, free: { type: 'keys', amount: 3 },                            prem: { type: 'gems', amount: 75 } },
+    { tier: 17, free: { type: 'tech', amount: 150 },                          prem: { type: 'card', towerId: 'cryobeam', amount: 5 } },
+    { tier: 18, free: { type: 'card', towerId: 'tesla', amount: 5 },          prem: { type: 'keys', amount: 5 } },
+    { tier: 19, free: { type: 'tech', amount: 180 },                          prem: { type: 'crate', crateId: 'crystal' } },
+    { tier: 20, free: { type: 'crate', crateId: 'crystal' },                  prem: { type: 'crate', crateId: 'mythic' } }
+];
+
+/* ORDINI TATTICI PROGRESSIVI */
 export const BOUNTY_DEFS = [
-    {
-        key: 'kills',
-        title: 'Elimina Nemici',
-        baseTarget: 35,
-        stepTarget: 30,
-        rewardType: 'tech',
-        baseReward: 35,
-        stepReward: 18
-    },
-    {
-        key: 'rounds',
-        title: 'Supera Round',
-        baseTarget: 10,
-        stepTarget: 8,
-        rewardType: 'keys',
-        baseReward: 1,
-        stepReward: 0.5
-    },
-    {
-        key: 'builds',
-        title: 'Costruisci / Potenzia Torri',
-        baseTarget: 6,
-        stepTarget: 5,
-        rewardType: 'gems',
-        baseReward: 15,
-        stepReward: 8
-    }
+    { key: 'kills',  title: 'Elimina Nemici',            baseTarget: 35, stepTarget: 30, rewardType: 'tech', baseReward: 35, stepReward: 18 },
+    { key: 'rounds', title: 'Supera Round',              baseTarget: 10, stepTarget: 8,  rewardType: 'keys', baseReward: 1,  stepReward: 0.5 },
+    { key: 'builds', title: 'Costruisci / Potenzia Torri', baseTarget: 6, stepTarget: 5, rewardType: 'gems', baseReward: 12, stepReward: 6 }
 ];
 
 export function getBountySpec(def, tier = 0) {

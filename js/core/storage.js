@@ -1,8 +1,11 @@
-/* Gestione Utenti, Autenticazione e DB Dual-Mode (Firebase + Locale SHA-256) */
-import { appId, LOCAL_USERS_KEY, LOCAL_SESSION_KEY, CUSTOM_FB_CONFIG_KEY, FIREBASE_CONFIG } from '../config/progression.js';
+/* Gestione Utenti, Autenticazione, Admin e DB Dual-Mode (Firebase + Locale SHA-256) */
+import { appId, LOCAL_USERS_KEY, LOCAL_SESSION_KEY, CUSTOM_FB_CONFIG_KEY, FIREBASE_CONFIG, SKILL_NODES, BATTLE_PASS_TIERS } from '../config/progression.js';
 import { LEVELS } from '../config/levels.js';
 import { TOWER_DEFS } from '../config/towers.js';
-import { profile, setProfile, accountState, defaultProfile, mergeProfile, loadGuestProfile, saveGuestProfile, computeCommanderPower, computeCommanderRank, callbacks } from './state.js';
+import {
+    profile, setProfile, accountState, defaultProfile, mergeProfile, loadGuestProfile,
+    saveGuestProfile, computeCommanderPower, computeCommanderRank, isAdmin, getPassTier, addPassXp, callbacks
+} from './state.js';
 import { playSfx } from './audio.js';
 import { showToast } from './ui-utils.js';
 
@@ -25,7 +28,8 @@ export function setCloudStatus(text, color = '#34d399') {
     const sub = document.getElementById('topbar-sub');
     if (sub) {
         const pwr = computeCommanderPower(profile);
-        sub.textContent = `⚡ ${pwr} • ${accountState.loggedIn ? text : 'Accedi'}`;
+        const tag = isAdmin() ? '👑 Admin' : (accountState.loggedIn ? text : 'Accedi');
+        sub.textContent = `⚡ ${pwr} • ${tag}`;
     }
 }
 
@@ -130,16 +134,18 @@ export function updateAccountHeaderUI() {
     const nameEl = document.getElementById('topbar-name');
     const subEl = document.getElementById('topbar-sub');
     if (!btn) return;
+    const admin = isAdmin();
     const label = accountState.loggedIn ? (accountState.displayName || 'Comandante') : 'Ospite';
     const pwr = computeCommanderPower(profile);
     const rank = computeCommanderRank(profile);
-    nameEl.textContent = label;
-    subEl.textContent = `⚡ ${pwr} • ${accountState.loggedIn ? accountState.statusText : 'Accedi'}`;
+    nameEl.textContent = admin ? `👑 ${label}` : label;
+    subEl.textContent = `⚡ ${pwr} • ${admin ? 'Admin' : (accountState.loggedIn ? accountState.statusText : 'Accedi')}`;
     avatar.textContent = label.charAt(0).toUpperCase();
     if (rankEl) rankEl.textContent = `Lv.${rank}`;
     btn.classList.toggle('logged-in', accountState.loggedIn);
+    btn.classList.toggle('is-admin', admin);
     const dot = document.getElementById('topbar-sync-dot');
-    if (dot) dot.style.background = accountState.dotColor;
+    if (dot) dot.style.background = admin ? '#fbbf24' : accountState.dotColor;
 }
 
 function attachFirestoreProfileListener(user) {
@@ -527,6 +533,59 @@ export function clearCustomFirebaseConfig() {
 }
 
 let lastAuthStatsSig = '';
+let adminResetArmed = false;
+let adminResetTimer = null;
+
+export async function resetOwnAccount() {
+    if (!isAdmin()) return setAuthFeedback('Funzione riservata agli account Amministratore.', 'error');
+    const btn = document.getElementById('btn-admin-reset-account');
+    if (!adminResetArmed) {
+        adminResetArmed = true;
+        if (btn) btn.textContent = '⚠️ Conferma Reset Totale Account';
+        clearTimeout(adminResetTimer);
+        adminResetTimer = setTimeout(() => {
+            adminResetArmed = false;
+            if (btn) btn.textContent = '🗑️ Reset Account';
+        }, 4000);
+        return;
+    }
+    adminResetArmed = false;
+    clearTimeout(adminResetTimer);
+    if (btn) btn.textContent = '🗑️ Reset Account';
+
+    const fresh = defaultProfile();
+    fresh.accountMeta.displayName = accountState.displayName || 'Admin';
+    fresh.accountMeta.updatedAt = Date.now();
+    setProfile(fresh);
+    lastAuthStatsSig = '';
+    await saveProfile();
+    playSfx('defeat');
+    callbacks.renderHub();
+    renderAuthModal();
+    setAuthFeedback('Account resettato ai valori iniziali (login mantenuto).', 'info');
+    showToast('🔄 Account Admin resettato!');
+}
+
+export async function adminQuickGrant(kind) {
+    if (!isAdmin()) return;
+    if (kind === 'gears') {
+        profile.tech += 500;
+        showToast('👑 +500 ⚙️ Ingranaggi Admin!');
+    } else if (kind === 'keys') {
+        profile.keys += 10;
+        showToast('👑 +10 🗝️ Chiavi Admin!');
+    } else if (kind === 'pass') {
+        const gained = addPassXp(300);
+        showToast(`👑 +${gained} XP Pass Battaglia!`);
+    } else if (kind === 'zones') {
+        profile.unlockedLevel = LEVELS.length;
+        showToast(`👑 Tutte le ${LEVELS.length} Zone sbloccate!`);
+    }
+    playSfx('coin');
+    await saveProfile();
+    callbacks.renderHub();
+    renderAuthModal();
+}
 
 export function switchAuthTab(tab) {
     activeAuthTab = tab === 'register' ? 'register' : 'login';
@@ -548,48 +607,96 @@ export function renderAuthModal() {
     dbBanner.textContent = isCloud ? '☁️ Firebase Auth & Cloud Firestore attivi' : '💾 Salvataggio: DB Locale Multi-Utente';
 
     if (accountState.loggedIn) {
-        titleEl.textContent = 'Profilo Comandante';
+        const admin = isAdmin();
+        titleEl.textContent = admin ? 'Scheda Comandante • Admin' : 'Scheda Comandante';
         loggedOutView.style.display = 'none';
         loggedInView.style.display = 'flex';
 
         const name = accountState.displayName || 'Comandante';
-        document.getElementById('auth-profile-avatar').textContent = name.charAt(0).toUpperCase();
+        const rank = computeCommanderRank(profile);
+        const pwr = computeCommanderPower(profile);
+        const avatarEl = document.getElementById('auth-profile-avatar');
+        avatarEl.textContent = name.charAt(0).toUpperCase();
+        avatarEl.classList.toggle('admin-crest', admin);
+
+        const rankBadge = document.getElementById('auth-profile-rank');
+        if (rankBadge) rankBadge.textContent = `Rango Lv.${rank}`;
         document.getElementById('auth-profile-name').textContent = name;
         document.getElementById('auth-profile-email').textContent = accountState.email || 'Account attivo';
         document.getElementById('auth-profile-sync').textContent = `Ultimo sync: ${formatTimeAgo(accountState.lastSyncedAt)}`;
 
+        const adminBadge = document.getElementById('auth-admin-badge');
+        if (adminBadge) adminBadge.style.display = admin ? 'inline-flex' : 'none';
+
         const modeBadge = document.getElementById('auth-mode-badge');
-        modeBadge.textContent = isCloud ? '☁️ Cloud Firestore' : '💾 DB Locale';
+        modeBadge.textContent = isCloud ? '☁️ Cloud' : '💾 Locale';
         modeBadge.style.color = isCloud ? '#38bdf8' : '#34d399';
 
         const ownedCount = Object.values(profile.cards).filter(c => c.owned).length;
-        const statsSig = `${profile.unlockedLevel}|${ownedCount}|${profile.stats.victories || 0}|${profile.stats.totalKills || 0}`;
+        const totalTowers = Object.keys(TOWER_DEFS).length;
+        const maxCardCount = Object.values(profile.cards).filter(c => c.owned && c.level >= 25).length;
+        const skillLv = Object.values(profile.skills || {}).reduce((a, b) => a + (b || 0), 0);
+        const maxSkillLv = SKILL_NODES.reduce((a, n) => a + n.maxLv, 0);
+        const games = profile.stats.gamesPlayed || 0;
+        const wins = profile.stats.victories || 0;
+        const wr = games > 0 ? Math.round((wins / games) * 100) : 0;
+        const passLv = getPassTier(profile);
+
+        const statsSig = `${pwr}|${profile.unlockedLevel}|${ownedCount}|${maxCardCount}|${skillLv}|${games}|${wins}|${profile.stats.totalKills || 0}|${passLv}|${profile.battlePass?.premium}`;
         if (lastAuthStatsSig !== statsSig) {
             lastAuthStatsSig = statsSig;
             document.getElementById('auth-profile-stats').innerHTML = `
-                <div class="insp-stat-box">🗺️ Zona Max: <strong>${profile.unlockedLevel}/${LEVELS.length}</strong></div>
-                <div class="insp-stat-box">🃏 Torri: <strong>${ownedCount}/${Object.keys(TOWER_DEFS).length}</strong></div>
-                <div class="insp-stat-box">🏆 Zone Vinte: <strong>${profile.stats.victories || 0}</strong></div>
-                <div class="insp-stat-box">👾 Nemici: <strong>${profile.stats.totalKills || 0}</strong></div>
+                <div class="profile-stat-card">
+                    <span class="profile-stat-lbl">Potenza Comando</span>
+                    <strong class="profile-stat-val" style="color:#38bdf8;">⚡ ${pwr}</strong>
+                </div>
+                <div class="profile-stat-card">
+                    <span class="profile-stat-lbl">Zone Sbloccate</span>
+                    <strong class="profile-stat-val">${profile.unlockedLevel} / ${LEVELS.length}</strong>
+                </div>
+                <div class="profile-stat-card">
+                    <span class="profile-stat-lbl">Arsenale Torri</span>
+                    <strong class="profile-stat-val">${ownedCount}/${totalTowers}${maxCardCount > 0 ? ` <span style="color:#fbbf24;font-size:10px;">(${maxCardCount} MAX)</span>` : ''}</strong>
+                </div>
+                <div class="profile-stat-card">
+                    <span class="profile-stat-lbl">Albero Ricerca</span>
+                    <strong class="profile-stat-val">${skillLv} / ${maxSkillLv}</strong>
+                </div>
+                <div class="profile-stat-card">
+                    <span class="profile-stat-lbl">Vittorie / Partite</span>
+                    <strong class="profile-stat-val" style="color:#34d399;">${wins}/${games} (${wr}%)</strong>
+                </div>
+                <div class="profile-stat-card">
+                    <span class="profile-stat-lbl">Pass & Kill Totali</span>
+                    <strong class="profile-stat-val">Lv.${passLv}/${BATTLE_PASS_TIERS.length} • ${profile.stats.totalKills || 0}</strong>
+                </div>
             `;
         }
+
+        const adminPanel = document.getElementById('auth-admin-panel');
+        if (adminPanel) adminPanel.style.display = admin ? 'flex' : 'none';
+
         const editEl = document.getElementById('auth-edit-name');
         if (editEl.value !== name) editEl.value = name;
     } else {
         titleEl.textContent = 'Account Comandante';
         loggedInView.style.display = 'none';
         loggedOutView.style.display = 'flex';
+        const adminPanel = document.getElementById('auth-admin-panel');
+        if (adminPanel) adminPanel.style.display = 'none';
         switchAuthTab(activeAuthTab);
     }
 }
 
 export function openAuthModal(tab = 'login') {
     activeAuthTab = tab;
+    adminResetArmed = false;
     setAuthFeedback('', '');
     renderAuthModal();
     document.getElementById('auth-modal').classList.add('open');
 }
 
 export function closeAuthModal() {
+    adminResetArmed = false;
     document.getElementById('auth-modal').classList.remove('open');
 }

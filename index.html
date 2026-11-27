@@ -1,26 +1,23 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#0b1120">
-<meta name="description" content="OmniSiege — Tower Defense tattico 360° con 6 Zone tematiche, 12 Torri, casse animate, Albero Ricerca e salvataggi Cloud.">
-<title>OmniSiege v0.6 - Tower Defense 360°</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2338bdf8'/%3E%3Cstop offset='100%25' stop-color='%236366f1'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='%230b1120'/%3E%3Cpolygon points='32,8 50,16 50,34 32,56 14,34 14,16' fill='url(%23g)' stroke='%23e0f2fe' stroke-width='2.5'/%3E%3Ccircle cx='32' cy='30' r='7' fill='%230b1120'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="css/base.css">
-<link rel="stylesheet" href="css/hub.css">
-<link rel="stylesheet" href="css/game.css">
-<link rel="stylesheet" href="css/modals.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>OmniSiege v0.7 — Tower Defense 360°</title>
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/hub.css">
+    <link rel="stylesheet" href="css/game.css">
+    <link rel="stylesheet" href="css/modals.css">
 </head>
 <body>
 
-<!-- ==================== HUB APP MOBILE ==================== -->
-<div id="hub-screen" data-zone="1" data-tab="home">
+<!-- ==================== SCHERMATA HUB (APP MOBILE) ==================== -->
+<div id="hub-screen">
     <canvas id="hub-ambient-canvas" aria-hidden="true"></canvas>
 
-    <!-- RIBBON COMMAND BAR DA GIOCO -->
+    <!-- TOP BAR RIBBON DA GIOCO -->
     <header class="app-topbar">
-        <button id="btn-account" class="cmdr-badge" title="Account Comandante, Profilo e Sync DB">
+        <button class="cmdr-badge" id="btn-account" title="Scheda Comandante, Login e Sincronizzazione">
             <span class="cmdr-crest-wrap">
                 <span class="cmdr-crest" id="topbar-avatar">O</span>
                 <span class="cmdr-rank" id="topbar-rank">Lv.1</span>
@@ -28,7 +25,7 @@
             </span>
             <span class="cmdr-meta">
                 <span class="player-name" id="topbar-name">Ospite</span>
-                <span class="player-sub" id="topbar-sub">⚡ 98 • Locale</span>
+                <span class="player-sub" id="topbar-sub">⚡ 94 • Accedi</span>
             </span>
         </button>
 
@@ -57,25 +54,25 @@
     </header>
 
     <main class="hub-content" id="hub-content">
-        <!-- TAB 1: HOME BATTAGLIA (STAGE ZONA PULITO + CONTROLLI SOTTO + OPERAZIONI TATTICHE + DOCK LANCIO) -->
+        <!-- TAB 1: HOME BATTAGLIA (AMPLIATA) -->
         <section id="tab-home" class="tab-panel active">
             <div class="home-stack">
-                <!-- 1. STAGE ZONA PULITO (SENZA FRECCE AI LATI) -->
+                <!-- 1. STAGE ZONA PULITO -->
                 <div class="zone-hero-card">
                     <div class="zone-preview-wrap">
                         <canvas id="home-preview-canvas"></canvas>
                         <div class="zone-hud-corners" aria-hidden="true"></div>
                         <div class="zone-overlay-top">
                             <div style="display:flex; align-items:center; gap:6px;">
-                                <span class="badge zone-id-pill" id="home-zone-badge">ZONA 1 / 6</span>
-                                <span class="ver-badge">v0.6</span>
+                                <span class="badge zone-id-pill" id="home-zone-badge">ZONA 1 / 8</span>
+                                <span class="ver-badge">v0.7</span>
                             </div>
                             <span class="badge zone-diff-pill" id="home-zone-diff">Tattico</span>
                         </div>
                         <div class="zone-overlay-bottom">
                             <div>
                                 <div class="zone-title" id="home-zone-title">Cintura Orbitale</div>
-                                <div class="zone-desc" id="home-zone-desc">Stazione orbitale a 360° • Droni e Corazzati</div>
+                                <div class="zone-desc" id="home-zone-desc">Stazione orbitale a 360° • Droni, Medici e Corazzati</div>
                             </div>
                         </div>
                     </div>
@@ -88,20 +85,23 @@
                     </button>
                     <div class="zone-control-mid">
                         <div class="zone-dots" id="home-zone-dots" aria-label="Progresso Zone"></div>
-                        <div class="power-pill" id="home-power-pill" title="Potenza del tuo Mazzo + Ricerca rispetto alla Zona">⚡ Potenza 98 / 130</div>
+                        <div class="power-pill" id="home-power-pill" title="Potenza del tuo Mazzo + Ricerca rispetto alla Zona">⚡ 94 / Cons. 130</div>
                     </div>
                     <button type="button" class="zone-nav-btn" id="btn-zone-next" title="Zona Successiva" aria-label="Zona Successiva">
                         <span class="zone-nav-lbl">Succ.</span><span>›</span>
                     </button>
                 </div>
 
-                <!-- 3. OPERAZIONI TATTICHE: TRAGUARDI + RICOGNIZIONE NEMICI | ORDINI TATTICI + RIFORNIMENTO -->
+                <!-- 2B. BARRA RAPIDA PASS BATTAGLIA -->
+                <button type="button" class="home-pass-strip" id="home-pass-strip" title="Apri il Pass Battaglia"></button>
+
+                <!-- 3. OPERAZIONI TATTICHE -->
                 <div class="battle-ops-grid">
                     <!-- PANNELLO SX: TRAGUARDI 20 ROUND + RICOGNIZIONE NEMICI -->
                     <div class="ops-panel">
                         <div class="ops-head">
                             <span class="ops-title">Traguardi Zona</span>
-                            <span class="milestone-record">Record <strong id="home-best-round">0</strong>/20</span>
+                            <span class="milestone-record">Record <span id="home-best-round">0</span>/20</span>
                         </div>
                         <div class="milestone-bar-bg">
                             <div class="milestone-bar-fill" id="home-milestone-fill"></div>
@@ -109,7 +109,6 @@
                         <div class="milestone-nodes" id="home-milestone-nodes"></div>
 
                         <div class="ops-divider"></div>
-
                         <div class="ops-head">
                             <span class="ops-title">Ricognizione Nemici</span>
                             <span class="ops-sub">Minacce Zona</span>
@@ -121,25 +120,24 @@
                     <div class="ops-panel">
                         <div class="ops-head">
                             <span class="ops-title">Ordini Tattici</span>
-                            <span class="ops-sub" id="home-bounties-status">Progresso attivo</span>
+                            <span class="ops-sub" id="home-bounties-status">+25 XP Pass per ordine</span>
                         </div>
                         <div class="bounties-list" id="home-bounties-list"></div>
 
                         <div class="ops-divider"></div>
-
                         <div class="supply-box">
-                            <div class="supply-info">
+                            <div style="min-width:0;">
                                 <div class="supply-title">Rifornimento Orbitale</div>
-                                <div class="supply-sub" id="supply-sub-text">Scorta gratuita pronta al lancio</div>
+                                <div class="supply-sub" id="supply-sub-text">Scorta gratuita di Ingranaggi</div>
                             </div>
-                            <button type="button" class="btn-accent supply-btn" id="btn-orbital-supply">Riscatta</button>
+                            <button type="button" class="btn-primary supply-btn" id="btn-orbital-supply">Riscatta</button>
                         </div>
                     </div>
                 </div>
 
-                <!-- 4. DOCK LANCIO BATTAGLIA (COMPATTO & BILANCIATO) -->
+                <!-- 4. DOCK LANCIO BATTAGLIA -->
                 <div class="battle-dock">
-                    <button type="button" class="home-deck-strip" id="home-deck-strip" title="Tocca per modificare il mazzo">
+                    <button type="button" class="home-deck-strip" id="home-deck-strip" title="Modifica il tuo Mazzo da 6 Torri">
                         <div class="home-deck-head">
                             <span>Mazzo</span>
                             <span class="home-deck-edit" id="home-deck-count">6/6</span>
@@ -149,7 +147,7 @@
 
                     <button type="button" class="play-cta" id="btn-home-play">
                         <span class="play-cta-main">
-                            <svg class="play-cta-ico" viewBox="0 0 24 24" fill="none"><path d="M5 19l5.5-5.5M14.5 9.5L19 5m0 0h-4.5M19 5v4.5M5 5l14 14M5 5h4.5M5 5v4.5" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                            <svg class="play-cta-ico" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 19l6.5-6.5M14.5 9.5L19 5m0 0h-4.5M19 5v4.5M19 19l-6.5-6.5M9.5 9.5L5 5m0 0h4.5M5 5v4.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
                             <span id="btn-home-play-label">GIOCA</span>
                         </span>
                         <span class="play-cta-sub" id="btn-home-play-sub">Zona 1 • 20 Round</span>
@@ -158,118 +156,98 @@
             </div>
         </section>
 
-        <!-- TAB 2: MAZZO & COLLEZIONE -->
-        <section id="tab-deck" class="tab-panel">
-            <div class="deck-preview-bar" id="deck-preview-bar">
-                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
-                    <strong style="font-size:14px;">Mazzo Attivo (<span id="deck-count">6</span>/6)</strong>
-                    <span style="font-size:11.5px; color:#94a3b8;">Trascina per aggiungere, riordinare o rimuovere • Tocca per dettagli</span>
+        <!-- TAB 2: PASS BATTAGLIA (20 LIVELLI — FREE + PREMIUM) -->
+        <section id="tab-pass" class="tab-panel">
+            <div class="pass-shell">
+                <div class="pass-hero-card">
+                    <div class="pass-hero-top">
+                        <div>
+                            <span class="badge" style="background:rgba(251,191,36,0.18); color:#fde68a; border:1px solid rgba(251,191,36,0.45);">PASS BATTAGLIA</span>
+                            <h2 id="pass-season-title" style="font-size:20px; margin-top:5px;">Stagione 1 • Avanguardia Orbitale</h2>
+                            <div style="font-size:12px; color:#94a3b8; margin-top:2px;">Guadagna XP vincendo partite, superando ondate e completando Ordini Tattici!</div>
+                        </div>
+                        <div class="pass-hero-actions">
+                            <button type="button" class="btn-secondary" id="btn-pass-claim-all" style="min-height:38px; padding:7px 14px; font-size:12.5px;">Tutto Riscattato</button>
+                            <button type="button" class="btn-gold" id="btn-pass-premium" style="min-height:38px; padding:7px 14px; font-size:12.5px;">🔒 Pass Premium • €4,99</button>
+                        </div>
+                    </div>
+                    <div class="pass-progress-meta">
+                        <strong id="pass-cur-tier" style="color:#fbbf24;">Livello 0 / 20</strong>
+                        <span id="pass-xp-text" style="color:#cbd5e1;">0 / 100 XP al Lv.1</span>
+                    </div>
+                    <div class="pass-xp-bar"><div class="pass-xp-fill" id="pass-xp-fill"></div></div>
                 </div>
-                <div class="deck-slots" id="deck-preview-slots"></div>
+
+                <div class="pass-track-header">
+                    <span>LIV.</span>
+                    <span>TRACCIA GRATUITA</span>
+                    <span style="color:#fbbf24;">👑 TRACCIA PREMIUM</span>
+                </div>
+                <div class="pass-tiers-list" id="pass-tiers-list"></div>
+            </div>
+        </section>
+
+        <!-- TAB 3: MAZZO & COLLEZIONE -->
+        <section id="tab-deck" class="tab-panel">
+            <div class="deck-preview-bar">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                    <span style="font-weight:900; font-size:14.5px;">Mazzo Attivo (<span id="deck-count">6</span>/6)</span>
+                    <span style="font-size:11.5px; color:#94a3b8;">Trascina dal Mazzo per riordinare o rimuovere • Tocca per dettagli/Lv.25</span>
+                </div>
+                <div class="deck-preview-slots" id="deck-preview-slots"></div>
+                <div class="deck-remove-zone" id="deck-remove-zone">Rilascia qui per rimuovere la torre dal Mazzo</div>
                 <div class="deck-swap-banner" id="deck-swap-banner">
-                    <span id="deck-swap-text">Seleziona uno slot sopra da sostituire</span>
+                    <span id="deck-swap-text">Tocca lo slot del mazzo da sostituire</span>
                     <button type="button" class="btn-secondary" id="btn-cancel-swap" style="min-height:30px; padding:4px 10px; font-size:11.5px;">Annulla</button>
                 </div>
-                <div class="deck-remove-zone" id="deck-remove-zone">
-                    <span>Rilascia qui per rimuovere dal Mazzo</span>
-                </div>
             </div>
+
+            <div class="shop-section-title" style="margin-top:16px;">Arsenale Torri (18 Carte • Cap Lv.25)</div>
             <div class="collection-grid" id="collection-grid"></div>
         </section>
 
-        <!-- TAB 3: CASSE & NEGOZIO -->
+        <!-- TAB 4: CASSE & NEGOZIO (ESPANSO) -->
         <section id="tab-shop" class="tab-panel">
-            <div class="shop-section-title">Casse Torri & Rarità</div>
+            <div class="shop-section-title">Casse Torri & Rarità (Copie Variabili)</div>
             <div class="crates-grid" id="crates-grid"></div>
 
-            <div class="shop-section-title">Convertitore Risorse</div>
-            <div class="shop-row-grid">
-                <div class="shop-item">
-                    <div>
-                        <div style="font-weight:800; font-size:14px; color:#38bdf8; white-space:nowrap;">+60 Ingranaggi <span class="inline-curr-ico" data-curr-ico="gear"></span></div>
-                        <div style="font-size:11.5px; color:#94a3b8; margin-top:2px;">Ricerca e potenziamento carte</div>
-                    </div>
-                    <button class="btn-secondary" onclick="buyShopItem('tech', 60, 20)">Compra • 20 <span class="inline-curr-ico" data-curr-ico="gem"></span></button>
-                </div>
-                <div class="shop-item">
-                    <div>
-                        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-                            <span style="font-weight:800; font-size:14px; color:#38bdf8; white-space:nowrap;">+200 Ingranaggi <span class="inline-curr-ico" data-curr-ico="gear"></span></span>
-                            <span class="badge" style="background:rgba(52,211,153,0.18); color:#34d399;">-17%</span>
-                        </div>
-                        <div style="font-size:11.5px; color:#94a3b8; margin-top:2px;">Pacchetto risparmio</div>
-                    </div>
-                    <button class="btn-secondary" onclick="buyShopItem('tech', 200, 55)">Compra • 55 <span class="inline-curr-ico" data-curr-ico="gem"></span></button>
-                </div>
-                <div class="shop-item">
-                    <div>
-                        <div style="font-weight:800; font-size:14px; color:#fbbf24; white-space:nowrap;">+2 Chiavi Cassa <span class="inline-curr-ico" data-curr-ico="key"></span></div>
-                        <div style="font-size:11.5px; color:#94a3b8; margin-top:2px;">Per Casse Bronzo e Oro</div>
-                    </div>
-                    <button class="btn-secondary" onclick="buyShopItem('keys', 2, 25)">Compra • 25 <span class="inline-curr-ico" data-curr-ico="gem"></span></button>
-                </div>
-                <div class="shop-item">
-                    <div>
-                        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-                            <span style="font-weight:800; font-size:14px; color:#fbbf24; white-space:nowrap;">+6 Chiavi Cassa <span class="inline-curr-ico" data-curr-ico="key"></span></span>
-                            <span class="badge" style="background:rgba(52,211,153,0.18); color:#34d399;">-13%</span>
-                        </div>
-                        <div style="font-size:11.5px; color:#94a3b8; margin-top:2px;">Scorta per Cassa Cristallo</div>
-                    </div>
-                    <button class="btn-secondary" onclick="buyShopItem('keys', 6, 65)">Compra • 65 <span class="inline-curr-ico" data-curr-ico="gem"></span></button>
-                </div>
-            </div>
+            <div class="shop-section-title">Pass Battaglia</div>
+            <div class="shop-pass-banner" id="shop-pass-banner"></div>
 
-            <div class="shop-section-title">Tesoreria Diamanti (Beta Gratuita)</div>
-            <div class="shop-row-grid">
-                <div class="shop-item">
-                    <div>
-                        <div style="font-weight:800; font-size:14.5px;">Sacchetto +50 <span class="inline-curr-ico" data-curr-ico="gem"></span></div>
-                        <div style="font-size:11.5px; color:#94a3b8; margin-top:2px;">Ricarica rapida gratuita</div>
-                    </div>
-                    <button class="btn-primary" onclick="claimFreeGems(50)">GRATIS (+50 <span class="inline-curr-ico" data-curr-ico="gem"></span>)</button>
-                </div>
-                <div class="shop-item">
-                    <div>
-                        <div style="font-weight:800; font-size:14.5px;">Scrigno +200 <span class="inline-curr-ico" data-curr-ico="gem"></span></div>
-                        <div style="font-size:11.5px; color:#94a3b8; margin-top:2px;">Perfetto per Chiavi e Ingranaggi</div>
-                    </div>
-                    <button class="btn-primary" onclick="claimFreeGems(200)">GRATIS (+200 <span class="inline-curr-ico" data-curr-ico="gem"></span>)</button>
-                </div>
-                <div class="shop-item">
-                    <div>
-                        <div style="font-weight:800; font-size:14.5px;">Forziere +500 <span class="inline-curr-ico" data-curr-ico="gem"></span></div>
-                        <div style="font-size:11.5px; color:#94a3b8; margin-top:2px;">Maxi ricarica Beta</div>
-                    </div>
-                    <button class="btn-primary" onclick="claimFreeGems(500)">GRATIS (+500 <span class="inline-curr-ico" data-curr-ico="gem"></span>)</button>
-                </div>
-            </div>
+            <div class="shop-section-title">Convertitore Risorse & Pacchetti</div>
+            <div class="shop-row-grid" id="shop-conversions-grid"></div>
+
+            <div class="shop-section-title" id="shop-gems-title">Tesoreria Diamanti</div>
+            <div class="shop-row-grid" id="shop-gems-grid"></div>
         </section>
 
-        <!-- TAB 4: ALBERO RICERCA -->
+        <!-- TAB 5: ALBERO RICERCA (AMPLIATO: 24 NODI, 5 TIER, 4 RAMI + APEX) -->
         <section id="tab-skills" class="tab-panel">
             <div class="skill-header-bar">
                 <div style="display:flex; flex-direction:column; gap:5px;">
-                    <div style="font-size:14px; font-weight:900;">Albero Ricerca <span id="skill-total-progress" style="color:#38bdf8;">0/65</span></div>
+                    <div style="font-size:15px; font-weight:900;">Albero Ricerca <span id="skill-total-progress" style="color:#38bdf8;">0/120</span></div>
                     <div class="skill-legend">
                         <span class="legend-dot" style="color:#f87171;">● Offesa</span>
                         <span class="legend-dot" style="color:#38bdf8;">● Difesa</span>
                         <span class="legend-dot" style="color:#fbbf24;">● Economia</span>
+                        <span class="legend-dot" style="color:#a855f7;">● Elementi</span>
                         <span class="legend-dot" style="color:#e879f9;">◆ Apex</span>
                     </div>
                 </div>
                 <button class="btn-secondary" id="btn-reset-skills" style="min-height:36px; padding:6px 12px; font-size:12px;" title="Rimborsa il 100% degli Ingranaggi spesi nell'albero">🔄 Reset (0 <span class="inline-curr-ico" data-curr-ico="gear"></span>)</button>
             </div>
             <div class="skill-tree-layout">
-                <div class="skill-canvas-wrap" id="skill-tree-container">
-                    <svg class="skill-svg" id="skill-svg" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
+                <div class="skill-canvas-scroll">
+                    <div class="skill-canvas-wrap" id="skill-tree-container">
+                        <svg class="skill-svg" id="skill-svg" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
+                    </div>
                 </div>
                 <div class="skill-detail-card" id="skill-detail-card"></div>
             </div>
         </section>
     </main>
 
-    <!-- BOTTOM DOCK NAVIGATION -->
+    <!-- BOTTOM DOCK NAVIGATION (5 TAB) -->
     <nav class="bottom-nav" aria-label="Navigazione principale">
         <div class="bottom-nav-inner" id="bottom-nav-inner">
             <span class="nav-indicator" id="nav-indicator" aria-hidden="true"></span>
@@ -277,6 +255,11 @@
                 <svg viewBox="0 0 24 24" fill="none"><path d="M12 3l8 4v5c0 4.8-3.4 8.5-8 9.8C7.4 20.5 4 16.8 4 12V7l8-4z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9.5 12.2l1.8 1.8 3.6-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 <span>Battaglia</span>
                 <span class="nav-badge" id="badge-home"></span>
+            </button>
+            <button class="nav-btn" data-tab="pass">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M12 3l2.6 5.2 5.7.8-4.1 4 1 5.7L12 16l-5.2 2.7 1-5.7-4.1-4 5.7-.8L12 3z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+                <span>Pass</span>
+                <span class="nav-badge" id="badge-pass"></span>
             </button>
             <button class="nav-btn" data-tab="deck">
                 <svg viewBox="0 0 24 24" fill="none"><rect x="4" y="5" width="11" height="15" rx="2.2" stroke="currentColor" stroke-width="2"/><path d="M15 7h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
@@ -303,23 +286,28 @@
         <div class="topbar-group">
             <button class="hud-btn" id="btn-menu" title="Menu e Impostazioni">🏠 Menu</button>
             <div class="hp-bar-wrap">
-                <span style="font-size:12px; font-weight:800; white-space:nowrap;">❤️ <span id="ui-hp">200/200</span></span>
+                <span style="font-size:12px; font-weight:800; white-space:nowrap;">❤️ <span id="ui-hp">180/180</span></span>
                 <div class="hp-track"><div class="hp-fill" id="ui-hp-fill"></div></div>
             </div>
-            <div class="stat-chip" style="color:#fbbf24;">🪙 <span id="ui-coins">150</span></div>
+            <div class="stat-chip" id="ui-level-name" style="color:#cbd5e1;">Zona 1</div>
         </div>
         <div class="topbar-group">
-            <div class="stat-chip" id="ui-level-name" style="color:#cbd5e1;">Zona 1</div>
-            <div class="stat-chip">🌊 <span id="ui-wave">1/20</span></div>
-            <div class="stat-chip" id="ui-wave-timer" style="color:#38bdf8;">👾 0</div>
-            <button class="btn-accent" id="btn-next-wave" style="display:none; min-height:36px; padding:0 12px;" title="Chiama subito il prossimo round">⚡ +15🪙</button>
             <button class="hud-btn" id="btn-pause" title="Pausa">⏸️</button>
-            <button class="hud-btn" id="btn-speed" title="Velocità">⏩ 1x</button>
+            <button class="hud-btn" id="btn-speed" title="Velocità partita">⏩ 1x</button>
         </div>
     </div>
 
     <div class="game-arena-wrap">
         <canvas id="game-canvas"></canvas>
+
+        <!-- ONDATA & MOSTRI RIMANENTI CENTRATI SOTTO LA RIBBON BAR -->
+        <div class="arena-wave-hud" id="arena-wave-hud">
+            <span class="awh-wave">🌊 <span id="ui-wave">Ondata 1/20</span></span>
+            <span class="awh-sep" aria-hidden="true"></span>
+            <span class="awh-monsters" id="ui-wave-timer">👾 0 rimasti</span>
+            <button class="btn-accent awh-next-btn" id="btn-next-wave" style="display:none;" title="Chiama subito il prossimo round">⚡ +15🪙</button>
+        </div>
+
         <div id="wave-banner">ROUND 1 / 20</div>
 
         <div class="cam-controls">
@@ -331,7 +319,17 @@
         <div id="inspector-panel"></div>
     </div>
 
-    <div class="game-bottombar" id="game-deck-bar"></div>
+    <!-- FOOTER PARTITA: MONETE + POTENZIAMENTI TORRE/BASE + BARRA 6 CARTE -->
+    <div class="game-footer-bar">
+        <div class="footer-econ-group">
+            <div class="footer-coins-box" title="Monete disponibili per costruire e potenziare">
+                <span class="footer-coins-lbl">MONETE</span>
+                <strong class="footer-coins-val">🪙 <span id="ui-coins">130</span></strong>
+            </div>
+            <div class="footer-upgrade-slot" id="footer-upgrade-slot"></div>
+        </div>
+        <div class="game-bottombar" id="game-deck-bar"></div>
+    </div>
 </div>
 
 <!-- ==================== MODALE MENU DI PAUSA ==================== -->
@@ -384,13 +382,13 @@
 
 <!-- ==================== MODALE APERTURA CASSA ANIMATA ==================== -->
 <div class="modal-overlay" id="crate-modal">
-    <div class="modal-box" style="text-align:center;">
+    <div class="modal-box" style="max-width:540px; text-align:center;">
         <h2 id="crate-modal-title" style="font-size:20px;">Cassa Aperta!</h2>
         <div class="crate-open-hero" id="crate-open-hero">
             <div class="crate-rays"></div>
             <div class="crate-hero-svg" id="crate-hero-svg"></div>
         </div>
-        <div id="crate-modal-body" style="display:flex; flex-direction:column; gap:8px;"></div>
+        <div id="crate-modal-body"></div>
         <button class="btn-primary" onclick="closeCrateModal()">Ottimo!</button>
     </div>
 </div>
@@ -404,9 +402,9 @@
     </div>
 </div>
 
-<!-- ==================== MODALE ACCOUNT, LOGIN & REGISTRAZIONE ==================== -->
+<!-- ==================== MODALE SCHEDA COMANDANTE, ACCOUNT & ADMIN ==================== -->
 <div class="modal-overlay" id="auth-modal">
-    <div class="modal-box" style="max-width:450px;">
+    <div class="modal-box" style="max-width:480px;">
         <div style="display:flex; justify-content:space-between; align-items:center;">
             <h2 id="auth-modal-title" style="font-size:19px;">Account Comandante</h2>
             <button class="icon-btn" onclick="closeAuthModal()" title="Chiudi">✕</button>
@@ -459,21 +457,38 @@
             </form>
         </div>
 
-        <!-- VISTA LOGGATO -->
+        <!-- VISTA LOGGATO (SCHEDA COMANDANTE MIGLIORATA) -->
         <div id="auth-logged-in-view" style="display:none; flex-direction:column; gap:12px;">
             <div class="auth-profile-head">
                 <div class="auth-avatar" id="auth-profile-avatar">C</div>
                 <div style="min-width:0; flex:1;">
                     <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-                        <strong id="auth-profile-name" style="font-size:15px;">Comandante</strong>
-                        <span class="badge" id="auth-mode-badge" style="background:#0f172a; color:#34d399;">DB Locale</span>
+                        <strong id="auth-profile-name" style="font-size:16px;">Comandante</strong>
+                        <span class="badge" id="auth-profile-rank" style="background:rgba(56,189,248,0.16); color:#7dd3fc; border:1px solid rgba(56,189,248,0.4);">Rango Lv.1</span>
+                        <span class="badge" id="auth-admin-badge" style="display:none; background:rgba(251,191,36,0.22); color:#fde047; border:1px solid #fbbf24;">👑 ADMIN</span>
+                        <span class="badge" id="auth-mode-badge" style="background:#0f172a; color:#34d399;">💾 Locale</span>
                     </div>
-                    <div id="auth-profile-email" style="font-size:12px; color:#94a3b8; overflow:hidden; text-overflow:ellipsis;"></div>
+                    <div id="auth-profile-email" style="font-size:12px; color:#94a3b8; overflow:hidden; text-overflow:ellipsis; margin-top:2px;"></div>
                     <div id="auth-profile-sync" style="font-size:11px; color:#64748b; margin-top:2px;"></div>
                 </div>
             </div>
 
-            <div class="insp-stat-grid" id="auth-profile-stats"></div>
+            <div class="profile-stats-grid" id="auth-profile-stats"></div>
+
+            <!-- CONSOLE ADMIN (VISIBILE SOLO AD ACCOUNT AMMINISTRATORI) -->
+            <div id="auth-admin-panel" class="admin-panel" style="display:none;">
+                <div class="admin-panel-head">
+                    <strong>👑 Console Amministratore</strong>
+                    <span class="admin-perks-tag">3x/5x • 💎 Gratis • Pass Gratis</span>
+                </div>
+                <div class="admin-quick-grid">
+                    <button type="button" class="btn-secondary admin-mini-btn" onclick="adminQuickGrant('gears')">+500 <span class="inline-curr-ico" data-curr-ico="gear"></span></button>
+                    <button type="button" class="btn-secondary admin-mini-btn" onclick="adminQuickGrant('keys')">+10 <span class="inline-curr-ico" data-curr-ico="key"></span></button>
+                    <button type="button" class="btn-secondary admin-mini-btn" onclick="adminQuickGrant('pass')">+300 XP Pass</button>
+                    <button type="button" class="btn-secondary admin-mini-btn" onclick="adminQuickGrant('zones')">Sblocca Zone</button>
+                </div>
+                <button type="button" class="btn-danger" id="btn-admin-reset-account" style="min-height:36px; font-size:12.5px;">🗑️ Reset Account</button>
+            </div>
 
             <div style="display:flex; gap:6px;">
                 <input class="auth-input" type="text" id="auth-edit-name" placeholder="Nuovo Nome Comandante" minlength="2" maxlength="24" style="flex:1;">
@@ -508,7 +523,7 @@
 
 <!-- ==================== MODALE DETTAGLIO CARTA TORRE ==================== -->
 <div class="modal-overlay" id="card-detail-modal">
-    <div class="modal-box" style="max-width:410px;" id="card-detail-box"></div>
+    <div class="modal-box" style="max-width:430px;" id="card-detail-box"></div>
 </div>
 
 <!-- Ghost Flottante Drag & Drop Mazzo -->

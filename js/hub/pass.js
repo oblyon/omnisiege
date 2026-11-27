@@ -1,0 +1,218 @@
+/* Tab Pass Battaglia: Stagione 1 (20 Livelli, Traccia Gratuita + Premium a pagamento / Gratis Admin) */
+import { BATTLE_PASS_TIERS, PASS_SEASON_NAME, PASS_XP_PER_TIER, PASS_PREMIUM_PRICE, CRATES } from '../config/progression.js';
+import { TOWER_DEFS, RARITY_INFO } from '../config/towers.js';
+import { getChestSvg, getTowerSvg, inlineCurrSvg } from '../assets/svg-icons.js';
+import { profile, isAdmin, getPassTier, callbacks } from '../core/state.js';
+import { playSfx } from '../core/audio.js';
+import { showToast, bumpElement } from '../core/ui-utils.js';
+import { saveProfile } from '../core/storage.js';
+import { openCrateDirect } from './shop.js';
+
+export function countClaimablePassRewards() {
+    const curTier = getPassTier(profile);
+    const bp = profile.battlePass || { premium: false, claimedFree: {}, claimedPrem: {} };
+    let cnt = 0;
+    for (const row of BATTLE_PASS_TIERS) {
+        if (row.tier > curTier) break;
+        if (!bp.claimedFree?.[row.tier]) cnt++;
+        if (bp.premium && !bp.claimedPrem?.[row.tier]) cnt++;
+    }
+    return cnt;
+}
+
+function renderRewardIcon(rw) {
+    if (rw.type === 'tech') return `<div class="pass-rw-ico curr">${inlineCurrSvg('gear')}</div><div class="pass-rw-val">+${rw.amount}</div>`;
+    if (rw.type === 'keys') return `<div class="pass-rw-ico curr">${inlineCurrSvg('key')}</div><div class="pass-rw-val">+${rw.amount}</div>`;
+    if (rw.type === 'gems') return `<div class="pass-rw-ico curr">${inlineCurrSvg('gem')}</div><div class="pass-rw-val">+${rw.amount}</div>`;
+    if (rw.type === 'crate') {
+        const c = CRATES.find(x => x.id === rw.crateId) || CRATES[0];
+        return `<div class="pass-rw-ico chest">${getChestSvg(c.id, false)}</div><div class="pass-rw-val">${c.name.replace('Cassa di ', '').replace('Cassa d\'', '').replace('Cassa ', '')}</div>`;
+    }
+    if (rw.type === 'card') {
+        const def = TOWER_DEFS[rw.towerId];
+        const col = def ? RARITY_INFO[def.rarity].color : '#38bdf8';
+        return `<div class="pass-rw-ico tower" style="border-color:${col};">${getTowerSvg(rw.towerId)}</div><div class="pass-rw-val">+${rw.amount} ${def ? def.name.split(' ')[0] : ''}</div>`;
+    }
+    return '';
+}
+
+function applyPassReward(rw, openCrateModal = true) {
+    if (rw.type === 'tech') {
+        profile.tech += rw.amount;
+        bumpElement('curr-tech');
+        return `+${rw.amount} ⚙️ Ingranaggi`;
+    }
+    if (rw.type === 'keys') {
+        profile.keys += rw.amount;
+        bumpElement('curr-keys');
+        return `+${rw.amount} 🗝️ Chiavi`;
+    }
+    if (rw.type === 'gems') {
+        profile.gems += rw.amount;
+        bumpElement('curr-gems');
+        return `+${rw.amount} 💎 Diamanti`;
+    }
+    if (rw.type === 'card') {
+        const st = profile.cards[rw.towerId];
+        const def = TOWER_DEFS[rw.towerId];
+        if (st && def) {
+            const wasLocked = !st.owned;
+            st.owned = true;
+            st.copies += rw.amount;
+            return wasLocked ? `✨ ${def.name} Sbloccata (+${rw.amount})` : `+${rw.amount} Copie ${def.name}`;
+        }
+    }
+    if (rw.type === 'crate') {
+        if (openCrateModal) {
+            openCrateDirect(rw.crateId, true);
+        } else {
+            const c = CRATES.find(x => x.id === rw.crateId) || CRATES[0];
+            profile.keys += c.costKeys;
+        }
+        return `Cassa ${rw.crateId.toUpperCase()}`;
+    }
+    return '';
+}
+
+export function claimPassReward(tierNum, track) {
+    const curTier = getPassTier(profile);
+    if (tierNum > curTier) return;
+    const bp = profile.battlePass;
+    const row = BATTLE_PASS_TIERS.find(r => r.tier === tierNum);
+    if (!row) return;
+
+    if (track === 'prem') {
+        if (!bp.premium) return showToast('Attiva il Pass Premium per riscattare questa ricompensa!');
+        if (bp.claimedPrem[tierNum]) return;
+        bp.claimedPrem[tierNum] = true;
+        const msg = applyPassReward(row.prem, true);
+        playSfx('chest');
+        saveProfile();
+        callbacks.renderHub();
+        if (row.prem.type !== 'crate') showToast(`👑 Pass Premium Lv.${tierNum}: ${msg}!`);
+    } else {
+        if (bp.claimedFree[tierNum]) return;
+        bp.claimedFree[tierNum] = true;
+        const msg = applyPassReward(row.free, true);
+        playSfx('coin');
+        saveProfile();
+        callbacks.renderHub();
+        if (row.free.type !== 'crate') showToast(`🎖️ Pass Lv.${tierNum}: ${msg}!`);
+    }
+}
+
+export function claimAllPassRewards() {
+    const curTier = getPassTier(profile);
+    const bp = profile.battlePass;
+    let claimed = 0;
+    let firstCrate = null;
+    for (const row of BATTLE_PASS_TIERS) {
+        if (row.tier > curTier) break;
+        if (!bp.claimedFree[row.tier]) {
+            bp.claimedFree[row.tier] = true;
+            if (row.free.type === 'crate' && !firstCrate) firstCrate = row.free.crateId;
+            else applyPassReward(row.free, false);
+            claimed++;
+        }
+        if (bp.premium && !bp.claimedPrem[row.tier]) {
+            bp.claimedPrem[row.tier] = true;
+            if (row.prem.type === 'crate' && !firstCrate) firstCrate = row.prem.crateId;
+            else applyPassReward(row.prem, false);
+            claimed++;
+        }
+    }
+    if (claimed <= 0) return showToast('Nessuna ricompensa pronta da riscattare.');
+    playSfx('chest');
+    saveProfile();
+    callbacks.renderHub();
+    if (firstCrate) openCrateDirect(firstCrate, true);
+    showToast(`🎁 Riscattate ${claimed} ricompense del Pass Battaglia!`);
+}
+
+export function activatePremiumPass() {
+    const bp = profile.battlePass;
+    if (bp.premium) return showToast('👑 Pass Premium già attivo!');
+    if (isAdmin()) {
+        bp.premium = true;
+        playSfx('victory');
+        saveProfile();
+        callbacks.renderHub();
+        showToast('👑 Pass Premium attivato GRATIS (Privilegio Admin)!');
+    } else {
+        showToast(`🔒 Pass Premium (${PASS_PREMIUM_PRICE}) — Acquisti Store in arrivo al lancio 1.0!`);
+    }
+}
+
+export function renderPassTab() {
+    const bp = profile.battlePass;
+    const maxTier = BATTLE_PASS_TIERS.length;
+    const curTier = getPassTier(profile);
+    const xp = bp.xp || 0;
+    const xpInTier = curTier >= maxTier ? PASS_XP_PER_TIER : (xp % PASS_XP_PER_TIER);
+    const pct = curTier >= maxTier ? 100 : Math.min(100, (xpInTier / PASS_XP_PER_TIER) * 100);
+    const admin = isAdmin();
+    const claimable = countClaimablePassRewards();
+
+    const titleEl = document.getElementById('pass-season-title');
+    if (titleEl) titleEl.textContent = PASS_SEASON_NAME;
+    const tierEl = document.getElementById('pass-cur-tier');
+    if (tierEl) tierEl.textContent = `Livello ${curTier} / ${maxTier}`;
+    const xpTxt = document.getElementById('pass-xp-text');
+    if (xpTxt) xpTxt.textContent = curTier >= maxTier ? 'PASS COMPLETATO!' : `${xpInTier} / ${PASS_XP_PER_TIER} XP al Lv.${curTier + 1}`;
+    const barEl = document.getElementById('pass-xp-fill');
+    if (barEl) barEl.style.width = `${pct}%`;
+
+    const claimAllBtn = document.getElementById('btn-pass-claim-all');
+    if (claimAllBtn) {
+        claimAllBtn.disabled = claimable <= 0;
+        claimAllBtn.textContent = claimable > 0 ? `🎁 Riscatta Tutto (${claimable})` : 'Tutto Riscattato';
+    }
+
+    const premBtn = document.getElementById('btn-pass-premium');
+    if (premBtn) {
+        if (bp.premium) {
+            premBtn.className = 'btn-secondary pass-prem-active-btn';
+            premBtn.disabled = true;
+            premBtn.textContent = '👑 PASS PREMIUM ATTIVO';
+        } else if (admin) {
+            premBtn.className = 'btn-primary pass-prem-admin-btn';
+            premBtn.disabled = false;
+            premBtn.textContent = '👑 Attiva Premium GRATIS (Admin)';
+        } else {
+            premBtn.className = 'btn-gold pass-prem-buy-btn';
+            premBtn.disabled = false;
+            premBtn.textContent = `🔒 Pass Premium • ${PASS_PREMIUM_PRICE}`;
+        }
+    }
+
+    const trackEl = document.getElementById('pass-tiers-list');
+    if (!trackEl) return;
+    trackEl.innerHTML = BATTLE_PASS_TIERS.map((row) => {
+        const reached = curTier >= row.tier;
+        const freeClaimed = Boolean(bp.claimedFree?.[row.tier]);
+        const premClaimed = Boolean(bp.claimedPrem?.[row.tier]);
+        const freeReady = reached && !freeClaimed;
+        const premReady = reached && bp.premium && !premClaimed;
+
+        const freeCls = freeClaimed ? 'claimed' : (freeReady ? 'ready' : 'locked');
+        const premCls = premClaimed ? 'claimed' : (premReady ? 'ready' : (bp.premium ? 'locked' : 'prem-locked'));
+
+        return `
+            <div class="pass-tier-row ${reached ? 'reached' : ''}">
+                <div class="pass-tier-num ${reached ? 'reached' : ''}">
+                    <span>Lv.${row.tier}</span>
+                </div>
+                <button type="button" class="pass-cell free ${freeCls}" ${freeReady ? `onclick="claimPassReward(${row.tier}, 'free')"` : 'disabled'}>
+                    <div class="pass-cell-tag">GRATIS</div>
+                    <div class="pass-cell-main">${renderRewardIcon(row.free)}</div>
+                    <div class="pass-cell-state">${freeClaimed ? '✓ PRESO' : (freeReady ? 'RISCATTA!' : `${row.tier * PASS_XP_PER_TIER} XP`)}</div>
+                </button>
+                <button type="button" class="pass-cell prem ${premCls}" ${premReady ? `onclick="claimPassReward(${row.tier}, 'prem')"` : (bp.premium ? 'disabled' : 'onclick="activatePremiumPass()"')}>
+                    <div class="pass-cell-tag prem-tag">👑 PREMIUM</div>
+                    <div class="pass-cell-main">${renderRewardIcon(row.prem)}</div>
+                    <div class="pass-cell-state">${premClaimed ? '✓ PRESO' : (premReady ? 'RISCATTA!' : (bp.premium ? `${row.tier * PASS_XP_PER_TIER} XP` : '🔒 PREMIUM'))}</div>
+                </button>
+            </div>
+        `;
+    }).join('');
+}

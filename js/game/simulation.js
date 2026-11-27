@@ -1,9 +1,9 @@
-/* Motore di Simulazione Partita: 20 Round, AI Nemici/Soldati, Danni, Pausa & Fine Partita */
+/* Motore di Simulazione Partita: 20 Round, 18 Torri, Moduli per Arma, AI Nemici/Medici/Soldati, Scudo Base, Pass XP */
 import { TIERS, TOWER_DEFS } from '../config/towers.js';
 import { ENEMY_DEFS } from '../config/enemies.js';
 import { LEVELS } from '../config/levels.js';
 import { inlineCurrSvg } from '../assets/svg-icons.js';
-import { profile, game, getZoneProg, getSkill, addBountyProgress, callbacks } from '../core/state.js';
+import { profile, game, getZoneProg, getSkill, addBountyProgress, addPassXp, callbacks } from '../core/state.js';
 import { playSfx } from '../core/audio.js';
 import { showToast, showWaveBanner, setWaveTimerUI } from '../core/ui-utils.js';
 import { saveProfile } from '../core/storage.js';
@@ -55,8 +55,10 @@ export function startGame(zoneId) {
     game.cam = { x: 0, y: 0, zoom: 1, dragging: false, dragMoved: false, lastX: 0, lastY: 0 };
 
     const maxHp = 180 + getSkill('baseHp') * 45;
+    const maxShield = getSkill('baseShield') * 40;
     game.base = {
         x: 0, y: 0, hp: maxHp, maxHp,
+        shield: maxShield, maxShield,
         level: 1, angle: 0, cd: 0, recoil: 0,
         baseDmg: Math.round(15 * (1 + getSkill('baseDmg') * 0.20)),
         baseRate: 1.4, baseRange: 205,
@@ -81,7 +83,11 @@ export function startGame(zoneId) {
     document.getElementById('end-modal').classList.remove('open');
     document.getElementById('btn-next-wave').style.display = 'none';
     document.getElementById('ui-level-name').textContent = `Z.${lvDef.id} • ${lvDef.name}`;
-    document.getElementById('btn-speed').textContent = '⏩ 1x';
+    const spdBtn = document.getElementById('btn-speed');
+    if (spdBtn) {
+        spdBtn.textContent = '⏩ 1x';
+        spdBtn.classList.remove('admin-speed');
+    }
     document.getElementById('btn-pause').textContent = '⏸️';
 
     resizeCanvas(true);
@@ -99,6 +105,7 @@ function buildWaveQueue(waveNum) {
         let type = eSet.basic;
         if (waveNum >= 2 && i % 4 === 1) type = eSet.fast;
         if (waveNum >= 4 && i % 5 === 2) type = eSet.heavy;
+        if (eSet.special && waveNum >= 6 && i % 7 === 4) type = eSet.special;
         if (waveNum >= 11 && i % 6 === 3) type = eSet.fast;
         if (waveNum >= 14 && i % 4 === 0) type = eSet.heavy;
         q.push(type);
@@ -115,6 +122,11 @@ function buildWaveQueue(waveNum) {
         showWaveBanner(`👑 BOSS FINALE — ROUND 20 / 20`, 'boss');
     } else {
         showWaveBanner(`ROUND ${waveNum} / ${game.level.waves}`);
+    }
+
+    // Ricarica parziale Scudo Base tra un round e l'altro
+    if (game.base && game.base.maxShield > 0) {
+        game.base.shield = Math.min(game.base.maxShield, game.base.shield + Math.round(game.base.maxShield * 0.45));
     }
 
     game.spawnQueue = q;
@@ -161,7 +173,6 @@ function spawnEnemy(entry, customPos = null) {
 
     const angle = Math.random() * Math.PI * 2;
     const dist = 470;
-    // Curva progressiva roguelite: accessibile nei primi round, muro tattico ai round 10-20 finché non si potenzia
     const lateSurge = Math.pow(Math.max(0, game.wave - 8), 1.35) * 0.065;
     const wScale = (1 + (game.wave - 1) * 0.22 + lateSurge) * game.level.hpMult * (isObj && entry.mult ? entry.mult : 1);
     const dmgScale = (game.level.dmgMult || 1) * (1 + (game.wave - 1) * 0.025);
@@ -193,8 +204,12 @@ function spawnEnemy(entry, customPos = null) {
         radius: isObj && entry.mini ? Math.round(def.r * 0.85) : def.r,
         color: def.color,
         slowTimer: 0, slowFactor: 1,
-        burnTimer: 0, burnDps: 0, burnAcc: 0, burnSource: null,
+        stunTimer: 0,
+        brittleBonus: 0, brittleTimer: 0,
+        burnTimer: 0, burnDps: 0, burnAcc: 0, burnSource: null, burnExplode: false, burnShred: 0,
         acidTimer: 0, acidDps: 0, acidShred: 0, acidAcc: 0, acidSource: null,
+        healCd: 1.8,
+        dashTimer: Math.random() * 2.5,
         blockedBy: null,
         atkCd: 0
     });
@@ -205,13 +220,25 @@ function handleEnemyDeath(enemy, source = null) {
     game.kills++;
     if (source) source.kills = (source.kills || 0) + 1;
 
-    // Esplosione alla morte del Piromante sui soldati vicini
+    // Modulo Fuoco Pirolisi: esplosione termica ad area alla morte se incendiato
+    if (enemy.burnTimer > 0 && enemy.burnExplode) {
+        const blastDmg = Math.max(18, Math.round(enemy.burnDps * 2.2));
+        spawnShockwave(enemy.x, enemy.y, '#f97316', 64, 0.3);
+        spawnParticles(enemy.x, enemy.y, '#fb923c', 10);
+        for (const other of game.enemies) {
+            if (other !== enemy && other.hp > 0 && Math.hypot(other.x - enemy.x, other.y - enemy.y) <= 64) {
+                applyDamage(other, blastDmg, 'magic', 0.25, 0, 1, enemy.burnSource || source);
+            }
+        }
+    }
+
+    // Esplosione alla morte di nemici kamikaze (Piromante / Ipernova) sui soldati vicini
     if (enemy.def.explodeOnDeath) {
-        spawnShockwave(enemy.x, enemy.y, '#fb923c', 44, 0.3);
+        spawnShockwave(enemy.x, enemy.y, '#fb923c', 46, 0.3);
         for (const pad of game.pads) {
             if (pad.tower?.soldiers) {
                 for (const s of pad.tower.soldiers) {
-                    if (s.hp > 0 && Math.hypot(s.x - enemy.x, s.y - enemy.y) <= 44) {
+                    if (s.hp > 0 && Math.hypot(s.x - enemy.x, s.y - enemy.y) <= 46) {
                         s.hp = Math.max(0, s.hp - enemy.def.explodeOnDeath);
                         if (s.hp <= 0) {
                             if (s.target && s.target.blockedBy === s) s.target.blockedBy = null;
@@ -224,10 +251,11 @@ function handleEnemyDeath(enemy, source = null) {
         }
     }
 
-    // Scissione del Divoratore del Vuoto in 2 mini-frammenti
+    // Scissione in mini-nemici (Nido Sabbia / Divoratore / Nucleo Corona)
     if (enemy.def.splitInto) {
-        for (let k = 0; k < 2; k++) {
-            const offA = Math.random() * Math.PI * 2;
+        const cnt = enemy.def.splitCount || 2;
+        for (let k = 0; k < cnt; k++) {
+            const offA = (Math.PI * 2 * k) / cnt + Math.random() * 0.5;
             spawnEnemy(enemy.def.splitInto, { x: enemy.x + Math.cos(offA) * 14, y: enemy.y + Math.sin(offA) * 14 });
         }
     }
@@ -244,7 +272,7 @@ function handleEnemyDeath(enemy, source = null) {
     updateGameHud();
 }
 
-function applyDamage(enemy, rawDmg, dmgType, armorPen, critChance, critMult, source = null) {
+function applyDamage(enemy, rawDmg, dmgType, armorPen, critChance, critMult, source = null, shieldMult = 1) {
     if (!enemy || enemy.hp <= 0) return false;
     let dmg = rawDmg;
     let isCrit = false;
@@ -252,7 +280,12 @@ function applyDamage(enemy, rawDmg, dmgType, armorPen, critChance, critMult, sou
         dmg *= critMult;
         isCrit = true;
     }
-    const effectiveArmor = Math.max(0, enemy.armor - (enemy.acidShred || 0));
+    if (enemy.brittleTimer > 0 && enemy.brittleBonus > 0) {
+        dmg *= (1 + enemy.brittleBonus);
+    }
+
+    const totalShred = Math.max(enemy.acidShred || 0, enemy.burnShred || 0);
+    const effectiveArmor = Math.max(0, enemy.armor - totalShred);
     if (dmgType === 'physical') {
         const effA = Math.max(0, effectiveArmor * (1 - armorPen));
         dmg *= (1 - effA);
@@ -264,9 +297,10 @@ function applyDamage(enemy, rawDmg, dmgType, armorPen, critChance, critMult, sou
 
     let remaining = dmg;
     if (enemy.shield > 0) {
-        const absorbed = Math.min(enemy.shield, remaining);
+        const shieldHit = Math.round(remaining * shieldMult);
+        const absorbed = Math.min(enemy.shield, shieldHit);
         enemy.shield -= absorbed;
-        remaining -= absorbed;
+        remaining = Math.max(0, remaining - Math.round(absorbed / Math.max(1, shieldMult)));
     }
     const dealt = Math.min(enemy.hp, remaining);
     enemy.hp -= remaining;
@@ -289,11 +323,43 @@ function applyDamage(enemy, rawDmg, dmgType, armorPen, critChance, critMult, sou
     return false;
 }
 
-function pickTowerTarget(pad, range, mode = 'closest') {
+function applyStatusEffects(enemy, opts, source) {
+    if (!enemy || enemy.hp <= 0) return;
+    if (opts.slow > 0) {
+        const resist = enemy.def.slowResist || 0;
+        const effSlow = opts.slow * (1 - resist);
+        enemy.slowFactor = Math.min(enemy.slowFactor, 1 - effSlow);
+        enemy.slowTimer = Math.max(enemy.slowTimer, opts.slowDur || 2.2);
+    }
+    if (opts.brittleBonus > 0) {
+        enemy.brittleBonus = Math.max(enemy.brittleBonus || 0, opts.brittleBonus);
+        enemy.brittleTimer = Math.max(enemy.brittleTimer || 0, opts.slowDur || 2.6);
+    }
+    if (opts.stunDur > 0 && !enemy.isBoss) {
+        enemy.stunTimer = Math.max(enemy.stunTimer || 0, opts.stunDur);
+    } else if (opts.stunDur > 0 && enemy.isBoss) {
+        enemy.stunTimer = Math.max(enemy.stunTimer || 0, opts.stunDur * 0.35);
+    }
+    if (opts.burnDps > 0 && !enemy.def.burnImmune) {
+        enemy.burnDps = Math.max(enemy.burnDps, opts.burnDps);
+        enemy.burnTimer = Math.max(enemy.burnTimer, opts.burnDur || 3.0);
+        enemy.burnSource = source;
+        if (opts.burnExplode) enemy.burnExplode = true;
+        if (opts.burnShred > 0) enemy.burnShred = Math.max(enemy.burnShred || 0, opts.burnShred);
+    }
+    if (opts.acidDps > 0) {
+        enemy.acidDps = Math.max(enemy.acidDps, opts.acidDps);
+        enemy.acidTimer = Math.max(enemy.acidTimer, opts.acidDur || 3.8);
+        enemy.acidShred = Math.max(enemy.acidShred, opts.armorShred || 0.35);
+        enemy.acidSource = source;
+    }
+}
+
+function pickTowerTarget(pad, range, mode = 'closest', exclude = null) {
     let best = null;
     let bestScore = (mode === 'closest' || mode === 'weak') ? Infinity : -Infinity;
     for (const e of game.enemies) {
-        if (e.hp <= 0) continue;
+        if (e.hp <= 0 || e === exclude) continue;
         if (Math.hypot(e.x - pad.x, e.y - pad.y) > range) continue;
         let score;
         if (mode === 'strong') score = e.hp + e.shield;
@@ -319,7 +385,7 @@ function stepSimulation(simDt) {
         game.base.aegisCd -= simDt;
         if (game.base.aegisCd <= 0) {
             const pulseR = 165 + aegisLv * 15;
-            const pulseDmg = aegisLv * 26;
+            const pulseDmg = aegisLv * 28;
             let hitAny = false;
             for (const e of game.enemies) {
                 if (e.hp > 0 && Math.hypot(e.x, e.y) <= pulseR) {
@@ -327,7 +393,7 @@ function stepSimulation(simDt) {
                     const resist = e.def.slowResist || 0;
                     e.slowFactor = Math.min(e.slowFactor, 1 - 0.32 * (1 - resist));
                     e.slowTimer = Math.max(e.slowTimer, 2.2);
-                    applyDamage(e, pulseDmg, 'magic', 0.35, 0, 1, game.base);
+                    applyDamage(e, pulseDmg, 'magic', 0.35, 0, 1, game.base, 1.5);
                 }
             }
             if (hitAny) {
@@ -340,14 +406,15 @@ function stepSimulation(simDt) {
         }
     }
 
-    // 1. Wave Spawner temporizzato (20 Round)
+    // 1. Wave Spawner temporizzato (20 Round) & contatore centrale sotto la ribbon
     if (game.spawnQueue.length > 0) {
         game.spawnCd -= simDt;
         if (game.spawnCd <= 0) {
             spawnEnemy(game.spawnQueue.shift());
-            game.spawnCd = Math.max(0.30, 1.08 - game.wave * 0.036);
+            game.spawnCd = Math.max(0.28, 1.06 - game.wave * 0.036);
         }
-        setWaveTimerUI(`👾 ${game.spawnQueue.length + game.enemies.length}`);
+        const rem = game.spawnQueue.length + game.enemies.length;
+        setWaveTimerUI(`👾 ${rem} rimasti`);
     } else if (game.enemies.length === 0) {
         if (!game.inInterWave) {
             recordRoundCompletion(game.wave);
@@ -361,7 +428,7 @@ function stepSimulation(simDt) {
         game.waveTimer -= simDt;
         const earlyBonus = Math.max(6, Math.round(Math.max(0, game.waveTimer) * 4));
         document.getElementById('btn-next-wave').textContent = `⚡ +${earlyBonus}🪙`;
-        setWaveTimerUI(`⏱️ ${Math.max(0, game.waveTimer).toFixed(1)}s`);
+        setWaveTimerUI(`⏱️ Prossima: ${Math.max(0, game.waveTimer).toFixed(1)}s`);
         if (game.waveTimer <= 0) {
             game.wave++;
             game.waveTimer = 4.0;
@@ -369,10 +436,10 @@ function stepSimulation(simDt) {
             updateGameHud();
         }
     } else {
-        setWaveTimerUI(`👾 ${game.enemies.length}`);
+        setWaveTimerUI(`👾 ${game.enemies.length} rimasti`);
     }
 
-    // 2. Base Centrale auto-targeting (+ Crit garantito ogni 6° colpo con Protocollo Apex)
+    // 2. Base Centrale auto-targeting
     const bSt = getBaseStats();
     game.base.cd -= simDt;
     game.base.recoil = Math.max(0, game.base.recoil - simDt * 6);
@@ -396,6 +463,7 @@ function stepSimulation(simDt) {
                 armorPen: isApexCrit ? 1.0 : bSt.armorPen,
                 crit: isApexCrit ? 1.0 : bSt.crit,
                 critMult: bSt.critMult,
+                shieldMult: 1,
                 color: isApexCrit ? '#e879f9' : '#38bdf8',
                 radius: isApexCrit ? 5.5 : 4,
                 source: game.base
@@ -404,7 +472,7 @@ function stepSimulation(simDt) {
         }
     }
 
-    // 3. Torri sulle piazzole
+    // 3. Torri sulle piazzole (18 torri + moduli specifici per arma)
     for (const pad of game.pads) {
         const t = pad.tower;
         if (!t) continue;
@@ -413,7 +481,6 @@ function stepSimulation(simDt) {
         t.recoil = Math.max(0, t.recoil - simDt * 6);
         t.spin = (t.spin || 0) + simDt * 2.4;
 
-        // Faro Tattico (supporto puro ad aura)
         if (t.id === 'beacon') continue;
 
         // Generatore economico
@@ -435,19 +502,21 @@ function stepSimulation(simDt) {
             continue;
         }
 
-        // Caserma (2 soldati con combattimento protetto contro riferimenti null)
+        // Caserma (2 o 3 soldati con modulo bar_squad)
         if (t.id === 'barracks') {
             const maxSolHp = st.soldierHp;
-            if (!t.soldiers) {
+            const desiredCount = st.soldierCount || 2;
+            if (!t.soldiers) t.soldiers = [];
+            while (t.soldiers.length < desiredCount) {
+                const idx = t.soldiers.length;
                 const baseAngle = Math.atan2(pad.y, pad.x);
-                t.soldiers = [0, 1].map(idx => {
-                    const a = baseAngle + (idx === 0 ? -0.55 : 0.55);
-                    return {
-                        homeX: pad.x + Math.cos(a) * 32,
-                        homeY: pad.y + Math.sin(a) * 32,
-                        x: pad.x, y: pad.y, hp: maxSolHp, maxHp: maxSolHp,
-                        respawn: 0, atkCd: 0, target: null
-                    };
+                const off = idx === 0 ? -0.55 : (idx === 1 ? 0.55 : 0);
+                const a = baseAngle + off;
+                t.soldiers.push({
+                    homeX: pad.x + Math.cos(a) * 32,
+                    homeY: pad.y + Math.sin(a) * 32,
+                    x: pad.x, y: pad.y, hp: maxSolHp, maxHp: maxSolHp,
+                    respawn: 0, atkCd: 0, target: null
                 });
             }
             for (const s of t.soldiers) {
@@ -512,7 +581,7 @@ function stepSimulation(simDt) {
                                     s.hp = 0;
                                     if (tgt.blockedBy === s) tgt.blockedBy = null;
                                     s.target = null;
-                                    s.respawn = 5.5;
+                                    s.respawn = 5.5 * (st.soldierRespawnMult || 1);
                                     spawnParticles(s.x, s.y, '#c4b5fd', 7);
                                 }
                             }
@@ -528,7 +597,7 @@ function stepSimulation(simDt) {
                         s.x += ((s.homeX - s.x) / dh) * 78 * simDt;
                         s.y += ((s.homeY - s.y) / dh) * 78 * simDt;
                     }
-                    s.hp = Math.min(s.maxHp, s.hp + 10 * simDt);
+                    s.hp = Math.min(s.maxHp, s.hp + 10 * (st.soldierRegenMult || 1) * simDt);
                 }
             }
             continue;
@@ -537,63 +606,185 @@ function stepSimulation(simDt) {
         // Torri d'attacco
         t.cd -= simDt;
         if (t.cd <= 0) {
-            const defaultMode = t.id === 'orbital' ? 'strong' : 'closest';
+            const defaultMode = (t.id === 'orbital' || t.id === 'sniper' || t.id === 'railgun') ? 'strong' : 'closest';
             const target = pickTowerTarget(pad, st.range, t.targetMode || defaultMode);
             if (target) {
                 t.angle = Math.atan2(target.y - pad.y, target.x - pad.x);
                 t.cd = 1 / st.rate;
                 t.recoil = 1;
 
-                if (t.id === 'tesla') {
+                if (t.id === 'tesla' || t.id === 'emp') {
                     let curr = target;
                     let prevX = pad.x, prevY = pad.y;
                     const hitSet = new Set();
-                    for (let c = 0; c < (def.chain || 3) && curr; c++) {
-                        hitSet.add(curr);
-                        game.lightningArcs.push({ x1: prevX, y1: prevY, x2: curr.x, y2: curr.y, color: '#22d3ee', life: 0.16 });
-                        applyDamage(curr, st.dmg * Math.pow(0.82, c), 'magic', st.armorPen, st.crit, st.critMult, t);
-                        prevX = curr.x; prevY = curr.y;
-                        let next = null, nd = 135;
+                    const chains = Math.max(1, st.chain || 3);
+                    if (t.id === 'emp') {
+                        spawnShockwave(target.x, target.y, '#38bdf8', st.splash || 74, 0.34);
                         for (const e of game.enemies) {
-                            if (e.hp > 0 && !hitSet.has(e)) {
-                                const d = Math.hypot(e.x - prevX, e.y - prevY);
-                                if (d < nd) { nd = d; next = e; }
+                            if (e.hp > 0 && Math.hypot(e.x - target.x, e.y - target.y) <= (st.splash || 74)) {
+                                hitSet.add(e);
+                                applyStatusEffects(e, st, t);
+                                applyDamage(e, st.dmg, 'magic', st.armorPen, st.crit, st.critMult, t, st.shieldMult);
                             }
                         }
-                        curr = next;
-                    }
-                    playSfx('tesla');
-                } else if (t.id === 'prism') {
-                    game.lightningArcs.push({ x1: pad.x, y1: pad.y, x2: target.x, y2: target.y, color: '#e879f9', life: 0.22, thick: true });
-                    applyDamage(target, st.dmg, 'pure', 1.0, st.crit, st.critMult, t);
-                    spawnParticles(target.x, target.y, '#e879f9', 6);
-                    playSfx('laser');
-                } else if (t.id === 'orbital') {
-                    const tx = target.x, ty = target.y;
-                    game.orbitalStrikes.push({ x: tx, y: ty, color: '#f43f5e', life: 0.32, maxLife: 0.32 });
-                    spawnShockwave(tx, ty, '#f43f5e', def.splash || 42, 0.35);
-                    spawnParticles(tx, ty, '#fb7185', 14);
-                    for (const e of game.enemies) {
-                        if (e.hp > 0 && Math.hypot(e.x - tx, e.y - ty) <= (def.splash || 42)) {
-                            applyDamage(e, st.dmg * (e === target ? 1.0 : 0.65), 'pure', 1.0, st.crit, st.critMult, t);
+                        game.lightningArcs.push({ x1: pad.x, y1: pad.y, x2: target.x, y2: target.y, color: '#38bdf8', life: 0.18, thick: true });
+                        prevX = target.x; prevY = target.y;
+                        // Catena EMP secondaria su bersagli fuori dallo splash
+                        for (let c = 0; c < chains; c++) {
+                            let next = null, nd = st.chainRange || 140;
+                            for (const e of game.enemies) {
+                                if (e.hp > 0 && !hitSet.has(e)) {
+                                    const d = Math.hypot(e.x - prevX, e.y - prevY);
+                                    if (d < nd) { nd = d; next = e; }
+                                }
+                            }
+                            if (!next) break;
+                            hitSet.add(next);
+                            game.lightningArcs.push({ x1: prevX, y1: prevY, x2: next.x, y2: next.y, color: '#38bdf8', life: 0.16 });
+                            applyStatusEffects(next, st, t);
+                            applyDamage(next, st.dmg * 0.8, 'magic', st.armorPen, st.crit, st.critMult, t, st.shieldMult);
+                            prevX = next.x; prevY = next.y;
+                        }
+                    } else {
+                        for (let c = 0; c < chains && curr; c++) {
+                            hitSet.add(curr);
+                            game.lightningArcs.push({ x1: prevX, y1: prevY, x2: curr.x, y2: curr.y, color: '#22d3ee', life: 0.16 });
+                            applyStatusEffects(curr, st, t);
+                            applyDamage(curr, st.dmg * Math.pow(0.84, c), 'magic', st.armorPen, st.crit, st.critMult, t, st.shieldMult);
+                            prevX = curr.x; prevY = curr.y;
+                            let next = null, nd = st.chainRange || 135;
+                            for (const e of game.enemies) {
+                                if (e.hp > 0 && !hitSet.has(e)) {
+                                    const d = Math.hypot(e.x - prevX, e.y - prevY);
+                                    if (d < nd) { nd = d; next = e; }
+                                }
+                            }
+                            curr = next;
                         }
                     }
+                    playSfx('tesla');
+                } else if (t.id === 'flamethrower') {
+                    // Cono di fiamme ad area frontale
+                    const coneAngle = 0.62; // ~35 deg per lato
+                    const fx = pad.x + Math.cos(t.angle) * (st.range * 0.55);
+                    const fy = pad.y + Math.sin(t.angle) * (st.range * 0.55);
+                    spawnParticles(fx, fy, '#fb923c', 7);
+                    spawnParticles(fx, fy, '#fef08a', 4);
+                    for (const e of game.enemies) {
+                        if (e.hp <= 0) continue;
+                        const dx = e.x - pad.x, dy = e.y - pad.y;
+                        const dist = Math.hypot(dx, dy);
+                        if (dist > st.range + 12) continue;
+                        let da = Math.atan2(dy, dx) - t.angle;
+                        while (da > Math.PI) da -= Math.PI * 2;
+                        while (da < -Math.PI) da += Math.PI * 2;
+                        if (Math.abs(da) <= coneAngle) {
+                            applyStatusEffects(e, st, t);
+                            applyDamage(e, st.dmg, 'magic', st.armorPen, st.crit, st.critMult, t, st.shieldMult);
+                        }
+                    }
+                    playSfx('shoot');
+                } else if (t.id === 'cryobeam') {
+                    game.lightningArcs.push({ x1: pad.x, y1: pad.y, x2: target.x, y2: target.y, color: '#67e8f9', life: 0.22, thick: true, straight: true });
+                    if (st.splash > 0) {
+                        spawnShockwave(target.x, target.y, '#67e8f9', st.splash, 0.28);
+                        for (const e of game.enemies) {
+                            if (e.hp > 0 && Math.hypot(e.x - target.x, e.y - target.y) <= st.splash) {
+                                applyStatusEffects(e, st, t);
+                                applyDamage(e, st.dmg * (e === target ? 1 : 0.72), 'magic', st.armorPen, st.crit, st.critMult, t, st.shieldMult);
+                            }
+                        }
+                    } else {
+                        applyStatusEffects(target, st, t);
+                        applyDamage(target, st.dmg, 'magic', st.armorPen, st.crit, st.critMult, t, st.shieldMult);
+                    }
+                    spawnParticles(target.x, target.y, '#bae6fd', 5);
+                    playSfx('frost');
+                } else if (t.id === 'railgun') {
+                    // Raggio elettromagnetico perforante su TUTTI i nemici lungo la linea
+                    const ex = pad.x + Math.cos(t.angle) * st.range;
+                    const ey = pad.y + Math.sin(t.angle) * st.range;
+                    game.lightningArcs.push({ x1: pad.x, y1: pad.y, x2: ex, y2: ey, color: '#38bdf8', life: 0.26, thick: true, straight: true });
+                    game.lightningArcs.push({ x1: pad.x, y1: pad.y, x2: ex, y2: ey, color: '#e0f2fe', life: 0.16, straight: true });
+                    const ux = Math.cos(t.angle), uy = Math.sin(t.angle);
+                    for (const e of game.enemies) {
+                        if (e.hp <= 0) continue;
+                        const vx = e.x - pad.x, vy = e.y - pad.y;
+                        const proj = vx * ux + vy * uy;
+                        if (proj < 0 || proj > st.range + e.radius) continue;
+                        const perp = Math.abs(vx * uy - vy * ux);
+                        if (perp <= e.radius + 14) {
+                            applyDamage(e, st.dmg, 'pure', 1.0, st.crit, st.critMult, t, st.shieldMult);
+                            spawnParticles(e.x, e.y, '#7dd3fc', 5);
+                        }
+                    }
+                    playSfx('laser');
+                } else if (t.id === 'prism') {
+                    game.lightningArcs.push({ x1: pad.x, y1: pad.y, x2: target.x, y2: target.y, color: '#e879f9', life: 0.22, thick: true, straight: true });
+                    applyDamage(target, st.dmg, 'pure', 1.0, st.crit, st.critMult, t, st.shieldMult);
+                    spawnParticles(target.x, target.y, '#e879f9', 6);
+                    if (st.splitBeam) {
+                        const second = pickTowerTarget(pad, st.range, t.targetMode || 'closest', target);
+                        if (second) {
+                            game.lightningArcs.push({ x1: pad.x, y1: pad.y, x2: second.x, y2: second.y, color: '#c084fc', life: 0.20, straight: true });
+                            applyDamage(second, st.dmg * 0.55, 'pure', 1.0, st.crit, st.critMult, t, st.shieldMult);
+                        }
+                    }
+                    playSfx('laser');
+                } else if (t.id === 'orbital') {
+                    const strikeAt = (tg, mult = 1) => {
+                        const tx = tg.x, ty = tg.y;
+                        game.orbitalStrikes.push({ x: tx, y: ty, color: '#f43f5e', life: 0.32, maxLife: 0.32 });
+                        spawnShockwave(tx, ty, '#f43f5e', st.splash || 46, 0.35);
+                        spawnParticles(tx, ty, '#fb7185', 12);
+                        for (const e of game.enemies) {
+                            if (e.hp > 0 && Math.hypot(e.x - tx, e.y - ty) <= (st.splash || 46)) {
+                                applyDamage(e, st.dmg * mult * (e === tg ? 1.0 : 0.65), 'pure', 1.0, st.crit, st.critMult, t, st.shieldMult);
+                            }
+                        }
+                    };
+                    strikeAt(target, 1.0);
+                    if (st.splitBeam) {
+                        const second = pickTowerTarget(pad, st.range, 'strong', target);
+                        if (second) strikeAt(second, 0.55);
+                    }
                     playSfx('orbital');
+                } else if (t.id === 'missile') {
+                    // Salva di 2 micro-missili a ricerca
+                    const salvo = def.salvo || 2;
+                    for (let m = 0; m < salvo; m++) {
+                        const altT = m === 1 ? (pickTowerTarget(pad, st.range, t.targetMode || 'closest', target) || target) : target;
+                        const side = (m === 0 ? -1 : 1) * 9;
+                        const perpA = t.angle + Math.PI / 2;
+                        game.projectiles.push({
+                            x: pad.x + Math.cos(t.angle) * 14 + Math.cos(perpA) * side,
+                            y: pad.y + Math.sin(t.angle) * 14 + Math.sin(perpA) * side,
+                            target: altT, tx: altT.x, ty: altT.y,
+                            speed: 350, dmg: st.dmg, dmgType: def.dmgType,
+                            armorPen: st.armorPen, crit: st.crit, critMult: st.critMult,
+                            shieldMult: st.shieldMult,
+                            splash: st.splash, clusterBombs: st.clusterBombs,
+                            color: '#fb7185', radius: 5, source: t
+                        });
+                    }
+                    playSfx('shoot');
                 } else {
                     game.projectiles.push({
                         x: pad.x + Math.cos(t.angle) * 16,
                         y: pad.y + Math.sin(t.angle) * 16,
                         target,
                         tx: target.x, ty: target.y,
-                        speed: t.id === 'mortar' ? 280 : 470,
+                        speed: t.id === 'mortar' ? 280 : (t.id === 'sniper' ? 920 : 470),
                         dmg: st.dmg, dmgType: def.dmgType,
                         armorPen: st.armorPen, crit: st.crit, critMult: st.critMult,
-                        splash: def.splash || 0,
-                        slow: def.slow || 0, slowDur: def.slowDur || 0,
-                        burnDps: st.burnDps, burnDur: def.burnDur || 0,
-                        acidDps: st.acidDps, acidDur: def.acidDur || 0, armorShred: def.armorShred || 0,
+                        shieldMult: st.shieldMult,
+                        splash: st.splash || 0,
+                        clusterBombs: st.clusterBombs || 0,
+                        slow: st.slow || 0, slowDur: st.slowDur || 0, brittleBonus: st.brittleBonus || 0,
+                        burnDps: st.burnDps, burnDur: st.burnDur || 0, burnExplode: st.burnExplode, burnShred: st.burnShred || 0,
+                        acidDps: st.acidDps, acidDur: st.acidDur || 0, armorShred: st.armorShred || 0,
                         color: def.color,
-                        radius: t.id === 'mortar' ? 6 : 4,
+                        radius: t.id === 'mortar' ? 6 : (t.id === 'sniper' ? 3.5 : 4),
                         source: t
                     });
                     playSfx(t.id === 'gatling' ? 'gatling' : (t.id === 'frost' ? 'frost' : (t.id === 'toxic' ? 'toxic' : 'shoot')));
@@ -611,32 +802,31 @@ function stepSimulation(simDt) {
         if (d <= p.speed * simDt + 6) {
             if (p.splash > 0) {
                 playSfx('boom');
-                spawnShockwave(p.tx, p.ty, '#fb923c', p.splash, 0.3);
-                spawnParticles(p.tx, p.ty, '#fb923c', 12);
+                spawnShockwave(p.tx, p.ty, p.color, p.splash, 0.3);
+                spawnParticles(p.tx, p.ty, p.color, 11);
                 for (const e of game.enemies) {
                     if (e.hp > 0 && Math.hypot(e.x - p.tx, e.y - p.ty) <= p.splash) {
-                        applyDamage(e, p.dmg, p.dmgType, p.armorPen, p.crit, p.critMult, p.source);
+                        applyStatusEffects(e, p, p.source);
+                        applyDamage(e, p.dmg, p.dmgType, p.armorPen, p.crit, p.critMult, p.source, p.shieldMult || 1);
+                    }
+                }
+                // Modulo Grappolo: 3 mini-esplosioni a schegge
+                if (p.clusterBombs > 0) {
+                    for (let k = 0; k < p.clusterBombs; k++) {
+                        const ca = (Math.PI * 2 * k) / p.clusterBombs + Math.random() * 0.6;
+                        const cx = p.tx + Math.cos(ca) * 34;
+                        const cy = p.ty + Math.sin(ca) * 34;
+                        spawnShockwave(cx, cy, '#fbbf24', 34, 0.24);
+                        for (const e of game.enemies) {
+                            if (e.hp > 0 && Math.hypot(e.x - cx, e.y - cy) <= 34) {
+                                applyDamage(e, p.dmg * 0.42, p.dmgType, p.armorPen, p.crit, p.critMult, p.source, 1);
+                            }
+                        }
                     }
                 }
             } else if (p.target && p.target.hp > 0) {
-                if (p.slow > 0) {
-                    const resist = p.target.def.slowResist || 0;
-                    const effSlow = p.slow * (1 - resist);
-                    p.target.slowFactor = Math.min(p.target.slowFactor, 1 - effSlow);
-                    p.target.slowTimer = Math.max(p.target.slowTimer, p.slowDur);
-                }
-                if (p.burnDps > 0 && !p.target.def.burnImmune) {
-                    p.target.burnDps = Math.max(p.target.burnDps, p.burnDps);
-                    p.target.burnTimer = Math.max(p.target.burnTimer, p.burnDur);
-                    p.target.burnSource = p.source;
-                }
-                if (p.acidDps > 0) {
-                    p.target.acidDps = Math.max(p.target.acidDps, p.acidDps);
-                    p.target.acidTimer = Math.max(p.target.acidTimer, p.acidDur);
-                    p.target.acidShred = Math.max(p.target.acidShred, p.armorShred);
-                    p.target.acidSource = p.source;
-                }
-                applyDamage(p.target, p.dmg, p.dmgType, p.armorPen, p.crit, p.critMult, p.source);
+                applyStatusEffects(p.target, p, p.source);
+                applyDamage(p.target, p.dmg, p.dmgType, p.armorPen, p.crit, p.critMult, p.source, p.shieldMult || 1);
                 spawnParticles(p.tx, p.ty, p.color, 4);
             }
             game.projectiles.splice(i, 1);
@@ -646,23 +836,48 @@ function stepSimulation(simDt) {
         }
     }
 
-    // 5. Nemici (status, abilità speciali tematiche, movimento)
+    // 5. Nemici (status, abilità speciali tematiche: rigenerazione, aura medico, dash, movimento)
     for (let i = game.enemies.length - 1; i >= 0; i--) {
         const e = game.enemies[i];
         if (e.hp <= 0) { game.enemies.splice(i, 1); continue; }
         if (e.blockedBy && (e.blockedBy.hp <= 0 || e.blockedBy.target !== e)) e.blockedBy = null;
 
-        // Rigenerazione Golem di Brina / Titano
         if (e.def.regenPct && e.hp < e.maxHp) {
             e.hp = Math.min(e.maxHp, e.hp + e.maxHp * e.def.regenPct * simDt);
+        }
+
+        // Aura Curativa Nemici Medici
+        if (e.def.healAura) {
+            e.healCd -= simDt;
+            if (e.healCd <= 0) {
+                e.healCd = 2.0;
+                const hRange = e.def.healRange || 95;
+                let healedAny = false;
+                for (const ally of game.enemies) {
+                    if (ally.hp > 0 && ally.hp < ally.maxHp && Math.hypot(ally.x - e.x, ally.y - e.y) <= hRange) {
+                        ally.hp = Math.min(ally.maxHp, ally.hp + ally.maxHp * e.def.healAura);
+                        healedAny = true;
+                    }
+                }
+                if (healedAny) spawnShockwave(e.x, e.y, '#34d399', hRange * 0.65, 0.35);
+            }
         }
 
         if (e.slowTimer > 0) {
             e.slowTimer -= simDt;
             if (e.slowTimer <= 0) e.slowFactor = 1;
         }
+        if (e.brittleTimer > 0) {
+            e.brittleTimer -= simDt;
+            if (e.brittleTimer <= 0) e.brittleBonus = 0;
+        }
+        if (e.stunTimer > 0) {
+            e.stunTimer -= simDt;
+        }
+
         if (e.burnTimer > 0) {
             e.burnTimer -= simDt;
+            if (e.burnTimer <= 0) e.burnShred = 0;
             const tick = e.burnDps * simDt;
             const dealt = Math.min(e.hp, tick);
             e.hp -= tick;
@@ -695,22 +910,32 @@ function stepSimulation(simDt) {
             if (e.hp <= 0) { handleEnemyDeath(e, e.acidSource); game.enemies.splice(i, 1); continue; }
         }
 
-        if (!e.blockedBy) {
+        if (!e.blockedBy && e.stunTimer <= 0) {
             const d = Math.hypot(e.x, e.y);
             if (d <= 36 + e.radius) {
                 const dmgRed = Math.max(0.55, 1 - getSkill('baseArmor') * 0.07);
-                const finalDmg = Math.max(1, Math.round(e.baseDmg * dmgRed));
-                game.base.hp = Math.max(0, game.base.hp - finalDmg);
-                spawnParticles(e.x, e.y, '#ef4444', 12);
-                spawnShockwave(0, 0, '#ef4444', 52, 0.3);
+                let finalDmg = Math.max(1, Math.round(e.baseDmg * dmgRed));
+                if (game.base.shield > 0) {
+                    const abs = Math.min(game.base.shield, finalDmg);
+                    game.base.shield -= abs;
+                    finalDmg -= abs;
+                }
+                if (finalDmg > 0) game.base.hp = Math.max(0, game.base.hp - finalDmg);
+                spawnParticles(e.x, e.y, finalDmg > 0 ? '#ef4444' : '#67e8f9', 12);
+                spawnShockwave(0, 0, finalDmg > 0 ? '#ef4444' : '#67e8f9', 52, 0.3);
                 playSfx('hitBase');
                 game.enemies.splice(i, 1);
                 updateGameHud();
                 if (game.base.hp <= 0) { finishGame(false); return; }
                 continue;
             }
+            let dashMult = 1;
+            if (e.def.dashBurst) {
+                e.dashTimer = (e.dashTimer || 0) + simDt;
+                if (e.dashTimer % 3.2 < 0.75) dashMult = 1.48;
+            }
             const frenzy = (e.def.frenzyLowHp && e.hp < e.maxHp * 0.5) ? 1.45 : 1;
-            const spd = e.speed * e.slowFactor * frenzy;
+            const spd = e.speed * e.slowFactor * frenzy * dashMult;
             e.x -= (e.x / d) * spd * simDt;
             e.y -= (e.y / d) * spd * simDt;
         }
@@ -766,7 +991,8 @@ export function updateGame(dt) {
     if (game.paused) return;
 
     const totalSimDt = dt * game.speed;
-    const steps = Math.max(1, Math.ceil(totalSimDt / 0.033));
+    // Sub-stepping fisso fine: anche a velocità Admin 3x e 5x le collisioni restano precise
+    const steps = Math.max(1, Math.ceil(totalSimDt / 0.025));
     const stepDt = totalSimDt / steps;
     for (let s = 0; s < steps; s++) {
         if (!game.active || game.paused) break;
@@ -840,10 +1066,12 @@ export function finishGame(victory) {
     game.cam.dragging = false;
     document.getElementById('wave-banner').classList.remove('show');
 
-    // Ricompense calibrate per alimentare il loop di potenziamento dopo 2+ partite perse
-    const rawGears = 14 + completedRounds * (3.2 + lv.id * 1.45) + Math.floor(matchKills * 0.14);
+    const gearBonusMult = 1 + getSkill('gearLoot') * 0.10;
+    const rawGears = (14 + completedRounds * (3.2 + lv.id * 1.45) + Math.floor(matchKills * 0.14)) * gearBonusMult;
     const rGears = Math.max(18, Math.round(victory ? rawGears * 1.35 : rawGears));
     const rKeys = victory ? 2 : (completedRounds >= 12 ? 1 : 0);
+    const rawPassXp = victory ? (80 + lv.id * 25) : Math.max(8, completedRounds * 4);
+    const gainedPassXp = addPassXp(rawPassXp);
 
     profile.tech += rGears;
     profile.keys += rKeys;
@@ -851,7 +1079,6 @@ export function finishGame(victory) {
     profile.stats.totalKills = (profile.stats.totalKills || 0) + matchKills;
     profile.stats.totalBuilds = (profile.stats.totalBuilds || 0) + matchBuilds;
 
-    // Aggiorna Ordini Tattici e ricarica Rifornimento Orbitale dopo una partita reale
     addBountyProgress('kills', matchKills);
     addBountyProgress('rounds', completedRounds);
     addBountyProgress('builds', matchBuilds);
@@ -877,11 +1104,11 @@ export function finishGame(victory) {
         <div class="insp-stat-box">🌊 Round: <strong>${completedRounds}/${lv.waves}</strong></div>
         <div class="insp-stat-box">👾 Nemici: <strong>${matchKills}</strong></div>
         <div class="insp-stat-box">❤️ HP Base: <strong>${hpRemain}/${hpMax}</strong></div>
-        <div class="insp-stat-box">🪙 Monete: <strong>${game.coins}</strong></div>
+        <div class="insp-stat-box">🎖️ Pass XP: <strong style="color:#fbbf24;">+${gainedPassXp} XP</strong></div>
     `;
     document.getElementById('end-rewards').innerHTML = rKeys > 0
-        ? `Bottino Battaglia: +${rGears} ${inlineCurrSvg('gear')} Ingranaggi &bull; +${rKeys} ${inlineCurrSvg('key')} ${rKeys === 1 ? 'Chiave' : 'Chiavi'}`
-        : `Bottino Battaglia: +${rGears} ${inlineCurrSvg('gear')} Ingranaggi`;
+        ? `Bottino Battaglia: +${rGears} ${inlineCurrSvg('gear')} Ingranaggi &bull; +${rKeys} ${inlineCurrSvg('key')} ${rKeys === 1 ? 'Chiave' : 'Chiavi'} &bull; +${gainedPassXp} XP Pass`
+        : `Bottino Battaglia: +${rGears} ${inlineCurrSvg('gear')} Ingranaggi &bull; +${gainedPassXp} XP Pass`;
 
     const msNote = document.getElementById('end-milestones-note');
     if (game.newlyReachedMilestones.length > 0) {

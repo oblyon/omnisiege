@@ -1,19 +1,107 @@
-/* HUD Partita, Barra 6 Carte, Pannello Ispettore (Bottom Sheet) e Input Piazzole */
-import { TIERS, TOWER_DEFS, MODULES, TARGET_MODES } from '../config/towers.js';
+/* HUD Partita (Ondata/Mostri al Centro, Monete + Potenziamenti + 6 Carte nel Footer, Ispettore con Moduli per Arma) */
+import { TIERS, TOWER_DEFS, MODULES, TARGET_MODES, getTowerModules } from '../config/towers.js';
 import { getTowerSvg } from '../assets/svg-icons.js';
-import { profile, game, getSkill } from '../core/state.js';
+import { profile, game } from '../core/state.js';
 import { playSfx } from '../core/audio.js';
 import { showToast } from '../core/ui-utils.js';
-import { getTowerStats, getBaseStats, getUpgradeDiscountMult } from './stats.js';
+import { getTowerStats, getBaseStats, getUpgradeDiscountMult, getModuleDiscountMult } from './stats.js';
 import { screenToWorld, findClosestPad, spawnShockwave, spawnParticles } from './renderer.js';
+
+export function upgradeSelectedTower() {
+    if (!game.inspected) return;
+    if (game.inspected.type === 'base') {
+        const b = game.base;
+        const upgCost = Math.round(b.level * 85 * getUpgradeDiscountMult());
+        if (b.level >= 5 || game.coins < upgCost) return;
+        game.coins -= upgCost; b.level++; b.maxHp += 40; b.hp = Math.min(b.maxHp, b.hp + 40);
+        game.matchBuilds = (game.matchBuilds || 0) + 1;
+        playSfx('upgrade'); spawnShockwave(0, 0, TIERS[b.level - 1].color, 55, 0.35);
+        updateGameHud(true);
+        return;
+    }
+    const pad = game.inspected.pad;
+    const t = pad?.tower;
+    if (!t || t.level >= 5) return;
+    const def = TOWER_DEFS[t.id];
+    const upgCost = Math.round(def.cost * (0.85 + t.level * 0.55) * getUpgradeDiscountMult());
+    if (game.coins < upgCost) return;
+    game.coins -= upgCost; t.spent += upgCost; t.level++;
+    game.matchBuilds = (game.matchBuilds || 0) + 1;
+    playSfx('upgrade'); spawnShockwave(pad.x, pad.y, TIERS[t.level - 1].color, 40, 0.3);
+    updateGameHud(true);
+}
+
+export function renderFooterUpgradeSlot() {
+    const slot = document.getElementById('footer-upgrade-slot');
+    if (!slot || !game.base) return;
+
+    if (game.inspected && game.inspected.type === 'pad' && game.inspected.pad?.tower) {
+        const pad = game.inspected.pad;
+        const t = pad.tower;
+        const def = TOWER_DEFS[t.id];
+        const tier = TIERS[t.level - 1];
+        const upgCost = Math.round(def.cost * (0.85 + t.level * 0.55) * getUpgradeDiscountMult());
+        const canUpg = t.level < 5 && game.coins >= upgCost;
+        slot.classList.add('active-target');
+        slot.innerHTML = `
+            <div class="fupg-info">
+                <div class="tower-svg-box" style="width:24px;height:24px;">${getTowerSvg(t.id)}</div>
+                <div style="min-width:0;">
+                    <div class="fupg-name">${def.name}</div>
+                    <div class="fupg-tier" style="color:${tier.color};">${tier.stars} Lv.${t.level}/5</div>
+                </div>
+            </div>
+            <button type="button" class="fupg-btn ${canUpg ? 'ready' : ''}" id="btn-footer-upg" ${canUpg ? '' : 'disabled'}>
+                ${t.level >= 5 ? '✨ MAX' : `⬆️ ${upgCost}🪙`}
+            </button>
+        `;
+        const b = slot.querySelector('#btn-footer-upg');
+        if (b) b.onclick = upgradeSelectedTower;
+        return;
+    }
+
+    // Default: scorciatoia potenziamento Base Centrale direttamente dal footer
+    const b = game.base;
+    const tier = TIERS[b.level - 1];
+    const upgCost = Math.round(b.level * 85 * getUpgradeDiscountMult());
+    const canUpg = b.level < 5 && game.coins >= upgCost;
+    slot.classList.remove('active-target');
+    slot.innerHTML = `
+        <button type="button" class="fupg-info fupg-select-base" id="btn-footer-sel-base" title="Ispeziona Base Centrale">
+            <span style="font-size:17px;">🛡️</span>
+            <div style="min-width:0;text-align:left;">
+                <div class="fupg-name">Base Centrale</div>
+                <div class="fupg-tier" style="color:${tier.color};">${tier.stars} Lv.${b.level}/5</div>
+            </div>
+        </button>
+        <button type="button" class="fupg-btn ${canUpg ? 'ready' : ''}" id="btn-footer-upg-base" ${canUpg ? '' : 'disabled'}>
+            ${b.level >= 5 ? '✨ MAX' : `⬆️ ${upgCost}🪙`}
+        </button>
+    `;
+    const selB = slot.querySelector('#btn-footer-sel-base');
+    if (selB) selB.onclick = () => {
+        game.selectedCard = null;
+        game.inspected = { type: 'base' };
+        renderGameDeck(false);
+        renderInspector(true);
+    };
+    const upgB = slot.querySelector('#btn-footer-upg-base');
+    if (upgB) upgB.onclick = () => {
+        if (b.level >= 5 || game.coins < upgCost) return;
+        game.inspected = { type: 'base' };
+        upgradeSelectedTower();
+    };
+}
 
 export function updateGameHud(forceInspector = false) {
     if (!game.base) return;
-    document.getElementById('ui-hp').textContent = `${Math.ceil(game.base.hp)}/${game.base.maxHp}`;
+    const shTxt = game.base.shield > 0 ? ` (+${Math.ceil(game.base.shield)}🛡️)` : '';
+    document.getElementById('ui-hp').textContent = `${Math.ceil(game.base.hp)}/${game.base.maxHp}${shTxt}`;
     document.getElementById('ui-hp-fill').style.width = `${Math.max(0, (game.base.hp / game.base.maxHp) * 100)}%`;
     document.getElementById('ui-coins').textContent = game.coins;
-    document.getElementById('ui-wave').textContent = `${game.wave}/${game.level.waves}`;
+    document.getElementById('ui-wave').textContent = `Ondata ${game.wave}/${game.level.waves}`;
     renderGameDeck(false);
+    renderFooterUpgradeSlot();
     if (game.inspected) renderInspector(forceInspector);
 }
 
@@ -30,9 +118,9 @@ export function renderGameDeck(rebuild = true) {
             btn.title = `${def.name} (${def.cost}🪙) — ${def.desc}`;
             btn.innerHTML = `
                 <span class="deck-hotkey">${idx + 1}</span>
-                <div class="tower-svg-box" style="width:30px; height:30px;">${getTowerSvg(tid)}</div>
-                <div style="font-size:11px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%;">${def.name}</div>
-                <div style="font-size:11px; color:#fbbf24; font-weight:800;">🪙 ${def.cost}</div>
+                <div class="tower-svg-box" style="width:28px; height:28px;">${getTowerSvg(tid)}</div>
+                <div style="font-size:10.5px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%;">${def.name}</div>
+                <div style="font-size:10.5px; color:#fbbf24; font-weight:800;">🪙 ${def.cost}</div>
             `;
             btn.addEventListener('click', () => {
                 game.selectedCard = (game.selectedCard === tid) ? null : tid;
@@ -55,6 +143,7 @@ export function closeInspector() {
     game.inspected = null;
     game.inspectorSignature = '';
     document.getElementById('inspector-panel').style.display = 'none';
+    renderFooterUpgradeSlot();
 }
 
 export function getInspectorSignature() {
@@ -62,14 +151,15 @@ export function getInspectorSignature() {
     if (game.inspected.type === 'base') {
         const b = game.base;
         const upgCost = Math.round(b.level * 85 * getUpgradeDiscountMult());
-        return `base|${b.level}|${b.hp < b.maxHp}|${game.coins >= upgCost}|${game.coins >= 35}|${b.kills}`;
+        return `base|${b.level}|${b.hp < b.maxHp}|${Math.ceil(b.shield || 0)}|${game.coins >= upgCost}|${game.coins >= 35}|${b.kills}`;
     }
     const pad = game.inspected.pad;
     const t = pad?.tower;
     if (!t) return '';
     const def = TOWER_DEFS[t.id];
     const upgCost = Math.round(def.cost * (0.85 + t.level * 0.55) * getUpgradeDiscountMult());
-    return `pad|${pad.id}|${t.id}|${t.level}|${t.module}|${t.targetMode || ''}|${game.coins >= upgCost}|${t.spent}|${t.kills || 0}`;
+    const modsAfford = getTowerModules(t.id).map(m => game.coins >= Math.round(m.cost * getModuleDiscountMult()) ? '1' : '0').join('');
+    return `pad|${pad.id}|${t.id}|${t.level}|${t.module}|${t.targetMode || ''}|${game.coins >= upgCost}|${modsAfford}|${t.spent}|${t.kills || 0}`;
 }
 
 export function renderInspector(force = false) {
@@ -79,6 +169,7 @@ export function renderInspector(force = false) {
     if (!force && sig === game.inspectorSignature && panel.style.display === 'flex') return;
     game.inspectorSignature = sig;
     panel.style.display = 'flex';
+    renderFooterUpgradeSlot();
 
     if (game.inspected.type === 'base') {
         const b = game.base;
@@ -100,7 +191,7 @@ export function renderInspector(force = false) {
                 <div class="insp-stat-box">⚔️ Danno: <strong>${st.dmg}</strong>${nextSt ? ` <span style="color:#34d399;">→${nextSt.dmg}</span>` : ''}</div>
                 <div class="insp-stat-box">⚡ Rateo: <strong>${st.rate.toFixed(2)}/s</strong></div>
                 <div class="insp-stat-box">📏 Gittata: <strong>${st.range}</strong>${nextSt ? ` <span style="color:#34d399;">→${nextSt.range}</span>` : ''}</div>
-                <div class="insp-stat-box">📊 DPS: <strong>${Math.round(st.dmg * st.rate)}</strong></div>
+                <div class="insp-stat-box">${b.maxShield > 0 ? `🛡️ Scudo: <strong>${Math.ceil(b.shield)}/${b.maxShield}</strong>` : `📊 DPS: <strong>${Math.round(st.dmg * st.rate)}</strong>`}</div>
             </div>
             <div class="insp-meta-row">
                 <span>💀 Kill: <strong>${b.kills || 0}</strong></span>
@@ -114,12 +205,7 @@ export function renderInspector(force = false) {
             </button>
         `;
         panel.querySelector('#insp-close').onclick = closeInspector;
-        panel.querySelector('#insp-upg-base').onclick = () => {
-            if (b.level >= 5 || game.coins < upgCost) return;
-            game.coins -= upgCost; b.level++; b.maxHp += 40; b.hp = Math.min(b.maxHp, b.hp + 40);
-            playSfx('upgrade'); spawnShockwave(0, 0, TIERS[b.level - 1].color, 55, 0.35);
-            updateGameHud(true);
-        };
+        panel.querySelector('#insp-upg-base').onclick = upgradeSelectedTower;
         panel.querySelector('#insp-rep-base').onclick = () => {
             if (b.hp >= b.maxHp || game.coins < repCost) return;
             game.coins -= repCost; b.hp = Math.min(b.maxHp, b.hp + 60);
@@ -144,8 +230,15 @@ export function renderInspector(force = false) {
         : (pad.bonus === 'rng' ? '<span class="badge" style="background:rgba(56,189,248,0.18); color:#38bdf8;">+20% RNG</span>' : ''));
 
     const isAttackTower = t.id !== 'generator' && t.id !== 'barracks' && t.id !== 'beacon';
-    const supportsModules = t.id !== 'generator' && t.id !== 'beacon';
-    const curMode = t.targetMode || (t.id === 'orbital' ? 'strong' : 'closest');
+    const curMode = t.targetMode || (t.id === 'orbital' || t.id === 'sniper' || t.id === 'railgun' ? 'strong' : 'closest');
+    const towerMods = getTowerModules(t.id);
+    const modDisc = getModuleDiscountMult();
+    const weaponLabelMap = {
+        standard: 'Balistici', fire: 'Termici', electro: 'Elettrici', cryo: 'Criogenici',
+        explosive: 'Esplosivi', toxic: 'Chimici', arcane: 'Arcani', barracks: 'Caserma',
+        eco: 'Economici', support: 'Supporto'
+    };
+    const modCategoryLbl = weaponLabelMap[def.weaponType] || 'Speciali';
 
     panel.innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -169,17 +262,21 @@ export function renderInspector(force = false) {
                 ? `⚡ Aura VEL: <strong>+${st.buffRatePct}%</strong>`
                 : `⚡ Rateo: <strong>${st.rate.toFixed(2)}/s</strong>`}</div>
             <div class="insp-stat-box">${t.id === 'barracks'
-                ? `🛡️ HP Sold.: <strong>${st.soldierHp}</strong>`
+                ? `🛡️ Sold.: <strong>${st.soldierCount} × ${st.soldierHp}</strong>`
                 : `📏 Gittata: <strong>${st.range}</strong>${nextSt ? ` <span style="color:#34d399;">→${nextSt.range}</span>` : ''}`}</div>
-            <div class="insp-stat-box">${t.id === 'inferno'
+            <div class="insp-stat-box">${st.burnDps > 0
                 ? `🔥 Burn: <strong>${st.burnDps}/s</strong>`
-                : (t.id === 'toxic'
+                : (st.acidDps > 0
                     ? `☣️ Acido: <strong>${st.acidDps}/s</strong>`
-                    : `🎯 Crit: <strong>${Math.round(st.crit * 100)}%</strong>`)}</div>
+                    : (st.chain > 0
+                        ? `⚡ Catene: <strong>${st.chain}</strong>`
+                        : (st.slow > 0
+                            ? `❄️ Slow: <strong>${Math.round(st.slow * 100)}%</strong>`
+                            : `🎯 Crit: <strong>${Math.round(st.crit * 100)}%</strong>`)))}</div>
         </div>
         <div class="insp-meta-row">
             <span>${t.id === 'generator' ? `🪙 Generati: <strong>${Math.round(t.totalDmg || 0)}</strong>` : (t.id === 'beacon' ? '📡 Aura Supporto' : `💀 Kill: <strong>${t.kills || 0}</strong>`)}</span>
-            <span>${t.id === 'generator' || t.id === 'beacon' ? `Carta Lv.${profile.cards[t.id]?.level || 1}` : `💥 Danno: <strong>${Math.round(t.totalDmg || 0)}</strong>`}</span>
+            <span>${t.id === 'generator' || t.id === 'beacon' ? `Carta Lv.${profile.cards[t.id]?.level || 1}/25` : `💥 Danno: <strong>${Math.round(t.totalDmg || 0)}</strong>`}</span>
         </div>
         ${isAttackTower ? `
             <div>
@@ -189,18 +286,25 @@ export function renderInspector(force = false) {
                 </div>
             </div>
         ` : ''}
-        ${supportsModules ? `
-            <div>
-                <div style="font-size:11.5px; color:#94a3b8; font-weight:700; margin-bottom:4px;">Modulo Speciale (una tantum):</div>
-                <div class="module-row">
-                    ${['crit', 'pierce', 'overclk'].map(mid => {
-                        const m = MODULES[mid];
-                        const active = t.module === mid;
-                        return `<button class="mod-btn ${active ? 'active' : ''}" data-mod="${mid}" title="${m.desc}">${m.label}<br>${active ? 'ATTIVO' : m.cost + '🪙'}</button>`;
-                    }).join('')}
-                </div>
+        <div>
+            <div style="font-size:11.5px; color:#cbd5e1; font-weight:800; margin-bottom:5px;">🔧 Moduli ${modCategoryLbl} (scegli 1 variante):</div>
+            <div class="module-list">
+                ${towerMods.map(m => {
+                    const active = t.module === m.id;
+                    const mCost = Math.round(m.cost * modDisc);
+                    const afford = game.coins >= mCost;
+                    return `
+                        <button type="button" class="mod-card-btn ${active ? 'active' : ''}" data-mod="${m.id}" ${!active && !afford ? 'style="opacity:0.58;"' : ''}>
+                            <div class="mod-card-top">
+                                <span class="mod-card-name" style="color:${active ? '#fff' : m.color};">${m.label}</span>
+                                <span class="mod-card-cost ${active ? 'is-on' : ''}">${active ? '✓ ATTIVO' : `${mCost}🪙`}</span>
+                            </div>
+                            <div class="mod-card-desc">${m.desc}</div>
+                        </button>
+                    `;
+                }).join('')}
             </div>
-        ` : ''}
+        </div>
         <button class="btn-primary" id="insp-upg-tower" ${canUpg ? '' : 'disabled'}>
             ${t.level >= 5 ? '✨ CRISTALLO MAX' : `⬆️ ${TIERS[t.level].name} (${upgCost}🪙)`}
         </button>
@@ -208,13 +312,7 @@ export function renderInspector(force = false) {
     `;
 
     panel.querySelector('#insp-close').onclick = closeInspector;
-    panel.querySelector('#insp-upg-tower').onclick = () => {
-        if (t.level >= 5 || game.coins < upgCost) return;
-        game.coins -= upgCost; t.spent += upgCost; t.level++;
-        game.matchBuilds = (game.matchBuilds || 0) + 1;
-        playSfx('upgrade'); spawnShockwave(pad.x, pad.y, TIERS[t.level - 1].color, 40, 0.3);
-        updateGameHud(true);
-    };
+    panel.querySelector('#insp-upg-tower').onclick = upgradeSelectedTower;
     panel.querySelector('#insp-sell-tower').onclick = () => {
         if (t.soldiers) {
             t.soldiers.forEach(s => { if (s.target) { if (s.target.blockedBy === s) s.target.blockedBy = null; s.target = null; } });
@@ -223,13 +321,15 @@ export function renderInspector(force = false) {
         playSfx('coin'); spawnParticles(pad.x, pad.y, '#fbbf24', 8);
         closeInspector(); updateGameHud(true);
     };
-    panel.querySelectorAll('.mod-btn').forEach(btn => {
+    panel.querySelectorAll('.mod-card-btn').forEach(btn => {
         btn.onclick = () => {
             const mid = btn.dataset.mod;
             const m = MODULES[mid];
-            if (t.module === mid) return;
-            if (game.coins < m.cost) return showToast('Monete insufficienti per questo modulo!');
-            game.coins -= m.cost; t.spent += m.cost; t.module = mid;
+            if (!m || t.module === mid) return;
+            const mCost = Math.round(m.cost * modDisc);
+            if (game.coins < mCost) return showToast('Monete insufficienti per questo modulo!');
+            game.coins -= mCost; t.spent += mCost; t.module = mid;
+            game.matchBuilds = (game.matchBuilds || 0) + 1;
             playSfx('build'); updateGameHud(true);
         };
     });
@@ -259,7 +359,7 @@ export function handleArenaClick(clientX, clientY) {
             spawnShockwave(hitPad.x, hitPad.y, '#fbbf24', 36, 0.3);
             updateGameHud(); showToast('Piazzola sbloccata!');
         } else {
-            showToast(`Servono ${hitPad.unlockCost}🪙 per sbloccare questa piazzola.`);
+            showToast(`Servono ${hitPad.unlockCost} 🪙 per sbloccare questa piazzola!`);
         }
         return;
     }
@@ -268,25 +368,26 @@ export function handleArenaClick(clientX, clientY) {
         game.selectedCard = null;
         game.inspected = { type: 'pad', pad: hitPad };
         renderGameDeck(false); renderInspector(true);
-        return;
-    }
-
-    if (game.selectedCard) {
+    } else if (game.selectedCard) {
         const def = TOWER_DEFS[game.selectedCard];
-        if (game.coins < def.cost) return showToast(`Monete insufficienti (${def.cost}🪙)!`);
-        game.coins -= def.cost;
-        hitPad.tower = {
-            id: def.id, level: 1, angle: 0, cd: 0, recoil: 0,
-            module: 'none', targetMode: def.id === 'orbital' ? 'strong' : 'closest',
-            spent: def.cost, kills: 0, totalDmg: 0
-        };
-        game.matchBuilds = (game.matchBuilds || 0) + 1;
-        playSfx('build');
-        spawnParticles(hitPad.x, hitPad.y, def.color, 10);
-        game.selectedCard = null;
-        game.inspected = { type: 'pad', pad: hitPad };
-        updateGameHud(true);
+        if (game.coins >= def.cost) {
+            game.coins -= def.cost;
+            hitPad.tower = {
+                id: def.id, level: 1, cd: 0, angle: 0, recoil: 0, spin: 0,
+                module: 'none', spent: def.cost, kills: 0, totalDmg: 0,
+                targetMode: (def.id === 'orbital' || def.id === 'sniper' || def.id === 'railgun') ? 'strong' : 'closest'
+            };
+            game.matchBuilds = (game.matchBuilds || 0) + 1;
+            game.selectedCard = null;
+            game.inspected = { type: 'pad', pad: hitPad };
+            playSfx('build');
+            spawnParticles(hitPad.x, hitPad.y, def.color, 10);
+            spawnShockwave(hitPad.x, hitPad.y, def.color, 34, 0.25);
+            updateGameHud(true);
+        } else {
+            showToast(`Servono ${def.cost} 🪙 per piazzare ${def.name}!`);
+        }
     } else {
-        showToast('Seleziona una torre dal mazzo in basso!');
+        showToast('Seleziona prima una torre nella barra in basso!');
     }
 }
