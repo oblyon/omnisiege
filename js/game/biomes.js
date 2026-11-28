@@ -1,0 +1,376 @@
+/* Biomi Procedurali Cached (Offscreen Canvas) per le 6 Zone di OmniSiege */
+const biomeCache = new Map();
+
+function seededRand(seed) {
+    let s = seed >>> 0;
+    return () => {
+        s = (s * 1664525 + 1013904223) >>> 0;
+        return s / 4294967296;
+    };
+}
+
+function drawHexTile(c, cx, cy, r) {
+    c.beginPath();
+    for (let i = 0; i < 6; i++) {
+        const a = (Math.PI / 3) * i;
+        const x = cx + Math.cos(a) * r;
+        const y = cy + Math.sin(a) * r;
+        if (i === 0) c.moveTo(x, y); else c.lineTo(x, y);
+    }
+    c.closePath();
+}
+
+function drawOrbitalBiome(c, R, rand) {
+    // Piattaforma stazione spaziale esagonale tenue
+    const hexR = 38;
+    const dx = hexR * 1.5;
+    const dy = hexR * Math.sqrt(3);
+    c.strokeStyle = 'rgba(56, 189, 248, 0.065)';
+    c.lineWidth = 1;
+    for (let col = -12; col <= 12; col++) {
+        for (let row = -12; row <= 12; row++) {
+            const x = col * dx;
+            const y = row * dy + (col % 2 !== 0 ? dy / 2 : 0);
+            const dist = Math.hypot(x, y);
+            if (dist < R - 20 && dist > 48) {
+                drawHexTile(c, x, y, hexR - 2);
+                c.stroke();
+            }
+        }
+    }
+    // Piastre strutturali radiali
+    c.strokeStyle = 'rgba(148, 163, 184, 0.08)';
+    c.lineWidth = 2;
+    for (let i = 0; i < 8; i++) {
+        const a = (i * Math.PI) / 4;
+        c.beginPath();
+        c.moveTo(Math.cos(a) * 65, Math.sin(a) * 65);
+        c.lineTo(Math.cos(a) * (R - 15), Math.sin(a) * (R - 15));
+        c.stroke();
+    }
+    // Detriti asteroidali ai bordi
+    for (let i = 0; i < 24; i++) {
+        const a = rand() * Math.PI * 2;
+        const d = R * 0.72 + rand() * (R * 0.25);
+        const rx = Math.cos(a) * d;
+        const ry = Math.sin(a) * d;
+        const rad = 6 + rand() * 14;
+        c.save();
+        c.translate(rx, ry);
+        c.rotate(rand() * Math.PI);
+        c.beginPath();
+        for (let k = 0; k < 6; k++) {
+            const ka = (k * Math.PI * 2) / 6;
+            const kr = rad * (0.7 + rand() * 0.4);
+            if (k === 0) c.moveTo(Math.cos(ka) * kr, Math.sin(ka) * kr);
+            else c.lineTo(Math.cos(ka) * kr, Math.sin(ka) * kr);
+        }
+        c.closePath();
+        c.fillStyle = 'rgba(30, 41, 59, 0.58)';
+        c.fill();
+        c.strokeStyle = 'rgba(100, 116, 139, 0.22)';
+        c.lineWidth = 1.2;
+        c.stroke();
+        c.restore();
+    }
+}
+
+function drawDuneBiome(c, R, rand) {
+    // Onde di sabbia marziana morbide
+    for (let i = -6; i <= 6; i++) {
+        c.beginPath();
+        const yBase = i * 74;
+        c.moveTo(-R, yBase);
+        c.bezierCurveTo(-R * 0.4, yBase - 36, R * 0.4, yBase + 36, R, yBase - 12);
+        c.lineTo(R, yBase + 42);
+        c.bezierCurveTo(R * 0.4, yBase + 72, -R * 0.4, yBase + 10, -R, yBase + 42);
+        c.closePath();
+        c.fillStyle = i % 2 === 0 ? 'rgba(234, 88, 12, 0.065)' : 'rgba(251, 146, 60, 0.045)';
+        c.fill();
+        c.strokeStyle = 'rgba(251, 146, 60, 0.08)';
+        c.lineWidth = 1.2;
+        c.stroke();
+    }
+    // Rocce desertiche lungo il perimetro
+    for (let i = 0; i < 20; i++) {
+        const a = rand() * Math.PI * 2;
+        const d = R * 0.68 + rand() * (R * 0.28);
+        const rx = Math.cos(a) * d;
+        const ry = Math.sin(a) * d;
+        const rad = 8 + rand() * 16;
+        c.save();
+        c.translate(rx, ry);
+        c.rotate(rand() * Math.PI);
+        c.beginPath();
+        for (let k = 0; k < 5; k++) {
+            const ka = (k * Math.PI * 2) / 5;
+            const kr = rad * (0.72 + rand() * 0.35);
+            if (k === 0) c.moveTo(Math.cos(ka) * kr, Math.sin(ka) * kr);
+            else c.lineTo(Math.cos(ka) * kr, Math.sin(ka) * kr);
+        }
+        c.closePath();
+        c.fillStyle = 'rgba(124, 45, 18, 0.42)';
+        c.fill();
+        c.strokeStyle = 'rgba(251, 146, 60, 0.22)';
+        c.lineWidth = 1.2;
+        c.stroke();
+        c.restore();
+    }
+}
+
+function drawFrostBiome(c, R, rand) {
+    // Riflessi lastra glaciale
+    const iceGrad = c.createRadialGradient(-80, -80, 30, 0, 0, R);
+    iceGrad.addColorStop(0, 'rgba(186, 230, 253, 0.09)');
+    iceGrad.addColorStop(0.55, 'rgba(56, 189, 248, 0.05)');
+    iceGrad.addColorStop(1, 'rgba(14, 165, 233, 0.02)');
+    c.fillStyle = iceGrad;
+    c.beginPath(); c.arc(0, 0, R, 0, Math.PI * 2); c.fill();
+
+    // Crepe nel ghiaccio ramificate
+    for (let i = 0; i < 14; i++) {
+        const a = (i * Math.PI * 2) / 14 + (rand() - 0.5) * 0.25;
+        let x = Math.cos(a) * (70 + rand() * 80);
+        let y = Math.sin(a) * (70 + rand() * 80);
+        c.beginPath();
+        c.moveTo(x, y);
+        let curA = a;
+        for (let step = 0; step < 5; step++) {
+            curA += (rand() - 0.5) * 0.55;
+            const len = 35 + rand() * 48;
+            x += Math.cos(curA) * len;
+            y += Math.sin(curA) * len;
+            c.lineTo(x, y);
+        }
+        c.strokeStyle = 'rgba(186, 230, 253, 0.16)';
+        c.lineWidth = 1.4;
+        c.stroke();
+    }
+    // Frammenti di brina esagonali
+    for (let i = 0; i < 16; i++) {
+        const a = rand() * Math.PI * 2;
+        const d = R * 0.65 + rand() * (R * 0.3);
+        drawHexTile(c, Math.cos(a) * d, Math.sin(a) * d, 8 + rand() * 10);
+        c.fillStyle = 'rgba(125, 211, 252, 0.07)';
+        c.fill();
+        c.strokeStyle = 'rgba(186, 230, 253, 0.14)';
+        c.lineWidth = 1;
+        c.stroke();
+    }
+}
+
+function drawVolcanicBiome(c, R, rand) {
+    // Fessure laviche che si irradiano dalla caldera
+    for (let i = 0; i < 7; i++) {
+        const baseA = (i * Math.PI * 2) / 7 + (rand() - 0.5) * 0.2;
+        const pts = [];
+        let x = Math.cos(baseA) * 58;
+        let y = Math.sin(baseA) * 58;
+        pts.push([x, y]);
+        let a = baseA;
+        for (let step = 0; step < 6; step++) {
+            a += (rand() - 0.5) * 0.45;
+            const len = 52 + rand() * 38;
+            x += Math.cos(a) * len;
+            y += Math.sin(a) * len;
+            pts.push([x, y]);
+        }
+        // Bagliore esterno lava
+        c.beginPath();
+        pts.forEach(([px, py], idx) => idx === 0 ? c.moveTo(px, py) : c.lineTo(px, py));
+        c.strokeStyle = 'rgba(239, 68, 68, 0.18)';
+        c.lineWidth = 14;
+        c.lineCap = 'round';
+        c.lineJoin = 'round';
+        c.stroke();
+        // Nucleo arancio/giallo lava
+        c.strokeStyle = 'rgba(251, 146, 60, 0.32)';
+        c.lineWidth = 5;
+        c.stroke();
+        c.strokeStyle = 'rgba(254, 240, 138, 0.25)';
+        c.lineWidth = 1.6;
+        c.stroke();
+    }
+    // Fratture basaltiche scure
+    c.strokeStyle = 'rgba(120, 113, 108, 0.12)';
+    c.lineWidth = 1.2;
+    for (let i = 0; i < 18; i++) {
+        const a = rand() * Math.PI * 2;
+        const d = 140 + rand() * (R - 180);
+        drawHexTile(c, Math.cos(a) * d, Math.sin(a) * d, 18 + rand() * 14);
+        c.stroke();
+    }
+}
+
+function drawArcaneBiome(c, R) {
+    // Cerchi runici concentrici + geometria sacra
+    c.strokeStyle = 'rgba(232, 121, 249, 0.14)';
+    c.lineWidth = 1.5;
+    for (const r of [100, 195, 290, 380]) {
+        c.beginPath(); c.arc(0, 0, r, 0, Math.PI * 2); c.stroke();
+    }
+    // Stella a 6 punte inscritta
+    c.strokeStyle = 'rgba(251, 191, 36, 0.11)';
+    c.lineWidth = 1.4;
+    for (const rot of [0, Math.PI / 3]) {
+        c.beginPath();
+        for (let i = 0; i < 3; i++) {
+            const a = rot + (i * Math.PI * 2) / 3;
+            const x = Math.cos(a) * 290;
+            const y = Math.sin(a) * 290;
+            if (i === 0) c.moveTo(x, y); else c.lineTo(x, y);
+        }
+        c.closePath();
+        c.stroke();
+    }
+    // Glifi runici sui nodi
+    c.strokeStyle = 'rgba(251, 191, 36, 0.18)';
+    for (let i = 0; i < 12; i++) {
+        const a = (i * Math.PI * 2) / 12;
+        const gx = Math.cos(a) * 335;
+        const gy = Math.sin(a) * 335;
+        c.beginPath(); c.arc(gx, gy, 14, 0, Math.PI * 2); c.stroke();
+        c.beginPath();
+        c.moveTo(gx - 5, gy - 5); c.lineTo(gx + 5, gy + 5);
+        c.moveTo(gx + 5, gy - 5); c.lineTo(gx - 5, gy + 5);
+        c.stroke();
+    }
+}
+
+function drawVoidBiome(c, R, rand) {
+    // Spirale di accrescimento cosmica
+    for (let arm = 0; arm < 4; arm++) {
+        const baseA = (arm * Math.PI) / 2;
+        c.beginPath();
+        for (let t = 0; t <= 48; t++) {
+            const frac = t / 48;
+            const rad = 52 + frac * (R - 60);
+            const a = baseA + frac * 2.15;
+            const x = Math.cos(a) * rad;
+            const y = Math.sin(a) * rad;
+            if (t === 0) c.moveTo(x, y); else c.lineTo(x, y);
+        }
+        c.strokeStyle = arm % 2 === 0 ? 'rgba(244, 63, 94, 0.13)' : 'rgba(192, 132, 252, 0.11)';
+        c.lineWidth = 18;
+        c.lineCap = 'round';
+        c.stroke();
+        c.strokeStyle = 'rgba(244, 114, 182, 0.14)';
+        c.lineWidth = 3;
+        c.stroke();
+    }
+    // Schegge dimensionali fluttuanti
+    for (let i = 0; i < 26; i++) {
+        const a = rand() * Math.PI * 2;
+        const d = 120 + rand() * (R - 140);
+        const rx = Math.cos(a) * d;
+        const ry = Math.sin(a) * d;
+        const s = 4 + rand() * 8;
+        c.save();
+        c.translate(rx, ry);
+        c.rotate(rand() * Math.PI);
+        c.beginPath();
+        c.moveTo(0, -s); c.lineTo(s * 0.65, 0); c.lineTo(0, s); c.lineTo(-s * 0.65, 0);
+        c.closePath();
+        c.fillStyle = 'rgba(244, 63, 94, 0.16)';
+        c.fill();
+        c.restore();
+    }
+}
+
+function drawCyberBiome(c, R, rand) {
+    // Piste circuito PCB smeraldo + nodi chip
+    c.strokeStyle = 'rgba(16, 185, 129, 0.14)';
+    c.lineWidth = 1.6;
+    for (let i = 0; i < 16; i++) {
+        const a = (i * Math.PI * 2) / 16;
+        const r1 = 78 + (i % 3) * 28;
+        const r2 = r1 + 110 + rand() * 80;
+        const x1 = Math.cos(a) * r1;
+        const y1 = Math.sin(a) * r1;
+        const x2 = Math.cos(a) * r2;
+        const y2 = Math.sin(a) * r2;
+        const a2 = a + (i % 2 === 0 ? 0.22 : -0.22);
+        const x3 = Math.cos(a2) * (r2 + 80);
+        const y3 = Math.sin(a2) * (r2 + 80);
+        c.beginPath();
+        c.moveTo(x1, y1); c.lineTo(x2, y2); c.lineTo(x3, y3);
+        c.stroke();
+        c.fillStyle = 'rgba(52, 211, 153, 0.28)';
+        c.beginPath(); c.arc(x2, y2, 3.2, 0, Math.PI * 2); c.fill();
+        c.beginPath(); c.arc(x3, y3, 2.5, 0, Math.PI * 2); c.fill();
+    }
+    // Quadretti chip lungo l'anello medio
+    c.strokeStyle = 'rgba(52, 211, 153, 0.16)';
+    for (let i = 0; i < 8; i++) {
+        const a = (i * Math.PI) / 4 + Math.PI / 8;
+        const cx = Math.cos(a) * 320;
+        const cy = Math.sin(a) * 320;
+        c.strokeRect(cx - 12, cy - 12, 24, 24);
+    }
+}
+
+function drawSolarBiome(c, R, rand) {
+    // Corona solare dorata + flare radiali
+    const solGrad = c.createRadialGradient(0, 0, 40, 0, 0, R);
+    solGrad.addColorStop(0, 'rgba(250, 204, 21, 0.14)');
+    solGrad.addColorStop(0.45, 'rgba(245, 158, 11, 0.08)');
+    solGrad.addColorStop(1, 'rgba(234, 88, 12, 0.02)');
+    c.fillStyle = solGrad;
+    c.beginPath(); c.arc(0, 0, R, 0, Math.PI * 2); c.fill();
+
+    for (let i = 0; i < 12; i++) {
+        const a = (i * Math.PI * 2) / 12 + (rand() - 0.5) * 0.15;
+        c.beginPath();
+        c.moveTo(Math.cos(a - 0.06) * 70, Math.sin(a - 0.06) * 70);
+        c.quadraticCurveTo(
+            Math.cos(a + 0.12) * (R * 0.55), Math.sin(a + 0.12) * (R * 0.55),
+            Math.cos(a) * (R * 0.92), Math.sin(a) * (R * 0.92)
+        );
+        c.strokeStyle = i % 2 === 0 ? 'rgba(250, 204, 21, 0.18)' : 'rgba(251, 146, 60, 0.15)';
+        c.lineWidth = 4;
+        c.lineCap = 'round';
+        c.stroke();
+    }
+    // Anelli solari sottili
+    c.strokeStyle = 'rgba(254, 240, 138, 0.14)';
+    c.lineWidth = 1.4;
+    for (const r of [165, 310, 430]) {
+        c.beginPath(); c.arc(0, 0, r, 0, Math.PI * 2); c.stroke();
+    }
+}
+
+/**
+ * Restituisce un canvas offscreen (1040x1040 centrato) con il bioma della Zona.
+ * Cache per levelId: disegnato una sola volta.
+ */
+export function getBiomeCanvas(levelId) {
+    if (biomeCache.has(levelId)) return biomeCache.get(levelId);
+    const size = 1040;
+    const half = size / 2;
+    const R = 485;
+    const off = document.createElement('canvas');
+    off.width = size;
+    off.height = size;
+    const c = off.getContext('2d');
+    c.translate(half, half);
+
+    // Clip circolare morbido all'arena
+    c.save();
+    c.beginPath();
+    c.arc(0, 0, R, 0, Math.PI * 2);
+    c.clip();
+
+    const rand = seededRand(levelId * 7919 + 42);
+    if (levelId === 1) drawOrbitalBiome(c, R, rand);
+    else if (levelId === 2) drawDuneBiome(c, R, rand);
+    else if (levelId === 3) drawFrostBiome(c, R, rand);
+    else if (levelId === 4) drawVolcanicBiome(c, R, rand);
+    else if (levelId === 5) drawArcaneBiome(c, R);
+    else if (levelId === 6) drawVoidBiome(c, R, rand);
+    else if (levelId === 7) drawCyberBiome(c, R, rand);
+    else drawSolarBiome(c, R, rand);
+
+    c.restore();
+    biomeCache.set(levelId, off);
+    return off;
+}

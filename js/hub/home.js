@@ -9,6 +9,7 @@ import { playSfx } from '../core/audio.js';
 import { showToast, bumpElement } from '../core/ui-utils.js';
 import { saveProfile } from '../core/storage.js';
 import { applyHubThemeVars, hasOpenModal } from './ambient.js';
+import { getBiomeCanvas } from '../game/biomes.js';
 import { countClaimablePassRewards } from './pass.js';
 
 const SUPPLY_COOLDOWN_MS = 3 * 60 * 1000;
@@ -399,6 +400,15 @@ export function drawHomePreview(ts) {
     c.translate(cx, cy);
     c.scale(scale, scale);
 
+    // Bioma della zona nello stage della Home (mix con radar tattico)
+    const biomeCanvas = getBiomeCanvas(lv.id);
+    if (biomeCanvas) {
+        c.save();
+        c.globalAlpha = 0.85;
+        c.drawImage(biomeCanvas, -biomeCanvas.width / 2, -biomeCanvas.height / 2);
+        c.restore();
+    }
+
     for (const r of [125, 225, 320]) {
         c.beginPath(); c.arc(0, 0, r, 0, Math.PI * 2);
         c.strokeStyle = lv.theme.ring;
@@ -414,11 +424,21 @@ export function drawHomePreview(ts) {
     c.fillStyle = lv.theme.glow;
     c.fill();
 
+    const drawOct = (ox, oy, rad) => {
+        c.beginPath();
+        for (let i = 0; i < 8; i++) {
+            const a = Math.PI / 8 + (i * Math.PI * 2) / 8;
+            const px = ox + Math.cos(a) * rad;
+            const py = oy + Math.sin(a) * rad;
+            if (i === 0) c.moveTo(px, py); else c.lineTo(px, py);
+        }
+        c.closePath();
+    };
+
     let deckIdx = 0;
     for (const p of lv.pads) {
-        c.beginPath();
-        c.arc(p.x, p.y, 17, 0, Math.PI * 2);
-        c.fillStyle = p.unlocked ? 'rgba(24, 36, 62, 0.92)' : 'rgba(12, 18, 34, 0.55)';
+        drawOct(p.x, p.y, 19);
+        c.fillStyle = p.unlocked ? 'rgba(24, 36, 62, 0.94)' : 'rgba(12, 18, 34, 0.58)';
         c.fill();
         c.lineWidth = 2.2;
         c.strokeStyle = p.unlocked
@@ -431,10 +451,13 @@ export function drawHomePreview(ts) {
             const tDef = TOWER_DEFS[tid];
             deckIdx++;
             if (tDef) {
+                drawOct(p.x, p.y, 11.5);
+                c.fillStyle = '#0f172a';
+                c.fill();
                 c.beginPath();
-                c.arc(p.x, p.y, 7.5, 0, Math.PI * 2);
+                c.arc(p.x, p.y, 6.8, 0, Math.PI * 2);
                 c.fillStyle = tDef.color;
-                c.globalAlpha = 0.85;
+                c.globalAlpha = 0.9;
                 c.fill();
                 c.globalAlpha = 1;
             }
@@ -443,32 +466,54 @@ export function drawHomePreview(ts) {
 
     for (let d = 0; d < 2; d++) {
         const a = ts * 0.0014 + d * Math.PI;
-        const dx = Math.cos(a) * 66;
-        const dy = Math.sin(a) * 66;
+        const dx = Math.cos(a) * 68;
+        const dy = Math.sin(a) * 68;
         c.beginPath();
         c.arc(dx, dy, 4, 0, Math.PI * 2);
         c.fillStyle = lv.theme.accent;
         c.fill();
     }
 
-    const pulse = 1 + 0.045 * Math.sin(ts * 0.0038);
+    const bossDef = ENEMY_DEFS[lv.enemies?.boss];
+    if (bossDef) {
+        const ba = -0.55 + Math.sin(ts * 0.0008) * 0.25;
+        const bx = Math.cos(ba) * 290;
+        const by = Math.sin(ba) * 185;
+        c.save();
+        c.translate(bx, by);
+        c.beginPath(); c.arc(0, 0, 26, 0, Math.PI * 2);
+        c.fillStyle = 'rgba(11, 17, 32, 0.72)'; c.fill();
+        c.strokeStyle = bossDef.color; c.lineWidth = 1.6; c.setLineDash([4, 3]); c.stroke(); c.setLineDash([]);
+        drawOct(0, 0, 15);
+        c.fillStyle = bossDef.color; c.fill();
+        c.strokeStyle = '#fef08a'; c.lineWidth = 1.6; c.stroke();
+        c.beginPath(); c.arc(0, 0, 5.5, 0, Math.PI * 2);
+        c.fillStyle = '#0f172a'; c.fill();
+        c.beginPath(); c.arc(1.5, 0, 2.5, 0, Math.PI * 2);
+        c.fillStyle = '#f8fafc'; c.fill();
+        c.restore();
+    }
+
+    const pulse = 1 + 0.04 * Math.sin(ts * 0.0038);
     c.save();
     c.scale(pulse, pulse);
-    c.beginPath();
-    for (let i = 0; i < 8; i++) {
-        const a = Math.PI / 8 + (i * Math.PI * 2) / 8;
-        const px = Math.cos(a) * 33;
-        const py = Math.sin(a) * 33;
-        if (i === 0) c.moveTo(px, py); else c.lineTo(px, py);
-    }
-    c.closePath();
-    c.fillStyle = '#1b2845';
+    drawOct(0, 0, 36);
+    c.fillStyle = '#0f172a';
     c.fill();
-    c.lineWidth = 3.5;
+    c.lineWidth = 3.2;
     c.strokeStyle = lv.theme.accent;
     c.stroke();
-    c.beginPath(); c.arc(0, 0, 12, 0, Math.PI * 2);
+    drawOct(0, 0, 26);
+    c.fillStyle = '#1e293b';
+    c.fill();
+    c.lineWidth = 1.4;
+    c.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+    c.stroke();
+    c.beginPath(); c.arc(0, 0, 14, 0, Math.PI * 2);
     c.fillStyle = lv.theme.accent;
+    c.fill();
+    c.beginPath(); c.arc(0, 0, 6.5, 0, Math.PI * 2);
+    c.fillStyle = '#e0f2fe';
     c.fill();
     c.restore();
 
