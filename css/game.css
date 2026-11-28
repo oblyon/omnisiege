@@ -587,26 +587,40 @@
     .deck-card-btn { min-width: 68px; }
 }
 
-/* --- STILE TACTICAL STUDIO 3D HUD IN-GAME (MIX CONCEPT v0.8) --- */
+/* --- STILE MOBILE GAME TACTICAL STUDIO 3D HUD IN-GAME (v0.8) --- */
 .game-topbar {
-    background: linear-gradient(180deg, #162440 0%, #0d172c 100%);
-    border-bottom: 2px solid #2d4473;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 4px 14px rgba(0, 0, 0, 0.5);
+    background: linear-gradient(180deg, #182745 0%, #0d172c 100%);
+    border-bottom: 2.5px solid #324d80;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 4px 16px rgba(0, 0, 0, 0.55);
+    padding: 8px 12px;
 }
 
 .hp-bar-wrap,
 .stat-chip {
-    background: linear-gradient(180deg, #1b2b4a 0%, #111c33 100%);
-    border: 2px solid #324b7a;
-    border-radius: 12px;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 3px 0 #070d1c;
+    background: linear-gradient(180deg, #1d2f52 0%, #121e36 100%);
+    border: 2px solid #39558c;
+    border-radius: 13px;
+    height: 40px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 3px 0 #070d1c;
+}
+
+.hp-track {
+    height: 11px;
+    background: #0a1224;
+    border: 1.5px solid #2b416c;
 }
 
 .hud-btn {
-    background: linear-gradient(180deg, #24365c 0%, #172540 100%);
-    border: 2px solid #3e598e;
-    border-radius: 12px;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 3px 0 #080f20;
+    background: linear-gradient(180deg, #273c66 0%, #182745 100%);
+    border: 2px solid #45649e;
+    border-radius: 13px;
+    height: 40px;
+    min-width: 42px;
+    padding: 0 13px;
+    font-size: 13px;
+    font-weight: 900;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 3px 0 #080f20;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
 }
 
 .hud-btn:active {
@@ -615,31 +629,48 @@
 }
 
 .arena-wave-hud {
-    background: linear-gradient(180deg, #1b2c4d 0%, #101b33 100%);
-    border: 2px solid #3e5b92;
-    border-radius: 14px;
-    padding: 7px 18px;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 4px 0 #060b18, 0 10px 24px rgba(0, 0, 0, 0.55);
+    background: linear-gradient(180deg, #1f3359 0%, #111d36 100%);
+    border: 2.5px solid #4768a6;
+    border-radius: 15px;
+    padding: 8px 20px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 4px 0 #060b18, 0 10px 26px rgba(0, 0, 0, 0.6);
 }
 
 .game-footer {
-    background: linear-gradient(180deg, #15233e 0%, #0b1324 100%);
-    border-top: 2px solid #2d4473;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 -6px 20px rgba(0, 0, 0, 0.55);
+    background: linear-gradient(180deg, #172745 0%, #0b1326 100%);
+    border-top: 2.5px solid #324d80;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 -6px 22px rgba(0, 0, 0, 0.6);
 }
 
 .footer-coins-box,
 .footer-upgrade-slot,
 .deck-card-btn {
-    background: linear-gradient(180deg, #1d2e50 0%, #131f38 100%);
-    border: 2px solid #344e80;
-    border-radius: 13px;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 3px 0 #070d1c;
+    background: linear-gradient(180deg, #203359 0%, #13203a 100%);
+    border: 2.5px solid #39558c;
+    border-radius: 14px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 4px 0 #070d1c;
+}
+
+.deck-card-btn {
+    min-width: 84px;
+    padding: 7px 6px 6px;
+}
+
+.deck-card-btn .dc-ico {
+    width: 36px;
+    height: 36px;
 }
 
 .deck-card-btn.selected {
-    border-color: #34d399;
-    background: linear-gradient(180deg, #144336 0%, #0e2e27 100%);
-    box-shadow: inset 0 1px 0 rgba(167, 243, 208, 0.28), 0 3px 0 #064e3b, 0 0 14px rgba(52, 211, 153, 0.35);
-    transform: translateY(-2px);
+    border-color: #4ade80;
+    background: linear-gradient(180deg, #164e3e 0%, #0e332a 100%);
+    box-shadow: inset 0 2px 0 rgba(167, 243, 208, 0.3), 0 4px 0 #064e3b, 0 0 16px rgba(52, 211, 153, 0.4);
+    transform: translateY(-3px);
+}
+
+@media (max-width: 680px) {
+    .game-topbar { padding: 6px 8px; }
+    .hp-bar-wrap, .stat-chip, .hud-btn { height: 36px; border-radius: 11px; }
+    .deck-card-btn { min-width: 72px; padding: 6px 4px 5px; }
+    .deck-card-btn .dc-ico { width: 32px; height: 32px; }
 }

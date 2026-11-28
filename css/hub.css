@@ -1583,35 +1583,77 @@
     .pass-rw-val { font-size: 11.5px; }
 }
 
-/* --- STILE TACTICAL STUDIO 3D HUB (MIX CONCEPT v0.8) --- */
+/* --- STILE MOBILE GAME TACTICAL STUDIO 3D HUB (v0.8) --- */
+/* Ordine coerente su Desktop, Tablet e Mobile: Stage -> Controlli -> GIOCA+Mazzo -> Pass -> Operazioni */
+.home-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+}
+.home-stack .zone-hero-card    { order: 1; }
+.home-stack .zone-control-bar  { order: 2; }
+.home-stack .battle-dock       { order: 3; }
+.home-stack .home-pass-strip   { order: 4; }
+.home-stack .battle-ops-grid   { order: 5; }
+
 .zone-hero-card {
-    border: 2px solid #355084;
-    border-radius: 18px;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 5px 0 #070d1c, 0 14px 28px rgba(0, 0, 0, 0.5);
+    border: 2.5px solid #3c5b96;
+    border-radius: 20px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 6px 0 #070d1c, 0 14px 30px rgba(0, 0, 0, 0.55);
+}
+
+.zone-preview-wrap {
+    height: clamp(188px, 26vh, 236px);
 }
 
 .zone-overlay-bottom {
-    background: linear-gradient(180deg, transparent 0%, rgba(8, 14, 28, 0.88) 100%);
+    background: linear-gradient(180deg, transparent 0%, rgba(8, 14, 28, 0.9) 100%);
+    padding: 16px 16px 12px;
 }
 
 .zone-title {
-    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.72);
+    font-size: clamp(20px, 3vw, 26px);
+    font-weight: 900;
+    letter-spacing: 0.3px;
+    text-shadow: 0 2px 0 #070b14, 0 4px 12px rgba(0, 0, 0, 0.7);
 }
 
 .zone-control-bar,
-.home-pass-strip,
 .ops-panel,
 .home-deck-strip {
-    background: linear-gradient(180deg, #192846 0%, #121d34 100%);
-    border: 2px solid #2f4674;
+    background: linear-gradient(180deg, #1b2c4e 0%, #121e36 100%);
+    border: 2px solid #344f82;
     border-radius: 16px;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 4px 0 #070d1c, 0 8px 20px rgba(0, 0, 0, 0.38);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 4px 0 #070d1c, 0 8px 20px rgba(0, 0, 0, 0.4);
+}
+
+.home-pass-strip {
+    background: linear-gradient(180deg, #27233f 0%, #181730 100%);
+    border: 2px solid #b45309;
+    border-radius: 15px;
+    box-shadow: inset 0 1px 0 rgba(254, 240, 138, 0.18), 0 4px 0 #070d1c, 0 8px 20px rgba(0, 0, 0, 0.4);
+}
+
+.zone-control-bar {
+    padding: 7px 10px;
 }
 
 .zone-nav-btn {
-    background: linear-gradient(180deg, #25385e 0%, #182542 100%);
-    border: 2px solid #3e598e;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 3px 0 #080f20;
+    min-height: 42px;
+    min-width: 54px;
+    padding: 0 14px;
+    border-radius: 13px;
+    font-size: 13px;
+    font-weight: 900;
+    background: linear-gradient(180deg, #293f6b 0%, #1a2948 100%);
+    border: 2px solid #4565a3;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 3px 0 #080f20;
+}
+
+.zone-nav-btn span:first-child,
+.zone-nav-btn span:last-child {
+    font-size: 18px;
+    line-height: 1;
 }
 
 .zone-nav-btn:active:not(:disabled) {
@@ -1619,15 +1661,92 @@
     box-shadow: 0 1px 0 #080f20;
 }
 
+/* DOCK LANCIO BATTAGLIA: GIOCA PROTAGONISTA ASSOLUTO + MAZZO 6/6 */
+.battle-dock {
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+    gap: 12px;
+    width: 100%;
+    padding: 2px 0;
+}
+
+.home-deck-strip {
+    flex: 0 0 auto;
+    padding: 8px 12px;
+    border-radius: 18px;
+}
+
+.home-deck-icons {
+    grid-template-columns: repeat(3, 32px);
+    gap: 5px;
+}
+
+.home-deck-chip {
+    width: 32px;
+    height: 32px;
+    padding: 2px;
+    border-width: 2px;
+    border-radius: 9px;
+    background: #0d1629;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 2px 0 #050a14;
+}
+
+.play-cta {
+    flex: 1 1 260px;
+    min-width: 190px;
+    max-width: 380px;
+    min-height: 82px;
+    padding: 10px 22px;
+    border-radius: 18px;
+    border: 2.5px solid #86efac;
+    background: linear-gradient(180deg, #34d369 0%, #16a34a 58%, #15803d 100%);
+    color: #ffffff;
+    box-shadow:
+        inset 0 2px 0 rgba(255, 255, 255, 0.42),
+        0 6px 0 #14532d,
+        0 14px 28px rgba(22, 163, 74, 0.38);
+    text-shadow: 0 2px 0 rgba(10, 45, 20, 0.85);
+}
+
+.play-cta:hover {
+    background: linear-gradient(180deg, #42e077 0%, #1bb354 58%, #168a42 100%);
+}
+
+.play-cta:active {
+    transform: translate3d(0, 4px, 0);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 2px 0 #14532d;
+}
+
+.play-cta-main {
+    font-size: clamp(20px, 3vw, 25px);
+    font-weight: 900;
+    letter-spacing: 1px;
+    gap: 10px;
+}
+
+.play-cta-ico {
+    width: 28px;
+    height: 28px;
+    filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.45));
+}
+
+.play-cta-sub {
+    font-size: 12px;
+    font-weight: 800;
+    color: #dcfce7;
+    opacity: 0.96;
+}
+
 /* Barra Traguardi stile track a nodi (R.10 / R.15 / R.20) */
 .milestone-bar-bg {
-    height: 10px;
-    background: #0a1224;
-    border: 2px solid #2f4674;
+    height: 11px;
+    background: #091122;
+    border: 2px solid #324c7d;
     border-radius: 999px;
     position: relative;
     overflow: visible;
-    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.55);
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.6);
 }
 
 .milestone-bar-bg::after {
@@ -1636,9 +1755,9 @@
     inset: -3px 0;
     pointer-events: none;
     background:
-        radial-gradient(circle 5px at 50% 50%, #1e293b 65%, #fbbf24 70%, transparent 100%),
-        radial-gradient(circle 5px at 75% 50%, #1e293b 65%, #fbbf24 70%, transparent 100%),
-        radial-gradient(circle 5px at 98% 50%, #1e293b 65%, #c084fc 70%, transparent 100%);
+        radial-gradient(circle 5.5px at 50% 50%, #1e293b 62%, #fbbf24 68%, transparent 100%),
+        radial-gradient(circle 5.5px at 75% 50%, #1e293b 62%, #fbbf24 68%, transparent 100%),
+        radial-gradient(circle 5.5px at 98% 50%, #1e293b 62%, #c084fc 68%, transparent 100%);
 }
 
 .milestone-bar-fill {
@@ -1647,59 +1766,51 @@
 }
 
 .milestone-btn {
-    background: linear-gradient(180deg, #1f3154 0%, #14213b 100%);
-    border: 2px solid #354e80;
-    border-radius: 13px;
-    padding: 7px 6px;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 3px 0 #080f20;
+    background: linear-gradient(180deg, #213459 0%, #14213b 100%);
+    border: 2px solid #385387;
+    border-radius: 14px;
+    padding: 8px 6px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 3px 0 #080f20;
 }
 
 .ms-chest-svg {
-    width: 38px;
-    height: 30px;
-    filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.45));
+    width: 40px;
+    height: 32px;
+    filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.5));
 }
 
 .enemy-intel-chip,
 .bounty-row,
 .supply-box {
-    background: linear-gradient(180deg, #1a2947 0%, #121d33 100%);
-    border: 1.5px solid #2e4570;
-    border-radius: 12px;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 2px 0 #080f20;
+    background: linear-gradient(180deg, #1b2b4a 0%, #121e36 100%);
+    border: 1.5px solid #324a78;
+    border-radius: 13px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 2px 0 #080f20;
 }
 
-.home-deck-chip {
-    border-width: 2px;
-    border-radius: 10px;
-    background: #101a30;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 2px 0 #060c1a;
-}
-
-.btn-play-main {
-    background: linear-gradient(180deg, #2ed46c 0%, #16a34a 100%) !important;
-    border: 2px solid #86efac !important;
-    border-radius: 16px !important;
-    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.34), 0 5px 0 #14532d, 0 12px 26px rgba(22, 163, 74, 0.34) !important;
-    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
-}
-
-.btn-play-main:active:not(:disabled) {
-    transform: translateY(3px);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 2px 0 #14532d !important;
-}
-
-/* Card Mazzo & Collezione stile Asset Sheet */
+/* Card Mazzo & Collezione stile Mobile Game */
 .deck-slot,
 .coll-card,
 .crate-card {
-    background: linear-gradient(180deg, #1d2d4e 0%, #131f38 100%);
-    border-width: 2px;
-    border-radius: 14px;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.11), 0 4px 0 #070d1c, 0 8px 18px rgba(0, 0, 0, 0.35);
+    background: linear-gradient(180deg, #1f3154 0%, #13203a 100%);
+    border-width: 2.5px;
+    border-radius: 15px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 4px 0 #070d1c, 0 8px 18px rgba(0, 0, 0, 0.38);
 }
 
 .rarity-common    { border-color: #64748b; }
-.rarity-rare      { border-color: #38bdf8; box-shadow: inset 0 1px 0 rgba(125, 211, 252, 0.22), 0 4px 0 #0c2b48; }
-.rarity-epic      { border-color: #c084fc; box-shadow: inset 0 1px 0 rgba(216, 180, 254, 0.22), 0 4px 0 #2e1065; }
-.rarity-legendary { border-color: #fbbf24; box-shadow: inset 0 1px 0 rgba(254, 240, 138, 0.28), 0 4px 0 #451a03, 0 0 18px rgba(251, 191, 36, 0.22); }
+.rarity-rare      { border-color: #38bdf8; box-shadow: inset 0 1px 0 rgba(125, 211, 252, 0.25), 0 4px 0 #0c2b48; }
+.rarity-epic      { border-color: #c084fc; box-shadow: inset 0 1px 0 rgba(216, 180, 254, 0.25), 0 4px 0 #2e1065; }
+.rarity-legendary { border-color: #fbbf24; box-shadow: inset 0 1px 0 rgba(254, 240, 138, 0.3), 0 4px 0 #451a03, 0 0 18px rgba(251, 191, 36, 0.25); }
+
+@media (max-width: 520px) {
+    .zone-nav-btn { min-width: 44px; padding: 0 10px; }
+    .zone-nav-lbl { display: none; }
+    .battle-dock { gap: 9px; }
+    .home-deck-strip { padding: 7px 8px; }
+    .home-deck-icons { grid-template-columns: repeat(3, 28px); gap: 4px; }
+    .home-deck-chip { width: 28px; height: 28px; }
+    .play-cta { min-height: 76px; padding: 8px 14px; min-width: 0; }
+    .play-cta-main { font-size: 20px; gap: 7px; }
+    .play-cta-ico { width: 24px; height: 24px; }
+}
