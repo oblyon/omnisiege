@@ -754,3 +754,89 @@ html, body {
     .zone-title { font-size: 18px; }
     .hp-bar-wrap { min-width: 126px; }
 }
+
+/* --- STILE TACTICAL STUDIO 3D (MIX CONCEPT v0.8) --- */
+:root {
+    --bg-panel: #15223b;
+    --bg-card: #1c2c4d;
+    --bg-elev: #243860;
+    --border: #334c7d;
+}
+
+.app-topbar {
+    background: linear-gradient(180deg, #172542 0%, #0f1a30 100%);
+    border-bottom: 2px solid #2c4370;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 4px 16px rgba(0, 0, 0, 0.48);
+}
+
+.cmdr-badge {
+    background: linear-gradient(180deg, #1f3154 0%, #14223d 100%);
+    border: 2px solid #3c588c;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 3px 0 #080f20;
+}
+
+.cmdr-crest {
+    border: 2px solid #fbbf24;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 2px 6px rgba(0, 0, 0, 0.45);
+}
+
+.cmdr-rank {
+    background: linear-gradient(180deg, #fbbf24, #d97706);
+    color: #0b1120;
+    border: 1.5px solid #fef08a;
+    font-weight: 900;
+}
+
+.res-slot {
+    background: linear-gradient(180deg, #1b2b4a 0%, #111c33 100%);
+    border: 2px solid #324a78;
+    border-radius: 12px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 3px 0 #070d1c;
+}
+
+.res-plus {
+    background: linear-gradient(180deg, #22c55e, #15803d);
+    border: 1.5px solid #86efac;
+    box-shadow: 0 2px 0 #0f4c25;
+}
+
+.btn-primary {
+    background: linear-gradient(180deg, #22c55e 0%, #16a34a 100%);
+    border: 2px solid #4ade80;
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.28), 0 4px 0 #14532d, 0 8px 18px rgba(0, 0, 0, 0.38);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+
+.btn-primary:hover:not(:disabled) {
+    background: linear-gradient(180deg, #2ed46c 0%, #18b352 100%);
+}
+
+.btn-primary:active:not(:disabled) {
+    transform: translateY(3px);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 1px 0 #14532d;
+}
+
+.btn-gold {
+    background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
+    border: 2px solid #fde047;
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.3), 0 4px 0 #78350f, 0 8px 18px rgba(0, 0, 0, 0.38);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+}
+
+.btn-secondary {
+    background: linear-gradient(180deg, #243558 0%, #182540 100%);
+    border: 2px solid #3c568a;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 3px 0 #0a1224;
+}
+
+.bottom-nav {
+    background: linear-gradient(180deg, #15223c 0%, #0c1426 100%);
+    border-top: 2px solid #2e4675;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 -6px 22px rgba(0, 0, 0, 0.55);
+}
+
+.nav-item.active {
+    background: linear-gradient(180deg, rgba(56, 189, 248, 0.22), rgba(30, 58, 138, 0.26));
+    border: 1.5px solid rgba(56, 189, 248, 0.65);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 3px 0 #070d1c;
+}
