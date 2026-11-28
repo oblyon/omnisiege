@@ -3,7 +3,7 @@ import { TIERS, TOWER_DEFS } from '../config/towers.js';
 import { ENEMY_DEFS } from '../config/enemies.js';
 import { LEVELS } from '../config/levels.js';
 import { inlineCurrSvg } from '../assets/svg-icons.js';
-import { profile, game, getZoneProg, getSkill, addBountyProgress, addPassXp, callbacks } from '../core/state.js';
+import { profile, game, getZoneProg, getSkill, addBountyProgress, addPassXp, callbacks, syncEnergy, consumeEnergy, ENERGY_COST } from '../core/state.js';
 import { playSfx } from '../core/audio.js';
 import { showToast, showWaveBanner, setWaveTimerUI } from '../core/ui-utils.js';
 import { saveProfile } from '../core/storage.js';
@@ -24,6 +24,15 @@ function initWeatherMotes() {
 export function startGame(zoneId) {
     const lvDef = LEVELS.find(l => l.id === zoneId) || LEVELS[0];
     if (profile.deck.length === 0) profile.deck = ['cannon'];
+    if (!consumeEnergy(ENERGY_COST, profile)) {
+        const st = syncEnergy(profile);
+        const m = Math.floor(st.nextSec / 60);
+        const s = String(st.nextSec % 60).padStart(2, '0');
+        playSfx('error');
+        showToast(`Energia esaurita! +1 tra ${m}:${s}`);
+        return;
+    }
+    saveProfile();
 
     game.active = true;
     game.paused = false;

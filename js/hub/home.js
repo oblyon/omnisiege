@@ -3,8 +3,8 @@ import { LEVELS } from '../config/levels.js';
 import { TOWER_DEFS, RARITY_INFO } from '../config/towers.js';
 import { ENEMY_DEFS } from '../config/enemies.js';
 import { BOUNTY_DEFS, getBountySpec, BATTLE_PASS_TIERS, PASS_XP_PER_TIER } from '../config/progression.js';
-import { getChestSvg, getTowerSvg, inlineCurrSvg, getEnemyMiniSvg } from '../assets/svg-icons.js';
-import { profile, getZoneProg, uiState, game, computeCommanderPower, getPassTier, addPassXp, callbacks } from '../core/state.js';
+import { getChestSvg, getTowerSvg, inlineCurrSvg, getEnemyMiniSvg, SVG_POWER, SVG_ENERGY } from '../assets/svg-icons.js';
+import { profile, getZoneProg, uiState, game, computeCommanderPower, getPassTier, addPassXp, callbacks, syncEnergy } from '../core/state.js';
 import { playSfx } from '../core/audio.js';
 import { showToast, bumpElement } from '../core/ui-utils.js';
 import { saveProfile } from '../core/storage.js';
@@ -59,7 +59,7 @@ export function renderHomeTab() {
         const rec = lv.powerRec || 130;
         const isReady = myPower >= rec;
         powerPill.className = 'power-pill ' + (isReady ? 'ready' : 'warn');
-        powerPill.textContent = `⚡ ${myPower} / Cons. ${rec}`;
+        powerPill.innerHTML = `<span class="power-ico" aria-hidden="true">${SVG_POWER}</span><span>${myPower} / Cons. ${rec}</span>`;
     }
 
     document.getElementById('home-zone-title').textContent = lv.name;
@@ -191,7 +191,7 @@ export function renderHomeTab() {
     // 4. Rifornimento Orbitale
     updateSupplyUI();
 
-    // 5. Anteprima rapida mazzo compatta
+    // 5. Anteprima Mazzo larga con tutte e 6 le carte (icona + nome + Lv)
     const deckCountEl = document.getElementById('home-deck-count');
     if (deckCountEl) deckCountEl.textContent = `${profile.deck.length}/6`;
 
@@ -202,20 +202,49 @@ export function renderHomeTab() {
         const def = tid ? TOWER_DEFS[tid] : null;
         const chip = document.createElement('div');
         if (def) {
+            const cardLv = profile.cards?.[tid]?.level || 1;
             chip.className = 'home-deck-chip ' + RARITY_INFO[def.rarity].cls;
-            chip.title = def.name;
-            chip.innerHTML = getTowerSvg(tid);
+            chip.title = `${def.name} (Lv.${cardLv})`;
+            chip.innerHTML = `
+                <span class="hdc-ico">${getTowerSvg(tid)}</span>
+                <span class="hdc-name">${def.name}</span>
+                <span class="hdc-lv">Lv.${cardLv}</span>
+            `;
         } else {
-            chip.className = 'home-deck-chip';
-            chip.style.opacity = '0.35';
-            chip.style.borderStyle = 'dashed';
+            chip.className = 'home-deck-chip empty-slot';
+            chip.title = 'Slot vuoto — tocca per aggiungere una torre';
+            chip.textContent = '+';
         }
         deckIcons.appendChild(chip);
     }
 
     document.getElementById('btn-home-play-label').textContent = 'GIOCA';
-    document.getElementById('btn-home-play-sub').textContent = `Zona ${lv.id} • 20 Round`;
+    document.getElementById('btn-home-play-sub').textContent = `Zona ${lv.id} • 20 Round • -1 ⚡`;
+    updateEnergyUI();
     cachedPreviewGradKey = '';
+}
+
+export function updateEnergyUI() {
+    const pill = document.getElementById('home-energy-pill');
+    const icoEl = document.getElementById('home-energy-ico');
+    const valEl = document.getElementById('home-energy-val');
+    const timerEl = document.getElementById('home-energy-timer');
+    const playBtn = document.getElementById('btn-home-play');
+    if (!pill || !valEl || !timerEl) return;
+
+    if (icoEl && !icoEl.innerHTML) icoEl.innerHTML = SVG_ENERGY;
+    const st = syncEnergy(profile);
+    valEl.textContent = `${st.cur}/${st.max}`;
+    pill.classList.toggle('empty', st.cur <= 0);
+    if (playBtn) playBtn.classList.toggle('no-energy', st.cur <= 0);
+
+    if (st.cur >= st.max) {
+        timerEl.textContent = 'CARICA';
+    } else {
+        const m = Math.floor(st.nextSec / 60);
+        const s = String(st.nextSec % 60).padStart(2, '0');
+        timerEl.textContent = `+1 tra ${m}:${s}`;
+    }
 }
 
 export function updateSupplyUI() {

@@ -1584,17 +1584,28 @@
 }
 
 /* --- STILE MOBILE GAME TACTICAL STUDIO 3D HUB (v0.8) --- */
-/* Ordine coerente su Desktop, Tablet e Mobile: Stage -> Controlli -> GIOCA+Mazzo -> Pass -> Operazioni */
+/* Ordine: Pass (60% in alto) -> Frecce + Potenza -> Stage -> Mazzo 80% + Energia/GIOCA -> Operazioni */
 .home-stack {
     display: flex;
     flex-direction: column;
-    gap: 11px;
+    gap: 10px;
 }
-.home-stack .zone-hero-card    { order: 1; }
+.home-stack .home-pass-strip   { order: 1; }
 .home-stack .zone-control-bar  { order: 2; }
-.home-stack .battle-dock       { order: 3; }
-.home-stack .home-pass-strip   { order: 4; }
+.home-stack .zone-hero-card    { order: 3; }
+.home-stack .battle-dock       { order: 4; }
 .home-stack .battle-ops-grid   { order: 5; }
+
+.home-pass-strip {
+    width: 60%;
+    max-width: 620px;
+    min-width: 280px;
+    margin: 0 auto;
+    background: linear-gradient(180deg, #27233f 0%, #181730 100%);
+    border: 2px solid #d97706;
+    border-radius: 14px;
+    box-shadow: inset 0 1px 0 rgba(254, 240, 138, 0.22), 0 4px 0 #070d1c, 0 8px 18px rgba(0, 0, 0, 0.42);
+}
 
 .zone-hero-card {
     border: 2.5px solid #3c5b96;
@@ -1603,12 +1614,12 @@
 }
 
 .zone-preview-wrap {
-    height: clamp(188px, 26vh, 236px);
+    height: clamp(176px, 24vh, 224px);
 }
 
 .zone-overlay-bottom {
     background: linear-gradient(180deg, transparent 0%, rgba(8, 14, 28, 0.9) 100%);
-    padding: 16px 16px 12px;
+    padding: 14px 16px 12px;
 }
 
 .zone-title {
@@ -1627,19 +1638,28 @@
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 4px 0 #070d1c, 0 8px 20px rgba(0, 0, 0, 0.4);
 }
 
-.home-pass-strip {
-    background: linear-gradient(180deg, #27233f 0%, #181730 100%);
-    border: 2px solid #b45309;
-    border-radius: 15px;
-    box-shadow: inset 0 1px 0 rgba(254, 240, 138, 0.18), 0 4px 0 #070d1c, 0 8px 20px rgba(0, 0, 0, 0.4);
+.zone-control-bar {
+    padding: 6px 10px;
 }
 
-.zone-control-bar {
-    padding: 7px 10px;
+.power-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 11px;
 }
+
+.power-ico {
+    display: inline-flex;
+    width: 17px;
+    height: 17px;
+    flex-shrink: 0;
+}
+
+.power-ico svg { width: 100%; height: 100%; }
 
 .zone-nav-btn {
-    min-height: 42px;
+    min-height: 40px;
     min-width: 54px;
     padding: 0 14px;
     border-radius: 13px;
@@ -1661,78 +1681,204 @@
     box-shadow: 0 1px 0 #080f20;
 }
 
-/* DOCK LANCIO BATTAGLIA: GIOCA PROTAGONISTA ASSOLUTO + MAZZO 6/6 */
+/* DOCK BATTAGLIA: MAZZO LARGO (~75-80% con tutte e 6 le carte) + COLONNA ENERGIA & GIOCA */
 .battle-dock {
     display: flex;
     align-items: stretch;
-    justify-content: center;
+    justify-content: space-between;
     gap: 12px;
     width: 100%;
     padding: 2px 0;
 }
 
 .home-deck-strip {
-    flex: 0 0 auto;
-    padding: 8px 12px;
+    flex: 4 1 0;
+    min-width: 0;
+    padding: 8px 12px 10px;
     border-radius: 18px;
+    align-items: stretch;
+    justify-content: space-between;
+    gap: 7px;
+}
+
+.home-deck-head {
+    font-size: 11.5px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
 }
 
 .home-deck-icons {
-    grid-template-columns: repeat(3, 32px);
-    gap: 5px;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 7px;
+    width: 100%;
 }
 
 .home-deck-chip {
-    width: 32px;
-    height: 32px;
-    padding: 2px;
+    width: 100%;
+    height: auto;
+    min-height: 70px;
+    padding: 5px 4px 4px;
     border-width: 2px;
-    border-radius: 9px;
-    background: #0d1629;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 2px 0 #050a14;
+    border-radius: 11px;
+    background: linear-gradient(180deg, #162440 0%, #0d1629 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 3px 0 #050a14;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+}
+
+.home-deck-chip .hdc-ico {
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+}
+
+.home-deck-chip .hdc-ico svg {
+    width: 100%;
+    height: 100%;
+}
+
+.home-deck-chip .hdc-name {
+    font-size: 9.5px;
+    font-weight: 800;
+    color: #e2e8f0;
+    line-height: 1.05;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.home-deck-chip .hdc-lv {
+    font-size: 8.5px;
+    font-weight: 900;
+    color: #fbbf24;
+    line-height: 1;
+}
+
+.home-deck-chip.empty-slot {
+    opacity: 0.42;
+    border-style: dashed;
+    font-size: 18px;
+    font-weight: 900;
+    color: #64748b;
+}
+
+/* COLONNA DESTRA: LABEL ENERGIA + BOTTONE GIOCA */
+.play-cta-col {
+    flex: 1 0 215px;
+    max-width: 250px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.home-energy-pill {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 11px;
+    background: linear-gradient(180deg, #162a4a 0%, #0e1c36 100%);
+    border: 2px solid #38bdf8;
+    box-shadow: inset 0 1px 0 rgba(186, 230, 253, 0.22), 0 3px 0 #071226;
+    font-size: 11.5px;
+    font-weight: 900;
+    color: #e0f2fe;
+}
+
+.home-energy-pill.empty {
+    border-color: #f87171;
+    background: linear-gradient(180deg, #3b1724 0%, #240e18 100%);
+    color: #fecaca;
+}
+
+.energy-ico {
+    display: inline-flex;
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+}
+
+.energy-ico svg { width: 100%; height: 100%; }
+
+.energy-val {
+    font-size: 13px;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    color: #ffffff;
+}
+
+.energy-timer {
+    margin-left: auto;
+    font-size: 10px;
+    font-weight: 800;
+    color: #7dd3fc;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.home-energy-pill.empty .energy-timer {
+    color: #fca5a5;
 }
 
 .play-cta {
-    flex: 1 1 260px;
-    min-width: 190px;
-    max-width: 380px;
-    min-height: 82px;
-    padding: 10px 22px;
-    border-radius: 18px;
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    min-height: 68px;
+    padding: 8px 14px;
+    border-radius: 16px;
     border: 2.5px solid #86efac;
     background: linear-gradient(180deg, #34d369 0%, #16a34a 58%, #15803d 100%);
     color: #ffffff;
     box-shadow:
         inset 0 2px 0 rgba(255, 255, 255, 0.42),
-        0 6px 0 #14532d,
-        0 14px 28px rgba(22, 163, 74, 0.38);
+        0 5px 0 #14532d,
+        0 12px 24px rgba(22, 163, 74, 0.36);
     text-shadow: 0 2px 0 rgba(10, 45, 20, 0.85);
+}
+
+.play-cta.no-energy {
+    background: linear-gradient(180deg, #475569 0%, #334155 100%);
+    border-color: #64748b;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 4px 0 #1e293b;
 }
 
 .play-cta:hover {
     background: linear-gradient(180deg, #42e077 0%, #1bb354 58%, #168a42 100%);
 }
 
+.play-cta.no-energy:hover {
+    background: linear-gradient(180deg, #52627a 0%, #3b4a61 100%);
+}
+
 .play-cta:active {
-    transform: translate3d(0, 4px, 0);
+    transform: translate3d(0, 3px, 0);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 2px 0 #14532d;
 }
 
 .play-cta-main {
-    font-size: clamp(20px, 3vw, 25px);
+    font-size: clamp(19px, 2.6vw, 23px);
     font-weight: 900;
-    letter-spacing: 1px;
-    gap: 10px;
+    letter-spacing: 0.9px;
+    gap: 8px;
 }
 
 .play-cta-ico {
-    width: 28px;
-    height: 28px;
+    width: 26px;
+    height: 26px;
     filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.45));
 }
 
 .play-cta-sub {
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 800;
     color: #dcfce7;
     opacity: 0.96;
@@ -1803,14 +1949,22 @@
 .rarity-epic      { border-color: #c084fc; box-shadow: inset 0 1px 0 rgba(216, 180, 254, 0.25), 0 4px 0 #2e1065; }
 .rarity-legendary { border-color: #fbbf24; box-shadow: inset 0 1px 0 rgba(254, 240, 138, 0.3), 0 4px 0 #451a03, 0 0 18px rgba(251, 191, 36, 0.25); }
 
+@media (max-width: 680px) {
+    .home-pass-strip { width: 88%; min-width: 0; }
+    .battle-dock { flex-direction: column; gap: 9px; }
+    .home-deck-strip { flex: none; width: 100%; padding: 8px 9px; }
+    .home-deck-icons { gap: 5px; }
+    .home-deck-chip { min-height: 60px; padding: 4px 2px; }
+    .home-deck-chip .hdc-ico { width: 30px; height: 30px; }
+    .home-deck-chip .hdc-name { font-size: 8.5px; }
+    .play-cta-col { flex: none; max-width: none; width: 100%; }
+    .play-cta { min-height: 66px; }
+}
+
 @media (max-width: 520px) {
+    .home-pass-strip { width: 94%; }
     .zone-nav-btn { min-width: 44px; padding: 0 10px; }
     .zone-nav-lbl { display: none; }
-    .battle-dock { gap: 9px; }
-    .home-deck-strip { padding: 7px 8px; }
-    .home-deck-icons { grid-template-columns: repeat(3, 28px); gap: 4px; }
-    .home-deck-chip { width: 28px; height: 28px; }
-    .play-cta { min-height: 76px; padding: 8px 14px; min-width: 0; }
     .play-cta-main { font-size: 20px; gap: 7px; }
     .play-cta-ico { width: 24px; height: 24px; }
 }

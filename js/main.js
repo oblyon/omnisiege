@@ -13,7 +13,7 @@ import {
 } from './core/storage.js';
 import { switchHubTab, renderHub, updateNavIndicator } from './hub/hub.js';
 import { drawHubAmbient } from './hub/ambient.js';
-import { renderHomeTab, claimMilestoneReward, claimOrbitalSupply, updateSupplyUI, drawHomePreview } from './hub/home.js';
+import { renderHomeTab, claimMilestoneReward, claimOrbitalSupply, updateSupplyUI, updateEnergyUI, drawHomePreview } from './hub/home.js';
 import { claimPassReward, claimAllPassRewards, activatePremiumPass } from './hub/pass.js';
 import {
     clearDeckSwapMode, equipTowerAtSlot, removeTowerFromDeckById,
@@ -52,7 +52,10 @@ document.getElementById('btn-pass-claim-all').onclick = claimAllPassRewards;
 document.getElementById('btn-pass-premium').onclick = activatePremiumPass;
 
 setInterval(() => {
-    if (!game.active && uiState.activeHubTab === 'home') updateSupplyUI();
+    if (!game.active && uiState.activeHubTab === 'home') {
+        updateSupplyUI();
+        updateEnergyUI();
+    }
 }, 1000);
 
 document.getElementById('btn-zone-prev').onclick = () => {

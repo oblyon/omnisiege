@@ -65,6 +65,10 @@ export const SVG_KEY = '<svg viewBox="0 0 28 28" fill="none"><circle cx="9.5" cy
 
 export const SVG_GEM = '<svg viewBox="0 0 28 28" fill="none"><polygon points="8.5,4.2 19.5,4.2 25.2,11 14,24.8 2.8,11" fill="#38bdf8" stroke="#1e3a8a" stroke-width="1.5" stroke-linejoin="round"/><polygon points="8.5,4.2 19.5,4.2 17.5,11 10.5,11" fill="#e0f2fe" opacity="0.85"/><polygon points="10.5,11 17.5,11 14,24.8" fill="#6366f1" opacity="0.72"/><polygon points="2.8,11 10.5,11 14,24.8" fill="#0284c7" opacity="0.55"/><path d="M2.8 11h22.4" stroke="#bae6fd" stroke-width="1.2"/></svg>';
 
+export const SVG_POWER = '<svg viewBox="0 0 24 24" fill="none"><path d="M12 2.5l8 3.6v5.7c0 5-3.4 8.7-8 10.2-4.6-1.5-8-5.2-8-10.2V6.1L12 2.5z" fill="#ea580c" stroke="#0b1120" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 4.6l6 2.7v4.4c0 3.7-2.4 6.5-6 7.8-3.6-1.3-6-4.1-6-7.8V7.3L12 4.6z" fill="#fbbf24"/><path d="M9 9l6 6M15 9l-6 6" stroke="#7c2d12" stroke-width="2.1" stroke-linecap="round"/><circle cx="12" cy="12" r="1.8" fill="#fffbeb"/></svg>';
+
+export const SVG_ENERGY = '<svg viewBox="0 0 24 24" fill="none"><path d="M13.8 2L4.5 13.4h6.4L9.8 22l9.7-11.6h-6.4L13.8 2z" fill="#38bdf8" stroke="#091122" stroke-width="1.6" stroke-linejoin="round"/><path d="M13.1 4.8L7.2 12.1h4.9l-.8 6.4 5.9-7.2h-4.9l.8-6.5z" fill="#bae6fd"/></svg>';
+
 export function inlineCurrSvg(kind) {
     const svg = (kind === 'keys' || kind === 'key')
         ? SVG_KEY

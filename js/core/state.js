@@ -38,9 +38,57 @@ export function defaultProfile() {
             claimedPrem: {}
         },
         supplyReadyAt: 0,
+        energy: 5,
+        energyUpdatedAt: Date.now(),
         stats: { gamesPlayed: 0, victories: 0, totalKills: 0, totalBuilds: 0 },
         accountMeta: { displayName: '', updatedAt: 0 }
     };
+}
+
+export const MAX_ENERGY = 5;
+export const ENERGY_REGEN_MS = 5 * 60 * 1000;
+export const ENERGY_COST = 1;
+
+export function syncEnergy(prof = profile) {
+    const now = Date.now();
+    let cur = Number.isFinite(Number(prof.energy)) ? Math.floor(Number(prof.energy)) : MAX_ENERGY;
+    cur = Math.max(0, Math.min(MAX_ENERGY, cur));
+    let updatedAt = Number(prof.energyUpdatedAt) || now;
+
+    if (cur >= MAX_ENERGY) {
+        prof.energy = MAX_ENERGY;
+        prof.energyUpdatedAt = now;
+        return { cur: MAX_ENERGY, max: MAX_ENERGY, nextSec: 0, pct: 100 };
+    }
+
+    const elapsed = Math.max(0, now - updatedAt);
+    const gained = Math.floor(elapsed / ENERGY_REGEN_MS);
+    if (gained > 0) {
+        cur = Math.min(MAX_ENERGY, cur + gained);
+        updatedAt = cur >= MAX_ENERGY ? now : updatedAt + gained * ENERGY_REGEN_MS;
+    }
+    prof.energy = cur;
+    prof.energyUpdatedAt = updatedAt;
+
+    if (cur >= MAX_ENERGY) {
+        return { cur: MAX_ENERGY, max: MAX_ENERGY, nextSec: 0, pct: 100 };
+    }
+    const remMs = Math.max(1000, ENERGY_REGEN_MS - (now - updatedAt));
+    return {
+        cur,
+        max: MAX_ENERGY,
+        nextSec: Math.ceil(remMs / 1000),
+        pct: Math.round((cur / MAX_ENERGY) * 100)
+    };
+}
+
+export function consumeEnergy(amount = ENERGY_COST, prof = profile) {
+    const st = syncEnergy(prof);
+    if (st.cur < amount) return false;
+    const wasFull = st.cur >= MAX_ENERGY;
+    prof.energy = Math.max(0, st.cur - amount);
+    if (wasFull) prof.energyUpdatedAt = Date.now();
+    return true;
 }
 
 export function getZoneProg(prof, zoneId) {
@@ -151,6 +199,8 @@ export function mergeProfile(parsed) {
         bounties: mergedBounties,
         battlePass: mergedPass,
         supplyReadyAt: Math.max(0, Number(parsed.supplyReadyAt) || 0),
+        energy: Number.isFinite(Number(parsed.energy)) ? Math.max(0, Math.min(MAX_ENERGY, Math.floor(Number(parsed.energy)))) : def.energy,
+        energyUpdatedAt: Math.max(0, Number(parsed.energyUpdatedAt) || Date.now()),
         stats: { ...def.stats, ...(parsed.stats && typeof parsed.stats === 'object' ? parsed.stats : {}) },
         accountMeta: { ...def.accountMeta, ...(parsed.accountMeta && typeof parsed.accountMeta === 'object' ? parsed.accountMeta : {}) }
     };
