@@ -3,7 +3,7 @@ import { TIERS, TOWER_DEFS, MODULES, TARGET_MODES, getTowerModules } from '../co
 import { getTowerSvg, SVG_PAUSE, SVG_PLAY, SVG_FAST, SVG_CROWN, SVG_COIN, hudIcon } from '../assets/svg-icons.js';
 import { profile, game } from '../core/state.js';
 import { playSfx } from '../core/audio.js';
-import { showToast } from '../core/ui-utils.js';
+import { showToast, haptic } from '../core/ui-utils.js';
 import { getTowerStats, getBaseStats, getUpgradeDiscountMult, getModuleDiscountMult } from './stats.js';
 import { screenToWorld, findClosestPad, spawnShockwave, spawnParticles } from './renderer.js';
 
@@ -139,11 +139,41 @@ export function renderGameDeck(rebuild = true) {
     });
 }
 
+let sellArmTimer = null;
 export function closeInspector() {
     game.inspected = null;
     game.inspectorSignature = '';
-    document.getElementById('inspector-panel').style.display = 'none';
+    if (sellArmTimer) { clearTimeout(sellArmTimer); sellArmTimer = null; }
+    const panel = document.getElementById('inspector-panel');
+    if (panel) {
+        panel.style.display = 'none';
+        panel.classList.remove('expanded');
+    }
     renderFooterUpgradeSlot();
+}
+
+function bindInspectorSheetHandle(panel) {
+    const handle = panel.querySelector('.insp-handle');
+    if (!handle) return;
+    let startY = 0, tracking = false;
+    handle.addEventListener('pointerdown', (e) => {
+        startY = e.clientY;
+        tracking = true;
+        handle.setPointerCapture?.(e.pointerId);
+    });
+    handle.addEventListener('pointerup', (e) => {
+        if (!tracking) return;
+        tracking = false;
+        const dy = e.clientY - startY;
+        if (dy > 44) {
+            if (panel.classList.contains('expanded')) panel.classList.remove('expanded');
+            else closeInspector();
+        } else if (dy < -36) {
+            panel.classList.add('expanded');
+        } else {
+            panel.classList.toggle('expanded');
+        }
+    });
 }
 
 export function getInspectorSignature() {
@@ -182,6 +212,7 @@ export function renderInspector(force = false) {
         const canRep = b.hp < b.maxHp && game.coins >= repCost;
 
         panel.innerHTML = `
+            <div class="insp-handle" title="Trascina per espandere o chiudere"><span></span></div>
             <div style="display:flex; justify-content:space-between; align-items:center;">
                 <strong>🛡️ Base Centrale</strong>
                 <button class="icon-btn" style="width:28px; height:28px;" id="insp-close">✕</button>
@@ -204,6 +235,7 @@ export function renderInspector(force = false) {
                 🔧 Ripara +60 HP (${repCost}🪙)
             </button>
         `;
+        bindInspectorSheetHandle(panel);
         panel.querySelector('#insp-close').onclick = closeInspector;
         panel.querySelector('#insp-upg-base').onclick = upgradeSelectedTower;
         panel.querySelector('#insp-rep-base').onclick = () => {
@@ -241,6 +273,7 @@ export function renderInspector(force = false) {
     const modCategoryLbl = weaponLabelMap[def.weaponType] || 'Speciali';
 
     panel.innerHTML = `
+        <div class="insp-handle" title="Trascina per espandere o chiudere"><span></span></div>
         <div style="display:flex; justify-content:space-between; align-items:center;">
             <div style="display:flex; align-items:center; gap:8px;">
                 <div class="tower-svg-box" style="width:28px; height:28px;">${getTowerSvg(t.id)}</div>
@@ -311,13 +344,32 @@ export function renderInspector(force = false) {
         <button class="btn-danger" id="insp-sell-tower">💸 Vendi (+${sellVal}🪙)</button>
     `;
 
+    bindInspectorSheetHandle(panel);
     panel.querySelector('#insp-close').onclick = closeInspector;
     panel.querySelector('#insp-upg-tower').onclick = upgradeSelectedTower;
-    panel.querySelector('#insp-sell-tower').onclick = () => {
+    const sellBtn = panel.querySelector('#insp-sell-tower');
+    sellBtn.onclick = () => {
+        if (sellBtn.dataset.armed !== '1') {
+            sellBtn.dataset.armed = '1';
+            sellBtn.classList.add('sell-armed');
+            sellBtn.textContent = `Conferma vendita (+${sellVal}🪙)`;
+            haptic(12);
+            if (sellArmTimer) clearTimeout(sellArmTimer);
+            sellArmTimer = setTimeout(() => {
+                if (sellBtn.isConnected) {
+                    sellBtn.dataset.armed = '';
+                    sellBtn.classList.remove('sell-armed');
+                    sellBtn.textContent = `💸 Vendi (+${sellVal}🪙)`;
+                }
+            }, 3000);
+            return;
+        }
+        if (sellArmTimer) { clearTimeout(sellArmTimer); sellArmTimer = null; }
         if (t.soldiers) {
             t.soldiers.forEach(s => { if (s.target) { if (s.target.blockedBy === s) s.target.blockedBy = null; s.target = null; } });
         }
         game.coins += sellVal; pad.tower = null;
+        haptic(15);
         playSfx('coin'); spawnParticles(pad.x, pad.y, '#fbbf24', 8);
         closeInspector(); updateGameHud(true);
     };

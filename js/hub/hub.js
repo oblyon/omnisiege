@@ -5,6 +5,7 @@ import { SVG_SPEAKER_ON, SVG_SPEAKER_OFF } from '../assets/svg-icons.js';
 import { profile, getZoneProg, uiState, callbacks } from '../core/state.js';
 import { updateAccountHeaderUI } from '../core/storage.js';
 import { applyHubThemeVars } from './ambient.js';
+import { haptic } from '../core/ui-utils.js';
 import { renderHomeTab } from './home.js';
 import { renderPassTab, countClaimablePassRewards } from './pass.js';
 import { renderDeckTab, clearDeckSwapMode } from './deck.js';
@@ -52,6 +53,7 @@ export function switchHubTab(tabName) {
         tabScrollTop[prevTab] = contentEl.scrollTop;
     }
 
+    if (tabName !== prevTab) haptic(8);
     if (tabName !== 'deck') clearDeckSwapMode();
     uiState.activeHubTab = tabName;
 
@@ -157,3 +159,34 @@ export function renderHub() {
 }
 
 callbacks.renderHub = renderHub;
+
+/* Swipe orizzontale tra tab dell'Hub su touch (esclusi drag mazzo e alberi/liste scrollabili) */
+export function initHubSwipe() {
+    const el = document.getElementById('hub-content');
+    if (!el || el.dataset.swipeBound) return;
+    el.dataset.swipeBound = '1';
+    let sx = 0, sy = 0, tracking = false;
+    el.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1) { tracking = false; return; }
+        const t = e.target;
+        if (t.closest('#skills-scroll, #deck-preview-slots, .coll-card, .home-deck-icons, input, textarea, select')) {
+            tracking = false;
+            return;
+        }
+        sx = e.touches[0].clientX;
+        sy = e.touches[0].clientY;
+        tracking = true;
+    }, { passive: true });
+    el.addEventListener('touchend', (e) => {
+        if (!tracking || !e.changedTouches.length) return;
+        tracking = false;
+        const dx = e.changedTouches[0].clientX - sx;
+        const dy = e.changedTouches[0].clientY - sy;
+        if (Math.abs(dx) < 62 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+        const idx = TAB_ORDER.indexOf(uiState.activeHubTab || 'home');
+        const nextIdx = dx < 0 ? idx + 1 : idx - 1;
+        if (nextIdx >= 0 && nextIdx < TAB_ORDER.length) {
+            switchHubTab(TAB_ORDER[nextIdx]);
+        }
+    }, { passive: true });
+}

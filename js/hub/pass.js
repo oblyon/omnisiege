@@ -4,7 +4,7 @@ import { TOWER_DEFS, RARITY_INFO } from '../config/towers.js';
 import { getChestSvg, getTowerSvg, inlineCurrSvg, SVG_ENERGY } from '../assets/svg-icons.js';
 import { profile, isAdmin, getPassTier, callbacks, addEnergy } from '../core/state.js';
 import { playSfx } from '../core/audio.js';
-import { showToast, bumpElement } from '../core/ui-utils.js';
+import { showToast, bumpElement, flyRewardToCounter, haptic } from '../core/ui-utils.js';
 import { saveProfile } from '../core/storage.js';
 import { openCrateDirect } from './shop.js';
 
@@ -40,17 +40,17 @@ function renderRewardIcon(rw) {
 function applyPassReward(rw, openCrateModal = true) {
     if (rw.type === 'tech') {
         profile.tech += rw.amount;
-        bumpElement('curr-tech');
+        flyRewardToCounter('tech');
         return `+${rw.amount} ⚙️ Ingranaggi`;
     }
     if (rw.type === 'keys') {
         profile.keys += rw.amount;
-        bumpElement('curr-keys');
+        flyRewardToCounter('keys');
         return `+${rw.amount} 🗝️ Chiavi`;
     }
     if (rw.type === 'gems') {
         profile.gems += rw.amount;
-        bumpElement('curr-gems');
+        flyRewardToCounter('gems');
         return `+${rw.amount} 💎 Diamanti`;
     }
     if (rw.type === 'energy') {

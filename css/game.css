@@ -691,3 +691,71 @@
     .game-footer-bar { padding: 4px calc(8px + var(--safe-right)) calc(4px + var(--safe-bottom)) calc(8px + var(--safe-left)); }
     .arena-wave-hud { top: 4px; padding: 3px 10px; font-size: 11px; }
 }
+
+/* v0.9-F3: inspector bottom-sheet trascinabile, doppio tap Vendi, mobile camera & landscape */
+.insp-handle {
+    display: none;
+    justify-content: center;
+    align-items: center;
+    padding: 4px 0 6px;
+    margin: -4px 0 2px;
+    cursor: grab;
+    touch-action: none;
+}
+.insp-handle span {
+    width: 42px;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(148, 163, 184, 0.55);
+}
+#insp-sell-tower.sell-armed {
+    background: linear-gradient(180deg, #dc2626 0%, #991b1b 100%);
+    border-color: #fca5a5;
+    box-shadow: 0 0 14px rgba(239, 68, 68, 0.5);
+}
+@media (max-width: 600px) {
+    /* Su mobile il pinch-to-zoom e il doppio tap sostituiscono i bottoni camera */
+    .cam-controls { display: none; }
+    .insp-handle { display: flex; }
+    #inspector-panel {
+        max-height: 46vh;
+        transition: max-height 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #inspector-panel.expanded { max-height: 82vh; }
+    .deck-hotkey { display: none; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+    .cam-controls { display: none; }
+    .game-footer-bar {
+        position: fixed;
+        left: var(--safe-left);
+        top: calc(44px + var(--safe-top));
+        bottom: var(--safe-bottom);
+        width: 112px;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
+        padding: 6px;
+        z-index: var(--z-hud);
+        overflow-y: auto;
+        border-top: none;
+        border-right: 2px solid var(--border);
+    }
+    .footer-econ-group { flex-direction: column; gap: 4px; }
+    .footer-coins-box { padding: 4px 6px; }
+    .game-bottombar {
+        flex-direction: column;
+        gap: 5px;
+        overflow-x: visible;
+    }
+    .deck-card-btn { min-width: 0; width: 100%; padding: 4px; }
+    .deck-hotkey { display: none; }
+    #inspector-panel {
+        top: calc(46px + var(--safe-top));
+        right: calc(6px + var(--safe-right));
+        bottom: calc(6px + var(--safe-bottom));
+        left: auto;
+        width: 260px;
+        max-height: none;
+    }
+}

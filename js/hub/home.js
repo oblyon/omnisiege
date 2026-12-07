@@ -6,7 +6,7 @@ import { BOUNTY_DEFS, getBountySpec, BATTLE_PASS_TIERS, PASS_XP_PER_TIER } from 
 import { getChestSvg, getTowerSvg, inlineCurrSvg, getEnemyMiniSvg, SVG_POWER, SVG_ENERGY } from '../assets/svg-icons.js';
 import { profile, getZoneProg, uiState, game, computeCommanderPower, getPassTier, addPassXp, callbacks, syncEnergy, formatEnergyTimer } from '../core/state.js';
 import { playSfx } from '../core/audio.js';
-import { showToast, bumpElement } from '../core/ui-utils.js';
+import { showToast, bumpElement, flyRewardToCounter, haptic } from '../core/ui-utils.js';
 import { saveProfile } from '../core/storage.js';
 import { applyHubThemeVars, hasOpenModal } from './ambient.js';
 import { getBiomeCanvas } from '../game/biomes.js';

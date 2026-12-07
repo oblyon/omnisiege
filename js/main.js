@@ -11,14 +11,14 @@ import {
     applyFirebaseConfigJson, clearCustomFirebaseConfig,
     resetOwnAccount, adminQuickGrant
 } from './core/storage.js';
-import { switchHubTab, renderHub, updateNavIndicator } from './hub/hub.js';
+import { switchHubTab, renderHub, updateNavIndicator, initHubSwipe } from './hub/hub.js';
 import { drawHubAmbient } from './hub/ambient.js';
 import { renderHomeTab, claimMilestoneReward, claimOrbitalSupply, updateSupplyUI, updateEnergyUI, drawHomePreview } from './hub/home.js';
 import { claimPassReward, claimAllPassRewards, activatePremiumPass } from './hub/pass.js';
 import {
     clearDeckSwapMode, equipTowerAtSlot, removeTowerFromDeckById,
     cleanupDeckDragUI, findDeckSlotAtPoint, isPointInRemoveArea,
-    openCardDetailModal, closeCardDetailModal, renderDeckTab
+    openCardDetailModal, closeCardDetailModal, renderDeckTab, setDeckFilter, setDeckSort
 } from './hub/deck.js';
 import {
     showCrateInfo, openCrate, closeCrateModal, closeCrateInfoModal,
@@ -26,7 +26,7 @@ import {
 } from './hub/shop.js';
 import { resetSkillTree } from './hub/skills.js';
 import { resizeCanvas, screenToWorld, findClosestPad, drawGame } from './game/renderer.js';
-import { renderGameDeck, closeInspector, handleArenaClick, setPauseButtonState, setSpeedButtonState, inspectAtPoint } from './game/hud.js';
+import { renderGameDeck, closeInspector, handleArenaClick, upgradeSelectedTower, setPauseButtonState, setSpeedButtonState, inspectAtPoint } from './game/hud.js';
 import {
     startGame, callNextWaveEarly, updateGame, clampCamera,
     openPauseMenu, closePauseMenu, exitToHub, finishGame
@@ -504,6 +504,8 @@ window.addEventListener('keydown', (e) => {
         setPauseButtonState(game.paused);
     } else if (e.code === 'KeyF') {
         callNextWaveEarly();
+    } else if (e.code === 'KeyU') {
+        upgradeSelectedTower();
     } else if (e.code.startsWith('Digit')) {
         const idx = parseInt(e.code.slice(5), 10) - 1;
         if (idx >= 0 && idx < profile.deck.length) {
@@ -557,7 +559,21 @@ function loop(ts) {
     requestAnimationFrame(loop);
 }
 
+document.querySelectorAll('.deck-filter-chip').forEach((btn) => {
+    btn.addEventListener('click', () => setDeckFilter(btn.dataset.rarity));
+});
+document.getElementById('deck-sort-select')?.addEventListener('change', (e) => setDeckSort(e.target.value));
+
+function syncOfflineBanner() {
+    const el = document.getElementById('offline-banner');
+    if (el) el.classList.toggle('show', typeof navigator !== 'undefined' && navigator.onLine === false);
+}
+window.addEventListener('online', syncOfflineBanner);
+window.addEventListener('offline', syncOfflineBanner);
+
 function initApp() {
+    syncOfflineBanner();
+    initHubSwipe();
     renderHub();
     initCloudStorage();
     requestAnimationFrame(updateNavIndicator);

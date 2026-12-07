@@ -256,6 +256,19 @@ export function closeCardDetailModal() {
     document.getElementById('card-detail-modal').classList.remove('open');
 }
 
+const RARITY_RANK = { legendary: 4, epic: 3, rare: 2, common: 1 };
+let deckFilterRarity = 'all';
+let deckSortBy = 'rarity';
+
+export function setDeckFilter(rarity) {
+    deckFilterRarity = rarity || 'all';
+    renderDeckTab();
+}
+export function setDeckSort(sortBy) {
+    deckSortBy = sortBy || 'rarity';
+    renderDeckTab();
+}
+
 export function renderDeckTab() {
     document.getElementById('deck-count').textContent = profile.deck.length;
     const preview = document.getElementById('deck-preview-slots');
@@ -300,9 +313,23 @@ export function renderDeckTab() {
         preview.appendChild(slot);
     }
 
+    document.querySelectorAll('.deck-filter-chip').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.rarity === deckFilterRarity);
+    });
+    const sortSel = document.getElementById('deck-sort-select');
+    if (sortSel && sortSel.value !== deckSortBy) sortSel.value = deckSortBy;
+
     const grid = document.getElementById('collection-grid');
     grid.innerHTML = '';
-    Object.values(TOWER_DEFS).forEach((def) => {
+    const list = Object.values(TOWER_DEFS).filter((def) => deckFilterRarity === 'all' || def.rarity === deckFilterRarity);
+    list.sort((a, b) => {
+        const sa = profile.cards[a.id], sb = profile.cards[b.id];
+        if (sa.owned !== sb.owned) return sa.owned ? -1 : 1;
+        if (deckSortBy === 'level') return (sb.level - sa.level) || (RARITY_RANK[b.rarity] - RARITY_RANK[a.rarity]);
+        if (deckSortBy === 'name') return a.name.localeCompare(b.name, 'it');
+        return (RARITY_RANK[b.rarity] - RARITY_RANK[a.rarity]) || (sb.level - sa.level);
+    });
+    list.forEach((def) => {
         const st = profile.cards[def.id];
         const rInfo = RARITY_INFO[def.rarity];
         const inDeck = profile.deck.includes(def.id);
