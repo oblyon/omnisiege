@@ -9,6 +9,10 @@ function getEnemyFamily(type) {
     if (/void|juggernaut|phase/.test(type)) return 'void';
     if (/cyber/.test(type)) return 'cyber';
     if (/solar/.test(type)) return 'solar';
+    if (/briar|spore|treant|bloom|forest/.test(type)) return 'forest';
+    if (/anubis|gold_beetle|sand_golem|sun_priest|pharaoh/.test(type)) return 'ruins';
+    if (/abyss|glitch|dread|nexus/.test(type)) return 'abyss';
+    if (/seraph|star_lancer|aegis|celestial/.test(type)) return 'celestial';
     return 'orbital';
 }
 
@@ -83,6 +87,40 @@ function drawFamilyAccents(c, fam, r, col, isBoss, damaged) {
             c.lineTo(Math.cos(a) * r * 1.15, Math.sin(a) * r * 1.15);
             c.stroke();
         }
+    } else if (fam === 'forest') {
+        // Germogli e spore bioluminescenti
+        c.fillStyle = '#bef264';
+        for (let i = 0; i < 3; i++) {
+            const a = (i * Math.PI * 2) / 3;
+            c.beginPath();
+            c.arc(Math.cos(a) * r * 0.62, Math.sin(a) * r * 0.62, isBoss ? 3.2 : 2, 0, Math.PI * 2);
+            c.fill();
+        }
+    } else if (fam === 'ruins') {
+        // Cresta dorata del deserto
+        c.strokeStyle = '#fef08a';
+        c.lineWidth = isBoss ? 2.2 : 1.5;
+        c.beginPath();
+        c.moveTo(-r * 0.45, -r * 0.55); c.lineTo(r * 0.4, 0); c.lineTo(-r * 0.45, r * 0.55);
+        c.stroke();
+    } else if (fam === 'abyss') {
+        // Schegge glitch neon ciano/viola
+        c.strokeStyle = '#22d3ee';
+        c.lineWidth = 1.5;
+        c.beginPath();
+        c.moveTo(-r * 0.5, -r * 0.4); c.lineTo(r * 0.5, -r * 0.15);
+        c.moveTo(-r * 0.4, r * 0.35); c.lineTo(r * 0.45, r * 0.2);
+        c.stroke();
+    } else if (fam === 'celestial') {
+        // Ali radianti celesti
+        c.strokeStyle = '#fef08a';
+        c.lineWidth = isBoss ? 2.4 : 1.6;
+        for (const sgn of [-1, 1]) {
+            c.beginPath();
+            c.moveTo(0, sgn * r * 0.5);
+            c.quadraticCurveTo(-r * 0.4, sgn * r * 1.25, -r * 0.95, sgn * r * 0.9);
+            c.stroke();
+        }
     }
     if (isBoss && damaged) {
         // Fase 2 Boss: crepe rosse luminose + anello d'allarme
@@ -124,17 +162,51 @@ export function drawEnemySprite(ctx, e, now) {
     const angle = Math.atan2(-e.y, -e.x);
     const pulse = 0.5 + 0.5 * Math.sin(now * 0.012 + (e.x + e.y) * 0.05);
 
+    const isHover = (sh === 'tri' || sh === 'circle' || sh === 'diamond' || e.isBoss);
+    const extrudeH = e.isBoss ? 8.5 : (sh === 'hex' ? 5.8 : (sh === 'diamond' ? 4.8 : 4.0));
+    const bobY = isHover ? (Math.sin(now * 0.008 + (e.x + e.y) * 0.04) * (e.isBoss ? 2.2 : 1.5)) : 0;
+
     ctx.save();
     ctx.translate(e.x, e.y);
 
-    // Ombra morbida sotto l'unità
-    ctx.fillStyle = 'rgba(2, 6, 23, 0.42)';
+    // 1. Ombra morbida ellittica proiettata a terra (si restringe leggermente col fluttuare)
+    const shScale = Math.max(0.82, 1 - bobY * 0.04);
+    ctx.fillStyle = 'rgba(2, 6, 23, 0.52)';
     ctx.beginPath();
-    ctx.ellipse(2, 5, r * 1.05, r * 0.72, 0, 0, Math.PI * 2);
+    ctx.ellipse(2.5, extrudeH + 3.5, r * 1.12 * shScale, r * 0.72 * shScale, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Corpo orientato verso la base centrale
+    // 2. Estrusione 2.5D inferiore (spessore solido scuro sotto lo scafo)
     ctx.save();
+    ctx.translate(0, extrudeH - bobY * 0.45);
+    ctx.rotate(angle);
+    ctx.fillStyle = '#070c18';
+    ctx.strokeStyle = '#04070f';
+    ctx.lineWidth = 1.4;
+    if (e.isBoss || sh === 'oct') {
+        poly(ctx, 8, r, Math.PI / 8);
+    } else if (sh === 'tri') {
+        ctx.beginPath();
+        ctx.moveTo(r + 3, 0); ctx.lineTo(-r * 0.85, -r * 0.88);
+        ctx.lineTo(-r * 0.42, 0); ctx.lineTo(-r * 0.85, r * 0.88);
+        ctx.closePath();
+    } else if (sh === 'hex') {
+        poly(ctx, 6, r, 0);
+    } else if (sh === 'diamond') {
+        ctx.beginPath();
+        ctx.moveTo(r + 2, 0); ctx.lineTo(0, -r * 0.86);
+        ctx.lineTo(-r, 0); ctx.lineTo(0, r * 0.86);
+        ctx.closePath();
+    } else {
+        ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2);
+    }
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+
+    // 3. Corpo superiore elevato in Semi-2.5D orientato verso la base centrale
+    ctx.save();
+    ctx.translate(0, -bobY);
     ctx.rotate(angle);
 
     if (e.isBoss || sh === 'oct') {
@@ -298,6 +370,11 @@ export function drawEnemySprite(ctx, e, now) {
     }
 
     drawFamilyAccents(ctx, getEnemyFamily(e.type), r, e.color, Boolean(e.isBoss), Boolean(e.isBoss && e.hp <= e.maxHp * 0.5));
+    // Riflesso speculare 2.5D (luce dall'alto)
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
+    ctx.beginPath();
+    ctx.ellipse(-r * 0.18, -r * 0.22, r * 0.46, r * 0.26, -0.4, 0, Math.PI * 2);
+    ctx.fill();
     if (e.hitFlash > 0) {
         ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
         ctx.beginPath();

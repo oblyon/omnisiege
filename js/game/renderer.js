@@ -773,81 +773,139 @@ export function drawGame() {
         drawTowerGraphic(game.hoverPad.x, game.hoverPad.y, { id: def.id, level: 1, angle: 0 }, 0.65);
     }
 
-    // Base Centrale Ottagonale Multi-Livello con Reattore Pulsante
+    // Base Centrale Fortezza Multi-Livello Semi-2.5D con Reattore Pulsante
     const bTier = TIERS[game.base.level - 1];
+    const bLv = game.base.level || 1;
     ctx.save();
     if (game.inspected?.type === 'base') {
-        ctx.beginPath(); ctx.arc(0, 0, 44, 0, Math.PI * 2);
+        ctx.beginPath(); ctx.arc(0, 0, 48, 0, Math.PI * 2);
         ctx.strokeStyle = 'rgba(255, 255, 255, 0.78)'; ctx.lineWidth = 2; ctx.stroke();
     }
-    ctx.fillStyle = 'rgba(2, 6, 23, 0.5)';
-    ctx.beginPath(); ctx.ellipse(3, 9, 39, 31, 0, 0, Math.PI * 2); ctx.fill();
 
-    // Piattaforma Orbitale 2.5D: ombra morbida + estrusione esagonale verticale scura
-    ctx.save();
-    ctx.fillStyle = 'rgba(2, 6, 23, 0.62)';
-    ctx.beginPath(); ctx.ellipse(0, 14, 44, 38, 0, 0, Math.PI * 2); ctx.fill();
-    drawPolygon(0, 11, 6, 39, Math.PI / 6);
-    ctx.fillStyle = '#090D18';
+    // 1. Ombra morbida ellittica della cittadella sul terreno
+    ctx.fillStyle = 'rgba(2, 6, 23, 0.68)';
+    ctx.beginPath(); ctx.ellipse(3, 18, 47, 38, 0, 0, Math.PI * 2); ctx.fill();
+
+    // 2. Fondazione Esagonale Estrusa 2.5D (spessore 14px + facce laterali frontali)
+    const hexR = 40;
+    const hexH = 13 + bLv * 0.8;
+    drawPolygon(0, hexH, 6, hexR, Math.PI / 6);
+    ctx.fillStyle = '#070b15';
     ctx.fill();
-    ctx.strokeStyle = '#0B0F1A';
-    ctx.lineWidth = 2.6;
+    ctx.strokeStyle = '#03060d';
+    ctx.lineWidth = 2.4;
     ctx.stroke();
-    drawPolygon(0, 0, 6, 39, Math.PI / 6);
-    ctx.fillStyle = '#1A2138';
+
+    for (let i = 0; i < 6; i++) {
+        const a1 = Math.PI / 6 + (i * Math.PI) / 3;
+        const a2 = Math.PI / 6 + ((i + 1) * Math.PI) / 3;
+        const midY = (Math.sin(a1) + Math.sin(a2)) * 0.5;
+        if (midY > -0.1) {
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(a1) * hexR, Math.sin(a1) * hexR);
+            ctx.lineTo(Math.cos(a2) * hexR, Math.sin(a2) * hexR);
+            ctx.lineTo(Math.cos(a2) * hexR, Math.sin(a2) * hexR + hexH);
+            ctx.lineTo(Math.cos(a1) * hexR, Math.sin(a1) * hexR + hexH);
+            ctx.closePath();
+            ctx.fillStyle = midY > 0.5 ? '#121c35' : '#0b1224';
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.18)';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+        }
+    }
+
+    // Piastra superiore della piattaforma esagonale con luce direzionale
+    drawPolygon(0, 0, 6, hexR, Math.PI / 6);
+    const hexTopGrad = ctx.createLinearGradient(-hexR, -hexR, hexR, hexR);
+    hexTopGrad.addColorStop(0, '#2a3c63');
+    hexTopGrad.addColorStop(0.55, '#19243f');
+    hexTopGrad.addColorStop(1, '#0e1529');
+    ctx.fillStyle = hexTopGrad;
     ctx.fill();
     ctx.strokeStyle = theme.accent;
     ctx.lineWidth = 2.4;
     ctx.stroke();
+
     // 6 bulloni + LED pulsanti sugli angoli della piattaforma esagonale
     const ledPulse = 0.55 + 0.45 * Math.sin(now / 260);
     for (let i = 0; i < 6; i++) {
         const a = Math.PI / 6 + (i * Math.PI) / 3;
-        const bx = Math.cos(a) * 32;
-        const by = Math.sin(a) * 32;
+        const bx = Math.cos(a) * 33;
+        const by = Math.sin(a) * 33;
         ctx.fillStyle = '#0B0F1A';
         ctx.beginPath(); ctx.arc(bx, by, 3.2, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = i % 2 === 0 ? `rgba(56, 189, 248, ${ledPulse})` : `rgba(163, 230, 53, ${ledPulse})`;
         ctx.beginPath(); ctx.arc(bx, by, 1.7, 0, Math.PI * 2); ctx.fill();
     }
-    ctx.restore();
-    drawPolygon(0, 0, 8, 34, Math.PI / 8);
-    ctx.fillStyle = '#0f172a'; ctx.fill();
-    ctx.lineWidth = 3.2; ctx.strokeStyle = bTier.color; ctx.stroke();
 
-    drawPolygon(0, 0, 8, 28, Math.PI / 8);
-    ctx.fillStyle = '#1e293b'; ctx.fill();
-    ctx.lineWidth = 1.6; ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)'; ctx.stroke();
+    // 3. Secondo Livello Cittadella Ottagonale Rialzato 2.5D (elevato di 5px sopra la base)
+    const octR = 31;
+    drawPolygon(0, 1, 8, octR, Math.PI / 8);
+    ctx.fillStyle = '#080e1c'; ctx.fill();
+    drawPolygon(0, -5, 8, octR, Math.PI / 8);
+    const octGrad = ctx.createLinearGradient(-octR, -octR - 5, octR, octR - 5);
+    octGrad.addColorStop(0, '#26395e');
+    octGrad.addColorStop(1, '#0f172a');
+    ctx.fillStyle = octGrad; ctx.fill();
+    ctx.lineWidth = 3.0; ctx.strokeStyle = bTier.color; ctx.stroke();
+
+    drawPolygon(0, -5, 8, 24.5, Math.PI / 8);
+    ctx.fillStyle = '#131d33'; ctx.fill();
+    ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)'; ctx.stroke();
 
     ctx.fillStyle = theme.accent;
     for (let i = 0; i < 4; i++) {
         const a = (i * Math.PI) / 2;
         ctx.beginPath();
-        ctx.arc(Math.cos(a) * 24, Math.sin(a) * 24, 2.6, 0, Math.PI * 2);
+        ctx.arc(Math.cos(a) * 21, -5 + Math.sin(a) * 21, 2.6, 0, Math.PI * 2);
         ctx.fill();
     }
 
-    ctx.beginPath(); ctx.arc(0, 0, 17 + pulse * 1.4, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(56, 189, 248, 0.16)'; ctx.fill();
+    // Aura del reattore centrale
+    ctx.beginPath(); ctx.arc(0, -6, 17 + pulse * 1.5, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(56, 189, 248, 0.18)'; ctx.fill();
 
+    // 4. Torretta Comando Elevata 2.5D con ombra sulla cittadella
+    ctx.save();
+    ctx.translate(0, -9);
+    if (!game.lowQuality) {
+        ctx.shadowColor = 'rgba(2, 6, 23, 0.78)';
+        ctx.shadowBlur = 7;
+        ctx.shadowOffsetX = 2;
+        ctx.shadowOffsetY = 5.5;
+    }
     ctx.rotate(game.base.angle);
     const bRec = game.base.recoil * 5;
+    if (bLv >= 3) {
+        // Doppie alette laterali corazzate da Lv.3+
+        ctx.fillStyle = '#0c4a6e';
+        ctx.fillRect(-6 - bRec, -11.5, 22, 4);
+        ctx.fillRect(-6 - bRec, 7.5, 22, 4);
+    }
     ctx.fillStyle = '#0369a1'; ctx.fillRect(-4 - bRec, -6.5, 31, 13);
     ctx.fillStyle = '#38bdf8'; ctx.fillRect(-2 - bRec, -4, 29, 8);
     ctx.fillStyle = '#e0f2fe'; ctx.fillRect(23 - bRec, -5.5, 4, 11);
 
+    // Cupola 3D sferica del reattore con riflesso speculare
+    const domeGrad = ctx.createRadialGradient(-4, -4, 2, 0, 0, 15);
+    domeGrad.addColorStop(0, '#7dd3fc');
+    domeGrad.addColorStop(0.55, '#0284c7');
+    domeGrad.addColorStop(1, '#0c4a6e');
     ctx.beginPath(); ctx.arc(0, 0, 14.5, 0, Math.PI * 2);
-    ctx.fillStyle = '#0284c7'; ctx.fill();
-    ctx.strokeStyle = '#7dd3fc'; ctx.lineWidth = 2; ctx.stroke();
-    ctx.beginPath(); ctx.arc(0, 0, 6.5 + pulse * 0.8, 0, Math.PI * 2);
-    ctx.fillStyle = '#e0f2fe'; ctx.fill();
+    ctx.fillStyle = domeGrad; ctx.fill();
+    ctx.strokeStyle = bTier.color; ctx.lineWidth = 2; ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, 0, 6.2 + pulse * 0.8, 0, Math.PI * 2);
+    ctx.fillStyle = '#f0f9ff'; ctx.fill();
+    ctx.restore();
 
     if (game.base.shield > 0) {
-        ctx.beginPath(); ctx.arc(0, 0, 41, 0, Math.PI * 2);
-        ctx.strokeStyle = 'rgba(103, 232, 249, 0.78)'; ctx.lineWidth = 2.5; ctx.setLineDash([6, 4]); ctx.stroke(); ctx.setLineDash([]);
+        ctx.beginPath(); ctx.arc(0, -4, 43, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(103, 232, 249, 0.08)'; ctx.fill();
+        ctx.strokeStyle = 'rgba(103, 232, 249, 0.82)'; ctx.lineWidth = 2.5; ctx.setLineDash([6, 4]); ctx.stroke(); ctx.setLineDash([]);
     }
     ctx.restore();
-    drawStarsBelow(0, 48, game.base.level);
+    drawStarsBelow(0, 52, game.base.level);
 
     // Onde d'urto & Colpi Orbitali
     for (const sw of game.shockwaves) {

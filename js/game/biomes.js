@@ -524,51 +524,249 @@ function draw3DCrystal(c, x, y, r, h, shadeCol, litCol) {
     c.restore();
 }
 
-function draw3DTree(c, x, y, r, darkLeaf, litLeaf) {
+function draw3DTree(c, x, y, r, darkLeaf, litLeaf, trunkCol = '#4a2e1b') {
+    c.save();
+    c.fillStyle = 'rgba(2, 6, 23, 0.52)';
+    c.beginPath(); c.ellipse(x + 8, y + 6, r * 1.15, r * 0.65, 0.15, 0, Math.PI * 2); c.fill();
+    c.fillStyle = trunkCol;
+    c.fillRect(x - 3.2, y - 9, 6.4, 13);
+    c.fillStyle = darkLeaf;
+    c.beginPath(); c.arc(x, y - 11, r, 0, Math.PI * 2); c.fill();
+    c.fillStyle = litLeaf;
+    c.beginPath(); c.arc(x - r * 0.24, y - 14.5, r * 0.72, 0, Math.PI * 2); c.fill();
+    c.fillStyle = 'rgba(255,255,255,0.16)';
+    c.beginPath(); c.arc(x - r * 0.36, y - 16.5, r * 0.34, 0, Math.PI * 2); c.fill();
+    c.restore();
+}
+
+function draw3DPineTree(c, x, y, r, darkCol, midCol, snowCap = false) {
+    c.save();
+    c.fillStyle = 'rgba(2, 6, 23, 0.50)';
+    c.beginPath(); c.ellipse(x + 7, y + 5, r * 1.05, r * 0.58, 0.15, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#3b2416';
+    c.fillRect(x - 2.5, y - 6, 5, 10);
+    // 3 strati conici 2.5D
+    for (let k = 0; k < 3; k++) {
+        const w = r * (1.05 - k * 0.24);
+        const by = y - 5 - k * (r * 0.52);
+        const ty = by - r * 0.85;
+        c.fillStyle = k === 0 ? darkCol : midCol;
+        c.beginPath(); c.moveTo(x, ty); c.lineTo(x + w, by); c.lineTo(x - w, by); c.closePath(); c.fill();
+        if (snowCap && k >= 1) {
+            c.fillStyle = 'rgba(224, 242, 254, 0.85)';
+            c.beginPath(); c.moveTo(x, ty); c.lineTo(x + w * 0.52, ty + r * 0.36); c.lineTo(x - w * 0.52, ty + r * 0.36); c.closePath(); c.fill();
+        }
+    }
+    c.restore();
+}
+
+function draw3DPalmTree(c, x, y, sc = 1) {
+    c.save();
+    c.fillStyle = 'rgba(2, 6, 23, 0.45)';
+    c.beginPath(); c.ellipse(x + 11 * sc, y + 6 * sc, 15 * sc, 7 * sc, 0.2, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = '#92400e';
+    c.lineWidth = 4.2 * sc;
+    c.lineCap = 'round';
+    c.beginPath(); c.moveTo(x, y + 3 * sc); c.quadraticCurveTo(x + 4 * sc, y - 10 * sc, x - 2 * sc, y - 22 * sc); c.stroke();
+    const tx = x - 2 * sc, ty = y - 22 * sc;
+    for (let i = 0; i < 5; i++) {
+        const a = (i * Math.PI * 2) / 5 - 0.3;
+        c.strokeStyle = i % 2 === 0 ? '#16a34a' : '#22c55e';
+        c.lineWidth = 3.2 * sc;
+        c.beginPath();
+        c.moveTo(tx, ty);
+        c.quadraticCurveTo(tx + Math.cos(a) * 11 * sc, ty + Math.sin(a) * 6 * sc - 4 * sc, tx + Math.cos(a) * 16 * sc, ty + Math.sin(a) * 10 * sc + 3 * sc);
+        c.stroke();
+    }
+    c.restore();
+}
+
+function draw3DCactus(c, x, y, sc = 1) {
+    c.save();
+    c.fillStyle = 'rgba(2, 6, 23, 0.45)';
+    c.beginPath(); c.ellipse(x + 6 * sc, y + 4 * sc, 9 * sc, 4.5 * sc, 0.2, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = '#15803d';
+    c.lineWidth = 5 * sc;
+    c.lineCap = 'round';
+    c.beginPath(); c.moveTo(x, y + 2 * sc); c.lineTo(x, y - 18 * sc); c.stroke();
+    c.lineWidth = 3.4 * sc;
+    c.beginPath(); c.moveTo(x, y - 7 * sc); c.lineTo(x - 6 * sc, y - 7 * sc); c.lineTo(x - 6 * sc, y - 13 * sc); c.stroke();
+    c.beginPath(); c.moveTo(x, y - 10 * sc); c.lineTo(x + 6 * sc, y - 10 * sc); c.lineTo(x + 6 * sc, y - 15 * sc); c.stroke();
+    c.strokeStyle = '#4ade80';
+    c.lineWidth = 1.4 * sc;
+    c.beginPath(); c.moveTo(x - 1 * sc, y - 2 * sc); c.lineTo(x - 1 * sc, y - 16 * sc); c.stroke();
+    c.restore();
+}
+
+function draw3DRock(c, x, y, r, shadeCol, litCol) {
+    c.save();
+    c.fillStyle = 'rgba(2, 6, 23, 0.48)';
+    c.beginPath(); c.ellipse(x + 5, y + 5, r * 1.15, r * 0.62, 0.18, 0, Math.PI * 2); c.fill();
+    c.fillStyle = shadeCol;
+    c.beginPath();
+    c.moveTo(x - r, y + r * 0.35);
+    c.lineTo(x - r * 0.55, y - r * 0.72);
+    c.lineTo(x + r * 0.45, y - r * 0.55);
+    c.lineTo(x + r, y + r * 0.3);
+    c.lineTo(x + r * 0.2, y + r * 0.65);
+    c.closePath();
+    c.fill();
+    c.fillStyle = litCol;
+    c.beginPath();
+    c.moveTo(x - r, y + r * 0.35);
+    c.lineTo(x - r * 0.55, y - r * 0.72);
+    c.lineTo(x + r * 0.1, y - r * 0.1);
+    c.lineTo(x - r * 0.2, y + r * 0.5);
+    c.closePath();
+    c.fill();
+    c.restore();
+}
+
+function draw3DMushroom(c, x, y, r, capCol, glowCol) {
+    c.save();
+    c.fillStyle = 'rgba(2, 6, 23, 0.45)';
+    c.beginPath(); c.ellipse(x + 5, y + 4, r * 1.0, r * 0.5, 0, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#e2e8f0';
+    c.fillRect(x - r * 0.26, y - r * 0.65, r * 0.52, r * 0.9);
+    c.fillStyle = capCol;
+    c.beginPath(); c.ellipse(x, y - r * 0.65, r, r * 0.58, 0, Math.PI, Math.PI * 2); c.closePath(); c.fill();
+    c.fillStyle = glowCol;
+    c.beginPath(); c.arc(x - r * 0.3, y - r * 0.92, r * 0.18, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.arc(x + r * 0.25, y - r * 0.82, r * 0.14, 0, Math.PI * 2); c.fill();
+    c.restore();
+}
+
+function draw3DPyramid(c, x, y, r, shadeCol, litCol) {
+    c.save();
+    c.fillStyle = 'rgba(2, 6, 23, 0.52)';
+    c.beginPath(); c.moveTo(x - r, y + r * 0.3); c.lineTo(x + r * 1.45, y + r * 0.65); c.lineTo(x + r * 0.9, y - r * 0.15); c.closePath(); c.fill();
+    // Faccia sinistra illuminata
+    c.fillStyle = litCol;
+    c.beginPath(); c.moveTo(x, y - r * 1.2); c.lineTo(x - r, y + r * 0.35); c.lineTo(x + r * 0.1, y + r * 0.65); c.closePath(); c.fill();
+    // Faccia destra in ombra
+    c.fillStyle = shadeCol;
+    c.beginPath(); c.moveTo(x, y - r * 1.2); c.lineTo(x + r, y + r * 0.25); c.lineTo(x + r * 0.1, y + r * 0.65); c.closePath(); c.fill();
+    c.restore();
+}
+
+function draw3DLavaPool(c, x, y, r) {
+    c.save();
+    c.fillStyle = '#1c1917';
+    c.beginPath(); c.ellipse(x, y + 2, r * 1.22, r * 0.78, 0, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#dc2626';
+    c.beginPath(); c.ellipse(x, y, r * 0.96, r * 0.58, 0, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#fb923c';
+    c.beginPath(); c.ellipse(x - 2, y - 1, r * 0.62, r * 0.35, 0, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#fef08a';
+    c.beginPath(); c.ellipse(x - 3, y - 1.5, r * 0.28, r * 0.15, 0, 0, Math.PI * 2); c.fill();
+    c.restore();
+}
+
+function draw3DSatellite(c, x, y, sc = 1) {
     c.save();
     c.fillStyle = 'rgba(2, 6, 23, 0.5)';
-    c.beginPath(); c.ellipse(x + 7, y + 6, r * 1.1, r * 0.65, 0.15, 0, Math.PI * 2); c.fill();
-    c.fillStyle = '#3f2818';
-    c.fillRect(x - 3, y - 8, 6, 12);
-    c.fillStyle = darkLeaf;
-    c.beginPath(); c.arc(x, y - 10, r, 0, Math.PI * 2); c.fill();
-    c.fillStyle = litLeaf;
-    c.beginPath(); c.arc(x - r * 0.22, y - 13, r * 0.72, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.ellipse(x + 7 * sc, y + 8 * sc, 16 * sc, 7 * sc, 0.2, 0, Math.PI * 2); c.fill();
+    // Pannelli solari blu 2.5D
+    c.fillStyle = '#0369a1';
+    c.strokeStyle = '#7dd3fc';
+    c.lineWidth = 1;
+    c.fillRect(x - 18 * sc, y - 10 * sc, 12 * sc, 7 * sc); c.strokeRect(x - 18 * sc, y - 10 * sc, 12 * sc, 7 * sc);
+    c.fillRect(x + 6 * sc, y - 10 * sc, 12 * sc, 7 * sc); c.strokeRect(x + 6 * sc, y - 10 * sc, 12 * sc, 7 * sc);
+    // Corpo centrale + parabola
+    c.fillStyle = '#334155';
+    c.beginPath(); c.roundRect(x - 5 * sc, y - 12 * sc, 10 * sc, 11 * sc, 2); c.fill();
+    c.fillStyle = '#38bdf8';
+    c.beginPath(); c.arc(x, y - 7 * sc, 2.8 * sc, 0, Math.PI * 2); c.fill();
+    c.restore();
+}
+
+function draw3DFloatingRock(c, x, y, r, topCol, glowCol) {
+    c.save();
+    // Ombra staccata sul terreno sotto la roccia fluttuante
+    c.fillStyle = 'rgba(2, 6, 23, 0.45)';
+    c.beginPath(); c.ellipse(x + 4, y + 12, r * 0.92, r * 0.45, 0, 0, Math.PI * 2); c.fill();
+    // Corpo fluttuante
+    c.fillStyle = '#0f172a';
+    c.beginPath(); c.moveTo(x - r, y - 4); c.lineTo(x + r, y - 4); c.lineTo(x, y + r * 0.75); c.closePath(); c.fill();
+    c.fillStyle = topCol;
+    c.beginPath(); c.ellipse(x, y - 4, r, r * 0.52, 0, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = glowCol;
+    c.lineWidth = 1.3;
+    c.stroke();
     c.restore();
 }
 
 function drawBiomeLandmarks25D(c, levelId, R, rand) {
-    const count = 14;
+    // Anello scenico ricco (24 elementi variati per ogni bioma, fuori dalle piazzole)
+    const count = 24;
     for (let i = 0; i < count; i++) {
-        const a = (i * Math.PI * 2) / count + (rand() - 0.5) * 0.22;
-        const d = R * 0.72 + rand() * (R * 0.19);
+        const a = (i * Math.PI * 2) / count + (rand() - 0.5) * 0.18;
+        const d = R * 0.67 + rand() * (R * 0.25);
         const x = Math.cos(a) * d;
         const y = Math.sin(a) * d;
-        const sc = 0.8 + rand() * 0.5;
+        const sc = 0.78 + rand() * 0.48;
+        const pick = i % 3;
+
         if (levelId === 1) {
-            draw3DPillar(c, x, y, 12 * sc, 13 * sc, '#334155', '#1e293b', 'rgba(56,189,248,0.55)', 'rgba(56,189,248,0.45)');
+            // Cintura Orbitale: satelliti solari, piloni orbitali e rocce asteroidali 3D
+            if (pick === 0) draw3DSatellite(c, x, y, sc);
+            else if (pick === 1) draw3DPillar(c, x, y, 11 * sc, 14 * sc, '#334155', '#1e293b', 'rgba(56,189,248,0.55)', 'rgba(56,189,248,0.5)');
+            else draw3DRock(c, x, y, 12 * sc, '#1e293b', '#475569');
         } else if (levelId === 2) {
-            draw3DPillar(c, x, y, 14 * sc, 16 * sc, '#b45309', '#7c2d12', 'rgba(251,146,60,0.45)');
+            // Dune Cremisi: cactus, mesas rocciose e rocce marziane 3D
+            if (pick === 0) draw3DCactus(c, x, y, sc);
+            else if (pick === 1) draw3DPillar(c, x, y, 13 * sc, 15 * sc, '#b45309', '#7c2d12', 'rgba(251,146,60,0.45)');
+            else draw3DRock(c, x, y, 13 * sc, '#7c2d12', '#c2410c');
         } else if (levelId === 3) {
-            draw3DCrystal(c, x, y, 11 * sc, 26 * sc, '#0284c7', '#7dd3fc');
+            // Ghiacciaio Criogenico: pini innevati, cristalli di ghiaccio e blocchi glaciali
+            if (pick === 0) draw3DPineTree(c, x, y, 13 * sc, '#0f3d4c', '#155e75', true);
+            else if (pick === 1) draw3DCrystal(c, x, y, 11 * sc, 26 * sc, '#0284c7', '#7dd3fc');
+            else draw3DRock(c, x, y, 12 * sc, '#0369a1', '#bae6fd');
         } else if (levelId === 4) {
-            draw3DPillar(c, x, y, 13 * sc, 18 * sc, '#44403c', '#1c1917', 'rgba(248,113,113,0.55)', 'rgba(251,146,60,0.65)');
+            // Forgia Vulcanica: pozze di lava, colonne basaltiche e rocce incandescenti
+            if (pick === 0) draw3DLavaPool(c, x, y, 15 * sc);
+            else if (pick === 1) draw3DPillar(c, x, y, 12 * sc, 19 * sc, '#44403c', '#1c1917', 'rgba(248,113,113,0.55)', 'rgba(251,146,60,0.7)');
+            else draw3DRock(c, x, y, 13 * sc, '#292524', '#78716c');
         } else if (levelId === 5) {
-            draw3DPillar(c, x, y, 11 * sc, 22 * sc, '#581c87', '#2e1065', 'rgba(232,121,249,0.6)', 'rgba(250,204,21,0.55)');
+            // Santuario Arcano: alberi spettrali viola, obelischi runici e cristalli ametista
+            if (pick === 0) draw3DTree(c, x, y, 13 * sc, '#581c87', '#c084fc', '#3b0764');
+            else if (pick === 1) draw3DPillar(c, x, y, 11 * sc, 22 * sc, '#581c87', '#2e1065', 'rgba(232,121,249,0.6)', 'rgba(250,204,21,0.6)');
+            else draw3DCrystal(c, x, y, 10 * sc, 24 * sc, '#7e22ce', '#f0abfc');
         } else if (levelId === 6) {
-            draw3DCrystal(c, x, y, 10 * sc, 28 * sc, '#9f1239', '#fb7185');
+            // Singolarità del Vuoto: rocce cosmiche fluttuanti e cristalli del vuoto
+            if (pick === 0) draw3DFloatingRock(c, x, y, 13 * sc, '#3b0764', '#f43f5e');
+            else if (pick === 1) draw3DCrystal(c, x, y, 10 * sc, 28 * sc, '#9f1239', '#fb7185');
+            else draw3DRock(c, x, y, 11 * sc, '#1f102e', '#881337');
         } else if (levelId === 7) {
-            draw3DPillar(c, x, y, 12 * sc, 20 * sc, '#065f46', '#022c22', 'rgba(52,211,153,0.65)', 'rgba(110,231,183,0.65)');
+            // Cittadella Cybernetica: torri server LED, alberi olografici smeraldo e condensatori
+            if (pick === 0) draw3DPineTree(c, x, y, 12 * sc, '#064e3b', '#10b981', false);
+            else if (pick === 1) draw3DPillar(c, x, y, 12 * sc, 21 * sc, '#065f46', '#022c22', 'rgba(52,211,153,0.65)', 'rgba(110,231,183,0.75)');
+            else draw3DSatellite(c, x, y, sc * 0.9);
         } else if (levelId === 8) {
-            draw3DPillar(c, x, y, 12 * sc, 22 * sc, '#b45309', '#451a03', 'rgba(250,204,21,0.65)', 'rgba(254,240,138,0.75)');
+            // Nucleo Solare: piloni solari dorati, pozze di plasma e cristalli d'ambra
+            if (pick === 0) draw3DLavaPool(c, x, y, 14 * sc);
+            else if (pick === 1) draw3DPillar(c, x, y, 12 * sc, 22 * sc, '#b45309', '#451a03', 'rgba(250,204,21,0.65)', 'rgba(254,240,138,0.8)');
+            else draw3DCrystal(c, x, y, 10 * sc, 24 * sc, '#d97706', '#fef08a');
         } else if (levelId === 9) {
-            draw3DTree(c, x, y, 15 * sc, '#15803d', '#4ade80');
+            // Foresta Antica: alberi rigogliosi 3D, pini, funghi bioluminescenti e rocce muschiose
+            if (pick === 0) draw3DTree(c, x, y, 15 * sc, '#15803d', '#4ade80');
+            else if (pick === 1) draw3DPineTree(c, x, y, 14 * sc, '#14532d', '#22c55e', false);
+            else draw3DMushroom(c, x, y, 12 * sc, '#84cc16', '#ecfccb');
         } else if (levelId === 10) {
-            draw3DPillar(c, x, y, 13 * sc, 24 * sc, '#ca8a04', '#713f12', 'rgba(253,224,71,0.6)', 'rgba(254,240,138,0.55)');
+            // Rovine del Deserto d'Oro: palme da oasi, piramidi 3D e obelischi dorati
+            if (pick === 0) draw3DPalmTree(c, x, y, sc);
+            else if (pick === 1) draw3DPyramid(c, x, y, 16 * sc, '#92400e', '#f59e0b');
+            else draw3DPillar(c, x, y, 11 * sc, 24 * sc, '#ca8a04', '#713f12', 'rgba(253,224,71,0.65)', 'rgba(254,240,138,0.6)');
         } else if (levelId === 11) {
-            draw3DCrystal(c, x, y, 11 * sc, 28 * sc, '#6d28d9', '#22d3ee');
+            // Abisso Cyber-Arcano: rocce fluttuanti neon, alberi cristallini viola e schegge ciano
+            if (pick === 0) draw3DFloatingRock(c, x, y, 13 * sc, '#1e1b4b', '#22d3ee');
+            else if (pick === 1) draw3DCrystal(c, x, y, 11 * sc, 28 * sc, '#6d28d9', '#22d3ee');
+            else draw3DTree(c, x, y, 13 * sc, '#4c1d95', '#a855f7', '#1e1b4b');
         } else {
-            draw3DPillar(c, x, y, 12 * sc, 26 * sc, '#e0f2fe', '#0e7490', 'rgba(253,224,71,0.75)', 'rgba(34,211,238,0.75)');
+            // Santuario Celeste: alberi dorati celesti, colonne di marmo & oro e cristalli iridescenti
+            if (pick === 0) draw3DTree(c, x, y, 14 * sc, '#0284c7', '#fef08a', '#e2e8f0');
+            else if (pick === 1) draw3DPillar(c, x, y, 12 * sc, 26 * sc, '#e0f2fe', '#0e7490', 'rgba(253,224,71,0.75)', 'rgba(34,211,238,0.8)');
+            else draw3DCrystal(c, x, y, 10 * sc, 26 * sc, '#0891b2', '#a5f3fc');
         }
     }
 }
