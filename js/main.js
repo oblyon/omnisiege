@@ -15,7 +15,7 @@ import {
 import { switchHubTab, renderHub, updateNavIndicator, initHubSwipe } from './hub/hub.js';
 import { drawHubAmbient } from './hub/ambient.js';
 import { renderHomeTab, claimMilestoneReward, claimOrbitalSupply, updateSupplyUI, updateEnergyUI, drawHomePreview } from './hub/home.js';
-import { claimPassReward, claimAllPassRewards, activatePremiumPass } from './hub/pass.js';
+import { claimPassReward, claimAllPassRewards, activatePremiumPass, activatePremiumPlusPass } from './hub/pass.js';
 import {
     clearDeckSwapMode, equipTowerAtSlot, removeTowerFromDeckById,
     cleanupDeckDragUI, findDeckSlotAtPoint, isPointInRemoveArea,
@@ -23,7 +23,8 @@ import {
 } from './hub/deck.js';
 import {
     showCrateInfo, openCrate, closeCrateModal, closeCrateInfoModal,
-    claimFreeGems, purchaseGemPack, buyShopItem, setShopQty, skipCrateAnim
+    claimFreeGems, purchaseGemPack, buyShopItem, setShopQty, skipCrateAnim,
+    buyEnergyCharge, useEnergyCharge
 } from './hub/shop.js';
 import { resetSkillTree } from './hub/skills.js';
 import { resizeCanvas, screenToWorld, findClosestPad, drawGame } from './game/renderer.js';
@@ -561,11 +562,14 @@ window.closeCardDetailModal = closeCardDetailModal;
 window.claimFreeGems = claimFreeGems;
 window.purchaseGemPack = purchaseGemPack;
 window.buyShopItem = buyShopItem;
+window.buyEnergyCharge = buyEnergyCharge;
+window.useEnergyCharge = useEnergyCharge;
 window.openAuthModal = openAuthModal;
 window.closeAuthModal = closeAuthModal;
 window.claimMilestoneReward = claimMilestoneReward;
 window.claimPassReward = claimPassReward;
 window.activatePremiumPass = activatePremiumPass;
+window.activatePremiumPlusPass = activatePremiumPlusPass;
 window.adminQuickGrant = adminQuickGrant;
 
 /* --- MAIN LOOP & AVVIO --- */

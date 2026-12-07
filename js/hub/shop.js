@@ -1,6 +1,6 @@
 /* Tab Negozio: 4 Casse con Copie Variabili per Rarità, Reveal Animato Torrette, Offerte Espande & Diamanti (Gratis solo Admin) */
 import { TOWER_DEFS, RARITY_INFO, RARITY_ORDER, MAX_CARD_LEVEL, getCardCopyCost } from '../config/towers.js';
-import { CRATES, SHOP_CONVERSIONS, GEM_PACKS, PASS_PREMIUM_PRICE } from '../config/progression.js';
+import { CRATES, SHOP_CONVERSIONS, ENERGY_CHARGE_PACKS, GEM_PACKS, PASS_PREMIUM_PRICE } from '../config/progression.js';
 import { getChestSvg, getTowerSvg, inlineCurrSvg, SVG_ENERGY, uiIcon } from '../assets/svg-icons.js';
 import { profile, isAdmin, callbacks, addEnergy, syncEnergy, ENERGY_OVERFLOW_MAX } from '../core/state.js';
 import { playSfx } from '../core/audio.js';
@@ -98,6 +98,44 @@ export function renderShopTab() {
                 </div>
             `;
         }).join('');
+    }
+
+    // 2b. Cariche Energia Consumabili nel Negozio (inventario + acquisto + utilizzo rapido)
+    const chargeEl = document.getElementById('shop-energy-charges-grid');
+    if (chargeEl) {
+        const ownedCharges = profile.energyCharges || 0;
+        const headerHtml = `
+            <div class="energy-charge-inv-bar">
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <span class="inline-curr-ico" style="width:22px;height:22px;">${SVG_ENERGY}</span>
+                    <div>
+                        <div style="font-size:14px; font-weight:900; color:#bef264;">Cariche Energia in Inventario: <strong style="color:#fde047;">${ownedCharges}</strong></div>
+                        <div style="font-size:11px; color:#94a3b8;">Usa una Carica per ricaricare istantaneamente +8 Energia (anche oltre il max)</div>
+                    </div>
+                </div>
+                <button type="button" class="btn-primary" style="min-height:42px; padding:6px 16px; white-space:nowrap;" ${ownedCharges > 0 ? '' : 'disabled'} onclick="useEnergyCharge()">
+                    ⚡ Usa Carica (+8)
+                </button>
+            </div>
+        `;
+        const cardsHtml = ENERGY_CHARGE_PACKS.map(pk => {
+            const hasEnough = pk.curr === 'tech' ? profile.tech >= pk.cost : profile.gems >= pk.cost;
+            return `
+                <div class="shop-item">
+                    <div>
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                            <span style="font-weight:900; font-size:14.5px; color:#a3e635;">${pk.title}</span>
+                            ${pk.badge ? `<span class="badge" style="background:rgba(163,230,53,0.18); color:#bef264;">${pk.badge}</span>` : ''}
+                        </div>
+                        <div style="font-size:11.5px; color:#94a3b8; margin-top:3px;">${pk.sub}</div>
+                    </div>
+                    <button class="btn-secondary" ${hasEnough ? '' : 'disabled'} onclick="buyEnergyCharge('${pk.id}')">
+                        Compra • ${pk.cost} ${inlineCurrSvg(pk.curr === 'tech' ? 'gear' : 'gem')}
+                    </button>
+                </div>
+            `;
+        }).join('');
+        chargeEl.innerHTML = `${headerHtml}<div class="shop-row-grid">${cardsHtml}</div>`;
     }
 
     // 3. Banner Pass Premium nel Negozio
@@ -343,6 +381,43 @@ export function purchaseGemPack(packId) {
     if (!pk) return;
     if (isAdmin()) return claimFreeGems(pk.amount);
     showToast(`🔒 ${pk.name} (${pk.priceLabel}) — Store pagamenti non ancora attivo in Beta v0.9.`);
+}
+
+export function buyEnergyCharge(packId) {
+    const pk = ENERGY_CHARGE_PACKS.find(p => p.id === packId);
+    if (!pk) return;
+    if (pk.curr === 'tech') {
+        if (profile.tech < pk.cost) return showToast('Ingranaggi insufficienti!');
+        profile.tech -= pk.cost;
+        bumpElement('curr-tech');
+    } else {
+        if (profile.gems < pk.cost) return showToast('Diamanti insufficienti!');
+        profile.gems -= pk.cost;
+        bumpElement('curr-gems');
+    }
+    profile.energyCharges = (profile.energyCharges || 0) + pk.amount;
+    playSfx('upgrade');
+    saveProfile();
+    callbacks.renderHub();
+    showToast(`⚡ Acquistat${pk.amount === 1 ? 'a' : 'e'} +${pk.amount} Caric${pk.amount === 1 ? 'a' : 'he'} Energia!`);
+}
+
+export function useEnergyCharge() {
+    if ((profile.energyCharges || 0) <= 0) return showToast('Nessuna Carica Energia disponibile!');
+    const st = syncEnergy(profile);
+    if (st.infinite) {
+        profile.energyCharges = Math.max(0, (profile.energyCharges || 0) - 1);
+        saveProfile();
+        callbacks.renderHub();
+        return showToast('👑 Admin: Energia già infinita (Carica consumata per test).');
+    }
+    if (st.cur >= ENERGY_OVERFLOW_MAX) return showToast(`Energia già al massimo (${ENERGY_OVERFLOW_MAX})!`);
+    profile.energyCharges -= 1;
+    const got = addEnergy(8);
+    playSfx('upgrade');
+    saveProfile();
+    callbacks.renderHub();
+    showToast(`⚡ Carica usata: +${got} Energia!`);
 }
 
 export function buyShopItem(curr, amount, gemCost) {

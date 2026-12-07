@@ -1,5 +1,5 @@
 /* Calcolo Statistiche Torri (Lv.1-25 Carte, Moduli per Arma, 24 Skill, Aure Faro & Generatore) */
-import { TIERS, TOWER_DEFS, getCardStatMult } from '../config/towers.js';
+import { TIERS, TOWER_DEFS, MODULES, getCardStatMult } from '../config/towers.js';
 import { profile, game, getSkill } from '../core/state.js';
 
 export function getBeaconBuffsForPad(targetPad) {
@@ -106,38 +106,40 @@ export function getTowerStats(tower, pad, overrideLevel = null) {
         if (bBuff.critBonus > 0) crit += bBuff.critBonus;
     }
 
-    // Applicazione Moduli Specifici per Arma
-    const mod = tower.module;
-    if (mod === 'std_dmg') { dmg *= 1.28; armorPen += 0.25; }
-    else if (mod === 'std_spd' || mod === 'overclk') { rate *= 1.30; }
-    else if (mod === 'std_rng') { range *= 1.24; crit += 0.18; }
-    else if (mod === 'fire_napalm') { burnDps *= 1.65; burnDur += 1.8; }
+    // Applicazione Moduli Personalizzati per Torretta (mappati su effect + bonus Lab modulePower)
+    const rawMod = MODULES[tower.module];
+    const mod = rawMod?.effect || tower.module;
+    const modLabMult = 1 + getSkill('modulePower') * 0.06;
+    if (mod === 'std_dmg') { dmg *= (1 + 0.28 * modLabMult); armorPen += 0.25; }
+    else if (mod === 'std_spd' || mod === 'overclk') { rate *= (1 + 0.30 * modLabMult); }
+    else if (mod === 'std_rng') { range *= (1 + 0.24 * modLabMult); crit += 0.18; }
+    else if (mod === 'fire_napalm') { burnDps *= (1 + 0.65 * modLabMult); burnDur += 1.8; }
     else if (mod === 'fire_nova') { burnExplode = true; burnDps *= 1.15; }
-    else if (mod === 'fire_melt') { dmg *= 1.28; burnShred = 0.35; }
+    else if (mod === 'fire_melt') { dmg *= (1 + 0.28 * modLabMult); burnShred = 0.35; }
     else if (mod === 'elec_chain') { chain += 3; chainRange += 40; }
-    else if (mod === 'elec_volt') { dmg *= 1.28; stunDur = Math.max(stunDur, 0.35); }
-    else if (mod === 'elec_coil') { rate *= 1.28; range *= 1.20; }
+    else if (mod === 'elec_volt') { dmg *= (1 + 0.28 * modLabMult); stunDur = Math.max(stunDur, 0.35); }
+    else if (mod === 'elec_coil') { rate *= (1 + 0.28 * modLabMult); range *= 1.20; }
     else if (mod === 'cryo_deep') { slow = Math.min(0.84, slow + 0.18); slowDur += 1.6; }
-    else if (mod === 'cryo_shatter') { brittleBonus = Math.max(brittleBonus, 0.25); }
+    else if (mod === 'cryo_shatter') { brittleBonus = Math.max(brittleBonus, 0.25 * modLabMult); }
     else if (mod === 'cryo_storm') { splash = Math.max(splash, 68 * elemRadMult); range *= 1.20; }
-    else if (mod === 'exp_blast') { splash *= 1.35; dmg *= 1.24; }
+    else if (mod === 'exp_blast') { splash *= 1.35; dmg *= (1 + 0.24 * modLabMult); }
     else if (mod === 'exp_cluster') { clusterBombs = 3; }
-    else if (mod === 'exp_reload') { rate *= 1.30; range *= 1.15; }
-    else if (mod === 'tox_corrode') { armorShred = Math.max(armorShred, 0.55); dmg *= 1.30; }
+    else if (mod === 'exp_reload') { rate *= (1 + 0.30 * modLabMult); range *= 1.15; }
+    else if (mod === 'tox_corrode') { armorShred = Math.max(armorShred, 0.55); dmg *= (1 + 0.30 * modLabMult); }
     else if (mod === 'tox_cloud') { splash = Math.max(splash, 70 * elemRadMult); }
-    else if (mod === 'tox_virulent') { acidDps *= 1.65; acidDur += 2.0; }
-    else if (mod === 'arc_focus') { dmg *= 1.32; crit += 0.20; }
+    else if (mod === 'tox_virulent') { acidDps *= (1 + 0.65 * modLabMult); acidDur += 2.0; }
+    else if (mod === 'arc_focus') { dmg *= (1 + 0.32 * modLabMult); crit += 0.20; }
     else if (mod === 'arc_split') { splitBeam = true; }
-    else if (mod === 'arc_over') { rate *= 1.26; range *= 1.20; }
-    else if (mod === 'bar_armor') { soldierHp *= 1.55; soldierRegenMult = 2.0; }
-    else if (mod === 'bar_blade') { dmg *= 1.45; armorPen += 0.35; }
+    else if (mod === 'arc_over') { rate *= (1 + 0.26 * modLabMult); range *= 1.20; }
+    else if (mod === 'bar_armor') { soldierHp *= (1 + 0.55 * modLabMult); soldierRegenMult = 2.0; }
+    else if (mod === 'bar_blade') { dmg *= (1 + 0.45 * modLabMult); armorPen += 0.35; }
     else if (mod === 'bar_squad') { soldierCount = 3; soldierRespawnMult = 0.65; }
-    else if (mod === 'eco_turbo') { income *= 1.38; }
-    else if (mod === 'eco_fast') { rate *= 1.33; }
-    else if (mod === 'sup_wide') { range *= 1.32; }
+    else if (mod === 'eco_turbo') { income *= (1 + 0.38 * modLabMult); }
+    else if (mod === 'eco_fast') { rate *= (1 + 0.33 * modLabMult); }
+    else if (mod === 'sup_wide') { range *= (1 + 0.32 * modLabMult); }
     else if (mod === 'drn_swarm') { droneCount += 1; }
-    else if (mod === 'drn_laser') { dmg *= 1.32; armorPen += 0.30; }
-    else if (mod === 'drn_speed') { rate *= 1.35; droneSpeedMult = 1.35; }
+    else if (mod === 'drn_laser') { dmg *= (1 + 0.32 * modLabMult); armorPen += 0.30; }
+    else if (mod === 'drn_speed') { rate *= (1 + 0.35 * modLabMult); droneSpeedMult = 1.35; }
     else if (mod === 'crit') { crit += 0.22; critMult += 0.35; }
     else if (mod === 'pierce') { armorPen += 0.45; }
 

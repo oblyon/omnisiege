@@ -99,8 +99,34 @@ export function renderFooterUpgradeSlot() {
 export function updateGameHud(forceInspector = false) {
     if (!game.base) return;
     const shTxt = game.base.shield > 0 ? ` (+${Math.ceil(game.base.shield)} SH)` : '';
+    const hpPct = Math.max(0, Math.min(100, (game.base.hp / Math.max(1, game.base.maxHp)) * 100));
     document.getElementById('ui-hp').textContent = `${Math.ceil(game.base.hp)}/${game.base.maxHp}${shTxt}`;
-    document.getElementById('ui-hp-fill').style.width = `${Math.max(0, (game.base.hp / game.base.maxHp) * 100)}%`;
+    document.getElementById('ui-hp-fill').style.width = `${hpPct}%`;
+
+    // Sincronizza doppia barra fissa HP + Scudo sopra il footer torrette
+    const fbvHpFill = document.getElementById('fbv-hp-fill');
+    const fbvHpTxt = document.getElementById('fbv-hp-txt');
+    const fbvHpBar = document.getElementById('fbv-hp-bar');
+    if (fbvHpFill && fbvHpTxt && fbvHpBar) {
+        fbvHpFill.style.width = `${hpPct}%`;
+        fbvHpTxt.textContent = `HP BASE ${Math.ceil(game.base.hp)} / ${game.base.maxHp}`;
+        fbvHpBar.classList.toggle('warn', hpPct <= 55 && hpPct > 25);
+        fbvHpBar.classList.toggle('danger', hpPct <= 25);
+    }
+    const fbvShWrap = document.getElementById('fbv-sh-wrap');
+    const fbvShFill = document.getElementById('fbv-sh-fill');
+    const fbvShTxt = document.getElementById('fbv-sh-txt');
+    if (fbvShWrap && fbvShFill && fbvShTxt) {
+        if (game.base.shield > 0 || game.base.maxShield > 0) {
+            const shMax = Math.max(game.base.maxShield || game.base.shield, 1);
+            fbvShWrap.style.display = 'block';
+            fbvShFill.style.width = `${Math.max(0, Math.min(100, (game.base.shield / shMax) * 100))}%`;
+            fbvShTxt.textContent = `SCUDO ${Math.ceil(game.base.shield)} / ${Math.ceil(shMax)}`;
+        } else {
+            fbvShWrap.style.display = 'none';
+        }
+    }
+
     document.getElementById('ui-coins').textContent = game.coins;
     document.getElementById('ui-wave').textContent = `Ondata ${game.wave}/${game.level.waves}`;
     renderGameDeck(false);
@@ -196,6 +222,104 @@ export function getInspectorSignature() {
     return `pad|${pad.id}|${t.id}|${t.level}|${t.module}|${t.targetMode || ''}|${game.coins >= upgCost}|${modsAfford}|${t.spent}|${t.kills || 0}`;
 }
 
+const INSPECTOR_PREF_KEY = 'omnisiege_inspector_pref_v1';
+
+function loadInspectorPref() {
+    try { return JSON.parse(localStorage.getItem(INSPECTOR_PREF_KEY) || '{}'); } catch (_) { return {}; }
+}
+
+function saveInspectorPref(pref) {
+    try { localStorage.setItem(INSPECTOR_PREF_KEY, JSON.stringify(pref)); } catch (_) {}
+}
+
+function attachInspectorDragAndResize(panel) {
+    if (!panel) return;
+    const pref = loadInspectorPref();
+    panel.classList.remove('wide-mode', 'compact-mode');
+    if (pref.size === 'wide') panel.classList.add('wide-mode');
+    else if (pref.size === 'compact') panel.classList.add('compact-mode');
+
+    const isMobile = window.innerWidth <= 600;
+    if (!isMobile && Number.isFinite(pref.left) && Number.isFinite(pref.top)) {
+        const parent = panel.parentElement;
+        if (parent) {
+            const pr = parent.getBoundingClientRect();
+            const pw = panel.offsetWidth || 372;
+            const ph = panel.offsetHeight || 280;
+            const clampedL = Math.max(8, Math.min(Math.max(8, pr.width - pw - 8), pref.left));
+            const clampedT = Math.max(8, Math.min(Math.max(8, pr.height - ph - 8), pref.top));
+            panel.style.left = `${clampedL}px`;
+            panel.style.top = `${clampedT}px`;
+            panel.style.right = 'auto';
+        }
+    } else if (isMobile) {
+        panel.style.left = '';
+        panel.style.top = '';
+        panel.style.right = '';
+    }
+
+    // Inserisce header draggabile + toggle dimensione in cima al pannello
+    if (!panel.querySelector('.insp-drag-bar')) {
+        const bar = document.createElement('div');
+        bar.className = 'insp-drag-bar';
+        bar.innerHTML = `
+            <span class="insp-drag-grip">⠿ Sposta Pannello</span>
+            <div style="display:flex; gap:4px;">
+                <button type="button" class="insp-size-btn" id="insp-btn-size" title="Cambia dimensione pannello">${pref.size === 'wide' ? '◧' : (pref.size === 'compact' ? '◨' : '⤢')}</button>
+            </div>
+        `;
+        panel.prepend(bar);
+
+        const sizeBtn = bar.querySelector('#insp-btn-size');
+        if (sizeBtn) {
+            sizeBtn.addEventListener('click', (ev) => {
+                ev.stopPropagation();
+                const cur = loadInspectorPref();
+                const next = cur.size === 'wide' ? 'compact' : (cur.size === 'compact' ? 'normal' : 'wide');
+                cur.size = next;
+                saveInspectorPref(cur);
+                panel.classList.remove('wide-mode', 'compact-mode');
+                if (next === 'wide') panel.classList.add('wide-mode');
+                else if (next === 'compact') panel.classList.add('compact-mode');
+                sizeBtn.textContent = next === 'wide' ? '◧' : (next === 'compact' ? '◨' : '⤢');
+            });
+        }
+
+        let dragState = null;
+        bar.addEventListener('pointerdown', (e) => {
+            if (window.innerWidth <= 600 || e.target.closest('button')) return;
+            const pr = panel.parentElement.getBoundingClientRect();
+            const r = panel.getBoundingClientRect();
+            dragState = {
+                ox: e.clientX - r.left,
+                oy: e.clientY - r.top,
+                pr
+            };
+            bar.setPointerCapture?.(e.pointerId);
+        });
+        bar.addEventListener('pointermove', (e) => {
+            if (!dragState) return;
+            const pw = panel.offsetWidth || 372;
+            const ph = panel.offsetHeight || 280;
+            const left = Math.max(8, Math.min(Math.max(8, dragState.pr.width - pw - 8), e.clientX - dragState.pr.left - dragState.ox));
+            const top = Math.max(8, Math.min(Math.max(8, dragState.pr.height - ph - 8), e.clientY - dragState.pr.top - dragState.oy));
+            panel.style.left = `${left}px`;
+            panel.style.top = `${top}px`;
+            panel.style.right = 'auto';
+        });
+        const endDrag = () => {
+            if (!dragState) return;
+            const cur = loadInspectorPref();
+            cur.left = parseFloat(panel.style.left) || 12;
+            cur.top = parseFloat(panel.style.top) || 12;
+            saveInspectorPref(cur);
+            dragState = null;
+        };
+        bar.addEventListener('pointerup', endDrag);
+        bar.addEventListener('pointercancel', endDrag);
+    }
+}
+
 export function renderInspector(force = false) {
     const panel = document.getElementById('inspector-panel');
     if (!game.inspected) { panel.style.display = 'none'; return; }
@@ -240,6 +364,7 @@ export function renderInspector(force = false) {
             </button>
         `;
         bindInspectorSheetHandle(panel);
+        attachInspectorDragAndResize(panel);
         panel.querySelector('#insp-close').onclick = closeInspector;
         panel.querySelector('#insp-upg-base').onclick = upgradeSelectedTower;
         panel.querySelector('#insp-rep-base').onclick = () => {

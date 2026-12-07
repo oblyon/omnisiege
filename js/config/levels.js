@@ -227,3 +227,19 @@ export const LEVELS = [
         ]
     }
 ];
+
+/* Bilanciamento v2.0: +50% durata per Zona (30 Wave), sfida strategica potenziata e Traguardi R.10 / R.20 / R.30 */
+for (const lv of LEVELS) {
+    lv.waves = 30;
+    lv.hpMult = Number((lv.hpMult * 1.18).toFixed(2));
+    lv.dmgMult = Number((lv.dmgMult * 1.12).toFixed(2));
+    lv.spdMult = Number((lv.spdMult + 0.03).toFixed(2));
+    const m10 = lv.milestones[10];
+    const m15 = lv.milestones[15];
+    const m20 = lv.milestones[20];
+    lv.milestones = {
+        10: { tech: Math.round(m10.tech * 1.25), keys: m10.keys, gems: Math.round(m10.gems * 1.25), chest: m10.chest },
+        20: { tech: Math.round(m15.tech * 1.40), keys: m15.keys + 1, gems: Math.round(m15.gems * 1.40), chest: m15.chest },
+        30: { tech: Math.round(m20.tech * 1.55), keys: m20.keys + 2, gems: Math.round(m20.gems * 1.55), chest: m20.chest }
+    };
+}

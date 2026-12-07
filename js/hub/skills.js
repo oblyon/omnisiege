@@ -217,6 +217,11 @@ export function renderSkillTreeTab() {
 
     const pipsHtml = `<div class="skill-pips-row">${Array.from({ length: node.maxLv }, (_, idx) => `<span class="skill-pip ${idx < lv ? 'filled' : ''}" style="--pip-col:${lv >= node.maxLv ? '#fbbf24' : bColor};"></span>`).join('')}</div>`;
 
+    const activeBonuses = SKILL_NODES
+        .filter(n => (profile.skills[n.id] || 0) > 0)
+        .map(n => `<span class="lab-bonus-pill" style="border-color:${BRANCH_COLORS[n.branch] || '#38bdf8'};"><strong style="color:${BRANCH_COLORS[n.branch] || '#38bdf8'};">${n.name}:</strong> ${n.bonusText(profile.skills[n.id])}</span>`)
+        .join('');
+
     const det = document.getElementById('skill-detail-card');
     det.innerHTML = `
         <div style="display:flex; align-items:center; gap:12px;">
@@ -250,6 +255,10 @@ export function renderSkillTreeTab() {
                 ${lv >= node.maxLv ? '★ LIVELLO MAX' : `Potenzia • ${cost} ${inlineCurrSvg('gear')}`}
             </button>
             ${maxAff.levels >= 2 ? `<button class="btn-gold" id="btn-buy-skill-max" style="flex:1; white-space:nowrap;">+${maxAff.levels} MAX • ${maxAff.totalCost} ${inlineCurrSvg('gear')}</button>` : ''}
+        </div>
+        <div class="lab-summary-box">
+            <div class="lab-summary-title">Bonus Totali Attivi del Lab (${totalLv}/${maxTotalLv})</div>
+            <div class="lab-bonus-list">${activeBonuses || '<span style="font-size:11.5px;color:#64748b;">Nessun bonus attivo — investi Ingranaggi per potenziare il Lab!</span>'}</div>
         </div>
     `;
     det.querySelectorAll('.btn-jump-req').forEach(b => {

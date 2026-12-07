@@ -1128,34 +1128,58 @@
     margin-top: auto;
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 7px;
+}
+
+.crate-btn-stack .btn-primary {
+    min-height: 48px;
+    font-size: 14px;
+    font-weight: 900;
+    padding: 10px 12px;
+    letter-spacing: 0.2px;
 }
 
 .crate-multi-row {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 6px;
+    gap: 7px;
 }
 
 .crate-multi-btn {
-    min-height: 36px;
-    padding: 4px 6px;
-    border-radius: 10px;
-    border: 1.5px solid #354c7a;
-    background: #14213d;
-    color: #e2e8f0;
-    font-size: 11px;
+    min-height: 42px;
+    padding: 6px 6px;
+    border-radius: 12px;
+    border: 1.8px solid #3c588c;
+    background: linear-gradient(180deg, #1b2c4e 0%, #121f3a 100%);
+    color: #f1f5f9;
+    font-size: 11.5px;
     font-weight: 900;
+    white-space: nowrap;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 3px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 3px 0 #070d1c;
     transition: transform 0.1s ease, border-color 0.14s ease, background 0.14s ease;
 }
-.crate-multi-btn:hover:not(:disabled) { border-color: #38bdf8; background: #1c2e54; }
-.crate-multi-btn:active:not(:disabled) { transform: scale3d(0.96, 0.96, 1); }
-.crate-multi-btn:disabled { opacity: 0.4; cursor: default; }
+.crate-multi-btn:hover:not(:disabled) { border-color: #38bdf8; background: #223863; }
+.crate-multi-btn:active:not(:disabled) { transform: translate3d(0, 2px, 0); }
+.crate-multi-btn:disabled { opacity: 0.4; cursor: default; box-shadow: none; }
+
+.shop-item {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px;
+}
+.shop-item button {
+    min-height: 46px;
+    font-size: 14px;
+    font-weight: 900;
+    padding: 10px 14px;
+}
 
 .shop-qty-bar {
     display: inline-flex;
@@ -2046,15 +2070,49 @@
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 5px 0 var(--shadow-solid);
 }
 
+/* Hero CTA GIOCA ridisegnato — 3D stratificato, vibrante e imponente */
 .play-cta {
-    background: linear-gradient(180deg, #4ADE80 0%, #22C55E 56%, #15803D 100%);
-    border: 3px solid var(--stroke-dark);
-    border-radius: 20px;
-    box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.38), 0 5px 0 var(--stroke-dark), 0 10px 24px rgba(34, 197, 94, 0.35);
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(180deg, #34d399 0%, #10b981 48%, #059669 100%);
+    border: 3px solid #6ee7b7;
+    border-radius: 22px;
+    min-height: 82px;
+    padding: 12px 22px;
+    box-shadow:
+        inset 0 3px 0 rgba(255, 255, 255, 0.45),
+        inset 0 -3px 0 rgba(4, 120, 87, 0.6),
+        0 6px 0 #064e3b,
+        0 14px 32px rgba(16, 185, 129, 0.45);
+    transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s ease, filter 0.14s ease;
+}
+.play-cta:hover:not(:disabled) {
+    transform: translate3d(0, -2px, 0) scale3d(1.015, 1.015, 1);
+    filter: brightness(1.08);
+    box-shadow:
+        inset 0 3px 0 rgba(255, 255, 255, 0.55),
+        0 8px 0 #064e3b,
+        0 18px 38px rgba(52, 211, 153, 0.55);
 }
 .play-cta:active:not(:disabled) {
-    transform: translateY(4px);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 1px 0 var(--stroke-dark);
+    transform: translate3d(0, 4px, 0) scale3d(0.985, 0.985, 1);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 2px 0 #064e3b;
+}
+.play-cta-main {
+    font-family: var(--font-display);
+    font-size: clamp(22px, 3vw, 27px);
+    font-weight: 900;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+}
+.play-cta-ico {
+    width: 30px;
+    height: 30px;
+}
+.play-cta-sub {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.3px;
 }
 
 /* Carte Torre stile Clash / Brawl — Bordi Rarità 7-Tier ripristinati e ben visibili */
@@ -2290,6 +2348,123 @@
     font-weight: 800;
     color: #FACC15;
     padding-top: 2px;
+}
+
+/* Pass Battaglia 3 Colonne (Gratis / Premium / Premium Plus) + Resoconto Vantaggi + Lab Summary + Cariche Energia */
+.pass-benefits-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+@media (max-width: 720px) {
+    .pass-benefits-grid { grid-template-columns: 1fr; }
+}
+.pass-ben-card {
+    background: linear-gradient(180deg, #1b2744 0%, #11192e 100%);
+    border: 2px solid #354c7a;
+    border-radius: 16px;
+    padding: 13px 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.pass-ben-card.prem {
+    border-color: rgba(250, 204, 21, 0.55);
+    background: linear-gradient(180deg, rgba(120, 72, 14, 0.25) 0%, #11192e 100%);
+}
+.pass-ben-card.plus {
+    border-color: rgba(34, 211, 238, 0.65);
+    background: linear-gradient(180deg, rgba(14, 116, 144, 0.28) 0%, #11192e 100%);
+}
+.pass-ben-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-family: var(--font-display);
+    font-size: 15px;
+}
+.pass-ben-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 12px;
+    color: #cbd5e1;
+}
+.pass-ben-list li::before {
+    content: '✦ ';
+    color: #38bdf8;
+    font-weight: 900;
+}
+.pass-ben-card.prem .pass-ben-list li::before { color: #fbbf24; }
+.pass-ben-card.plus .pass-ben-list li::before { color: #22d3ee; }
+
+.pass-track-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+.pass-track-header.pass-3col,
+.pass-tier-row.pass-3col {
+    display: grid;
+    grid-template-columns: 56px minmax(110px, 1fr) minmax(110px, 1fr) minmax(110px, 1fr);
+    gap: 8px;
+    min-width: 420px;
+}
+.pass-cell.plus {
+    border-width: 2.5px;
+    border-color: rgba(34, 211, 238, 0.62);
+    background: linear-gradient(180deg, rgba(14, 116, 144, 0.22) 0%, rgba(15, 23, 42, 0.92) 100%);
+}
+.pass-cell-tag.plus-tag {
+    background: rgba(34, 211, 238, 0.18);
+    color: #67e8f9;
+}
+.pass-cell.plus-locked .pass-cell-state { color: #67e8f9; }
+
+.energy-charge-inv-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 13px 16px;
+    border-radius: 16px;
+    background: linear-gradient(180deg, #162b22 0%, #0f1b1a 100%);
+    border: 2px solid rgba(163, 230, 53, 0.55);
+}
+
+.lab-summary-box {
+    background: rgba(9, 14, 28, 0.85);
+    border: 1px solid #2b3f66;
+    border-radius: 13px;
+    padding: 10px 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+.lab-summary-title {
+    font-size: 11px;
+    font-weight: 900;
+    color: #93c5fd;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+}
+.lab-bonus-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    max-height: 150px;
+    overflow-y: auto;
+}
+.lab-bonus-pill {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #e2e8f0;
+    background: #131f38;
+    border: 1px solid #334870;
+    border-radius: 8px;
+    padding: 3px 7px;
 }
 
 /* Pass Battaglia contrasto Premium vs Free + badge rimbalzante */

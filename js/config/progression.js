@@ -241,54 +241,88 @@ export const SKILL_NODES = [
         bonusText: (lv) => `+${Math.ceil(lv / 2)} Catene • +${lv * 10}% vs Scudi`
     },
 
-    // TIER 5 — APEX SUPREMO (y=8)
+    // TIER 5 — APEX SUPREMO + NODI LAB ESPANSI (v2.0)
+    {
+        id: 'bossSlayer', name: 'Caccia Boss', branch: 'Offesa', tier: 'Tier 4',
+        x: 6, y: 24, req: ['critDmg'], maxLv: 8, baseCost: 48, stepCost: 34,
+        desc: '+8% Danno extra contro Boss e nemici ad alta armatura per livello.',
+        bonusText: (lv) => `+${lv * 8}% DMG Boss`
+    },
+    {
+        id: 'energyCap', name: 'Reattore Lab', branch: 'Economia', tier: 'Tier 4',
+        x: 72, y: 24, req: ['gearLoot'], maxLv: 6, baseCost: 46, stepCost: 35,
+        desc: '+8% Monete fine round & efficienza Cariche Energia per livello.',
+        bonusText: (lv) => `+${lv * 8}% Bonus Round`
+    },
+    {
+        id: 'modulePower', name: 'Overclock Mod.', branch: 'Elementi', tier: 'Tier 4',
+        x: 94, y: 24, req: ['passBoost'], maxLv: 8, baseCost: 50, stepCost: 36,
+        desc: '+6% Efficacia globale di tutti i Moduli Speciali equipaggiati.',
+        bonusText: (lv) => `+${lv * 6}% Potenza Mod.`
+    },
+    {
+        id: 'chestLuck', name: 'Fortuna Drop', branch: 'Apex', tier: 'Keystone', kind: 'keystone',
+        x: 50, y: 24, reqAny: ['baseShield', 'moduleDisc', 'gearLoot'], maxLv: 8, baseCost: 55, stepCost: 42,
+        desc: 'Aumenta la fortuna nelle Casse: +1 copia extra bonus garantita ogni 2 livelli!',
+        bonusText: (lv) => `+${Math.floor(lv / 2)} Copie • +${lv * 4}% Fortuna`
+    },
     {
         id: 'apexCore', name: 'Protocollo Apex', branch: 'Apex', tier: 'Apex', kind: 'apex',
-        x: 50, y: 8, reqAny: ['overcharge', 'aegisPulse', 'upgradeDisc', 'elemSurge'], maxLv: 5, baseCost: 80, stepCost: 55,
+        x: 50, y: 8, reqAny: ['overcharge', 'aegisPulse', 'upgradeDisc', 'elemSurge', 'chestLuck'], maxLv: 8, baseCost: 80, stepCost: 55,
         desc: 'Nucleo Supremo: +10% Danno globale, +10% Monete da ogni fonte e Critico garantito ogni 6 colpi Base!',
         bonusText: (lv) => `+${lv * 10}% DMG & 🪙${lv > 0 ? ' • Crit 6° colpo' : ''}`
     }
 ];
 
-/* PASS BATTAGLIA — STAGIONE 1: AVANGUARDIA ORBITALE (20 LIVELLI, TRACCIA GRATUITA + PREMIUM) */
+/* PACCHETTI CARICA ENERGIA (CONSUMABILE ACQUISTABILE NEL NEGOZIO) */
+export const ENERGY_CHARGE_PACKS = [
+    { id: 'ec_1',  amount: 1,  cost: 15,  curr: 'gems', title: '1× Carica Energia',  sub: 'Ricarica istantanea +8 Energia quando vuoi', badge: '' },
+    { id: 'ec_3',  amount: 3,  cost: 40,  curr: 'gems', title: '3× Cariche Energia', sub: 'Scorta tattica da usare in qualsiasi momento', badge: '-11%' },
+    { id: 'ec_10', amount: 10, cost: 115, curr: 'gems', title: '10× Cariche Energia',sub: 'Bundle maxi per sessioni prolungate', badge: '-23%' },
+    { id: 'ec_tech', amount: 1, cost: 120, curr: 'tech', title: '1× Carica (Lab)',    sub: 'Acquista una Carica usando Ingranaggi', badge: 'TECH' }
+];
+
+/* PASS BATTAGLIA — STAGIONE 1: AVANGUARDIA ORBITALE (30 LIVELLI, 3 COLONNE: FREE / PREMIUM / PREMIUM PLUS) */
 export const PASS_SEASON_NAME = 'Stagione 1 • Avanguardia Orbitale';
 export const PASS_SEASON_ID = 'S1';
 export const PASS_SEASON_ENDS_AT = Date.UTC(2027, 2, 1, 0, 0, 0);
 export const PASS_XP_PER_TIER = 150;
 export const PASS_PREMIUM_PRICE = '€4,99';
+export const PASS_PLUS_PRICE = '€9,99';
 
-export const BATTLE_PASS_TIERS = [
-    { tier: 1,  free: { type: 'tech', amount: 40 },                           prem: { type: 'gems', amount: 25 } },
-    { tier: 2,  free: { type: 'keys', amount: 1 },                            prem: { type: 'tech', amount: 90 } },
-    { tier: 3,  free: { type: 'card', towerId: 'cannon', amount: 6 },         prem: { type: 'keys', amount: 2 } },
-    { tier: 4,  free: { type: 'tech', amount: 60 },                           prem: { type: 'card', towerId: 'sniper', amount: 5 } },
-    { tier: 5,  free: { type: 'crate', crateId: 'bronze' },                   prem: { type: 'crate', crateId: 'gold' } },
-    { tier: 6,  free: { type: 'energy', amount: 2 },                         prem: { type: 'gems', amount: 40 } },
-    { tier: 7,  free: { type: 'keys', amount: 2 },                            prem: { type: 'card', towerId: 'flamethrower', amount: 6 } },
-    { tier: 8,  free: { type: 'card', towerId: 'frost', amount: 8 },          prem: { type: 'tech', amount: 140 } },
-    { tier: 9,  free: { type: 'tech', amount: 90 },                           prem: { type: 'keys', amount: 3 } },
-    { tier: 10, free: { type: 'crate', crateId: 'gold' },                     prem: { type: 'crate', crateId: 'crystal' } },
-    { tier: 11, free: { type: 'tech', amount: 110 },                          prem: { type: 'gems', amount: 55 } },
-    { tier: 12, free: { type: 'keys', amount: 2 },                            prem: { type: 'card', towerId: 'emp', amount: 4 } },
-    { tier: 13, free: { type: 'card', towerId: 'mortar', amount: 8 },         prem: { type: 'tech', amount: 180 } },
-    { tier: 14, free: { type: 'energy', amount: 3 },                         prem: { type: 'keys', amount: 4 } },
-    { tier: 15, free: { type: 'crate', crateId: 'gold' },                     prem: { type: 'card', towerId: 'missile', amount: 5 } },
-    { tier: 16, free: { type: 'keys', amount: 3 },                            prem: { type: 'gems', amount: 75 } },
-    { tier: 17, free: { type: 'tech', amount: 150 },                          prem: { type: 'card', towerId: 'cryobeam', amount: 5 } },
-    { tier: 18, free: { type: 'card', towerId: 'tesla', amount: 5 },          prem: { type: 'keys', amount: 5 } },
-    { tier: 19, free: { type: 'tech', amount: 180 },                          prem: { type: 'crate', crateId: 'crystal' } },
-    { tier: 20, free: { type: 'crate', crateId: 'crystal' },                  prem: { type: 'crate', crateId: 'mythic' } },
-    { tier: 21, free: { type: 'energy', amount: 2 },                          prem: { type: 'gems', amount: 90 } },
-    { tier: 22, free: { type: 'tech', amount: 210 },                          prem: { type: 'card', towerId: 'railgun', amount: 4 } },
-    { tier: 23, free: { type: 'keys', amount: 3 },                            prem: { type: 'energy', amount: 4 } },
-    { tier: 24, free: { type: 'card', towerId: 'missile', amount: 4 },        prem: { type: 'tech', amount: 300 } },
-    { tier: 25, free: { type: 'crate', crateId: 'gold' },                     prem: { type: 'crate', crateId: 'crystal' } },
-    { tier: 26, free: { type: 'energy', amount: 3 },                          prem: { type: 'keys', amount: 6 } },
-    { tier: 27, free: { type: 'tech', amount: 260 },                          prem: { type: 'gems', amount: 110 } },
-    { tier: 28, free: { type: 'gems', amount: 40 },                           prem: { type: 'card', towerId: 'orbital', amount: 3 } },
-    { tier: 29, free: { type: 'keys', amount: 4 },                            prem: { type: 'energy', amount: 6 } },
-    { tier: 30, free: { type: 'crate', crateId: 'crystal' },                  prem: { type: 'crate', crateId: 'mythic' } }
+const RAW_BATTLE_PASS_TIERS = [
+    { tier: 1,  free: { type: 'tech', amount: 40 },                           prem: { type: 'gems', amount: 25 },                        plus: { type: 'charge', amount: 1 } },
+    { tier: 2,  free: { type: 'keys', amount: 1 },                            prem: { type: 'tech', amount: 90 },                        plus: { type: 'gems', amount: 45 } },
+    { tier: 3,  free: { type: 'card', towerId: 'cannon', amount: 6 },         prem: { type: 'keys', amount: 2 },                         plus: { type: 'card', towerId: 'ballista', amount: 8 } },
+    { tier: 4,  free: { type: 'tech', amount: 60 },                           prem: { type: 'card', towerId: 'sniper', amount: 5 },      plus: { type: 'tech', amount: 220 } },
+    { tier: 5,  free: { type: 'crate', crateId: 'bronze' },                   prem: { type: 'crate', crateId: 'gold' },                  plus: { type: 'crate', crateId: 'crystal' } },
+    { tier: 6,  free: { type: 'energy', amount: 2 },                          prem: { type: 'gems', amount: 40 },                        plus: { type: 'charge', amount: 2 } },
+    { tier: 7,  free: { type: 'keys', amount: 2 },                            prem: { type: 'card', towerId: 'flamethrower', amount: 6 },plus: { type: 'keys', amount: 4 } },
+    { tier: 8,  free: { type: 'card', towerId: 'frost', amount: 8 },          prem: { type: 'tech', amount: 140 },                       plus: { type: 'gems', amount: 65 } },
+    { tier: 9,  free: { type: 'tech', amount: 90 },                           prem: { type: 'keys', amount: 3 },                         plus: { type: 'card', towerId: 'pulse', amount: 8 } },
+    { tier: 10, free: { type: 'crate', crateId: 'gold' },                     prem: { type: 'crate', crateId: 'crystal' },               plus: { type: 'crate', crateId: 'mythic' } },
+    { tier: 11, free: { type: 'tech', amount: 110 },                          prem: { type: 'gems', amount: 55 },                        plus: { type: 'tech', amount: 320 } },
+    { tier: 12, free: { type: 'keys', amount: 2 },                            prem: { type: 'card', towerId: 'emp', amount: 4 },         plus: { type: 'charge', amount: 2 } },
+    { tier: 13, free: { type: 'card', towerId: 'mortar', amount: 8 },         prem: { type: 'tech', amount: 180 },                       plus: { type: 'gems', amount: 85 } },
+    { tier: 14, free: { type: 'energy', amount: 3 },                          prem: { type: 'keys', amount: 4 },                         plus: { type: 'keys', amount: 6 } },
+    { tier: 15, free: { type: 'crate', crateId: 'gold' },                     prem: { type: 'card', towerId: 'missile', amount: 5 },     plus: { type: 'crate', crateId: 'mythic' } },
+    { tier: 16, free: { type: 'keys', amount: 3 },                            prem: { type: 'gems', amount: 75 },                        plus: { type: 'card', towerId: 'drone_bay', amount: 3 } },
+    { tier: 17, free: { type: 'tech', amount: 150 },                          prem: { type: 'card', towerId: 'cryobeam', amount: 5 },    plus: { type: 'tech', amount: 420 } },
+    { tier: 18, free: { type: 'card', towerId: 'tesla', amount: 5 },          prem: { type: 'keys', amount: 5 },                         plus: { type: 'charge', amount: 3 } },
+    { tier: 19, free: { type: 'tech', amount: 180 },                          prem: { type: 'crate', crateId: 'crystal' },               plus: { type: 'gems', amount: 110 } },
+    { tier: 20, free: { type: 'crate', crateId: 'crystal' },                  prem: { type: 'crate', crateId: 'mythic' },                plus: { type: 'crate', crateId: 'celestial' } },
+    { tier: 21, free: { type: 'energy', amount: 2 },                          prem: { type: 'gems', amount: 90 },                        plus: { type: 'keys', amount: 8 } },
+    { tier: 22, free: { type: 'tech', amount: 210 },                          prem: { type: 'card', towerId: 'railgun', amount: 4 },     plus: { type: 'card', towerId: 'nova_core', amount: 3 } },
+    { tier: 23, free: { type: 'keys', amount: 3 },                            prem: { type: 'energy', amount: 4 },                       plus: { type: 'charge', amount: 3 } },
+    { tier: 24, free: { type: 'card', towerId: 'missile', amount: 4 },        prem: { type: 'tech', amount: 300 },                       plus: { type: 'tech', amount: 560 } },
+    { tier: 25, free: { type: 'crate', crateId: 'gold' },                     prem: { type: 'crate', crateId: 'crystal' },               plus: { type: 'crate', crateId: 'mythic' } },
+    { tier: 26, free: { type: 'energy', amount: 3 },                          prem: { type: 'keys', amount: 6 },                         plus: { type: 'gems', amount: 140 } },
+    { tier: 27, free: { type: 'tech', amount: 260 },                          prem: { type: 'gems', amount: 110 },                       plus: { type: 'card', towerId: 'celestial_spire', amount: 2 } },
+    { tier: 28, free: { type: 'gems', amount: 40 },                           prem: { type: 'card', towerId: 'orbital', amount: 3 },     plus: { type: 'charge', amount: 4 } },
+    { tier: 29, free: { type: 'keys', amount: 4 },                            prem: { type: 'energy', amount: 6 },                       plus: { type: 'card', towerId: 'chronos', amount: 2 } },
+    { tier: 30, free: { type: 'crate', crateId: 'crystal' },                  prem: { type: 'crate', crateId: 'mythic' },                plus: { type: 'crate', crateId: 'celestial' } }
 ];
+export const BATTLE_PASS_TIERS = RAW_BATTLE_PASS_TIERS;
 
 /* ORDINI TATTICI PROGRESSIVI */
 export const BOUNTY_DEFS = [

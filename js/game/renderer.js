@@ -905,46 +905,70 @@ export function drawGame() {
     ctx.restore();
     drawStarsBelow(0, 56, game.base.level);
 
-    // Barra HP + Scudo direttamente sopra la Base Centrale (sempre leggibile in Semi-2.5D)
+    // Barra HP ingrandita + Barra Scudo dedicata sopra la Base Centrale (testo mai tagliato)
     {
         const hpRatio = Math.max(0, Math.min(1, game.base.hp / Math.max(1, game.base.maxHp)));
         const hpCol = hpRatio > 0.55 ? '#22c55e' : (hpRatio > 0.25 ? '#fbbf24' : '#ef4444');
-        const bw = 96, bh = 14, bx = -bw / 2, by = -64;
+        const hasSh = game.base.shield > 0;
+        const bw = 124, bh = 18, bx = -bw / 2;
+        const by = hasSh ? -76 : -66;
         ctx.save();
-        ctx.fillStyle = 'rgba(6, 11, 22, 0.92)';
-        ctx.strokeStyle = '#3b4f75';
-        ctx.lineWidth = 1.8;
-        ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 7); ctx.fill(); ctx.stroke();
+        // Contenitore HP
+        ctx.fillStyle = 'rgba(6, 11, 22, 0.94)';
+        ctx.strokeStyle = '#476294';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 9); ctx.fill(); ctx.stroke();
 
         if (hpRatio > 0) {
             ctx.fillStyle = hpCol;
-            ctx.beginPath(); ctx.roundRect(bx + 2, by + 2, Math.max(4, (bw - 4) * hpRatio), bh - 4, 5); ctx.fill();
+            ctx.beginPath(); ctx.roundRect(bx + 2.5, by + 2.5, Math.max(6, (bw - 5) * hpRatio), bh - 5, 6.5); ctx.fill();
         }
-        if (game.base.shield > 0) {
-            const shRatio = Math.max(0, Math.min(1, game.base.shield / Math.max(1, game.base.maxHp)));
-            ctx.fillStyle = '#38bdf8';
-            ctx.beginPath(); ctx.roundRect(bx + 2, by + bh - 4, Math.max(4, (bw - 4) * shRatio), 2.5, 2); ctx.fill();
-        }
-        const hpLabel = game.base.shield > 0
-            ? `${Math.ceil(game.base.hp)}/${game.base.maxHp} +${Math.ceil(game.base.shield)}`
-            : `${Math.ceil(game.base.hp)}/${game.base.maxHp}`;
-        ctx.font = '900 10px Nunito, sans-serif';
+        const hpLabel = `HP ${Math.ceil(game.base.hp)} / ${game.base.maxHp}`;
+        ctx.font = '800 10.5px "Exo 2", sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.strokeStyle = '#060b16';
-        ctx.lineWidth = 2.8;
+        ctx.lineWidth = 3;
         ctx.strokeText(hpLabel, 0, by + bh / 2 + 0.5);
-        ctx.fillStyle = '#f8fafc';
+        ctx.fillStyle = '#ffffff';
         ctx.fillText(hpLabel, 0, by + bh / 2 + 0.5);
+
+        // Barra Scudo dedicata separata subito sotto (zero sovrapposizione testi)
+        if (hasSh) {
+            const sy = by + bh + 3;
+            const shH = 12;
+            const shMax = Math.max(game.base.maxShield || game.base.shield, game.base.maxHp * 0.5, 1);
+            const shRatio = Math.max(0, Math.min(1, game.base.shield / shMax));
+            ctx.fillStyle = 'rgba(6, 11, 22, 0.92)';
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath(); ctx.roundRect(bx + 6, sy, bw - 12, shH, 6); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#38bdf8';
+            ctx.beginPath(); ctx.roundRect(bx + 8, sy + 2, Math.max(4, (bw - 16) * shRatio), shH - 4, 4); ctx.fill();
+            const shLabel = `SCUDO +${Math.ceil(game.base.shield)}`;
+            ctx.font = '800 8.5px "Exo 2", sans-serif';
+            ctx.strokeStyle = '#060b16';
+            ctx.lineWidth = 2.6;
+            ctx.strokeText(shLabel, 0, sy + shH / 2 + 0.5);
+            ctx.fillStyle = '#e0f2fe';
+            ctx.fillText(shLabel, 0, sy + shH / 2 + 0.5);
+        }
         ctx.restore();
     }
 
-    // Onde d'urto & Colpi Orbitali
+    // Onde d'urto doppie scenografiche & Colpi Orbitali
     for (const sw of game.shockwaves) {
+        const prog = Math.max(0, sw.life / sw.maxLife);
         ctx.save();
-        ctx.globalAlpha = Math.max(0, sw.life / sw.maxLife) * 0.72;
+        ctx.globalAlpha = prog * 0.22;
+        ctx.fillStyle = sw.color;
+        ctx.beginPath(); ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2); ctx.fill();
+        ctx.globalAlpha = prog * 0.85;
         ctx.beginPath(); ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
-        ctx.strokeStyle = sw.color; ctx.lineWidth = 2.5; ctx.stroke();
+        ctx.strokeStyle = sw.color; ctx.lineWidth = 3.2; ctx.stroke();
+        ctx.globalAlpha = prog * 0.65;
+        ctx.beginPath(); ctx.arc(sw.x, sw.y, sw.r * 0.78, 0, Math.PI * 2);
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.4; ctx.stroke();
         ctx.restore();
     }
     for (const os of game.orbitalStrikes) {
@@ -965,40 +989,57 @@ export function drawGame() {
         drawEnemySprite(ctx, e, now);
     }
 
-    // Proiettili con scia luminosa & Fulmini / Raggi Laser
+    // Proiettili con scia luminosa potenziata & Fulmini / Raggi Laser multi-segmento
     for (const p of game.projectiles) {
         const tx = p.target && p.target.hp > 0 ? p.target.x : p.tx;
         const ty = p.target && p.target.hp > 0 ? p.target.y : p.ty;
         const dx = tx - p.x;
         const dy = ty - p.y;
         const dist = Math.hypot(dx, dy) || 1;
-        const tailLen = Math.min(18, p.radius * 3.4);
+        const tailLen = Math.min(24, p.radius * 4.4);
         ctx.save();
         ctx.strokeStyle = p.color;
-        ctx.globalAlpha = 0.55;
-        ctx.lineWidth = Math.max(2, p.radius * 1.15);
+        ctx.globalAlpha = 0.65;
+        ctx.lineWidth = Math.max(2.6, p.radius * 1.35);
         ctx.lineCap = 'round';
         ctx.beginPath();
         ctx.moveTo(p.x, p.y);
         ctx.lineTo(p.x - (dx / dist) * tailLen, p.y - (dy / dist) * tailLen);
         ctx.stroke();
-        ctx.globalAlpha = 1;
-        ctx.beginPath(); ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+        ctx.globalAlpha = 0.28;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.radius * 2.1, 0, Math.PI * 2);
         ctx.fillStyle = p.color; ctx.fill();
-        ctx.beginPath(); ctx.arc(p.x, p.y, p.radius * 0.45, 0, Math.PI * 2);
+        ctx.globalAlpha = 1;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.radius * 1.1, 0, Math.PI * 2);
+        ctx.fillStyle = p.color; ctx.fill();
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.radius * 0.52, 0, Math.PI * 2);
         ctx.fillStyle = '#ffffff'; ctx.fill();
         ctx.restore();
     }
     for (const a of game.lightningArcs) {
+        ctx.save();
         ctx.beginPath(); ctx.moveTo(a.x1, a.y1);
         if (a.straight) {
             ctx.lineTo(a.x2, a.y2);
         } else {
-            const mx = (a.x1 + a.x2) / 2 + (Math.random() - 0.5) * 14;
-            const my = (a.y1 + a.y2) / 2 + (Math.random() - 0.5) * 14;
-            ctx.lineTo(mx, my); ctx.lineTo(a.x2, a.y2);
+            const p1x = a.x1 + (a.x2 - a.x1) * 0.33 + (Math.random() - 0.5) * 16;
+            const p1y = a.y1 + (a.y2 - a.y1) * 0.33 + (Math.random() - 0.5) * 16;
+            const p2x = a.x1 + (a.x2 - a.x1) * 0.66 + (Math.random() - 0.5) * 16;
+            const p2y = a.y1 + (a.y2 - a.y1) * 0.66 + (Math.random() - 0.5) * 16;
+            ctx.lineTo(p1x, p1y); ctx.lineTo(p2x, p2y); ctx.lineTo(a.x2, a.y2);
         }
-        ctx.strokeStyle = a.color; ctx.lineWidth = a.thick ? 3.8 : 2; ctx.stroke();
+        ctx.strokeStyle = a.color;
+        ctx.globalAlpha = 0.38;
+        ctx.lineWidth = a.thick ? 9 : 5.5;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+        ctx.lineWidth = a.thick ? 3.8 : 2.2;
+        ctx.stroke();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = a.thick ? 1.6 : 0.9;
+        ctx.stroke();
+        ctx.restore();
     }
 
     // Meteo ambientale leggero
@@ -1029,7 +1070,7 @@ export function drawGame() {
         ctx.translate(f.x, f.y);
         ctx.scale(popScale, popScale);
         ctx.globalAlpha = Math.max(0, Math.min(1, f.life * 1.6));
-        ctx.font = isCrit ? '900 16px "Lilita One", Nunito, sans-serif' : '800 12.5px "Lilita One", Nunito, sans-serif';
+        ctx.font = isCrit ? '900 18px "Exo 2", sans-serif' : '800 13px "Exo 2", sans-serif';
         ctx.textAlign = 'center';
         ctx.strokeStyle = '#0B0F1A';
         ctx.lineWidth = isCrit ? 3.5 : 2.6;

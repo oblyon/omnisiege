@@ -11,11 +11,11 @@
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1120'/%3E%3Cpolygon points='32,8 50,16 50,34 32,56 14,34 14,16' fill='%2338bdf8' stroke='%23e0f2fe' stroke-width='2.5'/%3E%3Ccircle cx='32' cy='30' r='7' fill='%230b1120'/%3E%3C/svg%3E">
         <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/base.css?v=1.0.0">
-    <link rel="stylesheet" href="css/hub.css?v=1.0.0">
-    <link rel="stylesheet" href="css/game.css?v=1.0.0">
-    <link rel="stylesheet" href="css/modals.css?v=1.0.0">
+    <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/base.css?v=2.0.0">
+    <link rel="stylesheet" href="css/hub.css?v=2.0.0">
+    <link rel="stylesheet" href="css/game.css?v=2.0.0">
+    <link rel="stylesheet" href="css/modals.css?v=2.0.0">
 </head>
 <body>
 
@@ -72,10 +72,7 @@
                         <canvas id="home-preview-canvas"></canvas>
                         <div class="zone-hud-corners" aria-hidden="true"></div>
                         <div class="zone-overlay-top">
-                            <div style="display:flex; align-items:center; gap:6px;">
-                                <span class="badge zone-id-pill" id="home-zone-badge">ZONA 1 / 12</span>
-                                <span class="ver-badge">v1.0.0</span>
-                            </div>
+                            <span class="badge zone-id-pill" id="home-zone-badge">ZONA 1 / 12</span>
                             <span class="badge zone-diff-pill" id="home-zone-diff">Tattico</span>
                         </div>
                         <div class="zone-overlay-bottom">
@@ -110,7 +107,7 @@
                     <div class="ops-panel">
                         <div class="ops-head">
                             <span class="ops-title">Traguardi Zona</span>
-                            <span class="milestone-record">Record <span id="home-best-round">0</span>/20</span>
+                            <span class="milestone-record">Record <span id="home-best-round">0</span>/30</span>
                         </div>
                         <div class="milestone-bar-bg">
                             <div class="milestone-bar-fill" id="home-milestone-fill"></div>
@@ -174,7 +171,7 @@
                                 </svg>
                                 <span id="btn-home-play-label">GIOCA</span>
                             </span>
-                            <span class="play-cta-sub" id="btn-home-play-sub">Zona 1 • 20 Round • -1 <span class="ui-ico" data-ui-ico="energy"></span></span>
+                            <span class="play-cta-sub" id="btn-home-play-sub">Zona 1 • 30 Round • -1 <span class="ui-ico" data-ui-ico="energy"></span></span>
                         </button>
                     </div>
                 </div>
@@ -203,12 +200,17 @@
                     <div class="pass-xp-bar"><div class="pass-xp-fill" id="pass-xp-fill"></div></div>
                 </div>
 
-                <div class="pass-track-header">
-                    <span>LIV.</span>
-                    <span>TRACCIA GRATUITA</span>
-                    <span style="color:#fbbf24;"><span class="ui-ico" data-ui-ico="crown"></span> TRACCIA PREMIUM</span>
+                <div class="pass-benefits-grid" id="pass-benefits-box"></div>
+
+                <div class="pass-track-scroll">
+                    <div class="pass-track-header pass-3col">
+                        <span>LIV.</span>
+                        <span>TRACCIA GRATUITA</span>
+                        <span style="color:#fbbf24;"><span class="ui-ico" data-ui-ico="crown"></span> PREMIUM</span>
+                        <span style="color:#67e8f9;">💎 PREMIUM PLUS</span>
+                    </div>
+                    <div class="pass-tiers-list" id="pass-tiers-list"></div>
                 </div>
-                <div class="pass-tiers-list" id="pass-tiers-list"></div>
             </div>
         </section>
 
@@ -253,6 +255,9 @@
         <section id="tab-shop" class="tab-panel">
             <div class="shop-section-title">Casse Torri & Rarità (Copie Variabili)</div>
             <div class="crates-grid" id="crates-grid"></div>
+
+            <div class="shop-section-title">⚡ Cariche Energia (Consumabili)</div>
+            <div id="shop-energy-charges-grid" style="display:flex; flex-direction:column; gap:10px;"></div>
 
             <div class="shop-section-title">Pass Battaglia</div>
             <div class="shop-pass-banner" id="shop-pass-banner"></div>
@@ -414,6 +419,18 @@
         <div id="inspector-panel"></div>
     </div>
 
+    <!-- DOPPIA BARRA FISSA HP BASE + SCUDO SOPRA IL FOOTER TORRETTE -->
+    <div class="footer-base-vitals" id="footer-base-vitals" aria-label="Salute e Scudo della Base">
+        <div class="fbv-bar hp" id="fbv-hp-bar">
+            <div class="fbv-fill" id="fbv-hp-fill" style="width:100%;"></div>
+            <span class="fbv-txt" id="fbv-hp-txt">HP 100 / 100</span>
+        </div>
+        <div class="fbv-bar shield" id="fbv-sh-wrap" style="display:none;">
+            <div class="fbv-fill" id="fbv-sh-fill" style="width:100%;"></div>
+            <span class="fbv-txt" id="fbv-sh-txt">SCUDO 0</span>
+        </div>
+    </div>
+
     <!-- FOOTER PARTITA: MONETE + POTENZIAMENTI TORRE/BASE + BARRA 6 CARTE -->
     <div class="game-footer-bar">
         <div class="footer-econ-group">
@@ -427,15 +444,20 @@
     </div>
 </div>
 
-<!-- ==================== MODALE MENU DI PAUSA ==================== -->
+<!-- ==================== MODALE MENU DI PAUSA (REDESIGN v2.0) ==================== -->
 <div class="modal-overlay" id="pause-modal">
-    <div class="modal-box">
-        <h2 style="font-size:20px; text-align:center;"><span class="ui-ico" data-ui-ico="pause"></span> Menu Partita</h2>
-        <div id="pause-main-view" style="display:flex; flex-direction:column; gap:10px;">
-            <button class="btn-primary" id="btn-resume-game"><span class="ui-ico" data-ui-ico="play"></span> Riprendi Partita</button>
-            <button class="btn-secondary" id="btn-open-settings"><span class="ui-ico" data-ui-ico="settings"></span> Impostazioni</button>
-            <button class="btn-secondary" id="btn-restart-game"><span class="ui-ico" data-ui-ico="retry"></span> Ricomincia Zona</button>
-            <button class="btn-danger" id="btn-exit-hub"><span class="ui-ico" data-ui-ico="home"></span> Esci all'Hub</button>
+    <div class="modal-box pause-box-v2">
+        <div class="pause-header">
+            <h2 style="font-size:22px;"><span class="ui-ico" data-ui-ico="pause"></span> Partita in Pausa</h2>
+            <div class="pause-match-summary" id="pause-match-summary">Zona 1 • Ondata 1/30</div>
+        </div>
+        <div id="pause-main-view" style="display:flex; flex-direction:column; gap:11px;">
+            <button class="btn-primary pause-resume-hero" id="btn-resume-game"><span class="ui-ico" data-ui-ico="play"></span> RIPRENDI PARTITA</button>
+            <div class="pause-secondary-grid">
+                <button class="btn-secondary" id="btn-open-settings"><span class="ui-ico" data-ui-ico="settings"></span> Impostazioni</button>
+                <button class="btn-secondary" id="btn-restart-game"><span class="ui-ico" data-ui-ico="retry"></span> Ricomincia</button>
+            </div>
+            <button class="btn-danger" id="btn-exit-hub" style="min-height:46px;"><span class="ui-ico" data-ui-ico="home"></span> Esci all'Hub</button>
             <div class="pause-hotkeys" aria-label="Scorciatoie tastiera">
                 <span><kbd>Spazio</kbd> Pausa</span>
                 <span><kbd>1–6</kbd> Carte</span>
@@ -518,6 +540,7 @@
         <h2 id="crate-modal-title" style="font-size:20px;">Cassa Aperta!</h2>
         <div class="crate-open-hero" id="crate-open-hero">
             <div class="crate-rays"></div>
+            <div class="crate-light-beam"></div>
             <div class="crate-burst-ring"></div>
             <div class="crate-hero-svg" id="crate-hero-svg"></div>
             <div class="crate-particles" id="crate-particles"></div>
@@ -668,6 +691,9 @@
 <!-- Toast Globale -->
 <div id="hub-toast">Messaggio</div>
 
-<script type="module" src="js/main.js?v=1.0.0"></script>
+<!-- Versione di gioco fissa in basso a destra -->
+<div id="app-ver-badge" class="ver-badge-fixed" aria-label="Versione di gioco">v2.0.0</div>
+
+<script type="module" src="js/main.js?v=2.0.0"></script>
 </body>
 </html>

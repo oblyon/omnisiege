@@ -71,7 +71,31 @@
     user-select: none;
     -webkit-user-select: none;
     -webkit-tap-highlight-color: transparent;
-    font-family: 'Nunito', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+.res-val, .footer-coins-val, .awh-monsters, .stat-chip, .hp-bar-wrap,
+.power-pill, .card-cost-pill, .card-lv-pill, .copies-overlay-txt,
+.skill-node-lv, .sbr-cnt, .insp-stat-box strong {
+    font-variant-numeric: tabular-nums;
+}
+
+.ver-badge-fixed {
+    position: fixed;
+    bottom: calc(8px + var(--safe-bottom));
+    right: calc(12px + var(--safe-right));
+    z-index: 45;
+    pointer-events: none;
+    font-family: 'Exo 2', system-ui, sans-serif;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+    color: rgba(148, 163, 184, 0.72);
+    background: rgba(6, 10, 20, 0.68);
+    border: 1px solid rgba(56, 189, 248, 0.22);
+    padding: 2px 8px;
+    border-radius: 999px;
+    backdrop-filter: blur(4px);
 }
 
 html, body {
@@ -928,10 +952,10 @@ input:focus-visible,
     outline-offset: 2px;
 }
 
-/* v0.9.5: Tema Arcade Pop & Collectible (stile Supercell) */
+/* v2.0: Tema Sci-Fi Tactical Pop (Exo 2 + Plus Jakarta Sans) */
 :root {
-    --font-display: 'Lilita One', 'Nunito', system-ui, sans-serif;
-    --font-body: 'Nunito', system-ui, sans-serif;
+    --font-display: 'Exo 2', 'Plus Jakarta Sans', system-ui, sans-serif;
+    --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
     --stroke-dark: #0B0F1A;
     --shadow-solid: #090D18;
     --arcade-lime: #22C55E;
@@ -977,14 +1001,13 @@ body {
 
 .btn-primary, .btn-secondary, .btn-danger, .btn-gold, .btn-accent {
     font-family: var(--font-display);
-    letter-spacing: 0.5px;
-    border: 2.5px solid var(--stroke-dark);
+    font-weight: 800;
+    letter-spacing: 0.45px;
+    border: 2px solid var(--stroke-dark);
     border-radius: 15px;
-    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.32), 0 4px 0 var(--stroke-dark);
-    text-shadow: 0 2px 0 var(--stroke-dark);
-    -webkit-text-stroke: 0.8px var(--stroke-dark);
-    paint-order: stroke fill;
-    transition: transform 0.09s ease, box-shadow 0.09s ease, filter 0.14s ease;
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.28), 0 4px 0 var(--stroke-dark);
+    text-shadow: 0 1.5px 2px rgba(6, 10, 20, 0.72);
+    transition: transform 0.1s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.1s ease, filter 0.14s ease;
 }
 
 .btn-primary:active:not(:disabled),

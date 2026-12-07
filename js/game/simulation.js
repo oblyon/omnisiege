@@ -224,7 +224,7 @@ function recordRoundCompletion(completedRound) {
     const prevBest = zp.bestRound;
     if (completedRound > zp.bestRound) {
         zp.bestRound = completedRound;
-        for (const ms of [10, 15, 20]) {
+        for (const ms of [10, 20, 30]) {
             if (completedRound >= ms && prevBest < ms) {
                 game.newlyReachedMilestones.push(ms);
                 showWaveBanner(`🎁 TRAGUARDO ROUND ${ms} SBLOCCATO!`, 'milestone');
@@ -1293,6 +1293,11 @@ export function openPauseMenu() {
     if (!game.active) return;
     game.paused = true;
     game.cam.dragging = false;
+    const sumEl = document.getElementById('pause-match-summary');
+    if (sumEl && game.level) {
+        const towersPlaced = game.pads.filter(p => p.tower).length;
+        sumEl.textContent = `Zona ${game.level.id}: ${game.level.name} • Ondata ${game.wave}/${game.level.waves} • 💀 ${game.matchKills || 0} • 🏰 ${towersPlaced}`;
+    }
     document.getElementById('pause-main-view').style.display = 'flex';
     document.getElementById('pause-settings-view').style.display = 'none';
     document.getElementById('set-sfx').checked = profile.settings.sfx;

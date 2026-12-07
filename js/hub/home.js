@@ -100,11 +100,11 @@ export function renderHomeTab() {
 
     // 1. Traguardi 20 Round
     document.getElementById('home-best-round').textContent = zp.bestRound;
-    document.getElementById('home-milestone-fill').style.width = `${Math.min(100, (zp.bestRound / 20) * 100)}%`;
+    document.getElementById('home-milestone-fill').style.width = `${Math.min(100, (zp.bestRound / (lv.waves || 30)) * 100)}%`;
 
     const nodesWrap = document.getElementById('home-milestone-nodes');
     nodesWrap.innerHTML = '';
-    [10, 15, 20].forEach((ms) => {
+    [10, 20, 30].forEach((ms) => {
         const rw = lv.milestones[ms];
         const reached = zp.bestRound >= ms;
         const claimed = Boolean(zp.claimed[ms]);

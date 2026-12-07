@@ -35,13 +35,16 @@ export function defaultProfile() {
             seasonId: PASS_SEASON_ID,
             xp: 0,
             premium: false,
+            premiumPlus: false,
             claimedFree: {},
-            claimedPrem: {}
+            claimedPrem: {},
+            claimedPlus: {}
         },
         dailyMissions: createDailyMissions(),
         tutorialDone: false,
         supplyReadyAt: 0,
         energy: 8,
+        energyCharges: 1,
         energyUpdatedAt: Date.now(),
         stats: { gamesPlayed: 0, victories: 0, totalKills: 0, totalBuilds: 0 },
         accountMeta: { displayName: '', updatedAt: 0 }
@@ -120,10 +123,10 @@ export function formatEnergyTimer(sec) {
 export function getZoneProg(prof, zoneId) {
     if (!prof.zoneProgress || typeof prof.zoneProgress !== 'object') prof.zoneProgress = {};
     if (!prof.zoneProgress[zoneId]) {
-        prof.zoneProgress[zoneId] = { bestRound: 0, claimed: { 10: false, 15: false, 20: false } };
+        prof.zoneProgress[zoneId] = { bestRound: 0, claimed: { 10: false, 20: false, 30: false } };
     }
     const zp = prof.zoneProgress[zoneId];
-    if (!zp.claimed || typeof zp.claimed !== 'object') zp.claimed = { 10: false, 15: false, 20: false };
+    if (!zp.claimed || typeof zp.claimed !== 'object') zp.claimed = { 10: false, 20: false, 30: false };
     return zp;
 }
 
@@ -172,11 +175,11 @@ export function mergeProfile(parsed) {
         for (const [zid, zVal] of Object.entries(parsed.zoneProgress)) {
             if (zVal && typeof zVal === 'object') {
                 mergedZoneProg[zid] = {
-                    bestRound: Math.max(0, Math.min(20, Number(zVal.bestRound) || 0)),
+                    bestRound: Math.max(0, Math.min(30, Number(zVal.bestRound) || 0)),
                     claimed: {
                         10: Boolean(zVal.claimed && zVal.claimed[10]),
-                        15: Boolean(zVal.claimed && zVal.claimed[15]),
-                        20: Boolean(zVal.claimed && zVal.claimed[20])
+                        20: Boolean(zVal.claimed && (zVal.claimed[20] || zVal.claimed[15])),
+                        30: Boolean(zVal.claimed && zVal.claimed[30])
                     }
                 };
             }
@@ -184,9 +187,9 @@ export function mergeProfile(parsed) {
     }
     for (let id = 1; id < unlockedLevel; id++) {
         if (!mergedZoneProg[id]) {
-            mergedZoneProg[id] = { bestRound: 20, claimed: { 10: false, 15: false, 20: false } };
-        } else if (mergedZoneProg[id].bestRound < 20) {
-            mergedZoneProg[id].bestRound = 20;
+            mergedZoneProg[id] = { bestRound: 30, claimed: { 10: false, 20: false, 30: false } };
+        } else if (mergedZoneProg[id].bestRound < 30) {
+            mergedZoneProg[id].bestRound = 30;
         }
     }
 
@@ -209,8 +212,10 @@ export function mergeProfile(parsed) {
         seasonId: PASS_SEASON_ID,
         xp: sameSeason ? Math.min(BATTLE_PASS_TIERS.length * PASS_XP_PER_TIER, Math.max(0, Number(bpSrc.xp) || 0)) : 0,
         premium: sameSeason && Boolean(bpSrc.premium),
+        premiumPlus: sameSeason && Boolean(bpSrc.premiumPlus),
         claimedFree: sameSeason && bpSrc.claimedFree && typeof bpSrc.claimedFree === 'object' ? { ...bpSrc.claimedFree } : {},
-        claimedPrem: sameSeason && bpSrc.claimedPrem && typeof bpSrc.claimedPrem === 'object' ? { ...bpSrc.claimedPrem } : {}
+        claimedPrem: sameSeason && bpSrc.claimedPrem && typeof bpSrc.claimedPrem === 'object' ? { ...bpSrc.claimedPrem } : {},
+        claimedPlus: sameSeason && bpSrc.claimedPlus && typeof bpSrc.claimedPlus === 'object' ? { ...bpSrc.claimedPlus } : {}
     };
 
     return {
@@ -218,6 +223,7 @@ export function mergeProfile(parsed) {
         tech: Math.max(0, Number.isFinite(Number(parsed.tech)) ? Number(parsed.tech) : def.tech),
         keys: Math.max(0, Number.isFinite(Number(parsed.keys)) ? Number(parsed.keys) : def.keys),
         gems: Math.max(0, Number.isFinite(Number(parsed.gems)) ? Number(parsed.gems) : def.gems),
+        energyCharges: Math.max(0, Number.isFinite(Number(parsed.energyCharges)) ? Math.floor(Number(parsed.energyCharges)) : def.energyCharges),
         unlockedLevel,
         currentZone,
         deck: validDeck,

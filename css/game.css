@@ -416,6 +416,103 @@
     border-color: #38bdf8;
 }
 
+/* DOPPIA BARRA FISSA HP BASE + SCUDO SOPRA IL FOOTER TORRETTE */
+.footer-base-vitals {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 5px 12px;
+    background: linear-gradient(180deg, rgba(13, 21, 38, 0.92), rgba(9, 14, 28, 0.98));
+    border-top: 1.5px solid #2b4068;
+    z-index: 15;
+}
+.fbv-bar {
+    position: relative;
+    flex: 1;
+    max-width: 340px;
+    height: 20px;
+    border-radius: 999px;
+    background: #060b16;
+    border: 1.8px solid #354c7a;
+    overflow: hidden;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.65);
+}
+.fbv-bar.shield {
+    max-width: 220px;
+    border-color: rgba(56, 189, 248, 0.7);
+}
+.fbv-fill {
+    height: 100%;
+    transition: width 0.2s ease;
+    border-radius: inherit;
+}
+.fbv-bar.hp .fbv-fill {
+    background: linear-gradient(90deg, #16a34a, #22c55e, #4ade80);
+}
+.fbv-bar.hp.warn .fbv-fill {
+    background: linear-gradient(90deg, #d97706, #fbbf24);
+}
+.fbv-bar.hp.danger .fbv-fill {
+    background: linear-gradient(90deg, #b91c1c, #ef4444);
+}
+.fbv-bar.shield .fbv-fill {
+    background: linear-gradient(90deg, #0284c7, #38bdf8, #7dd3fc);
+}
+.fbv-txt {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-display);
+    font-size: 11px;
+    font-weight: 800;
+    color: #ffffff;
+    text-shadow: 0 1px 2px #060b16;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.3px;
+}
+
+/* Header draggabile + resize sull'Inspector torrette */
+.insp-drag-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 4px 6px 6px;
+    margin: -6px -6px 2px;
+    border-bottom: 1px solid rgba(56, 189, 248, 0.2);
+    cursor: grab;
+    touch-action: none;
+}
+.insp-drag-bar:active { cursor: grabbing; }
+.insp-drag-grip {
+    font-size: 10.5px;
+    font-weight: 800;
+    color: #94a3b8;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+}
+.insp-size-btn {
+    min-width: 30px;
+    height: 28px;
+    border-radius: 8px;
+    border: 1px solid #354c7a;
+    background: #14213d;
+    color: #cbd5e1;
+    font-size: 12px;
+    font-weight: 900;
+    cursor: pointer;
+}
+#inspector-panel.wide-mode {
+    width: 440px;
+}
+#inspector-panel.compact-mode {
+    width: 310px;
+    padding: 12px;
+}
+
 /* --- FOOTER PARTITA: MONETE + POTENZIAMENTI TORRE/BASE + 6 CARTE --- */
 .game-footer-bar {
     display: flex;
