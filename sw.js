@@ -1,5 +1,5 @@
-/* Service Worker cache-first leggero per gioco offline in modalità Locale */
-const CACHE_NAME = 'omnisiege-v0.9';
+/* Service Worker network-first con fallback cache per gioco offline in modalità Locale */
+const CACHE_NAME = 'omnisiege-v0.9.1';
 const CORE_ASSETS = [
     './',
     './index.html',
@@ -28,6 +28,7 @@ self.addEventListener('activate', (event) => {
     );
 });
 
+/* Network-first: online carica sempre l'ultima versione, offline usa la cache */
 self.addEventListener('fetch', (event) => {
     const req = event.request;
     if (req.method !== 'GET') return;
@@ -35,15 +36,12 @@ self.addEventListener('fetch', (event) => {
     if (url.origin !== self.location.origin) return;
 
     event.respondWith(
-        caches.match(req).then((cached) => {
-            const networkFetch = fetch(req).then((res) => {
-                if (res && res.status === 200) {
-                    const copy = res.clone();
-                    caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
-                }
-                return res;
-            }).catch(() => cached);
-            return cached || networkFetch;
-        })
+        fetch(req).then((res) => {
+            if (res && res.status === 200) {
+                const copy = res.clone();
+                caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+            }
+            return res;
+        }).catch(() => caches.match(req))
     );
 });
