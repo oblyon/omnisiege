@@ -16,10 +16,10 @@
   Cache-Control: no-cache
 
 /js/*
-  Cache-Control: public, max-age=300, must-revalidate
+  Cache-Control: no-cache
 
 /css/*
-  Cache-Control: public, max-age=300, must-revalidate
+  Cache-Control: no-cache
 
 /icon.svg
   Cache-Control: public, max-age=86400
