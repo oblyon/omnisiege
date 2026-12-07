@@ -206,13 +206,12 @@ export function drawTowerGraphic(x, y, tower, alpha = 1) {
         }
     }
 
-    // Elevazione 2.5D della torretta superiore con ombra morbida sul piedistallo
-    ctx.translate(0, -3.2);
+    // 2.5D ombra della torretta superiore centrata esattamente sul piedistallo (0, 0)
     if (alpha === 1 && !game.lowQuality) {
         ctx.shadowColor = 'rgba(2, 6, 23, 0.72)';
         ctx.shadowBlur = 5;
-        ctx.shadowOffsetX = 1.5;
-        ctx.shadowOffsetY = 4.5;
+        ctx.shadowOffsetX = 1.2;
+        ctx.shadowOffsetY = 3.5;
     }
 
     if (tower.id === 'cannon') {
@@ -474,7 +473,7 @@ export function drawTowerGraphic(x, y, tower, alpha = 1) {
         }
     }
 
-    if (alpha === 1) drawStarsBelow(x, y + 29, tower.level);
+    if (alpha === 1) drawStarsBelow(x, y + 33, tower.level);
 }
 
 export function drawGame() {
@@ -839,18 +838,18 @@ export function drawGame() {
         ctx.beginPath(); ctx.arc(bx, by, 1.7, 0, Math.PI * 2); ctx.fill();
     }
 
-    // 3. Secondo Livello Cittadella Ottagonale Rialzato 2.5D (elevato di 5px sopra la base)
+    // 3. Secondo Livello Cittadella Ottagonale centrato sulla base con spessore 2.5D
     const octR = 31;
-    drawPolygon(0, 1, 8, octR, Math.PI / 8);
+    drawPolygon(0, 4.5, 8, octR, Math.PI / 8);
     ctx.fillStyle = '#080e1c'; ctx.fill();
-    drawPolygon(0, -5, 8, octR, Math.PI / 8);
-    const octGrad = ctx.createLinearGradient(-octR, -octR - 5, octR, octR - 5);
+    drawPolygon(0, 0, 8, octR, Math.PI / 8);
+    const octGrad = ctx.createLinearGradient(-octR, -octR, octR, octR);
     octGrad.addColorStop(0, '#26395e');
     octGrad.addColorStop(1, '#0f172a');
     ctx.fillStyle = octGrad; ctx.fill();
     ctx.lineWidth = 3.0; ctx.strokeStyle = bTier.color; ctx.stroke();
 
-    drawPolygon(0, -5, 8, 24.5, Math.PI / 8);
+    drawPolygon(0, 0, 8, 24.5, Math.PI / 8);
     ctx.fillStyle = '#131d33'; ctx.fill();
     ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)'; ctx.stroke();
 
@@ -858,22 +857,21 @@ export function drawGame() {
     for (let i = 0; i < 4; i++) {
         const a = (i * Math.PI) / 2;
         ctx.beginPath();
-        ctx.arc(Math.cos(a) * 21, -5 + Math.sin(a) * 21, 2.6, 0, Math.PI * 2);
+        ctx.arc(Math.cos(a) * 21, Math.sin(a) * 21, 2.6, 0, Math.PI * 2);
         ctx.fill();
     }
 
     // Aura del reattore centrale
-    ctx.beginPath(); ctx.arc(0, -6, 17 + pulse * 1.5, 0, Math.PI * 2);
+    ctx.beginPath(); ctx.arc(0, 0, 17 + pulse * 1.5, 0, Math.PI * 2);
     ctx.fillStyle = 'rgba(56, 189, 248, 0.18)'; ctx.fill();
 
-    // 4. Torretta Comando Elevata 2.5D con ombra sulla cittadella
+    // 4. Torretta Comando centrata (0, 0) con ombra morbida 2.5D sulla cittadella
     ctx.save();
-    ctx.translate(0, -9);
     if (!game.lowQuality) {
         ctx.shadowColor = 'rgba(2, 6, 23, 0.78)';
         ctx.shadowBlur = 7;
-        ctx.shadowOffsetX = 2;
-        ctx.shadowOffsetY = 5.5;
+        ctx.shadowOffsetX = 1.5;
+        ctx.shadowOffsetY = 4.5;
     }
     ctx.rotate(game.base.angle);
     const bRec = game.base.recoil * 5;
@@ -900,12 +898,12 @@ export function drawGame() {
     ctx.restore();
 
     if (game.base.shield > 0) {
-        ctx.beginPath(); ctx.arc(0, -4, 43, 0, Math.PI * 2);
+        ctx.beginPath(); ctx.arc(0, 0, 42, 0, Math.PI * 2);
         ctx.fillStyle = 'rgba(103, 232, 249, 0.08)'; ctx.fill();
         ctx.strokeStyle = 'rgba(103, 232, 249, 0.82)'; ctx.lineWidth = 2.5; ctx.setLineDash([6, 4]); ctx.stroke(); ctx.setLineDash([]);
     }
     ctx.restore();
-    drawStarsBelow(0, 52, game.base.level);
+    drawStarsBelow(0, 56, game.base.level);
 
     // Barra HP + Scudo direttamente sopra la Base Centrale (sempre leggibile in Semi-2.5D)
     {
