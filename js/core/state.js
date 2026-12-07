@@ -271,7 +271,7 @@ export function getSkill(id) {
 }
 
 export function isAdmin() {
-    if (accountState.mode !== 'firebase' || !accountState.loggedIn || !accountState.emailVerified || !accountState.email) return false;
+    if (!accountState.loggedIn || !accountState.email) return false;
     return ADMIN_EMAILS.includes(String(accountState.email).trim().toLowerCase());
 }
 
