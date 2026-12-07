@@ -504,3 +504,19 @@
 @media (max-width: 600px), (pointer: coarse) {
     .pause-hotkeys { display: none; }
 }
+
+/* v0.9.5: Modali Arcade Pop & Sunburst colorato per rarità */
+.modal-box {
+    background: linear-gradient(180deg, #1F2844 0%, #151B2E 100%);
+    border: 3px solid var(--stroke-dark);
+    border-radius: 22px;
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.14), 0 8px 0 var(--shadow-solid), 0 22px 48px rgba(0, 0, 0, 0.72);
+}
+#crate-modal .crate-rays {
+    background: repeating-conic-gradient(
+        from 0deg,
+        color-mix(in srgb, var(--crate-rar-color, #38bdf8) 42%, transparent) 0deg 14deg,
+        transparent 14deg 28deg
+    );
+    filter: drop-shadow(0 0 24px var(--crate-rar-color, #38bdf8));
+}

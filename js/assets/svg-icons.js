@@ -59,22 +59,68 @@ export function getTowerSvg(id) {
     return icons[id] || icons.cannon;
 }
 
-export const SVG_GEAR = '<svg viewBox="0 0 28 28" fill="none"><path d="M12.1 2.6h3.8l.7 2.8c.7.2 1.4.5 2 .9l2.6-1.4 2.7 2.7-1.4 2.6c.4.6.7 1.3.9 2l2.8.7v3.8l-2.8.7c-.2.7-.5 1.4-.9 2l1.4 2.6-2.7 2.7-2.6-1.4c-.6.4-1.3.7-2 .9l-.7 2.8h-3.8l-.7-2.8c-.7-.2-1.4-.5-2-.9l-2.6 1.4-2.7-2.7 1.4-2.6c-.4-.6-.7-1.3-.9-2l-2.8-.7v-3.8l2.8-.7c.2-.7.5-1.4.9-2L4.1 7.6l2.7-2.7 2.6 1.4c.6-.4 1.3-.7 2-.9l.7-2.8z" fill="#38bdf8" stroke="#0c4a6e" stroke-width="1.5" stroke-linejoin="round"/><circle cx="14" cy="14" r="6" fill="#0f172a" stroke="#bae6fd" stroke-width="1.6"/><circle cx="14" cy="14" r="2.7" fill="#fbbf24"/></svg>';
+export const SVG_GEAR = '<svg viewBox="0 0 28 28" fill="none"><path d="M11.8 2.4h4.4l.8 2.7c.7.2 1.4.5 2 .9l2.6-1.3 3.1 3.1-1.3 2.6c.4.6.7 1.3.9 2l2.7.8v4.4l-2.7.8c-.2.7-.5 1.4-.9 2l1.3 2.6-3.1 3.1-2.6-1.3c-.6.4-1.3.7-2 .9l-.8 2.7h-4.4l-.8-2.7c-.7-.2-1.4-.5-2-.9l-2.6 1.3-3.1-3.1 1.3-2.6c-.4-.6-.7-1.3-.9-2l-2.7-.8v-4.4l2.7-.8c.2-.7.5-1.4.9-2L3.3 7.8l3.1-3.1 2.6 1.3c.6-.4 1.3-.7 2-.9l.8-2.7z" fill="#94A3B8" stroke="#0B0F1A" stroke-width="2" stroke-linejoin="round"/><path d="M9.5 6.5a9 9 0 0 1 9 0" stroke="#F8FAFC" stroke-width="1.8" stroke-linecap="round" opacity="0.75"/><circle cx="14" cy="14" r="5.6" fill="#1E293B" stroke="#0B0F1A" stroke-width="2"/><circle cx="14" cy="14" r="2.7" fill="#E2E8F0"/><circle cx="13.1" cy="13.1" r="1" fill="#FFFFFF"/></svg>';
 
-export const SVG_KEY = '<svg viewBox="0 0 28 28" fill="none"><circle cx="9.5" cy="14" r="6.2" fill="#f59e0b" stroke="#78350f" stroke-width="1.5"/><circle cx="9.5" cy="14" r="2.6" fill="#fef3c7" stroke="#b45309" stroke-width="1.2"/><path d="M15.2 12h10.2l1.2 2-1.2 2H23v2.5h-2.6V16h-2v2h-2.4v-2h-.8z" fill="#fbbf24" stroke="#78350f" stroke-width="1.3" stroke-linejoin="round"/><path d="M7.5 10.6a3.8 3.8 0 0 1 4-.5" stroke="#fffbeb" stroke-width="1.3" stroke-linecap="round"/></svg>';
+export const SVG_KEY = '<svg viewBox="0 0 28 28" fill="none"><circle cx="9.2" cy="14" r="6.4" fill="#FACC15" stroke="#0B0F1A" stroke-width="2"/><circle cx="9.2" cy="14" r="2.4" fill="#151B2E" stroke="#0B0F1A" stroke-width="1.6"/><path d="M15 11.8h10.2l1.3 2.2-1.3 2.2H23v2.8h-2.8v-2.8h-2.2v2.2h-2.4v-2.2H15z" fill="#FFD600" stroke="#0B0F1A" stroke-width="2" stroke-linejoin="round"/><path d="M6.8 10.4a3.8 3.8 0 0 1 4.4-.6" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/></svg>';
 
-export const SVG_GEM = '<svg viewBox="0 0 28 28" fill="none"><polygon points="8.5,4.2 19.5,4.2 25.2,11 14,24.8 2.8,11" fill="#38bdf8" stroke="#1e3a8a" stroke-width="1.5" stroke-linejoin="round"/><polygon points="8.5,4.2 19.5,4.2 17.5,11 10.5,11" fill="#e0f2fe" opacity="0.85"/><polygon points="10.5,11 17.5,11 14,24.8" fill="#6366f1" opacity="0.72"/><polygon points="2.8,11 10.5,11 14,24.8" fill="#0284c7" opacity="0.55"/><path d="M2.8 11h22.4" stroke="#bae6fd" stroke-width="1.2"/></svg>';
+export const SVG_GEM = '<svg viewBox="0 0 28 28" fill="none"><polygon points="8.2,3.6 19.8,3.6 25.4,10.8 14,25.2 2.6,10.8" fill="#00E5FF" stroke="#0B0F1A" stroke-width="2" stroke-linejoin="round"/><polygon points="8.2,3.6 19.8,3.6 17.6,10.8 10.4,10.8" fill="#E0FCFF"/><polygon points="10.4,10.8 17.6,10.8 14,25.2" fill="#00B8D4"/><polygon points="2.6,10.8 10.4,10.8 14,25.2" fill="#0091EA" opacity="0.65"/><path d="M21 5.2l1 2.2 2.2 1-2.2 1-1 2.2-1-2.2-2.2-1 2.2-1 1-2.2z" fill="#FFFFFF"/></svg>';
 
-export const SVG_POWER = '<svg viewBox="0 0 24 24" fill="none"><path d="M12 2.5l8 3.6v5.7c0 5-3.4 8.7-8 10.2-4.6-1.5-8-5.2-8-10.2V6.1L12 2.5z" fill="#ea580c" stroke="#0b1120" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 4.6l6 2.7v4.4c0 3.7-2.4 6.5-6 7.8-3.6-1.3-6-4.1-6-7.8V7.3L12 4.6z" fill="#fbbf24"/><path d="M9 9l6 6M15 9l-6 6" stroke="#7c2d12" stroke-width="2.1" stroke-linecap="round"/><circle cx="12" cy="12" r="1.8" fill="#fffbeb"/></svg>';
+export const SVG_COIN = '<svg viewBox="0 0 28 28" fill="none"><polygon points="14,2.2 24.2,8.1 24.2,19.9 14,25.8 3.8,19.9 3.8,8.1" fill="#FFD600" stroke="#0B0F1A" stroke-width="2" stroke-linejoin="round"/><polygon points="14,5.4 21.4,9.7 21.4,18.3 14,22.6 6.6,18.3 6.6,9.7" fill="#F59E0B" opacity="0.45"/><path d="M14 7.6l1.9 3.9 4.3.6-3.1 3 .7 4.3-3.8-2-3.8 2 .7-4.3-3.1-3 4.3-.6L14 7.6z" fill="#FFFBEB" stroke="#92400E" stroke-width="1.2" stroke-linejoin="round"/><path d="M7.8 9.2l4.5-2.6" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/></svg>';
 
-export const SVG_ENERGY = '<svg viewBox="0 0 24 24" fill="none"><path d="M13.8 2L4.5 13.4h6.4L9.8 22l9.7-11.6h-6.4L13.8 2z" fill="#38bdf8" stroke="#091122" stroke-width="1.6" stroke-linejoin="round"/><path d="M13.1 4.8L7.2 12.1h4.9l-.8 6.4 5.9-7.2h-4.9l.8-6.5z" fill="#bae6fd"/></svg>';
+export const SVG_POWER = '<svg viewBox="0 0 24 24" fill="none"><path d="M12 2.2l8.2 3.7v5.8c0 5.1-3.5 8.8-8.2 10.3-4.7-1.5-8.2-5.2-8.2-10.3V5.9L12 2.2z" fill="#F97316" stroke="#0B0F1A" stroke-width="2" stroke-linejoin="round"/><path d="M12 4.5l6 2.7v4.4c0 3.7-2.4 6.4-6 7.7-3.6-1.3-6-4-6-7.7V7.2L12 4.5z" fill="#FACC15"/><path d="M9 9l6 6M15 9l-6 6" stroke="#7C2D12" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="12" r="2" fill="#FFFFFF"/></svg>';
 
-/* Icone HUD partita (piene, bordo scuro, stile mobile-game) */
-export const SVG_PAUSE = '<svg viewBox="0 0 24 24" fill="none"><rect x="5" y="4" width="5" height="16" rx="1.6" fill="#e2e8f0" stroke="#0b1120" stroke-width="1.6"/><rect x="14" y="4" width="5" height="16" rx="1.6" fill="#e2e8f0" stroke="#0b1120" stroke-width="1.6"/></svg>';
-export const SVG_PLAY = '<svg viewBox="0 0 24 24" fill="none"><path d="M7 4.5v15a1 1 0 0 0 1.5.9l12-7.5a1 1 0 0 0 0-1.8l-12-7.5A1 1 0 0 0 7 4.5z" fill="#34d399" stroke="#0b1120" stroke-width="1.6" stroke-linejoin="round"/></svg>';
-export const SVG_FAST = '<svg viewBox="0 0 24 24" fill="none"><path d="M3 5.5v13l8.5-6.5L3 5.5z" fill="#38bdf8" stroke="#0b1120" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 5.5v13l8.5-6.5L12 5.5z" fill="#7dd3fc" stroke="#0b1120" stroke-width="1.5" stroke-linejoin="round"/></svg>';
-export const SVG_CROWN = '<svg viewBox="0 0 24 24" fill="none"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5L3 8z" fill="#fbbf24" stroke="#0b1120" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="14.5" r="1.7" fill="#fff7ed"/></svg>';
-export const SVG_COIN = '<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" fill="#f59e0b" stroke="#0b1120" stroke-width="1.6"/><circle cx="12" cy="12" r="6.2" fill="#fcd34d"/><path d="M12 8.2v7.6M9.6 10h3.6a1.5 1.5 0 0 1 0 3h-2.4a1.5 1.5 0 0 0 0 3H14" stroke="#92400e" stroke-width="1.5" stroke-linecap="round"/></svg>';
+export const SVG_ENERGY = '<svg viewBox="0 0 24 24" fill="none"><path d="M14 1.8L4.4 13.4h6.3L9.5 22.2l10.1-11.8h-6.4L14 1.8z" fill="#A3E635" stroke="#0B0F1A" stroke-width="2" stroke-linejoin="round"/><path d="M13 5.2L7.6 11.8h4.2l-.7 5.2 5.4-6.4h-4.3l.8-5.4z" fill="#ECFCCB"/></svg>';
+
+export const SVG_HEART = '<svg viewBox="0 0 24 24" fill="none"><path d="M12 21.2C12 21.2 3.2 15.6 3.2 9.2 3.2 5.9 5.7 3.6 8.6 3.6c1.7 0 2.9.8 3.4 2 .5-1.2 1.7-2 3.4-2 2.9 0 5.4 2.3 5.4 5.6 0 6.4-8.8 12-8.8 12z" fill="#FF1744" stroke="#0B0F1A" stroke-width="2" stroke-linejoin="round"/><path d="M6.4 8.2c0-1.5 1.1-2.5 2.4-2.5" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.85"/></svg>';
+
+export const SVG_SKULL = '<svg viewBox="0 0 24 24" fill="none"><path d="M12 2.6c-4.8 0-8.4 3.5-8.4 8 0 2.7 1.3 5 3.2 6.4V20a1.4 1.4 0 0 0 1.4 1.4h7.6a1.4 1.4 0 0 0 1.4-1.4v-3c1.9-1.4 3.2-3.7 3.2-6.4 0-4.5-3.6-8-8.4-8z" fill="#D500F9" stroke="#0B0F1A" stroke-width="2" stroke-linejoin="round"/><circle cx="8.8" cy="11.2" r="2.2" fill="#0B0F1A"/><circle cx="15.2" cy="11.2" r="2.2" fill="#0B0F1A"/><circle cx="8.3" cy="10.6" r="0.7" fill="#FFFFFF"/><circle cx="14.7" cy="10.6" r="0.7" fill="#FFFFFF"/><path d="M9.6 17.6v2.6M12 17.6v2.6M14.4 17.6v2.6" stroke="#0B0F1A" stroke-width="1.8" stroke-linecap="round"/><path d="M7.5 6.4c1.2-1 2.7-1.6 4.5-1.6" stroke="#F5D0FE" stroke-width="1.8" stroke-linecap="round"/></svg>';
+
+export const SVG_CROWN = '<svg viewBox="0 0 24 24" fill="none"><path d="M2.6 8.2l4.8 4L12 4.6l4.6 7.6 4.8-4-2 11.4H4.6L2.6 8.2z" fill="#FACC15" stroke="#0B0F1A" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="14.6" r="2" fill="#FF1744" stroke="#0B0F1A" stroke-width="1.3"/><path d="M6.4 16.8h11.2" stroke="#FFFBEB" stroke-width="1.6" stroke-linecap="round"/></svg>';
+
+export const SVG_PAUSE = '<svg viewBox="0 0 24 24" fill="none"><rect x="4.5" y="3.8" width="5.6" height="16.4" rx="2" fill="#F8FAFC" stroke="#0B0F1A" stroke-width="2"/><rect x="13.9" y="3.8" width="5.6" height="16.4" rx="2" fill="#F8FAFC" stroke="#0B0F1A" stroke-width="2"/></svg>';
+
+export const SVG_PLAY = '<svg viewBox="0 0 24 24" fill="none"><path d="M6.4 4.2v15.6a1.1 1.1 0 0 0 1.7.9l12.4-7.8a1.1 1.1 0 0 0 0-1.8L8.1 3.3a1.1 1.1 0 0 0-1.7.9z" fill="#22C55E" stroke="#0B0F1A" stroke-width="2" stroke-linejoin="round"/></svg>';
+
+export const SVG_FAST = '<svg viewBox="0 0 24 24" fill="none"><path d="M2.6 5.2v13.6L11.4 12 2.6 5.2z" fill="#38BDF8" stroke="#0B0F1A" stroke-width="2" stroke-linejoin="round"/><path d="M12.2 5.2v13.6L21 12l-8.8-6.8z" fill="#7DD3FC" stroke="#0B0F1A" stroke-width="2" stroke-linejoin="round"/></svg>';
+
+export const SVG_LOCK = '<svg viewBox="0 0 24 24" fill="none"><path d="M7.5 10.5V7.8a4.5 4.5 0 0 1 9 0v2.7" stroke="#CBD5E1" stroke-width="2.4" stroke-linecap="round"/><rect x="4.6" y="10.2" width="14.8" height="11.2" rx="3" fill="#FACC15" stroke="#0B0F1A" stroke-width="2"/><circle cx="12" cy="15.2" r="1.7" fill="#0B0F1A"/><path d="M12 16.4v2.2" stroke="#0B0F1A" stroke-width="2" stroke-linecap="round"/></svg>';
+
+export const SVG_TROPHY = '<svg viewBox="0 0 24 24" fill="none"><path d="M6.5 4h11v6.2a5.5 5.5 0 0 1-11 0V4z" fill="#FACC15" stroke="#0B0F1A" stroke-width="2" stroke-linejoin="round"/><path d="M6.5 6H3.8a2.6 2.6 0 0 0 2.7 4.4M17.5 6h2.7a2.6 2.6 0 0 1-2.7 4.4" stroke="#F59E0B" stroke-width="2" stroke-linecap="round"/><path d="M12 15.8v3.6M8.2 20.6h7.6" stroke="#FACC15" stroke-width="2.4" stroke-linecap="round"/><path d="M9 6.6v3.2" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/></svg>';
+
+export const SVG_WAVE = '<svg viewBox="0 0 24 24" fill="none"><path d="M2.5 14.5c2.2-3.2 4.6-4.8 7.4-4.8 3.2 0 4.2 3.2 7.2 3.2 1.8 0 3.2-.8 4.4-2.2-1 4.6-4.5 7.5-9.5 7.5-4.4 0-7.7-1.4-9.5-3.7z" fill="#38BDF8" stroke="#0B0F1A" stroke-width="2" stroke-linejoin="round"/><path d="M7.2 12.2c1.2-.9 2.5-1.1 3.9-.6" stroke="#E0F2FE" stroke-width="1.8" stroke-linecap="round"/></svg>';
+
+export const SVG_GIFT = '<svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="9.5" width="17" height="11.2" rx="2.5" fill="#F43F5E" stroke="#0B0F1A" stroke-width="2"/><rect x="2.5" y="6.8" width="19" height="4.4" rx="1.6" fill="#FB7185" stroke="#0B0F1A" stroke-width="2"/><path d="M12 6.8v13.9" stroke="#FACC15" stroke-width="3"/><path d="M12 6.8c-1.4-3-5.2-3.2-5.2-.8 0 1.4 2.4 1.6 5.2.8zm0 0c1.4-3 5.2-3.2 5.2-.8 0 1.4-2.4 1.6-5.2.8z" fill="#FACC15" stroke="#0B0F1A" stroke-width="1.8"/></svg>';
+
+export const SVG_HOME = '<svg viewBox="0 0 24 24" fill="none"><path d="M3.2 11.4L12 3.6l8.8 7.8v8.4a1.6 1.6 0 0 1-1.6 1.6H4.8a1.6 1.6 0 0 1-1.6-1.6v-8.4z" fill="#38BDF8" stroke="#0B0F1A" stroke-width="2" stroke-linejoin="round"/><rect x="9.4" y="13.8" width="5.2" height="7.6" rx="1.4" fill="#FACC15" stroke="#0B0F1A" stroke-width="1.8"/></svg>';
+
+export const SVG_RETRY = '<svg viewBox="0 0 24 24" fill="none"><path d="M19.2 12a7.2 7.2 0 1 1-2.2-5.2" stroke="#38BDF8" stroke-width="2.8" stroke-linecap="round"/><polygon points="18.6,3.2 20.6,9.2 14.6,8.2" fill="#38BDF8" stroke="#0B0F1A" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+
+export const SVG_SETTINGS = '<svg viewBox="0 0 24 24" fill="none"><path d="M10.2 2.4h3.6l.6 2.2c.6.2 1.2.4 1.7.8l2.1-1.1 2.5 2.5-1.1 2.1c.4.5.6 1.1.8 1.7l2.2.6v3.6l-2.2.6c-.2.6-.4 1.2-.8 1.7l1.1 2.1-2.5 2.5-2.1-1.1c-.5.4-1.1.6-1.7.8l-.6 2.2h-3.6l-.6-2.2c-.6-.2-1.2-.4-1.7-.8l-2.1 1.1-2.5-2.5 1.1-2.1c-.4-.5-.6-1.1-.8-1.7l-2.2-.6v-3.6l2.2-.6c.2-.6.4-1.2.8-1.7L3.3 6.8l2.5-2.5 2.1 1.1c.5-.4 1.1-.6 1.7-.8l.6-2.2z" fill="#CBD5E1" stroke="#0B0F1A" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.4" fill="#151B2E" stroke="#0B0F1A" stroke-width="1.8"/></svg>';
+
+export const SVG_TARGET = '<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.6" fill="#1E293B" stroke="#F43F5E" stroke-width="2.4"/><circle cx="12" cy="12" r="4.8" fill="#F8FAFC" stroke="#0B0F1A" stroke-width="1.8"/><circle cx="12" cy="12" r="2.2" fill="#F43F5E"/></svg>';
+
+export const SVG_UP_ARROW = '<svg viewBox="0 0 24 24" fill="none"><path d="M12 3.2l7.6 8.4h-4.6v9.2H9v-9.2H4.4L12 3.2z" fill="#22C55E" stroke="#0B0F1A" stroke-width="2" stroke-linejoin="round"/></svg>';
+
+export const SVG_SHIELD = '<svg viewBox="0 0 24 24" fill="none"><path d="M12 2.6l8 3.4v5.6c0 5-3.4 8.6-8 10.2-4.6-1.6-8-5.2-8-10.2V6l8-3.4z" fill="#38BDF8" stroke="#0B0F1A" stroke-width="2" stroke-linejoin="round"/><path d="M12 5l5.4 2.4v4.2c0 3.2-2.1 5.6-5.4 6.8" stroke="#E0F2FE" stroke-width="1.8" stroke-linecap="round"/></svg>';
+
+export const SVG_SWORD = '<svg viewBox="0 0 24 24" fill="none"><path d="M19.8 4.2l-2.4 7.6-6.2 6.2-3.2-3.2 6.2-6.2 5.6-4.4z" fill="#E2E8F0" stroke="#0B0F1A" stroke-width="2" stroke-linejoin="round"/><path d="M6.2 13.4l4.4 4.4M4.4 19.6l3.2-3.2" stroke="#FACC15" stroke-width="2.4" stroke-linecap="round"/></svg>';
+
+export const SVG_CLOCK = '<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" fill="#38BDF8" stroke="#0B0F1A" stroke-width="2"/><circle cx="12" cy="12" r="6.4" fill="#F8FAFC"/><path d="M12 7.8V12l3 2" stroke="#0B0F1A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+export const UI_ICONS = {
+    gear: SVG_GEAR, tech: SVG_GEAR, key: SVG_KEY, keys: SVG_KEY,
+    gem: SVG_GEM, gems: SVG_GEM, coin: SVG_COIN, power: SVG_POWER,
+    energy: SVG_ENERGY, heart: SVG_HEART, skull: SVG_SKULL, crown: SVG_CROWN,
+    pause: SVG_PAUSE, play: SVG_PLAY, fast: SVG_FAST, lock: SVG_LOCK,
+    trophy: SVG_TROPHY, wave: SVG_WAVE, gift: SVG_GIFT, home: SVG_HOME,
+    retry: SVG_RETRY, settings: SVG_SETTINGS, target: SVG_TARGET,
+    up: SVG_UP_ARROW, shield: SVG_SHIELD, sword: SVG_SWORD, clock: SVG_CLOCK
+};
+
+export function uiIcon(name, cls = 'ui-ico') {
+    const svg = UI_ICONS[name] || '';
+    return svg ? `<span class="${cls}" aria-hidden="true">${svg}</span>` : '';
+}
 
 export function hudIcon(svg) {
     return `<span class="hud-ico" aria-hidden="true">${svg}</span>`;

@@ -7,7 +7,7 @@ import {
     saveGuestProfile, computeCommanderPower, computeCommanderRank, isAdmin, getPassTier, addPassXp, callbacks
 } from './state.js';
 import { playSfx } from './audio.js';
-import { SVG_POWER } from '../assets/svg-icons.js';
+import { SVG_POWER, uiIcon } from '../assets/svg-icons.js';
 import { showToast, escapeHtml } from './ui-utils.js';
 
 let firebaseApp = null;
@@ -140,7 +140,7 @@ export function updateAccountHeaderUI() {
     const label = accountState.loggedIn ? (accountState.displayName || 'Comandante') : 'Ospite';
     const pwr = computeCommanderPower(profile);
     const rank = computeCommanderRank(profile);
-    nameEl.textContent = admin ? `👑 ${label}` : label;
+    nameEl.innerHTML = admin ? `${uiIcon('crown')} ${escapeHtml(label)}` : escapeHtml(label);
     subEl.innerHTML = `<span class="inline-curr-ico pwr-ico">${SVG_POWER}</span>${pwr} • ${escapeHtml(admin ? 'Admin' : ((accountState.loggedIn ? accountState.statusText : 'Accedi') + (accountState.mode === 'local' ? ' • Locale' : '')))}`;
     avatar.textContent = label.charAt(0).toUpperCase();
     if (rankEl) rankEl.textContent = `Lv.${rank}`;

@@ -35,7 +35,7 @@ export function showWaveBanner(text, kind = '') {
 export function setWaveTimerUI(text) {
     if (game.lastWaveTimerText !== text) {
         game.lastWaveTimerText = text;
-        document.getElementById('ui-wave-timer').textContent = text;
+        document.getElementById('ui-wave-timer').innerHTML = text;
     }
 }
 

@@ -1,18 +1,18 @@
 :root {
     /* Palette superfici e testo (Tactical Studio 3D) */
-    --bg-dark: #0b1120;
+    --bg-dark: #0E1324;
     --bg-deep: #060a14;
-    --bg-panel: #15223b;
-    --bg-card: #1c2c4d;
+    --bg-panel: #1A2138;
+    --bg-card: #151B2E;
     --bg-elev: #243860;
-    --border: #334c7d;
+    --border: #2B3654;
     --border-soft: rgba(56, 189, 248, 0.22);
     --text-main: #f1f5f9;
     --text-muted: #94a3b8;
     --accent: #38bdf8;
     --indigo: #6366f1;
-    --gold: #fbbf24;
-    --green: #34d399;
+    --gold: #FACC15;
+    --green: #22C55E;
     --red: #f87171;
     --purple: #c084fc;
 
@@ -68,7 +68,7 @@
     user-select: none;
     -webkit-user-select: none;
     -webkit-tap-highlight-color: transparent;
-    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-family: 'Nunito', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
 html, body {
@@ -891,4 +891,94 @@ input:focus-visible,
 [tabindex]:focus-visible {
     outline: 2.5px solid var(--accent);
     outline-offset: 2px;
+}
+
+/* v0.9.5: Tema Arcade Pop & Collectible (stile Supercell) */
+:root {
+    --font-display: 'Lilita One', 'Nunito', system-ui, sans-serif;
+    --font-body: 'Nunito', system-ui, sans-serif;
+    --stroke-dark: #0B0F1A;
+    --shadow-solid: #090D18;
+    --arcade-lime: #22C55E;
+    --arcade-gold: #FACC15;
+}
+
+body {
+    background-color: var(--bg-dark);
+    background-image:
+        radial-gradient(rgba(56, 189, 248, 0.08) 1.2px, transparent 1.2px),
+        linear-gradient(135deg, rgba(255, 255, 255, 0.018) 25%, transparent 25%, transparent 50%, rgba(255, 255, 255, 0.018) 50%, rgba(255, 255, 255, 0.018) 75%, transparent 75%);
+    background-size: 24px 24px, 48px 48px;
+}
+
+.ui-ico {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 17px;
+    height: 17px;
+    vertical-align: -3px;
+    flex-shrink: 0;
+}
+.ui-ico svg { width: 100%; height: 100%; }
+
+.res-val, .cmdr-rank, .play-cta-title, h1, h2, .zone-title {
+    font-family: var(--font-display);
+    letter-spacing: 0.4px;
+}
+
+.zone-title, .play-cta-title, .modal-box h2 {
+    -webkit-text-stroke: 1.4px var(--stroke-dark);
+    paint-order: stroke fill;
+    text-shadow: 0 3px 0 var(--stroke-dark);
+}
+
+.res-val {
+    font-size: 15px;
+    -webkit-text-stroke: 1px var(--stroke-dark);
+    paint-order: stroke fill;
+    text-shadow: 0 2px 0 var(--stroke-dark);
+}
+
+.btn-primary, .btn-secondary, .btn-danger, .btn-gold, .btn-accent {
+    font-family: var(--font-display);
+    letter-spacing: 0.5px;
+    border: 2.5px solid var(--stroke-dark);
+    border-radius: 15px;
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.32), 0 4px 0 var(--stroke-dark);
+    text-shadow: 0 2px 0 var(--stroke-dark);
+    -webkit-text-stroke: 0.8px var(--stroke-dark);
+    paint-order: stroke fill;
+    transition: transform 0.09s ease, box-shadow 0.09s ease, filter 0.14s ease;
+}
+
+.btn-primary:active:not(:disabled),
+.btn-secondary:active:not(:disabled),
+.btn-danger:active:not(:disabled),
+.btn-gold:active:not(:disabled),
+.btn-accent:active:not(:disabled) {
+    transform: translateY(3px);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 1px 0 var(--stroke-dark);
+}
+
+.btn-primary {
+    background: linear-gradient(180deg, #4ADE80 0%, #22C55E 55%, #16A34A 100%);
+    color: #FFFFFF;
+}
+
+.btn-gold {
+    background: linear-gradient(180deg, #FDE047 0%, #FACC15 55%, #EAB308 100%);
+    color: #FFFFFF;
+}
+
+.nav-btn.active .nav-ico {
+    transform: scale(1.15) translateY(-2px);
+    filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.72));
+}
+.nav-btn .nav-ico {
+    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), filter 0.18s ease;
+}
+.nav-btn .nav-lbl {
+    font-family: var(--font-display);
+    letter-spacing: 0.4px;
 }

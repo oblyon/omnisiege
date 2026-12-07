@@ -460,20 +460,37 @@ export function drawGame() {
             ctx.lineWidth = isHov ? 2.5 : 1.9;
             ctx.stroke();
             ctx.setLineDash([]);
-            ctx.fillStyle = game.coins >= pad.unlockCost ? '#fbbf24' : '#94a3b8';
-            ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
-            ctx.fillText('🔒', pad.x, pad.y - 1);
-            ctx.font = 'bold 10px sans-serif';
-            ctx.fillText(`${pad.unlockCost}🪙`, pad.x, pad.y + 13);
+            const canBuyPad = game.coins >= pad.unlockCost;
+            ctx.strokeStyle = canBuyPad ? '#FACC15' : '#94A3B8';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(pad.x, pad.y - 8, 4.2, Math.PI, 0);
+            ctx.stroke();
+            ctx.fillStyle = canBuyPad ? '#FACC15' : '#64748B';
+            ctx.strokeStyle = '#0B0F1A';
+            ctx.lineWidth = 1.6;
+            ctx.fillRect(pad.x - 6, pad.y - 8, 12, 9);
+            ctx.strokeRect(pad.x - 6, pad.y - 8, 12, 9);
+            ctx.fillStyle = canBuyPad ? '#FFD600' : '#94A3B8';
+            ctx.font = '900 11px "Lilita One", Nunito, sans-serif'; ctx.textAlign = 'center';
+            ctx.strokeStyle = '#0B0F1A'; ctx.lineWidth = 2.6;
+            ctx.strokeText(`${pad.unlockCost}`, pad.x, pad.y + 14);
+            ctx.fillText(`${pad.unlockCost}`, pad.x, pad.y + 14);
             if (bonusLbl) {
                 ctx.fillStyle = bonusColor;
                 ctx.font = 'bold 8.5px sans-serif';
                 ctx.fillText(bonusLbl, pad.x, pad.y + 35);
             }
         } else {
-            ctx.fillStyle = 'rgba(2, 6, 23, 0.45)';
-            drawPolygon(pad.x, pad.y + 3.5, 8, 25.5, Math.PI / 8);
+            ctx.fillStyle = 'rgba(2, 6, 23, 0.55)';
+            drawPolygon(pad.x, pad.y + 9.5, 8, 27, Math.PI / 8);
             ctx.fill();
+            drawPolygon(pad.x, pad.y + 5.5, 8, 25.5, Math.PI / 8);
+            ctx.fillStyle = '#090D18';
+            ctx.fill();
+            ctx.strokeStyle = '#0B0F1A';
+            ctx.lineWidth = 2;
+            ctx.stroke();
 
             drawPolygon(pad.x, pad.y, 8, 25, Math.PI / 8);
             ctx.fillStyle = pad.tower ? '#162035' : '#1e293b';
@@ -570,7 +587,35 @@ export function drawGame() {
     ctx.fillStyle = 'rgba(2, 6, 23, 0.5)';
     ctx.beginPath(); ctx.ellipse(3, 9, 39, 31, 0, 0, Math.PI * 2); ctx.fill();
 
-    drawPolygon(0, 0, 8, 36, Math.PI / 8);
+    // Piattaforma Orbitale 2.5D: ombra morbida + estrusione esagonale verticale scura
+    ctx.save();
+    ctx.fillStyle = 'rgba(2, 6, 23, 0.62)';
+    ctx.beginPath(); ctx.ellipse(0, 14, 44, 38, 0, 0, Math.PI * 2); ctx.fill();
+    drawPolygon(0, 11, 6, 39, Math.PI / 6);
+    ctx.fillStyle = '#090D18';
+    ctx.fill();
+    ctx.strokeStyle = '#0B0F1A';
+    ctx.lineWidth = 2.6;
+    ctx.stroke();
+    drawPolygon(0, 0, 6, 39, Math.PI / 6);
+    ctx.fillStyle = '#1A2138';
+    ctx.fill();
+    ctx.strokeStyle = theme.accent;
+    ctx.lineWidth = 2.4;
+    ctx.stroke();
+    // 6 bulloni + LED pulsanti sugli angoli della piattaforma esagonale
+    const ledPulse = 0.55 + 0.45 * Math.sin(now / 260);
+    for (let i = 0; i < 6; i++) {
+        const a = Math.PI / 6 + (i * Math.PI) / 3;
+        const bx = Math.cos(a) * 32;
+        const by = Math.sin(a) * 32;
+        ctx.fillStyle = '#0B0F1A';
+        ctx.beginPath(); ctx.arc(bx, by, 3.2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = i % 2 === 0 ? `rgba(56, 189, 248, ${ledPulse})` : `rgba(163, 230, 53, ${ledPulse})`;
+        ctx.beginPath(); ctx.arc(bx, by, 1.7, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+    drawPolygon(0, 0, 8, 34, Math.PI / 8);
     ctx.fillStyle = '#0f172a'; ctx.fill();
     ctx.lineWidth = 3.2; ctx.strokeStyle = bTier.color; ctx.stroke();
 
@@ -688,9 +733,25 @@ export function drawGame() {
     }
     ctx.globalAlpha = 1;
     for (const f of game.floatTexts) {
-        ctx.globalAlpha = Math.max(0, f.life * 1.4);
-        ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
-        ctx.fillStyle = f.color; ctx.fillText(f.text, f.x, f.y);
+        const maxL = f.maxLife || 0.85;
+        const age = Math.max(0, maxL - f.life);
+        const popScale = age < 0.09
+            ? (0.5 + (age / 0.09) * 0.75)
+            : (age < 0.2 ? (1.25 - ((age - 0.09) / 0.11) * 0.25) : 1.0);
+        const isCrit = String(f.text).includes('!');
+        ctx.save();
+        ctx.translate(f.x, f.y);
+        ctx.scale(popScale, popScale);
+        ctx.globalAlpha = Math.max(0, Math.min(1, f.life * 1.6));
+        ctx.font = isCrit ? '900 16px "Lilita One", Nunito, sans-serif' : '800 12.5px "Lilita One", Nunito, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.strokeStyle = '#0B0F1A';
+        ctx.lineWidth = isCrit ? 3.5 : 2.6;
+        ctx.lineJoin = 'round';
+        ctx.strokeText(f.text, 0, 0);
+        ctx.fillStyle = isCrit ? '#FACC15' : f.color;
+        ctx.fillText(f.text, 0, 0);
+        ctx.restore();
     }
     ctx.globalAlpha = 1;
     ctx.restore();

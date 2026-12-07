@@ -3,7 +3,7 @@ import {
     TOWER_DEFS, RARITY_INFO, MAX_CARD_LEVEL,
     getCardCopyCost, getCardGearCost, getCardStatMult, getTowerModules
 } from '../config/towers.js';
-import { getTowerSvg, inlineCurrSvg } from '../assets/svg-icons.js';
+import { getTowerSvg, inlineCurrSvg, uiIcon } from '../assets/svg-icons.js';
 import { profile, uiState, deckDrag, callbacks } from '../core/state.js';
 import { playSfx } from '../core/audio.js';
 import { showToast } from '../core/ui-utils.js';
@@ -350,33 +350,27 @@ export function renderDeckTab() {
             : (inDeck ? 'Già nel Mazzo (spostala o rimuovila dagli slot in alto • tocca per dettagli/potenzia)' : 'Trascina in uno slot sopra oppure tocca per dettagli');
 
         el.innerHTML = `
-            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:6px;">
-                <div class="tower-svg-box">${getTowerSvg(def.id)}</div>
-                <div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px;">
-                    <span class="badge" style="background:#0f172a; color:${rInfo.color}; font-size:10px;">${rInfo.label}</span>
-                    ${inDeck ? '<span class="coll-equipped-tag">IN MAZZO</span>' : ''}
-                    ${isMax && st.owned ? '<span class="card-max-pill">★ MAX</span>' : ''}
-                    ${canUpg ? '<span class="coll-ready-dot">UPGRADE</span>' : ''}
-                </div>
+            <div class="card-clash-top">
+                <span class="card-cost-pill">${uiIcon('coin', 'card-coin-ico')}<span>${def.cost}</span></span>
+                <span class="card-lv-pill ${isMax && st.owned ? 'maxed' : ''}">${st.owned ? (isMax ? 'MAX' : `Lv.${st.level}`) : uiIcon('lock', 'card-lock-ico')}</span>
             </div>
-            <div>
-                <div style="font-weight:800; font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
-                    ${def.name}
-                </div>
-                <div style="font-size:11px; color:#94a3b8; display:flex; justify-content:space-between; margin-top:2px;">
-                    <span style="${isMax && st.owned ? 'color:#fde047;font-weight:900;' : ''}">${st.owned ? (isMax ? '★ MAX Lv.25' : `Lv.${st.level}/${MAX_CARD_LEVEL}`) : 'Bloccata'}</span>
-                    <span style="color:#fbbf24; font-weight:800;">${def.cost} 🪙</span>
-                </div>
+            <div class="card-clash-art">
+                <div class="tower-svg-box">${getTowerSvg(def.id)}</div>
+                ${inDeck ? '<span class="coll-equipped-tag">IN MAZZO</span>' : ''}
+            </div>
+            <div class="card-clash-meta">
+                <div class="card-clash-name">${def.name}</div>
+                <span class="badge card-rar-tag" style="color:${rInfo.color};">${rInfo.label}</span>
             </div>
             ${st.owned ? `
-                <div>
-                    <div style="display:flex; justify-content:space-between; font-size:10.5px; color:#94a3b8; font-weight:700;">
-                        <span>${isMax ? 'Potenziamento' : 'Copie'}</span>
-                        <span style="color:${isMax ? '#fbbf24' : (canUpg ? '#34d399' : '#cbd5e1')};">${isMax ? 'MAX' : `${st.copies}/${needCopies}`}</span>
+                <div class="card-xp-wrap ${canUpg ? 'upgradable' : ''}">
+                    <div class="copies-bar">
+                        <div class="copies-fill ${isMax ? 'maxed' : (canUpg ? 'ready' : '')}" style="width:${copyPct}%;"></div>
+                        <span class="copies-overlay-txt">${isMax ? 'MAX 25' : `${st.copies}/${needCopies}`}</span>
                     </div>
-                    <div class="copies-bar"><div class="copies-fill ${isMax ? 'maxed' : (canUpg ? 'ready' : '')}" style="width:${copyPct}%;"></div></div>
+                    ${canUpg ? uiIcon('up', 'upg-arrow-ico') : ''}
                 </div>
-            ` : `<div style="font-size:11px; color:#fbbf24; font-weight:700;">Casse & Pass Battaglia</div>`}
+            ` : `<div class="card-locked-note">${uiIcon('lock')} Casse & Pass</div>`}
         `;
 
         if (st.owned && !inDeck) {

@@ -1,6 +1,6 @@
 /* Tab Albero Ricerca: 13 Nodi, 4 Tier, Connessioni Bezier SVG e Reset 100% Tech */
 import { SKILL_NODES, BRANCH_COLORS } from '../config/progression.js';
-import { getSkillSvg, inlineCurrSvg } from '../assets/svg-icons.js';
+import { getSkillSvg, inlineCurrSvg, uiIcon } from '../assets/svg-icons.js';
 import { profile, callbacks } from '../core/state.js';
 import { playSfx } from '../core/audio.js';
 import { showToast, bumpElement } from '../core/ui-utils.js';
@@ -81,7 +81,7 @@ export function renderSkillTreeTab() {
     if (resetBtn && !resetConfirmArmed) {
         const spent = computeSpentSkillTech();
         resetBtn.disabled = spent <= 0;
-        resetBtn.innerHTML = spent > 0 ? `🔄 Reset (+${spent} ${inlineCurrSvg('gear')})` : `🔄 Reset (0 ${inlineCurrSvg('gear')})`;
+        resetBtn.innerHTML = spent > 0 ? `${uiIcon('retry')} Reset (+${spent} ${inlineCurrSvg('gear')})` : `${uiIcon('retry')} Reset (0 ${inlineCurrSvg('gear')})`;
         resetBtn.style.borderColor = '';
         resetBtn.style.color = '';
     }
@@ -103,11 +103,12 @@ export function renderSkillTreeTab() {
             path.setAttribute('stroke-linecap', 'round');
             if (myLv > 0 && parentLv > 0) {
                 path.setAttribute('stroke', branchColor);
-                path.setAttribute('stroke-width', '1.45');
+                path.setAttribute('stroke-width', '2.1');
+                path.style.filter = `drop-shadow(0 0 3px ${branchColor})`;
                 path.setAttribute('stroke-opacity', '0.95');
             } else if (parentLv > 0) {
                 path.setAttribute('stroke', branchColor);
-                path.setAttribute('stroke-width', '0.95');
+                path.setAttribute('stroke-width', '1.35');
                 path.setAttribute('stroke-opacity', '0.45');
             } else {
                 path.setAttribute('stroke', '#334155');
@@ -191,7 +192,7 @@ export function renderSkillTreeTab() {
             ${reqHtml}
         </div>
         <button class="btn-primary" id="btn-buy-skill" ${canBuy ? '' : 'disabled'}>
-            ${lv >= node.maxLv ? '✨ LIVELLO MASSIMO' : `Potenzia • ${cost} ${inlineCurrSvg('gear')}`}
+            ${lv >= node.maxLv ? 'LIVELLO MASSIMO' : `Potenzia • ${cost} ${inlineCurrSvg('gear')}`}
         </button>
     `;
     det.querySelectorAll('.btn-jump-req').forEach(b => {

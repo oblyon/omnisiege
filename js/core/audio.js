@@ -55,6 +55,12 @@ export function playSfx(type) {
         } else if (type === 'coin') {
             playTone('sine', 880, 1180, 0.07, 0.045, 0);
             playTone('sine', 1180, 1420, 0.08, 0.035, 0.05);
+        } else if (type === 'pop') {
+            playTone('sine', 420, 760, 0.055, 0.045, 0);
+        } else if (type === 'click') {
+            playTone('triangle', 680, 320, 0.04, 0.038, 0);
+        } else if (type === 'error') {
+            playTone('sawtooth', 220, 140, 0.11, 0.045, 0);
         } else if (type === 'boom') playTone('sawtooth', 140, 38, 0.18, 0.065);
         else if (type === 'hitBase') playTone('sawtooth', 110, 45, 0.22, 0.08);
         else if (type === 'victory') {

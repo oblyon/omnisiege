@@ -1,7 +1,7 @@
 /* Tab Negozio: 4 Casse con Copie Variabili per Rarità, Reveal Animato Torrette, Offerte Espande & Diamanti (Gratis solo Admin) */
 import { TOWER_DEFS, RARITY_INFO, MAX_CARD_LEVEL, getCardCopyCost } from '../config/towers.js';
 import { CRATES, SHOP_CONVERSIONS, GEM_PACKS, PASS_PREMIUM_PRICE } from '../config/progression.js';
-import { getChestSvg, getTowerSvg, inlineCurrSvg, SVG_ENERGY } from '../assets/svg-icons.js';
+import { getChestSvg, getTowerSvg, inlineCurrSvg, SVG_ENERGY, uiIcon } from '../assets/svg-icons.js';
 import { profile, isAdmin, callbacks, addEnergy, syncEnergy, ENERGY_OVERFLOW_MAX } from '../core/state.js';
 import { playSfx } from '../core/audio.js';
 import { showToast, bumpElement } from '../core/ui-utils.js';
@@ -233,7 +233,15 @@ export function openCrateDirect(crateId, isFreeReward = false) {
             }).join('')}
         </div>
     `;
-    document.getElementById('crate-modal').classList.add('open');
+    const rarRank = { legendary: 4, epic: 3, rare: 2, common: 1 };
+    let topRar = 'common';
+    for (const r of rewards) {
+        const d = TOWER_DEFS[r.towerId];
+        if (d && (rarRank[d.rarity] || 0) > (rarRank[topRar] || 0)) topRar = d.rarity;
+    }
+    const crateModal = document.getElementById('crate-modal');
+    crateModal.style.setProperty('--crate-rar-color', RARITY_INFO[topRar]?.color || '#38bdf8');
+    crateModal.classList.add('open');
 }
 
 export function openCrate(crateId) {

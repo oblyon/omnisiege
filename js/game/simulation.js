@@ -2,7 +2,7 @@
 import { TIERS, TOWER_DEFS } from '../config/towers.js';
 import { ENEMY_DEFS } from '../config/enemies.js';
 import { LEVELS } from '../config/levels.js';
-import { inlineCurrSvg } from '../assets/svg-icons.js';
+import { inlineCurrSvg, uiIcon } from '../assets/svg-icons.js';
 import { profile, game, getZoneProg, getSkill, addBountyProgress, addDailyProgress, addPassXp, callbacks, syncEnergy, consumeEnergy, addEnergy, formatEnergyTimer, ENERGY_COST } from '../core/state.js';
 import { playSfx, startBiomeMusic, setMusicBossMode, stopBiomeMusic } from '../core/audio.js';
 import { showToast, showWaveBanner, setWaveTimerUI } from '../core/ui-utils.js';
@@ -271,7 +271,8 @@ function spawnEnemy(entry, customPos = null) {
     const sy = customPos ? customPos.y : Math.sin(angle) * dist;
 
     if (def.boss) {
-        spawnShockwave(sx, sy, def.color, 68, 0.55);
+        spawnShockwave(sx, sy, def.color, 74, 0.55);
+        triggerScreenShake(7, 0.3);
         playSfx('boom');
     }
 
@@ -528,7 +529,7 @@ function stepSimulation(simDt) {
             game.spawnCd = Math.max(0.28, 1.06 - game.wave * 0.036);
         }
         const rem = game.spawnQueue.length + game.enemies.length;
-        setWaveTimerUI(`👾 ${rem} rimasti`);
+        setWaveTimerUI(`${uiIcon('skull')} ${rem} rimasti`);
     } else if (game.enemies.length === 0) {
         if (!game.inInterWave) {
             recordRoundCompletion(game.wave);
@@ -544,7 +545,7 @@ function stepSimulation(simDt) {
         game.waveTimer -= simDt;
         const earlyBonus = Math.max(6, Math.round(Math.max(0, game.waveTimer) * 4));
         setNextWaveButtonContent(earlyBonus);
-        setWaveTimerUI(`⏱️ Prossima: ${Math.max(0, game.waveTimer).toFixed(1)}s`);
+        setWaveTimerUI(`${uiIcon('clock')} Prossima: ${Math.max(0, game.waveTimer).toFixed(1)}s`);
         if (game.waveTimer <= 0) {
             game.wave++;
             game.waveTimer = 4.0;
@@ -552,7 +553,7 @@ function stepSimulation(simDt) {
             updateGameHud();
         }
     } else {
-        setWaveTimerUI(`👾 ${game.enemies.length} rimasti`);
+        setWaveTimerUI(`${uiIcon('skull')} ${game.enemies.length} rimasti`);
     }
 
     // 2. Base Centrale auto-targeting
@@ -1284,16 +1285,16 @@ export function finishGame(victory, { abandoned = false } = {}) {
     stopTutorial(false);
     stopBiomeMusic();
     const starsStr = earnedStars ? (' ' + '★'.repeat(earnedStars) + '☆'.repeat(3 - earnedStars)) : '';
-    document.getElementById('end-title').textContent = victory ? `🏆 Zona ${lv.id} Completata!${starsStr}` : '💀 Base Distrutta';
+    document.getElementById('end-title').innerHTML = victory ? `${uiIcon('trophy')} Zona ${lv.id} Completata!${starsStr}` : `${uiIcon('skull')} Base Distrutta`;
     document.getElementById('end-subtitle').textContent = (victory
         ? (unlockedNewZone ? `Hai sbloccato la Zona ${lv.id + 1}: ${LEVELS[lv.id].name}!` : `Hai superato tutti i 20 round di ${lv.name}!`)
         : `Round superati: ${completedRounds} / ${lv.waves}. Usa gli Ingranaggi raccolti per potenziare Ricerca e Mazzo!`)
         + (notes.length ? ` • ${notes.join(' ')}` : '');
     document.getElementById('end-stats').innerHTML = `
-        <div class="insp-stat-box">🌊 Round: <strong>${completedRounds}/${lv.waves}</strong></div>
-        <div class="insp-stat-box">👾 Nemici: <strong>${matchKills}</strong></div>
-        <div class="insp-stat-box">❤️ HP Base: <strong>${hpRemain}/${hpMax}</strong></div>
-        <div class="insp-stat-box">🎖️ Pass XP: <strong style="color:#fbbf24;">+${gainedPassXp} XP</strong></div>
+        <div class="insp-stat-box">${uiIcon('wave')} Round: <strong>${completedRounds}/${lv.waves}</strong></div>
+        <div class="insp-stat-box">${uiIcon('skull')} Nemici: <strong>${matchKills}</strong></div>
+        <div class="insp-stat-box">${uiIcon('heart')} HP Base: <strong>${hpRemain}/${hpMax}</strong></div>
+        <div class="insp-stat-box">${uiIcon('crown')} Pass XP: <strong style="color:#fbbf24;">+${gainedPassXp} XP</strong></div>
     `;
     document.getElementById('end-rewards').innerHTML = rKeys > 0
         ? `Bottino Battaglia: +${rGears} ${inlineCurrSvg('gear')} Ingranaggi &bull; +${rKeys} ${inlineCurrSvg('key')} ${rKeys === 1 ? 'Chiave' : 'Chiavi'} &bull; +${gainedPassXp} XP Pass`

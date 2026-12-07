@@ -1,8 +1,8 @@
 /* Entrypoint OmniSiege v0.9: Event Listeners Globali, Pinch-to-Zoom, Conferme Energia, Auto-Pausa & Main Loop */
 import { TOWER_DEFS } from './config/towers.js';
-import { getTowerSvg, SVG_GEAR, SVG_KEY, SVG_GEM, SVG_ENERGY } from './assets/svg-icons.js';
+import { getTowerSvg, SVG_GEAR, SVG_KEY, SVG_GEM, SVG_ENERGY, UI_ICONS } from './assets/svg-icons.js';
 import { profile, uiState, deckDrag, game, canvas, isAdmin, syncEnergy, formatEnergyTimer, ENERGY_COST } from './core/state.js';
-import { unlockAudio } from './core/audio.js';
+import { unlockAudio, playSfx } from './core/audio.js';
 import { showToast, confirmDialog, isConfirmOpen, cancelConfirm } from './core/ui-utils.js';
 import {
     initCloudStorage, saveProfile, getActiveFirebaseConfig, setAuthFeedback,
@@ -39,10 +39,14 @@ document.querySelectorAll('[data-curr-ico]').forEach(el => {
     const svg = CURR_SVGS[el.dataset.currIco];
     if (svg) el.innerHTML = svg;
 });
+document.querySelectorAll('[data-ui-ico]').forEach(el => {
+    const svg = UI_ICONS[el.dataset.uiIco];
+    if (svg) el.innerHTML = svg;
+});
 
 /* Navigazione Bottom Dock & Home Controls */
 document.querySelectorAll('.nav-btn').forEach(btn => {
-    btn.addEventListener('click', () => switchHubTab(btn.dataset.tab));
+    btn.addEventListener('click', () => { playSfx('pop'); switchHubTab(btn.dataset.tab); });
 });
 document.getElementById('pill-gems-shop').onclick = () => switchHubTab('shop');
 document.getElementById('home-deck-strip').onclick = () => switchHubTab('deck');

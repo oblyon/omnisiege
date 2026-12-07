@@ -262,7 +262,7 @@
     .game-topbar .topbar-group:first-child { flex: 1; }
     .game-topbar .hud-btn { padding: 0 9px; font-size: 12px; }
     #btn-menu { font-size: 0; width: 38px; padding: 0; }
-    #btn-menu::before { content: '🏠'; font-size: 15px; }
+    #btn-menu .ui-ico { width: 19px; height: 19px; }
     .hp-bar-wrap { min-width: 0; flex: 0 1 132px; padding: 5px 7px; }
     #ui-level-name { min-width: 0; flex: 1 1 auto; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; display: block; line-height: 34px; font-size: 11.5px; padding: 0 8px; }
     .arena-wave-hud { padding: 5px 11px; gap: 7px; }
@@ -829,3 +829,34 @@
 .tut-body { display: flex; flex-direction: column; gap: 2px; flex: 1; font-size: 12px; color: #e2e8f0; }
 .tut-body strong { color: #7dd3fc; font-size: 12.5px; }
 .tut-skip { min-height: 32px; padding: 4px 10px; font-size: 11.5px; flex-shrink: 0; }
+
+/* v0.9.5: HUD partita Arcade Pop */
+.hud-coin-ico {
+    display: inline-flex;
+    width: 15px;
+    height: 15px;
+    vertical-align: -2px;
+}
+.hud-coin-ico svg { width: 100%; height: 100%; }
+
+.footer-coins-val, .awh-wave, #boss-hud-name {
+    font-family: var(--font-display);
+    letter-spacing: 0.4px;
+}
+.footer-coins-val {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: #FFD600;
+    text-shadow: 0 2px 0 var(--stroke-dark);
+}
+.deck-card-btn {
+    background: linear-gradient(180deg, #1E2742 0%, #151B2E 100%);
+    border: 2.5px solid var(--stroke-dark);
+    border-radius: 14px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 4px 0 var(--stroke-dark);
+}
+.deck-card-btn.selected {
+    border-color: #22C55E;
+    box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.45), 0 4px 0 var(--stroke-dark);
+}

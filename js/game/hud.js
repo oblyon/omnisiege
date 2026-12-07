@@ -1,6 +1,6 @@
 /* HUD Partita (Ondata/Mostri al Centro, Monete + Potenziamenti + 6 Carte nel Footer, Ispettore con Moduli per Arma) */
 import { TIERS, TOWER_DEFS, MODULES, TARGET_MODES, getTowerModules } from '../config/towers.js';
-import { getTowerSvg, SVG_PAUSE, SVG_PLAY, SVG_FAST, SVG_CROWN, SVG_COIN, hudIcon } from '../assets/svg-icons.js';
+import { getTowerSvg, SVG_PAUSE, SVG_PLAY, SVG_FAST, SVG_CROWN, SVG_COIN, hudIcon, uiIcon } from '../assets/svg-icons.js';
 import { profile, game } from '../core/state.js';
 import { playSfx } from '../core/audio.js';
 import { showToast, haptic } from '../core/ui-utils.js';
@@ -98,7 +98,7 @@ export function renderFooterUpgradeSlot() {
 
 export function updateGameHud(forceInspector = false) {
     if (!game.base) return;
-    const shTxt = game.base.shield > 0 ? ` (+${Math.ceil(game.base.shield)}🛡️)` : '';
+    const shTxt = game.base.shield > 0 ? ` (+${Math.ceil(game.base.shield)} SH)` : '';
     document.getElementById('ui-hp').textContent = `${Math.ceil(game.base.hp)}/${game.base.maxHp}${shTxt}`;
     document.getElementById('ui-hp-fill').style.width = `${Math.max(0, (game.base.hp / game.base.maxHp) * 100)}%`;
     document.getElementById('ui-coins').textContent = game.coins;
@@ -123,7 +123,7 @@ export function renderGameDeck(rebuild = true) {
                 <span class="deck-hotkey">${idx + 1}</span>
                 <div class="tower-svg-box" style="width:28px; height:28px;">${getTowerSvg(tid)}</div>
                 <div style="font-size:10.5px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%;">${def.name}</div>
-                <div style="font-size:10.5px; color:#fbbf24; font-weight:800;">🪙 ${def.cost}</div>
+                <div style="font-size:10.5px; color:#fbbf24; font-weight:800;">${uiIcon('coin', 'hud-coin-ico')} ${def.cost}</div>
             `;
             btn.addEventListener('click', () => {
                 game.selectedCard = (game.selectedCard === tid) ? null : tid;
@@ -217,7 +217,7 @@ export function renderInspector(force = false) {
         panel.innerHTML = `
             <div class="insp-handle" title="Trascina per espandere o chiudere"><span></span></div>
             <div style="display:flex; justify-content:space-between; align-items:center;">
-                <strong>🛡️ Base Centrale</strong>
+                <strong>${uiIcon('shield')} Base Centrale</strong>
                 <button class="icon-btn" style="width:28px; height:28px;" id="insp-close">✕</button>
             </div>
             <div style="color:${tier.color}; font-weight:800; font-size:13px;">${tier.name} (Lv.${b.level}/5) ${tier.stars}</div>
@@ -342,9 +342,9 @@ export function renderInspector(force = false) {
             </div>
         </div>
         <button class="btn-primary" id="insp-upg-tower" ${canUpg ? '' : 'disabled'}>
-            ${t.level >= 5 ? '✨ CRISTALLO MAX' : `⬆️ ${TIERS[t.level].name} (${upgCost}🪙)`}
+            ${t.level >= 5 ? 'CRISTALLO MAX' : `${uiIcon('up')} ${TIERS[t.level].name} (${upgCost} ${uiIcon('coin', 'hud-coin-ico')})`}
         </button>
-        <button class="btn-danger" id="insp-sell-tower">💸 Vendi (+${sellVal}🪙)</button>
+        <button class="btn-danger" id="insp-sell-tower">Vendi (+${sellVal} ${uiIcon('coin', 'hud-coin-ico')})</button>
     `;
 
     bindInspectorSheetHandle(panel);
@@ -355,14 +355,14 @@ export function renderInspector(force = false) {
         if (sellBtn.dataset.armed !== '1') {
             sellBtn.dataset.armed = '1';
             sellBtn.classList.add('sell-armed');
-            sellBtn.textContent = `Conferma vendita (+${sellVal}🪙)`;
+            sellBtn.textContent = `Conferma vendita (+${sellVal})`;
             haptic(12);
             if (sellArmTimer) clearTimeout(sellArmTimer);
             sellArmTimer = setTimeout(() => {
                 if (sellBtn.isConnected) {
                     sellBtn.dataset.armed = '';
                     sellBtn.classList.remove('sell-armed');
-                    sellBtn.textContent = `💸 Vendi (+${sellVal}🪙)`;
+                    sellBtn.textContent = `Vendi (+${sellVal} ${uiIcon('coin', 'hud-coin-ico')})`;
                 }
             }, 3000);
             return;

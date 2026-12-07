@@ -1,7 +1,7 @@
 /* Tab Pass Battaglia: Stagione 1 (30 Livelli con fine stagione, Traccia Gratuita + Premium a pagamento / Gratis Admin) */
 import { BATTLE_PASS_TIERS, PASS_SEASON_NAME, PASS_XP_PER_TIER, PASS_PREMIUM_PRICE, PASS_SEASON_ENDS_AT, CRATES } from '../config/progression.js';
 import { TOWER_DEFS, RARITY_INFO } from '../config/towers.js';
-import { getChestSvg, getTowerSvg, inlineCurrSvg, SVG_ENERGY } from '../assets/svg-icons.js';
+import { getChestSvg, getTowerSvg, inlineCurrSvg, SVG_ENERGY, uiIcon } from '../assets/svg-icons.js';
 import { profile, isAdmin, getPassTier, callbacks, addEnergy } from '../core/state.js';
 import { playSfx } from '../core/audio.js';
 import { showToast, bumpElement, flyRewardToCounter, haptic } from '../core/ui-utils.js';
@@ -174,7 +174,7 @@ export function renderPassTab() {
     const claimAllBtn = document.getElementById('btn-pass-claim-all');
     if (claimAllBtn) {
         claimAllBtn.disabled = claimable <= 0;
-        claimAllBtn.textContent = claimable > 0 ? `🎁 Riscatta Tutto (${claimable})` : 'Tutto Riscattato';
+        claimAllBtn.innerHTML = claimable > 0 ? `${uiIcon('gift')} Riscatta Tutto (${claimable})` : 'Tutto Riscattato';
     }
 
     const premBtn = document.getElementById('btn-pass-premium');
@@ -182,15 +182,15 @@ export function renderPassTab() {
         if (bp.premium) {
             premBtn.className = 'btn-secondary pass-prem-active-btn';
             premBtn.disabled = true;
-            premBtn.textContent = '👑 PASS PREMIUM ATTIVO';
+            premBtn.innerHTML = `${uiIcon('crown')} PASS PREMIUM ATTIVO`;
         } else if (admin) {
             premBtn.className = 'btn-primary pass-prem-admin-btn';
             premBtn.disabled = false;
-            premBtn.textContent = '👑 Attiva Premium GRATIS (Admin)';
+            premBtn.innerHTML = `${uiIcon('crown')} Attiva Premium GRATIS (Admin)`;
         } else {
             premBtn.className = 'btn-gold pass-prem-buy-btn';
             premBtn.disabled = false;
-            premBtn.textContent = `🔒 Pass Premium • ${PASS_PREMIUM_PRICE}`;
+            premBtn.innerHTML = `${uiIcon('lock')} Pass Premium • ${PASS_PREMIUM_PRICE}`;
         }
     }
 
@@ -217,9 +217,9 @@ export function renderPassTab() {
                     <div class="pass-cell-state">${freeClaimed ? '✓ PRESO' : (freeReady ? 'RISCATTA!' : `${row.tier * PASS_XP_PER_TIER} XP`)}</div>
                 </button>
                 <button type="button" class="pass-cell prem ${premCls}" ${premReady ? `onclick="claimPassReward(${row.tier}, 'prem')"` : (bp.premium ? 'disabled' : 'onclick="activatePremiumPass()"')}>
-                    <div class="pass-cell-tag prem-tag">👑 PREMIUM</div>
+                    <div class="pass-cell-tag prem-tag">${uiIcon('crown')} PREMIUM</div>
                     <div class="pass-cell-main">${renderRewardIcon(row.prem)}</div>
-                    <div class="pass-cell-state">${premClaimed ? '✓ PRESO' : (premReady ? 'RISCATTA!' : (bp.premium ? `${row.tier * PASS_XP_PER_TIER} XP` : '🔒 PREMIUM'))}</div>
+                    <div class="pass-cell-state">${premClaimed ? '✓ PRESO' : (premReady ? 'RISCATTA!' : (bp.premium ? `${row.tier * PASS_XP_PER_TIER} XP` : `${uiIcon('lock')} PREMIUM`))}</div>
                 </button>
             </div>
         `;
