@@ -133,39 +133,86 @@ export function drawTowerGraphic(x, y, tower, alpha = 1) {
         }
     }
 
-    ctx.fillStyle = 'rgba(2, 6, 23, 0.44)';
-    ctx.beginPath(); ctx.ellipse(2, 6, 19, 14, 0, 0, Math.PI * 2); ctx.fill();
+    // --- SEMI-2.5D OMBRA A TERRA + PIEDISTALLO OTTAGONALE ESTRUSO ---
+    const baseR = lv >= 4 ? 18.6 : 17.8;
+    const extrudeH = lv >= 4 ? 7.5 : 6.2;
 
-    // 3★+ Moduli stabilizzatori laterali (doppie alette/pod sul telaio)
+    // Ombra morbida ellittica proiettata sul terreno
+    ctx.fillStyle = 'rgba(2, 6, 23, 0.56)';
+    ctx.beginPath(); ctx.ellipse(2.5, extrudeH + 5.5, baseR + 3, 14.5, 0, 0, Math.PI * 2); ctx.fill();
+
+    // 3★+ Moduli stabilizzatori laterali con spessore 2.5D
     if (lv >= 3) {
-        ctx.fillStyle = '#0f172a';
+        ctx.fillStyle = '#070c18';
+        ctx.beginPath(); ctx.roundRect(-21.5, -2.5, 5.5, 11.5, 2); ctx.fill();
+        ctx.beginPath(); ctx.roundRect(16, -2.5, 5.5, 11.5, 2); ctx.fill();
+        ctx.fillStyle = '#16233d';
         ctx.strokeStyle = tier.color;
         ctx.lineWidth = 1.4;
-        ctx.beginPath(); ctx.roundRect(-20.5, -5.5, 5, 11, 2); ctx.fill(); ctx.stroke();
-        ctx.beginPath(); ctx.roundRect(15.5, -5.5, 5, 11, 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.roundRect(-21.5, -6.5, 5.5, 11, 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.roundRect(16, -6.5, 5.5, 11, 2); ctx.fill(); ctx.stroke();
     }
 
-    // Base ottagonale metallica con rilievo + bordo Tier
-    drawPolygon(0, 0, 8, lv >= 4 ? 18.2 : 17.5, Math.PI / 8);
-    ctx.fillStyle = lv >= 4 ? '#1b2744' : '#1e293b'; ctx.fill();
-    ctx.lineWidth = lv >= 4 ? 2.8 : 2.4; ctx.strokeStyle = tier.color; ctx.stroke();
+    // Parete verticale estrusa 2.5D del piedistallo ottagonale
+    drawPolygon(0, extrudeH, 8, baseR, Math.PI / 8);
+    ctx.fillStyle = '#090f1f'; ctx.fill();
+    ctx.lineWidth = 1.8; ctx.strokeStyle = '#04070f'; ctx.stroke();
 
+    // Facce laterali frontali del piedistallo (danno spessore solido 3D)
+    for (let i = 0; i < 8; i++) {
+        const a1 = Math.PI / 8 + (i * Math.PI * 2) / 8;
+        const a2 = Math.PI / 8 + ((i + 1) * Math.PI * 2) / 8;
+        const midY = (Math.sin(a1) + Math.sin(a2)) * 0.5;
+        if (midY > -0.15) {
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(a1) * baseR, Math.sin(a1) * baseR);
+            ctx.lineTo(Math.cos(a2) * baseR, Math.sin(a2) * baseR);
+            ctx.lineTo(Math.cos(a2) * baseR, Math.sin(a2) * baseR + extrudeH);
+            ctx.lineTo(Math.cos(a1) * baseR, Math.sin(a1) * baseR + extrudeH);
+            ctx.closePath();
+            ctx.fillStyle = midY > 0.55 ? '#101a32' : '#0c1427';
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+            ctx.lineWidth = 0.8;
+            ctx.stroke();
+        }
+    }
+
+    // Piastra superiore ottagonale con gradiente metallico direzionale (luce top-left)
+    drawPolygon(0, 0, 8, baseR, Math.PI / 8);
+    const topGrad = ctx.createLinearGradient(-baseR, -baseR, baseR, baseR);
+    topGrad.addColorStop(0, lv >= 4 ? '#334873' : '#2d3f63');
+    topGrad.addColorStop(0.55, lv >= 4 ? '#1e2c4a' : '#1b2640');
+    topGrad.addColorStop(1, '#0f172a');
+    ctx.fillStyle = topGrad; ctx.fill();
+    ctx.lineWidth = lv >= 4 ? 2.8 : 2.3; ctx.strokeStyle = tier.color; ctx.stroke();
+
+    // Incavo interno circolare/ottagonale con bordo speculare
     drawPolygon(0, 0, 8, 13.5, Math.PI / 8);
-    ctx.fillStyle = '#0f172a'; ctx.fill();
-    ctx.strokeStyle = lv >= 2 ? tier.color : 'rgba(148, 163, 184, 0.2)';
-    ctx.globalAlpha = alpha * (lv >= 2 ? 0.55 : 1);
+    ctx.fillStyle = '#0c1324'; ctx.fill();
+    ctx.strokeStyle = lv >= 2 ? tier.color : 'rgba(148, 163, 184, 0.25)';
+    ctx.globalAlpha = alpha * (lv >= 2 ? 0.58 : 1);
     ctx.lineWidth = lv >= 2 ? 1.3 : 1; ctx.stroke();
     ctx.globalAlpha = alpha;
 
-    // 2★+ Rinforzi angolari metallici
+    // 2★+ Rinforzi angolari metallici 3D
     if (lv >= 2) {
         ctx.fillStyle = tier.color;
         for (let k = 0; k < 4; k++) {
             const ka = Math.PI / 4 + (k * Math.PI) / 2;
             ctx.beginPath();
-            ctx.arc(Math.cos(ka) * 14.8, Math.sin(ka) * 14.8, lv >= 4 ? 2.1 : 1.6, 0, Math.PI * 2);
+            ctx.arc(Math.cos(ka) * 14.8, Math.sin(ka) * 14.8, lv >= 4 ? 2.2 : 1.7, 0, Math.PI * 2);
             ctx.fill();
         }
+    }
+
+    // Elevazione 2.5D della torretta superiore con ombra morbida sul piedistallo
+    ctx.translate(0, -3.2);
+    if (alpha === 1 && !game.lowQuality) {
+        ctx.shadowColor = 'rgba(2, 6, 23, 0.72)';
+        ctx.shadowBlur = 5;
+        ctx.shadowOffsetX = 1.5;
+        ctx.shadowOffsetY = 4.5;
     }
 
     if (tower.id === 'cannon') {

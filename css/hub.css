@@ -850,6 +850,7 @@
     align-items: center;
     gap: 4px;
     position: relative;
+    overflow: hidden;
     touch-action: none;
     transition: transform 0.14s, border-color 0.14s, background 0.14s, opacity 0.14s;
 }
@@ -1989,9 +1990,12 @@
     background: linear-gradient(160deg, rgba(34, 211, 238, 0.16) 0%, rgba(167, 139, 250, 0.14) 50%, #131b32 100%);
     animation: divineHoloShift 3.6s linear infinite;
 }
+.home-deck-chip {
+    position: relative;
+    overflow: hidden;
+}
 .coll-card.rarity-legendary::after,
 .deck-mini-slot.rarity-legendary::after,
-.home-deck-chip.rarity-legendary::after,
 .coll-card.rarity-mythic::after,
 .deck-mini-slot.rarity-mythic::after,
 .coll-card.rarity-divine::after,

@@ -458,13 +458,128 @@ function drawCelestialBiome(c, R, rand) {
     }
 }
 
+function draw3DPillar(c, x, y, r, h, topCol, sideCol, edgeCol, glowCol = null) {
+    // Ombra proiettata a terra (luce top-left → ombra bottom-right)
+    c.save();
+    c.fillStyle = 'rgba(2, 6, 23, 0.52)';
+    c.beginPath();
+    c.ellipse(x + h * 0.45, y + h * 0.35 + r * 0.3, r * 1.18, r * 0.65, 0.25, 0, Math.PI * 2);
+    c.fill();
+    // Parete laterale estrusa 2.5D
+    c.fillStyle = sideCol;
+    c.beginPath();
+    c.rect(x - r, y - h, r * 2, h);
+    c.fill();
+    c.beginPath();
+    c.ellipse(x, y, r, r * 0.68, 0, 0, Math.PI * 2);
+    c.fill();
+    // Riflesso bordo sinistro illuminato
+    c.strokeStyle = edgeCol;
+    c.lineWidth = 1.2;
+    c.beginPath();
+    c.moveTo(x - r, y - h); c.lineTo(x - r, y);
+    c.stroke();
+    // Faccia superiore 2.5D
+    c.fillStyle = topCol;
+    c.beginPath();
+    c.ellipse(x, y - h, r, r * 0.68, 0, 0, Math.PI * 2);
+    c.fill();
+    c.strokeStyle = edgeCol;
+    c.lineWidth = 1.4;
+    c.stroke();
+    if (glowCol) {
+        c.fillStyle = glowCol;
+        c.beginPath();
+        c.ellipse(x, y - h, r * 0.45, r * 0.3, 0, 0, Math.PI * 2);
+        c.fill();
+    }
+    c.restore();
+}
+
+function draw3DCrystal(c, x, y, r, h, shadeCol, litCol) {
+    c.save();
+    c.fillStyle = 'rgba(2, 6, 23, 0.48)';
+    c.beginPath();
+    c.ellipse(x + h * 0.35, y + 4, r * 1.2, r * 0.55, 0.2, 0, Math.PI * 2);
+    c.fill();
+    // Faccia destra in ombra
+    c.fillStyle = shadeCol;
+    c.beginPath();
+    c.moveTo(x, y - h);
+    c.lineTo(x + r, y - r * 0.3);
+    c.lineTo(x, y + r * 0.55);
+    c.closePath();
+    c.fill();
+    // Faccia sinistra illuminata
+    c.fillStyle = litCol;
+    c.beginPath();
+    c.moveTo(x, y - h);
+    c.lineTo(x - r, y - r * 0.3);
+    c.lineTo(x, y + r * 0.55);
+    c.closePath();
+    c.fill();
+    c.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+    c.lineWidth = 1;
+    c.beginPath(); c.moveTo(x, y - h); c.lineTo(x, y + r * 0.55); c.stroke();
+    c.restore();
+}
+
+function draw3DTree(c, x, y, r, darkLeaf, litLeaf) {
+    c.save();
+    c.fillStyle = 'rgba(2, 6, 23, 0.5)';
+    c.beginPath(); c.ellipse(x + 7, y + 6, r * 1.1, r * 0.65, 0.15, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#3f2818';
+    c.fillRect(x - 3, y - 8, 6, 12);
+    c.fillStyle = darkLeaf;
+    c.beginPath(); c.arc(x, y - 10, r, 0, Math.PI * 2); c.fill();
+    c.fillStyle = litLeaf;
+    c.beginPath(); c.arc(x - r * 0.22, y - 13, r * 0.72, 0, Math.PI * 2); c.fill();
+    c.restore();
+}
+
+function drawBiomeLandmarks25D(c, levelId, R, rand) {
+    const count = 14;
+    for (let i = 0; i < count; i++) {
+        const a = (i * Math.PI * 2) / count + (rand() - 0.5) * 0.22;
+        const d = R * 0.72 + rand() * (R * 0.19);
+        const x = Math.cos(a) * d;
+        const y = Math.sin(a) * d;
+        const sc = 0.8 + rand() * 0.5;
+        if (levelId === 1) {
+            draw3DPillar(c, x, y, 12 * sc, 13 * sc, '#334155', '#1e293b', 'rgba(56,189,248,0.55)', 'rgba(56,189,248,0.45)');
+        } else if (levelId === 2) {
+            draw3DPillar(c, x, y, 14 * sc, 16 * sc, '#b45309', '#7c2d12', 'rgba(251,146,60,0.45)');
+        } else if (levelId === 3) {
+            draw3DCrystal(c, x, y, 11 * sc, 26 * sc, '#0284c7', '#7dd3fc');
+        } else if (levelId === 4) {
+            draw3DPillar(c, x, y, 13 * sc, 18 * sc, '#44403c', '#1c1917', 'rgba(248,113,113,0.55)', 'rgba(251,146,60,0.65)');
+        } else if (levelId === 5) {
+            draw3DPillar(c, x, y, 11 * sc, 22 * sc, '#581c87', '#2e1065', 'rgba(232,121,249,0.6)', 'rgba(250,204,21,0.55)');
+        } else if (levelId === 6) {
+            draw3DCrystal(c, x, y, 10 * sc, 28 * sc, '#9f1239', '#fb7185');
+        } else if (levelId === 7) {
+            draw3DPillar(c, x, y, 12 * sc, 20 * sc, '#065f46', '#022c22', 'rgba(52,211,153,0.65)', 'rgba(110,231,183,0.65)');
+        } else if (levelId === 8) {
+            draw3DPillar(c, x, y, 12 * sc, 22 * sc, '#b45309', '#451a03', 'rgba(250,204,21,0.65)', 'rgba(254,240,138,0.75)');
+        } else if (levelId === 9) {
+            draw3DTree(c, x, y, 15 * sc, '#15803d', '#4ade80');
+        } else if (levelId === 10) {
+            draw3DPillar(c, x, y, 13 * sc, 24 * sc, '#ca8a04', '#713f12', 'rgba(253,224,71,0.6)', 'rgba(254,240,138,0.55)');
+        } else if (levelId === 11) {
+            draw3DCrystal(c, x, y, 11 * sc, 28 * sc, '#6d28d9', '#22d3ee');
+        } else {
+            draw3DPillar(c, x, y, 12 * sc, 26 * sc, '#e0f2fe', '#0e7490', 'rgba(253,224,71,0.75)', 'rgba(34,211,238,0.75)');
+        }
+    }
+}
+
 /**
- * Restituisce un canvas offscreen (1040x1040 centrato) con il bioma della Zona.
+ * Restituisce un canvas offscreen (1080x1080 centrato) con il bioma Semi-2.5D della Zona.
  * Cache per levelId: disegnato una sola volta.
  */
 export function getBiomeCanvas(levelId) {
     if (biomeCache.has(levelId)) return biomeCache.get(levelId);
-    const size = 1040;
+    const size = 1080;
     const half = size / 2;
     const R = 485;
     const off = document.createElement('canvas');
@@ -473,11 +588,30 @@ export function getBiomeCanvas(levelId) {
     const c = off.getContext('2d');
     c.translate(half, half);
 
-    // Clip circolare morbido all'arena
+    // --- PIATTAFORMA ARENA SEMI-2.5D (OMBRA SOTTO + BORDO ESTRUSO) ---
+    c.save();
+    c.fillStyle = 'rgba(2, 6, 23, 0.72)';
+    c.beginPath(); c.arc(0, 26, R + 6, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#070b16';
+    c.beginPath(); c.arc(0, 15, R + 2, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+    c.lineWidth = 2.5;
+    c.stroke();
+    c.restore();
+
+    // Clip circolare morbido all'arena superiore
     c.save();
     c.beginPath();
     c.arc(0, 0, R, 0, Math.PI * 2);
     c.clip();
+
+    // Illuminazione direzionale 2.5D (luce morbida top-left → profondità bottom-right)
+    const dirLight = c.createLinearGradient(-R, -R, R, R);
+    dirLight.addColorStop(0, 'rgba(255, 255, 255, 0.055)');
+    dirLight.addColorStop(0.5, 'rgba(255, 255, 255, 0)');
+    dirLight.addColorStop(1, 'rgba(2, 6, 23, 0.34)');
+    c.fillStyle = dirLight;
+    c.fillRect(-R, -R, R * 2, R * 2);
 
     const rand = seededRand(levelId * 7919 + 42);
     if (levelId === 1) drawOrbitalBiome(c, R, rand);
@@ -492,6 +626,14 @@ export function getBiomeCanvas(levelId) {
     else if (levelId === 10) drawRuinsBiome(c, R, rand);
     else if (levelId === 11) drawAbyssBiome(c, R, rand);
     else drawCelestialBiome(c, R, rand);
+
+    // Landmark 2.5D estrusi con ombre proiettate sul perimetro scenico
+    drawBiomeLandmarks25D(c, levelId, R, rand);
+
+    // Bordo superiore rialzato con bevel luminoso
+    c.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+    c.lineWidth = 3;
+    c.beginPath(); c.arc(0, 0, R - 1.5, Math.PI * 0.9, Math.PI * 1.85); c.stroke();
 
     c.restore();
     biomeCache.set(levelId, off);

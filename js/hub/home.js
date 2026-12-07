@@ -487,13 +487,14 @@ export function drawHomePreview(ts) {
 
     c.save();
     c.translate(cx, cy);
-    c.scale(scale, scale);
+    // Prospettiva semi-2.5D morbida nello stage della Home
+    c.scale(scale * 1.12, scale * 0.86);
 
-    // Bioma della zona nello stage della Home (mix con radar tattico)
+    // Bioma Semi-2.5D della zona nello stage della Home
     const biomeCanvas = getBiomeCanvas(lv.id);
     if (biomeCanvas) {
         c.save();
-        c.globalAlpha = 0.85;
+        c.globalAlpha = 0.95;
         c.drawImage(biomeCanvas, -biomeCanvas.width / 2, -biomeCanvas.height / 2);
         c.restore();
     }
@@ -526,13 +527,17 @@ export function drawHomePreview(ts) {
 
     let deckIdx = 0;
     for (const p of lv.pads) {
+        // Estrusione 2.5D delle piazzole nella preview Home
+        drawOct(p.x, p.y + 7, 20);
+        c.fillStyle = 'rgba(2, 6, 23, 0.72)';
+        c.fill();
         drawOct(p.x, p.y, 19);
-        c.fillStyle = p.unlocked ? 'rgba(24, 36, 62, 0.94)' : 'rgba(12, 18, 34, 0.58)';
+        c.fillStyle = p.unlocked ? 'rgba(24, 36, 62, 0.95)' : 'rgba(12, 18, 34, 0.62)';
         c.fill();
         c.lineWidth = 2.2;
         c.strokeStyle = p.unlocked
             ? (p.bonus === 'dmg' ? '#f87171' : (p.bonus === 'spd' ? '#fbbf24' : (p.bonus === 'rng' ? '#38bdf8' : lv.theme.accent)))
-            : 'rgba(148, 163, 184, 0.28)';
+            : 'rgba(148, 163, 184, 0.30)';
         c.stroke();
 
         if (p.unlocked && profile.deck.length > 0) {
@@ -540,18 +545,41 @@ export function drawHomePreview(ts) {
             const tDef = TOWER_DEFS[tid];
             deckIdx++;
             if (tDef) {
-                drawOct(p.x, p.y, 11.5);
-                c.fillStyle = '#0f172a';
+                drawOct(p.x, p.y + 3, 12);
+                c.fillStyle = '#070c18';
                 c.fill();
+                drawOct(p.x, p.y - 2, 11.5);
+                c.fillStyle = '#142038';
+                c.fill();
+                c.strokeStyle = tDef.color;
+                c.lineWidth = 1.6;
+                c.stroke();
                 c.beginPath();
-                c.arc(p.x, p.y, 6.8, 0, Math.PI * 2);
+                c.arc(p.x, p.y - 3, 5.8, 0, Math.PI * 2);
                 c.fillStyle = tDef.color;
-                c.globalAlpha = 0.9;
                 c.fill();
-                c.globalAlpha = 1;
             }
         }
     }
+
+    // Piattaforma Base Centrale 2.5D nella preview Home
+    drawOct(0, 11, 36);
+    c.fillStyle = '#070b16';
+    c.fill();
+    drawOct(0, 0, 35);
+    c.fillStyle = '#1a2540';
+    c.fill();
+    c.strokeStyle = lv.theme.accent;
+    c.lineWidth = 2.4;
+    c.stroke();
+    c.beginPath(); c.arc(0, -2, 14, 0, Math.PI * 2);
+    c.fillStyle = lv.theme.accent;
+    c.globalAlpha = 0.25;
+    c.fill();
+    c.globalAlpha = 1;
+    c.beginPath(); c.arc(0, -2, 8, 0, Math.PI * 2);
+    c.fillStyle = '#e0f2fe';
+    c.fill();
 
     for (let d = 0; d < 2; d++) {
         const a = ts * 0.0014 + d * Math.PI;
