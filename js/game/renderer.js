@@ -907,6 +907,40 @@ export function drawGame() {
     ctx.restore();
     drawStarsBelow(0, 52, game.base.level);
 
+    // Barra HP + Scudo direttamente sopra la Base Centrale (sempre leggibile in Semi-2.5D)
+    {
+        const hpRatio = Math.max(0, Math.min(1, game.base.hp / Math.max(1, game.base.maxHp)));
+        const hpCol = hpRatio > 0.55 ? '#22c55e' : (hpRatio > 0.25 ? '#fbbf24' : '#ef4444');
+        const bw = 96, bh = 14, bx = -bw / 2, by = -64;
+        ctx.save();
+        ctx.fillStyle = 'rgba(6, 11, 22, 0.92)';
+        ctx.strokeStyle = '#3b4f75';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 7); ctx.fill(); ctx.stroke();
+
+        if (hpRatio > 0) {
+            ctx.fillStyle = hpCol;
+            ctx.beginPath(); ctx.roundRect(bx + 2, by + 2, Math.max(4, (bw - 4) * hpRatio), bh - 4, 5); ctx.fill();
+        }
+        if (game.base.shield > 0) {
+            const shRatio = Math.max(0, Math.min(1, game.base.shield / Math.max(1, game.base.maxHp)));
+            ctx.fillStyle = '#38bdf8';
+            ctx.beginPath(); ctx.roundRect(bx + 2, by + bh - 4, Math.max(4, (bw - 4) * shRatio), 2.5, 2); ctx.fill();
+        }
+        const hpLabel = game.base.shield > 0
+            ? `${Math.ceil(game.base.hp)}/${game.base.maxHp} +${Math.ceil(game.base.shield)}`
+            : `${Math.ceil(game.base.hp)}/${game.base.maxHp}`;
+        ctx.font = '900 10px Nunito, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.strokeStyle = '#060b16';
+        ctx.lineWidth = 2.8;
+        ctx.strokeText(hpLabel, 0, by + bh / 2 + 0.5);
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillText(hpLabel, 0, by + bh / 2 + 0.5);
+        ctx.restore();
+    }
+
     // Onde d'urto & Colpi Orbitali
     for (const sw of game.shockwaves) {
         ctx.save();

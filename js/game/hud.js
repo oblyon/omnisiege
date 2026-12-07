@@ -48,7 +48,7 @@ export function renderFooterUpgradeSlot() {
         slot.classList.add('active-target');
         slot.innerHTML = `
             <div class="fupg-info">
-                <div class="tower-svg-box" style="width:24px;height:24px;">${getTowerSvg(t.id)}</div>
+                <div class="tower-svg-box" style="width:32px;height:32px;">${getTowerSvg(t.id, t.level)}</div>
                 <div style="min-width:0;">
                     <div class="fupg-name">${def.name}</div>
                     <div class="fupg-tier" style="color:${tier.color};">${tier.stars} Lv.${t.level}/5</div>
