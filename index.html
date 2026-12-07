@@ -12,10 +12,10 @@
         <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/base.css?v=0.9.9">
-    <link rel="stylesheet" href="css/hub.css?v=0.9.9">
-    <link rel="stylesheet" href="css/game.css?v=0.9.9">
-    <link rel="stylesheet" href="css/modals.css?v=0.9.9">
+    <link rel="stylesheet" href="css/base.css?v=1.0.0">
+    <link rel="stylesheet" href="css/hub.css?v=1.0.0">
+    <link rel="stylesheet" href="css/game.css?v=1.0.0">
+    <link rel="stylesheet" href="css/modals.css?v=1.0.0">
 </head>
 <body>
 
@@ -58,7 +58,7 @@
                 <span class="res-val" id="curr-gems">0</span>
                 <span class="res-plus">+</span>
             </div>
-            <button id="btn-hub-sfx" class="icon-btn ribbon-sfx" title="Attiva/Disattiva Audio"></button>
+            <button id="btn-hub-sfx" class="icon-btn ribbon-sfx" title="Attiva/Disattiva Audio" aria-label="Attiva o disattiva audio"></button>
         </div>
     </header>
 
@@ -74,7 +74,7 @@
                         <div class="zone-overlay-top">
                             <div style="display:flex; align-items:center; gap:6px;">
                                 <span class="badge zone-id-pill" id="home-zone-badge">ZONA 1 / 12</span>
-                                <span class="ver-badge">v0.9.10</span>
+                                <span class="ver-badge">v1.0.0</span>
                             </div>
                             <span class="badge zone-diff-pill" id="home-zone-diff">Tattico</span>
                         </div>
@@ -241,6 +241,7 @@
                     <select id="deck-sort-select" class="deck-sort-select" aria-label="Ordina carte">
                         <option value="rarity">Ordina: Rarità</option>
                         <option value="level">Ordina: Livello</option>
+                        <option value="type">Ordina: Tipo</option>
                         <option value="name">Ordina: Nome</option>
                     </select>
                 </div>
@@ -256,7 +257,10 @@
             <div class="shop-section-title">Pass Battaglia</div>
             <div class="shop-pass-banner" id="shop-pass-banner"></div>
 
-            <div class="shop-section-title">Convertitore Risorse & Pacchetti</div>
+            <div class="shop-section-title">
+                <span>Convertitore Risorse & Pacchetti</span>
+                <div class="shop-qty-bar" id="shop-qty-bar" role="group" aria-label="Moltiplicatore acquisto"></div>
+            </div>
             <div class="shop-row-grid" id="shop-conversions-grid"></div>
 
             <div class="shop-section-title" id="shop-gems-title">Tesoreria Diamanti</div>
@@ -514,11 +518,14 @@
         <h2 id="crate-modal-title" style="font-size:20px;">Cassa Aperta!</h2>
         <div class="crate-open-hero" id="crate-open-hero">
             <div class="crate-rays"></div>
+            <div class="crate-burst-ring"></div>
             <div class="crate-hero-svg" id="crate-hero-svg"></div>
             <div class="crate-particles" id="crate-particles"></div>
         </div>
         <div id="crate-modal-body"></div>
-        <button class="btn-primary" onclick="closeCrateModal()">Ottimo!</button>
+        <div class="crate-modal-actions" id="crate-modal-actions">
+            <button type="button" class="btn-primary" onclick="closeCrateModal()">Ottimo!</button>
+        </div>
     </div>
 </div>
 
@@ -536,7 +543,7 @@
     <div class="modal-box" style="max-width:480px;">
         <div style="display:flex; justify-content:space-between; align-items:center;">
             <h2 id="auth-modal-title" style="font-size:19px;">Account Comandante</h2>
-            <button class="icon-btn" onclick="closeAuthModal()" title="Chiudi">✕</button>
+            <button class="icon-btn" onclick="closeAuthModal()" title="Chiudi" aria-label="Chiudi modale account">✕</button>
         </div>
 
         <div id="auth-feedback" class="auth-feedback"></div>
@@ -661,6 +668,6 @@
 <!-- Toast Globale -->
 <div id="hub-toast">Messaggio</div>
 
-<script type="module" src="js/main.js?v=0.9.10"></script>
+<script type="module" src="js/main.js?v=1.0.0"></script>
 </body>
 </html>

@@ -127,6 +127,25 @@ export function startDeckPointer(e, source, towerId, fromIndex, el) {
     deckDrag.srcEl = el;
 }
 
+function computeMaxCardUpgrades(st, tech) {
+    let lv = st.level;
+    let copies = st.copies;
+    let totalTech = 0;
+    let totalCopies = 0;
+    let levels = 0;
+    while (lv < MAX_CARD_LEVEL) {
+        const needC = getCardCopyCost(lv);
+        const needT = getCardGearCost(lv);
+        if (copies < needC || totalTech + needT > tech) break;
+        copies -= needC;
+        totalCopies += needC;
+        totalTech += needT;
+        lv++;
+        levels++;
+    }
+    return { levels, totalCopies, totalTech };
+}
+
 const STAR_EVO_DESCS = [
     '1★ Bronzo: Design base pulito e bilanciato.',
     '2★ Ferro: Rinforzi metallici angolari, canna potenziata e proiettili maggiorati.',
@@ -148,6 +167,7 @@ export function openCardDetailModal(towerId, previewStar = 1) {
     const needCopies = getCardCopyCost(st.level);
     const upgTech = getCardGearCost(st.level);
     const canUpg = st.owned && !isMax && st.copies >= needCopies && profile.tech >= upgTech;
+    const maxCardAff = st.owned && !isMax ? computeMaxCardUpgrades(st, profile.tech) : { levels: 0, totalCopies: 0, totalTech: 0 };
     const cardMult = getCardStatMult(st.level);
     const copyPct = isMax ? 100 : Math.min(100, (st.copies / Math.max(1, needCopies)) * 100);
     const mods = getTowerModules(def.id);
@@ -234,6 +254,7 @@ export function openCardDetailModal(towerId, previewStar = 1) {
                 <button type="button" class="${isMax ? 'btn-gold' : 'btn-primary'}" id="cd-btn-upg" style="flex:1;" ${canUpg ? '' : 'disabled'}>
                     ${isMax ? '★ LIVELLO MAX 25' : `Potenzia • ${upgTech} ${inlineCurrSvg('gear')}`}
                 </button>
+                ${maxCardAff.levels >= 2 ? `<button type="button" class="btn-gold" id="cd-btn-upg-max" style="flex:0.95; white-space:nowrap;">+${maxCardAff.levels} MAX • ${maxCardAff.totalTech} ${inlineCurrSvg('gear')}</button>` : ''}
             </div>
         ` : `
             <div style="background:rgba(245,158,11,0.12); border:1px solid rgba(251,191,36,0.4); border-radius:12px; padding:11px; text-align:center; font-size:12.5px; font-weight:800; color:#fbbf24;">
@@ -270,6 +291,20 @@ export function openCardDetailModal(towerId, previewStar = 1) {
                 callbacks.renderHub();
                 openCardDetailModal(towerId);
                 showToast(`${def.name} potenziata al Lv.${st.level}!`);
+            };
+        }
+        const btnUpgMax = box.querySelector('#cd-btn-upg-max');
+        if (btnUpgMax) {
+            btnUpgMax.onclick = () => {
+                if (maxCardAff.levels < 2 || profile.tech < maxCardAff.totalTech || st.copies < maxCardAff.totalCopies) return;
+                profile.tech -= maxCardAff.totalTech;
+                st.copies -= maxCardAff.totalCopies;
+                st.level += maxCardAff.levels;
+                playSfx('upgrade');
+                saveProfile();
+                callbacks.renderHub();
+                openCardDetailModal(towerId, starLv);
+                showToast(`${def.name} potenziata al Lv.${st.level} (+${maxCardAff.levels})!`);
             };
         }
     }
@@ -356,6 +391,7 @@ export function renderDeckTab() {
         if (sa.owned !== sb.owned) return sa.owned ? -1 : 1;
         if (deckSortBy === 'level') return (sb.level - sa.level) || (RARITY_RANK[b.rarity] - RARITY_RANK[a.rarity]);
         if (deckSortBy === 'name') return a.name.localeCompare(b.name, 'it');
+        if (deckSortBy === 'type') return (a.weaponType || '').localeCompare(b.weaponType || '') || (RARITY_RANK[b.rarity] - RARITY_RANK[a.rarity]);
         return (RARITY_RANK[b.rarity] - RARITY_RANK[a.rarity]) || (sb.level - sa.level);
     });
     list.forEach((def) => {

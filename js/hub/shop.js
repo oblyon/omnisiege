@@ -7,6 +7,18 @@ import { playSfx } from '../core/audio.js';
 import { showToast, bumpElement } from '../core/ui-utils.js';
 import { saveProfile } from '../core/storage.js';
 
+let shopBuyQty = 1;
+
+export function setShopQty(qty) {
+    shopBuyQty = [1, 5, 10].includes(Number(qty)) ? Number(qty) : 1;
+    renderShopTab();
+}
+
+export function skipCrateAnim() {
+    const m = document.getElementById('crate-modal');
+    if (m) m.classList.add('crate-modal-skip');
+}
+
 function randInt(min, max) {
     return min + Math.floor(Math.random() * (max - min + 1));
 }
@@ -14,16 +26,18 @@ function randInt(min, max) {
 export function renderShopTab() {
     const admin = isAdmin();
 
-    // 1. 4 Casse Torri (Bronzo, Oro, Cristallo, Mitica)
+    // 1. 5 Casse Torri (Bronzo, Oro, Cristallo, Mitica, Celeste) con apertura x1 / x5 / x10
     const grid = document.getElementById('crates-grid');
     if (grid) {
         grid.innerHTML = '';
         CRATES.forEach((c) => {
-            const canBuy = profile.keys >= c.costKeys;
+            const canBuy1 = profile.keys >= c.costKeys;
+            const canBuy5 = profile.keys >= c.costKeys * 5;
+            const canBuy10 = profile.keys >= c.costKeys * 10;
             const card = document.createElement('div');
             card.className = `crate-card tier-${c.id}`;
             card.innerHTML = `
-                <button class="crate-info-pill" onclick="showCrateInfo('${c.id}')" title="Probabilità e Copie">i</button>
+                <button class="crate-info-pill" onclick="showCrateInfo('${c.id}')" title="Probabilità e Copie" aria-label="Probabilità ${c.name}">i</button>
                 <div class="crate-stage">
                     <div class="crate-aura" style="background:${c.aura};"></div>
                     <div class="crate-svg-art">${getChestSvg(c.id, false)}</div>
@@ -35,33 +49,55 @@ export function renderShopTab() {
                 <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:4px 8px; font-size:10px; font-weight:800; background:rgba(11,17,32,0.75); padding:6px 6px; border-radius:10px;">
                     ${RARITY_ORDER.filter(r => (c.weights[r] || 0) > 0).map(r => `<span style="color:${RARITY_INFO[r].color};">${RARITY_INFO[r].short} ${c.weights[r]}%</span>`).join('')}
                 </div>
-                <button class="btn-primary" ${canBuy ? '' : 'disabled'} onclick="openCrate('${c.id}')">
-                    Apri (${c.cardsCount} estraz.) • ${c.costKeys} ${inlineCurrSvg('key')}
-                </button>
+                <div class="crate-btn-stack">
+                    <button class="btn-primary" ${canBuy1 ? '' : 'disabled'} onclick="openCrate('${c.id}', 1)">
+                        Apri x1 (${c.cardsCount}) • ${c.costKeys} ${inlineCurrSvg('key')}
+                    </button>
+                    <div class="crate-multi-row">
+                        <button type="button" class="crate-multi-btn" ${canBuy5 ? '' : 'disabled'} onclick="openCrate('${c.id}', 5)">
+                            x5 • ${c.costKeys * 5} ${inlineCurrSvg('key')}
+                        </button>
+                        <button type="button" class="crate-multi-btn" ${canBuy10 ? '' : 'disabled'} onclick="openCrate('${c.id}', 10)">
+                            x10 • ${c.costKeys * 10} ${inlineCurrSvg('key')}
+                        </button>
+                    </div>
+                </div>
             `;
             grid.appendChild(card);
         });
     }
 
-    // 2. Convertitore Risorse Espanso (6 Pacchetti)
+    // 2. Convertitore Risorse Espanso con selettore quantità x1 / x5 / x10
+    const qtyBar = document.getElementById('shop-qty-bar');
+    if (qtyBar) {
+        qtyBar.innerHTML = [1, 5, 10].map(q => `
+            <button type="button" class="shop-qty-btn ${shopBuyQty === q ? 'active' : ''}" onclick="setShopQty(${q})">x${q}</button>
+        `).join('');
+    }
     const convEl = document.getElementById('shop-conversions-grid');
     if (convEl) {
-        convEl.innerHTML = SHOP_CONVERSIONS.map(item => `
-            <div class="shop-item">
-                <div>
-                    <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-                        <span style="font-weight:800; font-size:14px; color:${item.color}; white-space:nowrap;">
-                            ${item.title} ${item.curr === 'energy' ? `<span class="inline-curr-ico">${SVG_ENERGY}</span>` : inlineCurrSvg(item.curr === 'tech' ? 'gear' : 'key')}
-                        </span>
-                        ${item.badge ? `<span class="badge" style="background:rgba(52,211,153,0.18); color:#34d399;">${item.badge}</span>` : ''}
+        convEl.innerHTML = SHOP_CONVERSIONS.map(item => {
+            const mult = item.curr === 'energy' ? 1 : shopBuyQty;
+            const totAmt = item.amount * mult;
+            const totCost = item.gemCost * mult;
+            const titleTxt = mult > 1 ? `+${totAmt} ${item.curr === 'tech' ? 'Ingranaggi' : 'Chiavi'}` : item.title;
+            return `
+                <div class="shop-item">
+                    <div>
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                            <span style="font-weight:800; font-size:14px; color:${item.color}; white-space:nowrap;">
+                                ${titleTxt} ${item.curr === 'energy' ? `<span class="inline-curr-ico">${SVG_ENERGY}</span>` : inlineCurrSvg(item.curr === 'tech' ? 'gear' : 'key')}
+                            </span>
+                            ${item.badge ? `<span class="badge" style="background:rgba(52,211,153,0.18); color:#34d399;">${item.badge}</span>` : ''}
+                        </div>
+                        <div style="font-size:11.5px; color:#94a3b8; margin-top:2px;">${item.sub}${mult > 1 ? ` (x${mult})` : ''}</div>
                     </div>
-                    <div style="font-size:11.5px; color:#94a3b8; margin-top:2px;">${item.sub}</div>
+                    <button class="btn-secondary" ${profile.gems >= totCost ? '' : 'disabled'} onclick="buyShopItem('${item.curr}', ${totAmt}, ${totCost})">
+                        Compra${mult > 1 ? ` x${mult}` : ''} • ${totCost} ${inlineCurrSvg('gem')}
+                    </button>
                 </div>
-                <button class="btn-secondary" onclick="buyShopItem('${item.curr}', ${item.amount}, ${item.gemCost})">
-                    Compra • ${item.gemCost} ${inlineCurrSvg('gem')}
-                </button>
-            </div>
-        `).join('');
+            `;
+        }).join('');
     }
 
     // 3. Banner Pass Premium nel Negozio
@@ -150,15 +186,18 @@ function rollRarity(weights) {
     return 'rare';
 }
 
-export function openCrateDirect(crateId, isFreeReward = false) {
+export function openCrateDirect(crateId, isFreeReward = false, count = 1) {
     const c = CRATES.find(x => x.id === crateId) || CRATES[0];
+    const openCount = Math.max(1, Math.min(10, Number(count) || 1));
+    const totalKeyCost = c.costKeys * openCount;
     if (!isFreeReward) {
-        if (profile.keys < c.costKeys) return showToast('Chiavi insufficienti!');
-        profile.keys -= c.costKeys;
+        if (profile.keys < totalKeyCost) return showToast(`Servono ${totalKeyCost} Chiavi!`);
+        profile.keys -= totalKeyCost;
     }
 
+    const totalRolls = c.cardsCount * openCount;
     const rewards = [];
-    for (let i = 0; i < c.cardsCount; i++) {
+    for (let i = 0; i < totalRolls; i++) {
         const rar = rollRarity(c.weights);
         const pool = Object.values(TOWER_DEFS).filter(t => t.rarity === rar);
         const picked = pool[Math.floor(Math.random() * pool.length)];
@@ -184,24 +223,38 @@ export function openCrateDirect(crateId, isFreeReward = false) {
         });
     }
 
+    // Ordina le carte rivelate dalla rarità più alta alla più bassa (le nuove per prime)
+    rewards.sort((a, b) => {
+        if (a.isNew !== b.isNew) return a.isNew ? -1 : 1;
+        return (RARITY_INFO[b.def.rarity]?.rank || 0) - (RARITY_INFO[a.def.rarity]?.rank || 0);
+    });
+
     playSfx('chest');
     saveProfile();
     callbacks.renderHub();
 
-    document.getElementById('crate-modal-title').textContent = `${c.name} Aperta!`;
+    const crateModal = document.getElementById('crate-modal');
+    crateModal.classList.remove('crate-modal-skip');
+    document.getElementById('crate-modal-title').textContent = openCount > 1 ? `${c.name} ×${openCount} Aperte!` : `${c.name} Aperta!`;
     const heroWrap = document.getElementById('crate-open-hero');
     if (heroWrap) {
         heroWrap.style.setProperty('--crate-aura', c.aura);
+        const oldRing = heroWrap.querySelector('.crate-burst-ring');
+        if (oldRing) {
+            const freshRing = oldRing.cloneNode(true);
+            oldRing.replaceWith(freshRing);
+        }
     }
     const heroSvg = document.getElementById('crate-hero-svg');
     heroSvg.style.animation = 'none';
     heroSvg.innerHTML = getChestSvg(c.id, false);
     void heroSvg.offsetWidth;
-    heroSvg.style.animation = 'chestOpenShake 0.65s ease';
+    heroSvg.style.animation = 'chestOpenShake 0.78s cubic-bezier(0.22, 1, 0.36, 1)';
     setTimeout(() => {
         heroSvg.innerHTML = getChestSvg(c.id, true);
     }, 360);
 
+    const stepDelay = openCount > 1 ? 0.07 : 0.13;
     document.getElementById('crate-modal-body').innerHTML = `
         <div class="crate-reveal-grid">
             ${rewards.map((rw, idx) => {
@@ -210,7 +263,7 @@ export function openCrateDirect(crateId, isFreeReward = false) {
                 const need = getCardCopyCost(rw.level);
                 const pct = isMax ? 100 : Math.min(100, (rw.totalCopies / Math.max(1, need)) * 100);
                 return `
-                    <div class="crate-reveal-card ${rw.isNew ? 'is-new' : ''} ${rInfo.cls}" style="--card-rar:${rInfo.color}; animation-delay:${(0.32 + idx * 0.14).toFixed(2)}s;">
+                    <div class="crate-reveal-card ${rw.isNew ? 'is-new' : ''} ${rInfo.cls}" style="--card-rar:${rInfo.color}; animation-delay:${(0.28 + Math.min(idx, 12) * stepDelay).toFixed(2)}s;">
                         ${rw.isNew
                             ? '<span class="reveal-new-ribbon">✨ NUOVA!</span>'
                             : `<span class="reveal-lv-pill">Lv.${rw.level}${isMax ? ' MAX' : ''}</span>`}
@@ -236,28 +289,37 @@ export function openCrateDirect(crateId, isFreeReward = false) {
         if (d && (RARITY_INFO[d.rarity]?.rank || 0) > (RARITY_INFO[topRar]?.rank || 0)) topRar = d.rarity;
     }
     const topColor = RARITY_INFO[topRar]?.color || c.aura || '#38bdf8';
-    const crateModal = document.getElementById('crate-modal');
     crateModal.style.setProperty('--crate-rar-color', topColor);
     if (heroWrap) heroWrap.style.setProperty('--crate-rar-color', topColor);
 
     const pWrap = document.getElementById('crate-particles');
     if (pWrap) {
         const palette = [topColor, c.aura || '#fbbf24', '#ffffff', '#fde047'];
-        pWrap.innerHTML = Array.from({ length: 18 }, (_, i) => {
-            const ang = (i / 18) * Math.PI * 2 + (Math.random() - 0.5) * 0.28;
-            const dist = 62 + Math.random() * 52;
+        pWrap.innerHTML = Array.from({ length: 24 }, (_, i) => {
+            const ang = (i / 24) * Math.PI * 2 + (Math.random() - 0.5) * 0.25;
+            const dist = 74 + Math.random() * 64;
             const px = Math.round(Math.cos(ang) * dist);
             const py = Math.round(Math.sin(ang) * dist * 0.78);
-            const delay = (0.18 + Math.random() * 0.22).toFixed(2);
+            const delay = (0.16 + Math.random() * 0.22).toFixed(2);
             const col = palette[i % palette.length];
             return `<span class="crate-particle" style="--px:${px}px;--py:${py}px;--p-col:${col};animation-delay:${delay}s;"></span>`;
         }).join('');
     }
+
+    const actWrap = document.getElementById('crate-modal-actions');
+    if (actWrap) {
+        const canReopen = !isFreeReward && profile.keys >= totalKeyCost;
+        actWrap.innerHTML = `
+            <button type="button" class="btn-secondary" onclick="skipCrateAnim()" style="flex:0.7;">⏩ Salta</button>
+            ${canReopen ? `<button type="button" class="btn-gold" onclick="openCrate('${c.id}', ${openCount})">Riapri ×${openCount} (${totalKeyCost} ${inlineCurrSvg('key')})</button>` : ''}
+            <button type="button" class="btn-primary" onclick="closeCrateModal()">Ottimo!</button>
+        `;
+    }
     crateModal.classList.add('open');
 }
 
-export function openCrate(crateId) {
-    openCrateDirect(crateId, false);
+export function openCrate(crateId, count = 1) {
+    openCrateDirect(crateId, false, count);
 }
 
 export function closeCrateModal() {

@@ -91,8 +91,8 @@
     animation: hpsGlow 1.6s ease-in-out infinite;
 }
 @keyframes hpsGlow {
-    0%, 100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.0); }
-    50%      { box-shadow: 0 0 12px 2px rgba(251, 191, 36, 0.55); }
+    0%, 100% { transform: scale3d(1, 1, 1); }
+    50%      { transform: scale3d(1.05, 1.05, 1); }
 }
 
 #home-preview-canvas {
@@ -1081,7 +1081,7 @@
 }
 .rarity-divine {
     border-color: var(--rar-divine);
-    animation: divineHoloShift 3.6s linear infinite;
+    box-shadow: inset 0 2px 0 rgba(165, 243, 252, 0.42), 0 4px 0 #071324, 0 0 20px rgba(34, 211, 238, 0.42);
 }
 
 /* --- NEGOZIO & CASSE ANIMATE --- */
@@ -1117,10 +1117,69 @@
     padding: 16px;
     display: flex;
     flex-direction: column;
+    justify-content: space-between;
     gap: 10px;
     overflow: hidden;
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 8px 24px rgba(0, 0, 0, 0.3);
     transition: transform 0.16s ease, border-color 0.16s ease;
+}
+
+.crate-btn-stack {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.crate-multi-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+}
+
+.crate-multi-btn {
+    min-height: 36px;
+    padding: 4px 6px;
+    border-radius: 10px;
+    border: 1.5px solid #354c7a;
+    background: #14213d;
+    color: #e2e8f0;
+    font-size: 11px;
+    font-weight: 900;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    transition: transform 0.1s ease, border-color 0.14s ease, background 0.14s ease;
+}
+.crate-multi-btn:hover:not(:disabled) { border-color: #38bdf8; background: #1c2e54; }
+.crate-multi-btn:active:not(:disabled) { transform: scale3d(0.96, 0.96, 1); }
+.crate-multi-btn:disabled { opacity: 0.4; cursor: default; }
+
+.shop-qty-bar {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-left: auto;
+}
+.shop-qty-btn {
+    min-height: 30px;
+    min-width: 40px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    border: 1.5px solid #334870;
+    background: #131f38;
+    color: #cbd5e1;
+    font-size: 11.5px;
+    font-weight: 900;
+    cursor: pointer;
+    transition: background 0.14s ease, border-color 0.14s ease;
+}
+.shop-qty-btn.active {
+    background: #2563eb;
+    border-color: #60a5fa;
+    color: #ffffff;
 }
 
 .crate-card:hover {
@@ -2052,7 +2111,7 @@
 .home-deck-chip.rarity-divine {
     border-color: #22D3EE;
     background: linear-gradient(160deg, rgba(34, 211, 238, 0.16) 0%, rgba(167, 139, 250, 0.14) 50%, #131b32 100%);
-    animation: divineHoloShift 3.6s linear infinite;
+    box-shadow: inset 0 2px 0 rgba(165, 243, 252, 0.42), 0 5px 0 var(--shadow-solid), 0 0 22px rgba(34, 211, 238, 0.40);
 }
 .home-deck-chip {
     position: relative;

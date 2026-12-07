@@ -23,7 +23,7 @@ import {
 } from './hub/deck.js';
 import {
     showCrateInfo, openCrate, closeCrateModal, closeCrateInfoModal,
-    claimFreeGems, purchaseGemPack, buyShopItem
+    claimFreeGems, purchaseGemPack, buyShopItem, setShopQty, skipCrateAnim
 } from './hub/shop.js';
 import { resetSkillTree } from './hub/skills.js';
 import { resizeCanvas, screenToWorld, findClosestPad, drawGame } from './game/renderer.js';
@@ -554,6 +554,8 @@ if (typeof ResizeObserver !== 'undefined') {
 window.showCrateInfo = showCrateInfo;
 window.openCrate = openCrate;
 window.closeCrateModal = closeCrateModal;
+window.skipCrateAnim = skipCrateAnim;
+window.setShopQty = setShopQty;
 window.closeCrateInfoModal = closeCrateInfoModal;
 window.closeCardDetailModal = closeCardDetailModal;
 window.claimFreeGems = claimFreeGems;

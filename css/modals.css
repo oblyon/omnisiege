@@ -70,10 +70,10 @@
     cursor: pointer;
 }
 
-/* --- ANIMAZIONE APERTURA CASSA (RADIALE MORBIDA, ZERO CLIPPING SQUADRATO) --- */
+/* --- ANIMAZIONE APERTURA CASSA SCENOGRAFICA (GPU-COMPOSITED, ZERO CLIPPING) --- */
 .crate-open-hero {
     position: relative;
-    height: 152px;
+    height: 184px;
     width: 100%;
     display: flex;
     align-items: center;
@@ -81,7 +81,7 @@
     overflow: visible;
     background: none;
     isolation: isolate;
-    margin: -4px 0 2px;
+    margin: -6px 0 4px;
 }
 
 .crate-open-hero::before {
@@ -89,40 +89,55 @@
     position: absolute;
     left: 50%;
     top: 50%;
-    width: 220px;
-    height: 220px;
-    transform: translate(-50%, -50%);
+    width: 260px;
+    height: 260px;
+    transform: translate3d(-50%, -50%, 0);
     border-radius: 50%;
     background: radial-gradient(
         circle,
-        color-mix(in srgb, var(--crate-rar-color, var(--crate-aura, #fbbf24)) 44%, transparent) 0%,
-        color-mix(in srgb, var(--crate-rar-color, var(--crate-aura, #fbbf24)) 18%, transparent) 42%,
+        color-mix(in srgb, var(--crate-rar-color, var(--crate-aura, #fbbf24)) 50%, transparent) 0%,
+        color-mix(in srgb, var(--crate-rar-color, var(--crate-aura, #fbbf24)) 20%, transparent) 44%,
         transparent 72%
     );
     pointer-events: none;
     z-index: 0;
 }
 
+.crate-burst-ring {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    border: 3px solid var(--crate-rar-color, #fde047);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 1;
+    animation: crateBurstRing 0.78s cubic-bezier(0.22, 1, 0.36, 1) 0.28s forwards;
+}
+
 .crate-rays {
     position: absolute;
     left: 50%;
     top: 50%;
-    width: 240px;
-    height: 240px;
-    margin-left: -120px;
-    margin-top: -120px;
+    width: 290px;
+    height: 290px;
+    margin-left: -145px;
+    margin-top: -145px;
     border-radius: 50%;
     background: repeating-conic-gradient(
         from 0deg,
-        color-mix(in srgb, var(--crate-rar-color, var(--crate-aura, #fbbf24)) 36%, transparent) 0deg 14deg,
+        color-mix(in srgb, var(--crate-rar-color, var(--crate-aura, #fbbf24)) 40%, transparent) 0deg 14deg,
         transparent 14deg 28deg
     );
-    -webkit-mask-image: radial-gradient(circle, rgba(0, 0, 0, 0.95) 22%, rgba(0, 0, 0, 0.42) 52%, transparent 72%);
-    mask-image: radial-gradient(circle, rgba(0, 0, 0, 0.95) 22%, rgba(0, 0, 0, 0.42) 52%, transparent 72%);
+    -webkit-mask-image: radial-gradient(circle, rgba(0, 0, 0, 0.96) 22%, rgba(0, 0, 0, 0.44) 52%, transparent 72%);
+    mask-image: radial-gradient(circle, rgba(0, 0, 0, 0.96) 22%, rgba(0, 0, 0, 0.44) 52%, transparent 72%);
     transform-origin: center center;
     animation: raysSpin 12s linear infinite;
     pointer-events: none;
     z-index: 1;
+    will-change: transform;
 }
 
 .crate-particles {
@@ -137,24 +152,41 @@
 
 .crate-particle {
     position: absolute;
-    width: 7px;
-    height: 7px;
-    margin: -3.5px 0 0 -3.5px;
+    width: 8px;
+    height: 8px;
+    margin: -4px 0 0 -4px;
     border-radius: 50%;
     background: var(--p-col, #fde047);
-    box-shadow: 0 0 10px var(--p-col, #fde047);
-    animation: crateParticleBurst 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    box-shadow: 0 0 12px var(--p-col, #fde047);
+    animation: crateParticleBurst 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     pointer-events: none;
+    will-change: transform, opacity;
 }
 
 .crate-hero-svg {
-    width: 118px;
-    height: 102px;
+    width: 136px;
+    height: 118px;
     position: relative;
     z-index: 2;
     transform-origin: center center;
-    animation: chestOpenShake 0.72s cubic-bezier(0.22, 1, 0.36, 1);
-    filter: drop-shadow(0 10px 20px color-mix(in srgb, var(--crate-rar-color, #000) 35%, rgba(0, 0, 0, 0.7)));
+    animation: chestOpenShake 0.78s cubic-bezier(0.22, 1, 0.36, 1);
+    filter: drop-shadow(0 12px 24px color-mix(in srgb, var(--crate-rar-color, #000) 42%, rgba(0, 0, 0, 0.75)));
+    will-change: transform;
+}
+
+.crate-modal-skip .crate-reveal-card {
+    animation-delay: 0s !important;
+    animation-duration: 0.14s !important;
+}
+
+.crate-modal-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.crate-modal-actions button {
+    flex: 1;
+    min-height: 46px;
 }
 
 .crate-reveal-grid {
@@ -203,7 +235,11 @@
 }
 
 .crate-reveal-card.rarity-divine {
-    animation: crateCardFlip 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards, divineHoloShift 3.6s linear infinite;
+    border-color: #22d3ee;
+    box-shadow:
+        inset 0 2px 0 rgba(165, 243, 252, 0.42),
+        0 0 24px rgba(34, 211, 238, 0.45),
+        0 8px 18px rgba(0, 0, 0, 0.48);
 }
 
 .reveal-new-ribbon {
