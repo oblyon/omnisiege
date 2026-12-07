@@ -122,6 +122,11 @@ document.getElementById('btn-open-settings').onclick = () => {
     document.getElementById('pause-main-view').style.display = 'none';
     document.getElementById('pause-settings-view').style.display = 'flex';
 };
+document.getElementById('btn-tut-skip')?.addEventListener('click', () => stopTutorial(true));
+document.getElementById('btn-replay-tutorial')?.addEventListener('click', () => {
+    closePauseMenu(true);
+    startTutorialIfNeeded(true);
+});
 document.getElementById('btn-back-pause').onclick = () => {
     document.getElementById('pause-settings-view').style.display = 'none';
     document.getElementById('pause-main-view').style.display = 'flex';

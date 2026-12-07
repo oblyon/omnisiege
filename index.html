@@ -125,6 +125,11 @@
                             <span class="ops-sub" id="home-bounties-status">+25 XP Pass per ordine</span>
                         </div>
                         <div class="bounties-list" id="home-bounties-list"></div>
+                        <div class="panel-head" style="margin-top:10px;">
+                            <span class="panel-title">MISSIONI GIORNALIERE</span>
+                            <span class="panel-sub">Reset 00:00 • +30 XP Pass</span>
+                        </div>
+                        <div class="bounties-list" id="home-daily-list"></div>
 
                         <div class="ops-divider"></div>
                         <div class="supply-box">
@@ -361,6 +366,25 @@
             <button class="btn-accent awh-next-btn" id="btn-next-wave" style="display:none;" title="Chiama subito il prossimo round (F)"></button>
         </div>
 
+        <div id="boss-hp-hud" style="display:none;" aria-live="polite">
+            <div class="boss-hud-top">
+                <span id="boss-hud-name">BOSS</span>
+                <span id="boss-hud-hp">0/0</span>
+            </div>
+            <div class="boss-hud-track">
+                <div id="boss-hud-fill"></div>
+                <div id="boss-hud-shield"></div>
+            </div>
+        </div>
+
+        <div id="tutorial-banner" role="status" aria-live="polite">
+            <div class="tut-body">
+                <strong id="tut-title">1/5 • Tutorial</strong>
+                <span id="tut-text"></span>
+            </div>
+            <button type="button" class="btn-secondary tut-skip" id="btn-tut-skip">Salta</button>
+        </div>
+
         <div id="wave-banner">ROUND 1 / 20</div>
         <button type="button" id="arena-paused-overlay" aria-label="Riprendi partita">
             <span class="apo-title">IN PAUSA</span>
@@ -424,6 +448,7 @@
                 <span>📐 Griglia Tattica Terreno</span>
                 <input type="checkbox" id="set-grid">
             </div>
+            <button class="btn-secondary" id="btn-replay-tutorial">🎓 Rivedi Tutorial</button>
             <button class="btn-secondary" id="btn-back-pause">← Torna al Menu</button>
         </div>
     </div>

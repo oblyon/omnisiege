@@ -389,6 +389,45 @@ export function drawGame() {
     const pulse = 0.5 + 0.5 * Math.sin(now * 0.006);
 
     // Piazzole fisse ottagonali metalliche con rilievo e bulloni
+    // Indicatori corridoi di ingresso nemici (visibili 3.5s a inizio ondata e in inter-wave)
+    if (game.corridorHintTimer > 0 && game.spawnCorridors && game.spawnCorridors.length) {
+        const pulse = 0.5 + 0.5 * Math.sin(now / 140);
+        const fade = Math.min(1, game.corridorHintTimer / 0.8);
+        ctx.save();
+        for (const ang of game.spawnCorridors) {
+            const ox = Math.cos(ang) * 440;
+            const oy = Math.sin(ang) * 440;
+            const ix = Math.cos(ang) * 340;
+            const iy = Math.sin(ang) * 340;
+            ctx.strokeStyle = `rgba(248, 113, 113, ${(0.25 + pulse * 0.35) * fade})`;
+            ctx.lineWidth = 2;
+            ctx.setLineDash([7, 6]);
+            ctx.beginPath();
+            ctx.moveTo(ox, oy);
+            ctx.lineTo(ix, iy);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Freccia pulsante verso il centro
+            ctx.save();
+            ctx.translate(Math.cos(ang) * 408, Math.sin(ang) * 408);
+            ctx.rotate(ang + Math.PI);
+            ctx.fillStyle = `rgba(248, 113, 113, ${(0.55 + pulse * 0.45) * fade})`;
+            ctx.strokeStyle = `rgba(15, 23, 42, ${0.85 * fade})`;
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.moveTo(13, 0);
+            ctx.lineTo(-9, -9);
+            ctx.lineTo(-4, 0);
+            ctx.lineTo(-9, 9);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+        }
+        ctx.restore();
+    }
+
     for (const pad of game.pads) {
         const isSel = game.inspected?.type === 'pad' && game.inspected.pad === pad;
         const isHov = game.hoverPad === pad;
@@ -458,6 +497,17 @@ export function drawGame() {
         ctx.restore();
 
         if (pad.tower) {
+            if (pad.tower.freezeTimer > 0) {
+                ctx.save();
+                ctx.strokeStyle = 'rgba(125, 211, 252, 0.88)';
+                ctx.fillStyle = 'rgba(56, 189, 248, 0.26)';
+                ctx.lineWidth = 2.4;
+                ctx.beginPath();
+                ctx.arc(pad.x, pad.y, 24, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+                ctx.restore();
+            }
             drawTowerGraphic(pad.x, pad.y, pad.tower, 1);
             if (pad.tower.soldiers) {
                 for (const s of pad.tower.soldiers) {

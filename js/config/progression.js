@@ -292,3 +292,31 @@ export function getBountySpec(def, tier = 0) {
     const reward = Math.max(1, Math.round(def.baseReward + t * def.stepReward));
     return { target, reward, rewardType: def.rewardType };
 }
+
+/* MISSIONI GIORNALIERE (3 al giorno, reset 00:00 locale) */
+export const DAILY_MISSION_POOL = [
+    { id: 'd_kills',  key: 'kills',   title: 'Cacciatore Giornaliero: elimina 80 nemici', target: 80, rewardType: 'gems',   reward: 15 },
+    { id: 'd_rounds', key: 'rounds',  title: 'Resistenza: supera 15 round oggi',         target: 15, rewardType: 'energy', reward: 2  },
+    { id: 'd_builds', key: 'builds',  title: 'Ingegnere: costruisci o potenzia 10 torri',target: 10, rewardType: 'gems',   reward: 12 },
+    { id: 'd_win',    key: 'wins',    title: 'Vittoria Tattica: completa 1 Zona oggi',   target: 1,  rewardType: 'energy', reward: 3  },
+    { id: 'd_boss',   key: 'kills',   title: 'Sterminio Orbitale: elimina 140 nemici',   target: 140,rewardType: 'tech',   reward: 90 }
+];
+
+export function getLocalDateKey(d = new Date()) {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+}
+
+export function createDailyMissions(dateKey = getLocalDateKey()) {
+    let hash = 0;
+    for (let i = 0; i < dateKey.length; i++) hash = ((hash << 5) - hash + dateKey.charCodeAt(i)) | 0;
+    const start = Math.abs(hash) % DAILY_MISSION_POOL.length;
+    const picked = [];
+    for (let i = 0; i < 3; i++) {
+        const def = DAILY_MISSION_POOL[(start + i) % DAILY_MISSION_POOL.length];
+        picked.push({ id: def.id, progress: 0, claimed: false });
+    }
+    return { dateKey, items: picked };
+}

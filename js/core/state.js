@@ -1,5 +1,5 @@
 /* Stato Condiviso Applicazione, Profilo Giocatore (Lv.25, Pass Battaglia, Admin) e Stato Partita */
-import { LOCAL_STORAGE_KEY, ADMIN_EMAILS, SKILL_NODES, BATTLE_PASS_TIERS, PASS_XP_PER_TIER, PASS_SEASON_ID } from '../config/progression.js';
+import { LOCAL_STORAGE_KEY, ADMIN_EMAILS, SKILL_NODES, BATTLE_PASS_TIERS, PASS_XP_PER_TIER, PASS_SEASON_ID, getLocalDateKey, createDailyMissions, DAILY_MISSION_POOL } from '../config/progression.js';
 import { TOWER_DEFS, MAX_CARD_LEVEL } from '../config/towers.js';
 import { LEVELS } from '../config/levels.js';
 
@@ -23,7 +23,7 @@ export function defaultProfile() {
         deck: ['cannon', 'gatling', 'frost', 'mortar', 'barracks', 'generator'],
         cards,
         skills,
-        settings: { sfx: true, floatingText: true, particles: true, grid: true },
+        settings: { sfx: true, floatingText: true, particles: true, grid: true, vibrate: true, quality: 'auto', music: 40 },
         levelStars: {},
         zoneProgress: {},
         bounties: {
@@ -38,6 +38,8 @@ export function defaultProfile() {
             claimedFree: {},
             claimedPrem: {}
         },
+        dailyMissions: createDailyMissions(),
+        tutorialDone: false,
         supplyReadyAt: 0,
         energy: 8,
         energyUpdatedAt: Date.now(),
@@ -226,6 +228,17 @@ export function mergeProfile(parsed) {
         zoneProgress: mergedZoneProg,
         bounties: mergedBounties,
         battlePass: mergedPass,
+        dailyMissions: (parsed.dailyMissions && parsed.dailyMissions.dateKey === getLocalDateKey() && Array.isArray(parsed.dailyMissions.items))
+            ? {
+                dateKey: parsed.dailyMissions.dateKey,
+                items: parsed.dailyMissions.items.slice(0, 3).map(it => ({
+                    id: String(it.id || 'd_kills'),
+                    progress: Math.max(0, Number(it.progress) || 0),
+                    claimed: Boolean(it.claimed)
+                }))
+            }
+            : createDailyMissions(),
+        tutorialDone: Boolean(parsed.tutorialDone),
         supplyReadyAt: Math.max(0, Number(parsed.supplyReadyAt) || 0),
         energy: Number.isFinite(Number(parsed.energy)) ? Math.max(0, Math.min(ENERGY_OVERFLOW_MAX, Math.floor(Number(parsed.energy)))) : def.energy,
         energyUpdatedAt: Math.max(0, Number(parsed.energyUpdatedAt) || Date.now()),
@@ -302,11 +315,32 @@ export function computeCommanderRank(prof = profile) {
     return 1 + Math.floor((skillLv + cardUpg * 1.5 + zonesCleared * 4 + passLv) / 3);
 }
 
+export function syncDailyMissions(prof = profile) {
+    const today = getLocalDateKey();
+    if (!prof.dailyMissions || prof.dailyMissions.dateKey !== today || !Array.isArray(prof.dailyMissions.items) || prof.dailyMissions.items.length === 0) {
+        prof.dailyMissions = createDailyMissions(today);
+    }
+    return prof.dailyMissions;
+}
+
+export function addDailyProgress(key, delta) {
+    if (!delta || delta <= 0) return;
+    const dm = syncDailyMissions(profile);
+    for (const item of dm.items) {
+        if (item.claimed) continue;
+        const def = DAILY_MISSION_POOL.find(d => d.id === item.id);
+        if (def && def.key === key) {
+            item.progress = Math.min(def.target, (item.progress || 0) + delta);
+        }
+    }
+}
+
 export function addBountyProgress(key, delta) {
     if (!delta || delta <= 0) return;
     if (!profile.bounties) profile.bounties = defaultProfile().bounties;
     if (!profile.bounties[key]) profile.bounties[key] = { progress: 0, tier: 0 };
     profile.bounties[key].progress += delta;
+    addDailyProgress(key, delta);
 }
 
 export const uiState = {

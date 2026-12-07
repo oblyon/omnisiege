@@ -1886,3 +1886,5 @@
     .home-stack { gap: 8px; }
     .zone-stage { min-height: 185px; height: 215px; }
 }
+
+.daily-row.claimed { opacity: 0.58; }

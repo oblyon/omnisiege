@@ -3,13 +3,37 @@ import { TIERS, TOWER_DEFS } from '../config/towers.js';
 import { ENEMY_DEFS } from '../config/enemies.js';
 import { LEVELS } from '../config/levels.js';
 import { inlineCurrSvg } from '../assets/svg-icons.js';
-import { profile, game, getZoneProg, getSkill, addBountyProgress, addPassXp, callbacks, syncEnergy, consumeEnergy, addEnergy, formatEnergyTimer, ENERGY_COST } from '../core/state.js';
+import { profile, game, getZoneProg, getSkill, addBountyProgress, addDailyProgress, addPassXp, callbacks, syncEnergy, consumeEnergy, addEnergy, formatEnergyTimer, ENERGY_COST } from '../core/state.js';
 import { playSfx } from '../core/audio.js';
 import { showToast, showWaveBanner, setWaveTimerUI } from '../core/ui-utils.js';
 import { saveProfile } from '../core/storage.js';
 import { getTowerStats, getBaseStats } from './stats.js';
 import { resizeCanvas, spawnShockwave, spawnParticles } from './renderer.js';
-import { updateGameHud, renderGameDeck, closeInspector, setPauseButtonState, setSpeedButtonState, setNextWaveButtonContent, resetNextWaveButtonCache } from './hud.js';
+import { updateGameHud, renderGameDeck, closeInspector, setPauseButtonState, setSpeedButtonState, setNextWaveButtonContent, resetNextWaveButtonCache, updateBossHud } from './hud.js';
+import { startTutorialIfNeeded, stopTutorial, notifyTutorialEvent } from './tutorial.js';
+
+
+function mulberry32(seed) {
+    let a = seed >>> 0;
+    return () => {
+        a |= 0; a = (a + 0x6D2B79F5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+}
+
+function computeWaveCorridors(zoneId, waveNum) {
+    const rng = mulberry32(zoneId * 31337 + waveNum * 131 + 7);
+    const count = waveNum <= 3 ? 2 : (waveNum <= 11 ? 3 : 4);
+    const baseAngle = rng() * Math.PI * 2;
+    const step = (Math.PI * 2) / count;
+    const corridors = [];
+    for (let i = 0; i < count; i++) {
+        corridors.push(baseAngle + i * step + (rng() - 0.5) * 0.45);
+    }
+    return corridors;
+}
 
 function initWeatherMotes() {
     game.weatherMotes = Array.from({ length: 42 }, () => ({
@@ -45,6 +69,8 @@ export function startGame(zoneId) {
     game.highestCompletedRound = 0;
     game.newlyReachedMilestones = [];
     game.spawnQueue = [];
+    game.spawnCorridors = [];
+    game.corridorHintTimer = 0;
     game.spawnCd = 0;
     game.enemies = [];
     game.projectiles = [];
@@ -101,31 +127,68 @@ export function startGame(zoneId) {
     renderGameDeck(true);
     updateGameHud(true);
     closeInspector();
+    updateBossHud(null);
+    startTutorialIfNeeded(false);
 }
 
 function buildWaveQueue(waveNum) {
     const q = [];
     const eSet = game.level.enemies;
-    const total = 6 + Math.floor(waveNum * 1.55);
+    const rng = mulberry32(game.level.id * 10007 + waveNum * 97);
+    game.spawnCorridors = computeWaveCorridors(game.level.id, waveNum);
+    game.corridorHintTimer = 3.5;
+
+    const baseTotal = 6 + Math.floor(waveNum * 1.55);
+    let total = baseTotal;
+    let themeLabel = '';
+
+    // Pesi dinamici interpolati da R1 a R20
+    const p = Math.min(1, (waveNum - 1) / 19);
+    let wBasic = Math.max(0.18, 0.78 - p * 0.52);
+    let wFast = waveNum >= 2 ? 0.18 + p * 0.14 : 0;
+    let wHeavy = waveNum >= 4 ? 0.10 + p * 0.22 : 0;
+    let wSpecial = (eSet.special && waveNum >= 6) ? 0.08 + p * 0.18 : 0;
+
+    // Round a tema
+    if (waveNum === 5) {
+        total = Math.round(baseTotal * 1.4);
+        wBasic = 0; wFast = 1; wHeavy = 0; wSpecial = 0;
+        themeLabel = 'SCIAME VELOCE — ROUND 5 / 20';
+    } else if (waveNum === 8) {
+        wBasic = 0.15; wFast = 0.10; wHeavy = 0.65; wSpecial = eSet.special ? 0.10 : 0;
+        themeLabel = 'AVANGUARDIA CORAZZATA — ROUND 8 / 20';
+    } else if (waveNum === 12) {
+        wBasic = 0.10; wFast = 0.15; wHeavy = 0.35; wSpecial = eSet.special ? 0.40 : 0;
+        themeLabel = 'ONDATA SCUDI — ROUND 12 / 20';
+    } else if (waveNum === 18) {
+        total = Math.round(baseTotal * 1.25);
+        wBasic = 0.10; wFast = 0.30; wHeavy = 0.35; wSpecial = eSet.special ? 0.25 : 0;
+        themeLabel = 'ASSALTO FINALE — ROUND 18 / 20';
+    }
+
+    const wSum = wBasic + wFast + wHeavy + wSpecial || 1;
     for (let i = 0; i < total; i++) {
+        let r = rng() * wSum;
         let type = eSet.basic;
-        if (waveNum >= 2 && i % 4 === 1) type = eSet.fast;
-        if (waveNum >= 4 && i % 5 === 2) type = eSet.heavy;
-        if (eSet.special && waveNum >= 6 && i % 7 === 4) type = eSet.special;
-        if (waveNum >= 11 && i % 6 === 3) type = eSet.fast;
-        if (waveNum >= 14 && i % 4 === 0) type = eSet.heavy;
+        if ((r -= wBasic) > 0) {
+            if ((r -= wFast) <= 0) type = eSet.fast;
+            else if ((r -= wHeavy) <= 0) type = eSet.heavy;
+            else type = eSet.special || eSet.heavy;
+        }
         q.push(type);
     }
 
     if (waveNum === 10) {
         q.push({ type: eSet.boss, mini: true, mult: 0.65 });
-        showWaveBanner(`⚠️ MINIBOSS — ROUND 10 / 20`, 'boss');
+        showWaveBanner('⚠️ MINIBOSS — ROUND 10 / 20', 'boss');
     } else if (waveNum === 15) {
         q.push({ type: eSet.boss, mini: true, mult: 0.88 });
-        showWaveBanner(`⚠️ MINIBOSS ELITE — ROUND 15 / 20`, 'boss');
+        showWaveBanner('⚠️ MINIBOSS ELITE — ROUND 15 / 20', 'boss');
     } else if (waveNum === 20) {
         q.push({ type: eSet.boss, mini: false, mult: 1.05 });
-        showWaveBanner(`👑 BOSS FINALE — ROUND 20 / 20`, 'boss');
+        showWaveBanner('👑 BOSS FINALE — ROUND 20 / 20', 'boss');
+    } else if (themeLabel) {
+        showWaveBanner(`⚡ ${themeLabel}`, 'milestone');
     } else {
         showWaveBanner(`ROUND ${waveNum} / ${game.level.waves}`);
     }
@@ -143,6 +206,16 @@ function buildWaveQueue(waveNum) {
 
 function recordRoundCompletion(completedRound) {
     game.highestCompletedRound = Math.max(game.highestCompletedRound, completedRound);
+    // Interesse +5% sulle monete risparmiate (max +40)
+    if (game.active && game.coins >= 20) {
+        const interest = Math.min(40, Math.floor(game.coins * 0.05));
+        if (interest > 0) {
+            game.coins += interest;
+            if (profile.settings.floatingText) {
+                game.floatTexts.push({ x: 0, y: -56, text: `+${interest}🪙 Interesse`, color: '#fbbf24', life: 1.1 });
+            }
+        }
+    }
     const zp = getZoneProg(profile, game.level.id);
     const prevBest = zp.bestRound;
     if (completedRound > zp.bestRound) {
@@ -165,6 +238,7 @@ export function callNextWaveEarly() {
     game.wave++;
     game.waveTimer = 4.0;
     buildWaveQueue(game.wave);
+    notifyTutorialEvent('early_wave');
     playSfx('coin');
     if (profile.settings.floatingText) {
         game.floatTexts.push({ x: 0, y: -42, text: `+${bonus}🪙 Anticipo!`, color: '#38bdf8', life: 1.0 });
@@ -177,7 +251,9 @@ function spawnEnemy(entry, customPos = null) {
     const type = isObj ? entry.type : entry;
     const def = ENEMY_DEFS[type] || ENEMY_DEFS.drone;
 
-    const angle = Math.random() * Math.PI * 2;
+    const corridors = (game.spawnCorridors && game.spawnCorridors.length) ? game.spawnCorridors : [Math.random() * Math.PI * 2];
+    const baseCorridor = corridors[Math.floor(Math.random() * corridors.length)];
+    const angle = baseCorridor + (Math.random() - 0.5) * 0.34;
     const dist = 470;
     const lateSurge = Math.pow(Math.max(0, game.wave - 8), 1.35) * 0.065;
     const wScale = (1 + (game.wave - 1) * 0.22 + lateSurge) * game.level.hpMult * (isObj && entry.mult ? entry.mult : 1);
@@ -322,6 +398,32 @@ function applyDamage(enemy, rawDmg, dmgType, armorPen, critChance, critMult, sou
         });
     }
 
+    // Abilità attiva Boss fase 2 (<50% HP)
+    if (enemy.isBoss && !enemy.isMiniBoss && !enemy.phase2Triggered && enemy.hp > 0 && enemy.hp <= enemy.maxHp * 0.5) {
+        enemy.phase2Triggered = true;
+        spawnShockwave(enemy.x, enemy.y, enemy.color, 95, 0.55);
+        playSfx('boom');
+        if (enemy.type === 'boss_frost' || enemy.type === 'boss_magma') {
+            const towers = game.pads.filter(p => p.tower).sort((a, b) => Math.hypot(a.x - enemy.x, a.y - enemy.y) - Math.hypot(b.x - enemy.x, b.y - enemy.y));
+            towers.slice(0, 2).forEach(p => {
+                p.tower.freezeTimer = enemy.type === 'boss_frost' ? 3.0 : 2.5;
+                spawnParticles(p.x, p.y, enemy.color, 8);
+            });
+            showWaveBanner(`⚠️ ${enemy.def.name.toUpperCase()}: FASE 2 — TORRI BLOCCATE!`, 'boss');
+        } else if (enemy.type === 'boss_arcane' || enemy.type === 'boss_cyber') {
+            const regen = Math.round((enemy.maxShield || enemy.maxHp * 0.35) * 0.6);
+            enemy.maxShield = Math.max(enemy.maxShield || 0, regen);
+            enemy.shield = Math.min(enemy.maxShield, (enemy.shield || 0) + regen);
+            showWaveBanner(`⚠️ ${enemy.def.name.toUpperCase()}: FASE 2 — SCUDO RIGENERATO!`, 'boss');
+        } else {
+            const minionType = game.level.enemies.fast || game.level.enemies.basic;
+            for (let k = 0; k < 4; k++) {
+                const a = (k * Math.PI) / 2;
+                spawnEnemy(minionType, { x: enemy.x + Math.cos(a) * 28, y: enemy.y + Math.sin(a) * 28 });
+            }
+            showWaveBanner(`⚠️ ${enemy.def.name.toUpperCase()}: FASE 2 — RINFORZI!`, 'boss');
+        }
+    }
     if (enemy.hp <= 0) {
         handleEnemyDeath(enemy, source);
         return true;
@@ -429,6 +531,8 @@ function stepSimulation(simDt) {
                 return;
             }
             game.inInterWave = true;
+            game.spawnCorridors = computeWaveCorridors(game.level.id, game.wave + 1);
+            game.corridorHintTimer = 4.0;
             document.getElementById('btn-next-wave').style.display = 'inline-flex';
         }
         game.waveTimer -= simDt;
@@ -479,9 +583,11 @@ function stepSimulation(simDt) {
     }
 
     // 3. Torri sulle piazzole (18 torri + moduli specifici per arma)
+    if (game.corridorHintTimer > 0) game.corridorHintTimer = Math.max(0, game.corridorHintTimer - simDt);
     for (const pad of game.pads) {
         const t = pad.tower;
         if (!t) continue;
+        if (t.freezeTimer > 0) { t.freezeTimer = Math.max(0, t.freezeTimer - simDt); continue; }
         const def = TOWER_DEFS[t.id];
         const st = getTowerStats(t, pad);
         t.recoil = Math.max(0, t.recoil - simDt * 6);
@@ -1023,6 +1129,8 @@ export function updateGame(dt) {
         if (!game.active || game.paused) break;
         stepSimulation(stepDt);
     }
+    const activeBoss = game.enemies.find(e => e.isBoss && e.hp > 0) || null;
+    updateBossHud(activeBoss);
 }
 
 export function openPauseMenu() {
@@ -1075,6 +1183,8 @@ export function exitToHub() {
     document.getElementById('end-modal').classList.remove('open');
     document.getElementById('wave-banner').classList.remove('show');
     document.getElementById('arena-paused-overlay')?.classList.remove('show');
+    updateBossHud(null);
+    stopTutorial(false);
     document.getElementById('game-screen').style.display = 'none';
     document.getElementById('hub-screen').style.display = 'flex';
     callbacks.renderHub();
@@ -1127,7 +1237,12 @@ export function finishGame(victory, { abandoned = false } = {}) {
     if (completedRounds >= 3 || victory) profile.supplyReadyAt = 0;
 
     let unlockedNewZone = false;
+    let earnedStars = 0;
     if (victory) {
+        earnedStars = hpRemain >= hpMax ? 3 : (hpRemain >= hpMax * 0.5 ? 2 : 1);
+        if (!profile.levelStars) profile.levelStars = {};
+        profile.levelStars[lv.id] = Math.max(profile.levelStars[lv.id] || 0, earnedStars);
+        addDailyProgress('wins', 1);
         profile.stats.victories = (profile.stats.victories || 0) + 1;
         if (lv.id >= profile.unlockedLevel && lv.id < LEVELS.length) {
             profile.unlockedLevel = lv.id + 1;
@@ -1147,7 +1262,10 @@ export function finishGame(victory, { abandoned = false } = {}) {
     const notes = [];
     if (isOldZone) notes.push('Bottino ridotto (×0.6) per zona già superata.');
     if (energyRefunded) notes.push('Energia rimborsata (sconfitta prima del round 3).');
-    document.getElementById('end-title').textContent = victory ? `🏆 Zona ${lv.id} Completata!` : '💀 Base Distrutta';
+    updateBossHud(null);
+    stopTutorial(false);
+    const starsStr = earnedStars ? (' ' + '★'.repeat(earnedStars) + '☆'.repeat(3 - earnedStars)) : '';
+    document.getElementById('end-title').textContent = victory ? `🏆 Zona ${lv.id} Completata!${starsStr}` : '💀 Base Distrutta';
     document.getElementById('end-subtitle').textContent = (victory
         ? (unlockedNewZone ? `Hai sbloccato la Zona ${lv.id + 1}: ${LEVELS[lv.id].name}!` : `Hai superato tutti i 20 round di ${lv.name}!`)
         : `Round superati: ${completedRounds} / ${lv.waves}. Usa gli Ingranaggi raccolti per potenziare Ricerca e Mazzo!`)

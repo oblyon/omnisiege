@@ -2,9 +2,9 @@
 import { LEVELS } from '../config/levels.js';
 import { TOWER_DEFS, RARITY_INFO } from '../config/towers.js';
 import { ENEMY_DEFS } from '../config/enemies.js';
-import { BOUNTY_DEFS, getBountySpec, BATTLE_PASS_TIERS, PASS_XP_PER_TIER } from '../config/progression.js';
+import { BOUNTY_DEFS, getBountySpec, BATTLE_PASS_TIERS, PASS_XP_PER_TIER, DAILY_MISSION_POOL } from '../config/progression.js';
 import { getChestSvg, getTowerSvg, inlineCurrSvg, getEnemyMiniSvg, SVG_POWER, SVG_ENERGY } from '../assets/svg-icons.js';
-import { profile, getZoneProg, uiState, game, computeCommanderPower, getPassTier, addPassXp, callbacks, syncEnergy, formatEnergyTimer } from '../core/state.js';
+import { profile, getZoneProg, uiState, game, computeCommanderPower, getPassTier, addPassXp, callbacks, syncEnergy, addEnergy, formatEnergyTimer, syncDailyMissions } from '../core/state.js';
 import { playSfx } from '../core/audio.js';
 import { showToast, bumpElement, flyRewardToCounter, haptic } from '../core/ui-utils.js';
 import { saveProfile } from '../core/storage.js';
@@ -191,6 +191,7 @@ export function renderHomeTab() {
     }
 
     // 4. Rifornimento Orbitale
+    renderDailyMissions();
     updateSupplyUI();
 
     // 5. Anteprima Mazzo larga con tutte e 6 le carte (icona + nome + Lv)
@@ -271,6 +272,62 @@ export function updateSupplyUI() {
         btn.textContent = `${m}:${s}`;
         sub.textContent = 'Gioca una partita per ricaricare subito';
     }
+}
+
+
+function renderDailyMissions() {
+    const list = document.getElementById('home-daily-list');
+    if (!list) return;
+    const dm = syncDailyMissions(profile);
+    list.innerHTML = '';
+    dm.items.forEach((item, idx) => {
+        const def = DAILY_MISSION_POOL.find(d => d.id === item.id);
+        if (!def) return;
+        const pct = Math.min(100, (item.progress / def.target) * 100);
+        const ready = !item.claimed && item.progress >= def.target;
+        const rwIco = def.rewardType === 'energy'
+            ? `<span class="inline-curr-ico">${SVG_ENERGY}</span>`
+            : inlineCurrSvg(def.rewardType);
+        const row = document.createElement('div');
+        row.className = 'bounty-row daily-row' + (ready ? ' ready' : '') + (item.claimed ? ' claimed' : '');
+        row.innerHTML = `
+            <div class="bounty-info">
+                <div class="bounty-top">
+                    <span class="bounty-title">${def.title}</span>
+                    <span class="bounty-count">${Math.min(item.progress, def.target)}/${def.target}</span>
+                </div>
+                <div class="bounty-bar"><div class="bounty-fill" style="width:${pct}%;"></div></div>
+            </div>
+            <button type="button" class="${ready ? 'btn-primary' : 'btn-secondary'} bounty-btn" ${ready ? '' : 'disabled'}>
+                ${item.claimed ? '✓ Preso' : `+${def.reward} ${rwIco}`}
+            </button>
+        `;
+        if (ready) {
+            row.querySelector('button').onclick = () => claimDailyMission(idx);
+        }
+        list.appendChild(row);
+    });
+}
+
+export function claimDailyMission(idx) {
+    const dm = syncDailyMissions(profile);
+    const item = dm.items[idx];
+    if (!item || item.claimed) return;
+    const def = DAILY_MISSION_POOL.find(d => d.id === item.id);
+    if (!def || item.progress < def.target) return;
+    item.claimed = true;
+    if (def.rewardType === 'energy') {
+        addEnergy(def.reward, profile);
+    } else {
+        profile[def.rewardType] = (profile[def.rewardType] || 0) + def.reward;
+    }
+    const xp = addPassXp(30);
+    haptic(12);
+    playSfx('upgrade');
+    saveProfile();
+    callbacks.renderHub();
+    flyRewardToCounter(def.rewardType, document.getElementById('home-daily-list'));
+    showToast(`Missione Giornaliera completata! (+${xp} XP Pass)`);
 }
 
 export function claimBounty(bountyKey) {

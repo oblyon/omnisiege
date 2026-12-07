@@ -6,6 +6,7 @@ import { playSfx } from '../core/audio.js';
 import { showToast, haptic } from '../core/ui-utils.js';
 import { getTowerStats, getBaseStats, getUpgradeDiscountMult, getModuleDiscountMult } from './stats.js';
 import { screenToWorld, findClosestPad, spawnShockwave, spawnParticles } from './renderer.js';
+import { notifyTutorialEvent } from './tutorial.js';
 
 export function upgradeSelectedTower() {
     if (!game.inspected) return;
@@ -15,6 +16,7 @@ export function upgradeSelectedTower() {
         if (b.level >= 5 || game.coins < upgCost) return;
         game.coins -= upgCost; b.level++; b.maxHp += 40; b.hp = Math.min(b.maxHp, b.hp + 40);
         game.matchBuilds = (game.matchBuilds || 0) + 1;
+        notifyTutorialEvent('upgrade');
         playSfx('upgrade'); spawnShockwave(0, 0, TIERS[b.level - 1].color, 55, 0.35);
         updateGameHud(true);
         return;
@@ -27,6 +29,7 @@ export function upgradeSelectedTower() {
     if (game.coins < upgCost) return;
     game.coins -= upgCost; t.spent += upgCost; t.level++;
     game.matchBuilds = (game.matchBuilds || 0) + 1;
+    notifyTutorialEvent('upgrade');
     playSfx('upgrade'); spawnShockwave(pad.x, pad.y, TIERS[t.level - 1].color, 40, 0.3);
     updateGameHud(true);
 }
@@ -124,7 +127,7 @@ export function renderGameDeck(rebuild = true) {
             `;
             btn.addEventListener('click', () => {
                 game.selectedCard = (game.selectedCard === tid) ? null : tid;
-                if (game.selectedCard) closeInspector();
+                if (game.selectedCard) { closeInspector(); notifyTutorialEvent('select_card'); }
                 renderGameDeck(false);
             });
             bar.appendChild(btn);
@@ -382,6 +385,7 @@ export function renderInspector(force = false) {
             if (game.coins < mCost) return showToast('Monete insufficienti per questo modulo!');
             game.coins -= mCost; t.spent += mCost; t.module = mid;
             game.matchBuilds = (game.matchBuilds || 0) + 1;
+            notifyTutorialEvent('module');
             playSfx('build'); updateGameHud(true);
         };
     });
@@ -419,6 +423,7 @@ export function handleArenaClick(clientX, clientY) {
     if (hitPad.tower) {
         game.selectedCard = null;
         game.inspected = { type: 'pad', pad: hitPad };
+        notifyTutorialEvent('inspect');
         renderGameDeck(false); renderInspector(true);
     } else if (game.selectedCard) {
         const def = TOWER_DEFS[game.selectedCard];
@@ -430,6 +435,7 @@ export function handleArenaClick(clientX, clientY) {
                 targetMode: (def.id === 'orbital' || def.id === 'sniper' || def.id === 'railgun') ? 'strong' : 'closest'
             };
             game.matchBuilds = (game.matchBuilds || 0) + 1;
+            notifyTutorialEvent('build_tower');
             game.selectedCard = null;
             game.inspected = { type: 'pad', pad: hitPad };
             playSfx('build');
@@ -493,4 +499,23 @@ export function inspectAtPoint(clientX, clientY) {
         return true;
     }
     return false;
+}
+
+export function updateBossHud(boss) {
+    const hud = document.getElementById('boss-hp-hud');
+    if (!hud) return;
+    if (!boss || boss.hp <= 0) {
+        hud.style.display = 'none';
+        return;
+    }
+    hud.style.display = 'flex';
+    const nameEl = document.getElementById('boss-hud-name');
+    const hpEl = document.getElementById('boss-hud-hp');
+    const fillEl = document.getElementById('boss-hud-fill');
+    const shEl = document.getElementById('boss-hud-shield');
+    const tag = boss.isMiniBoss ? 'MINIBOSS' : (boss.phase2Triggered ? 'BOSS • FASE 2' : 'BOSS');
+    if (nameEl) nameEl.textContent = `${tag} • ${boss.def.name}`;
+    if (hpEl) hpEl.textContent = `${Math.ceil(boss.hp)}/${boss.maxHp}${boss.shield > 0 ? ` (+${Math.ceil(boss.shield)})` : ''}`;
+    if (fillEl) fillEl.style.width = `${Math.max(0, Math.min(100, (boss.hp / boss.maxHp) * 100))}%`;
+    if (shEl) shEl.style.width = boss.maxShield > 0 ? `${Math.max(0, Math.min(100, (boss.shield / boss.maxShield) * 100))}%` : '0%';
 }
