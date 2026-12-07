@@ -9,12 +9,12 @@ export const CUSTOM_FB_CONFIG_KEY = 'omnisiege_firebase_config_v1';
 export const ADMIN_EMAILS = ['lollo.audisio@gmail.com'];
 
 export const FIREBASE_CONFIG = {
-    apiKey: '',
-    authDomain: '',
-    projectId: '',
-    storageBucket: '',
-    messagingSenderId: '',
-    appId: ''
+    apiKey: 'AIzaSyCOFdULdUUP9zLtH_FfUjOT9XlSc5SqstI',
+    authDomain: 'omnisiege-3686b.firebaseapp.com',
+    projectId: 'omnisiege-3686b',
+    storageBucket: 'omnisiege-3686b.firebasestorage.app',
+    messagingSenderId: '137663678628',
+    appId: '1:137663678628:web:2697344420e837d6de3e31'
 };
 
 /* 4 CASSE CON NUMERO COPIE VARIABILE IN PROPORZIONE ALLA RARITÀ */
