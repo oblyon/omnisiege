@@ -1,10 +1,11 @@
 :root {
+    /* Palette superfici e testo (Tactical Studio 3D) */
     --bg-dark: #0b1120;
     --bg-deep: #060a14;
-    --bg-panel: #131c31;
-    --bg-card: #1b2845;
-    --bg-elev: #223256;
-    --border: #2c3e66;
+    --bg-panel: #15223b;
+    --bg-card: #1c2c4d;
+    --bg-elev: #243860;
+    --border: #334c7d;
     --border-soft: rgba(56, 189, 248, 0.22);
     --text-main: #f1f5f9;
     --text-muted: #94a3b8;
@@ -14,8 +15,50 @@
     --green: #34d399;
     --red: #f87171;
     --purple: #c084fc;
+
+    /* Colori rarità */
+    --rar-common: #94a3b8;
+    --rar-rare: #38bdf8;
+    --rar-epic: #c084fc;
+    --rar-legendary: #fbbf24;
+
+    /* Spaziature e raggi */
+    --sp-1: 4px;
+    --sp-2: 8px;
+    --sp-3: 12px;
+    --sp-4: 16px;
+    --sp-5: 20px;
+    --sp-6: 24px;
+    --r-sm: 10px;
+    --r-md: 14px;
+    --r-lg: 18px;
+    --r-pill: 999px;
+
+    /* Tipografia fluida */
+    --fs-xs: clamp(10.5px, 2.6vw, 11.5px);
+    --fs-sm: clamp(12px, 3vw, 13px);
+    --fs-md: clamp(13.5px, 3.4vw, 15px);
+    --fs-lg: clamp(16px, 4vw, 19px);
+    --fs-xl: clamp(20px, 5vw, 24px);
+
+    /* Ombre 3D Tactical Studio */
+    --bevel-panel: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 6px 18px rgba(0, 0, 0, 0.45);
+    --bevel-btn: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 4px 0 #070d1c;
+    --bevel-btn-sm: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 3px 0 #070d1c;
+
+    /* Z-index canonici */
+    --z-hud: 20;
+    --z-dock: 30;
+    --z-inspector: 35;
+    --z-modal: 100;
+    --z-toast: 200;
+
+    /* Layout & Safe Area (iOS/Android notch + home indicator) */
     --nav-h: 68px;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-right: env(safe-area-inset-right, 0px);
     --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-left: env(safe-area-inset-left, 0px);
 }
 
 * {
@@ -30,7 +73,8 @@
 
 html, body {
     width: 100%;
-    height: 100%;
+    height: 100vh;
+    height: 100dvh;
     overflow: hidden;
     background: var(--bg-dark);
     color: var(--text-main);
@@ -166,26 +210,26 @@ html, body {
     justify-content: space-between;
     gap: 10px;
     padding: 8px 14px;
-    background: linear-gradient(180deg, rgba(22, 33, 58, 0.96) 0%, rgba(12, 19, 36, 0.96) 100%);
-    border-bottom: 2px solid #26395e;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), inset 0 -1px 0 rgba(56, 189, 248, 0.16), 0 6px 22px rgba(0, 0, 0, 0.5);
     z-index: 25;
     flex-shrink: 0;
+    background: linear-gradient(180deg, #172542 0%, #0f1a30 100%);
+    border-bottom: 2px solid #2c4370;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 4px 16px rgba(0, 0, 0, 0.48);
 }
 
 .cmdr-badge {
     display: flex;
     align-items: center;
     gap: 9px;
-    background: rgba(10, 16, 32, 0.84);
-    border: 1.5px solid #2f446e;
     border-radius: 12px;
     padding: 4px 11px 4px 6px;
     color: var(--text-main);
     cursor: pointer;
     max-width: 224px;
-    box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.55), 0 2px 0 #070c18;
     transition: border-color 0.15s ease, transform 0.1s ease, background 0.15s ease;
+    background: linear-gradient(180deg, #1f3154 0%, #14223d 100%);
+    border: 2px solid #3c588c;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 3px 0 #080f20;
 }
 
 .cmdr-badge:hover {
@@ -231,6 +275,8 @@ html, body {
     font-weight: 900;
     color: #fff;
     text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+    border: 2px solid #fbbf24;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 2px 6px rgba(0, 0, 0, 0.45);
 }
 
 .cmdr-rank {
@@ -240,14 +286,14 @@ html, body {
     transform: translateX(-50%);
     padding: 0 5px;
     border-radius: 5px;
-    background: #1e293b;
-    border: 1px solid #fbbf24;
-    color: #fde68a;
     font-size: 8.5px;
-    font-weight: 900;
     line-height: 1.35;
     white-space: nowrap;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
+    background: linear-gradient(180deg, #fbbf24, #d97706);
+    color: #0b1120;
+    border: 1.5px solid #fef08a;
+    font-weight: 900;
 }
 
 .sync-dot {
@@ -299,14 +345,14 @@ html, body {
     height: 31px;
     min-width: 68px;
     padding: 0 10px 0 26px;
-    border-radius: 9px;
-    background: #090f1e;
-    border: 1.5px solid #2b3f66;
-    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.72), 0 1px 0 rgba(255, 255, 255, 0.06);
     display: inline-flex;
     align-items: center;
     justify-content: flex-end;
     gap: 6px;
+    background: linear-gradient(180deg, #1b2b4a 0%, #111c33 100%);
+    border: 2px solid #324a78;
+    border-radius: 12px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 3px 0 #070d1c;
 }
 
 .res-ico {
@@ -351,13 +397,13 @@ html, body {
     width: 21px;
     height: 21px;
     border-radius: 6px;
-    background: #16a34a;
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 2px 0 #14532d;
     color: #fff;
     font-size: 14px;
     font-weight: 900;
     line-height: 1;
+    background: linear-gradient(180deg, #22c55e, #15803d);
+    border: 1.5px solid #86efac;
+    box-shadow: 0 2px 0 #0f4c25;
 }
 
 .inline-curr-ico {
@@ -371,7 +417,6 @@ html, body {
 }
 
 .inline-curr-ico svg { width: 100%; height: 100%; }
-.btn-green .inline-curr-ico svg { filter: drop-shadow(0 1px 2px rgba(2, 6, 23, 0.75)); }
 
 .icon-btn {
     width: 34px;
@@ -397,7 +442,7 @@ html, body {
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 2px 0 #0b1222;
 }
 
-@media (max-width: 480px) {
+@media (max-width: 600px) {
     .app-topbar { padding: 7px 10px; gap: 6px; }
     .cmdr-badge { padding: 3px 8px 3px 5px; gap: 6px; max-width: 132px; }
     .cmdr-crest-wrap { width: 29px; height: 31px; }
@@ -454,27 +499,29 @@ html, body {
 /* BOTTOM NAVIGATION BAR STILE MOBILE APP (5 TAB + INDICATORE SLIDING GPU) */
 .bottom-nav {
     position: relative;
-    height: calc(var(--nav-h) + var(--safe-bottom));
     padding: 6px 8px calc(8px + var(--safe-bottom));
-    background: rgba(9, 14, 28, 0.92);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
-    border-top: 1px solid rgba(51, 70, 107, 0.65);
     display: flex;
     justify-content: center;
     flex-shrink: 0;
     z-index: 25;
-    box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.45);
+    height: calc(74px + var(--safe-bottom));
+    background: linear-gradient(180deg, #172747 0%, #0b1326 100%);
+    border-top: 2.5px solid #35528a;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 -8px 24px rgba(0, 0, 0, 0.62);
+    padding-top: 4px;
 }
 
 .bottom-nav-inner {
     position: relative;
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 5px;
     width: 100%;
     max-width: 640px;
     height: 100%;
+    gap: 6px;
+    padding: 4px 8px calc(6px + var(--safe-bottom));
 }
 
 .nav-indicator {
@@ -492,29 +539,31 @@ html, body {
     transform: translate3d(0, 0, 0);
     transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
     will-change: transform;
+    display: none;
 }
 
 .nav-btn {
     position: relative;
     z-index: 1;
-    background: transparent;
-    border: 1px solid transparent;
-    border-radius: 13px;
     color: var(--text-muted);
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 3px;
     cursor: pointer;
-    padding: 0 2px;
-    transition: color 0.16s ease, transform 0.1s ease;
+    border-radius: 14px;
+    padding: 6px 4px 5px;
+    gap: 3px;
+    border: 2px solid transparent;
+    background: transparent;
+    transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), background 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
 }
 
 .nav-btn svg {
-    width: 20px;
-    height: 20px;
-    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), color 0.16s ease;
+    width: 28px;
+    height: 28px;
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.55));
+    transition: transform 0.14s ease;
 }
 
 .nav-btn span {
@@ -527,30 +576,36 @@ html, body {
 .nav-btn:active { transform: scale(0.95); }
 
 .nav-btn.active {
-    color: #f8fafc;
+    background: linear-gradient(180deg, #274378 0%, #17294d 100%);
+    border-color: #60a5fa;
+    color: #ffffff;
+    transform: translateY(-5px) scale(1.04);
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.22), 0 4px 0 #081022, 0 8px 18px rgba(56, 189, 248, 0.28);
 }
 
 .nav-btn.active svg {
-    transform: translate3d(0, -1px, 0);
     color: var(--zone-accent, var(--accent));
+    transform: scale(1.08);
+    opacity: 1;
 }
 
 .nav-badge {
     position: absolute;
-    top: 4px;
-    right: calc(50% - 19px);
-    min-width: 16px;
-    height: 16px;
     padding: 0 4px;
     border-radius: 999px;
     background: #dc2626;
     color: #fff;
-    font-size: 9.5px;
     font-weight: 800;
     display: none;
     align-items: center;
     justify-content: center;
-    border: 2px solid var(--bg-dark);
+    top: 2px;
+    right: calc(50% - 22px);
+    min-width: 18px;
+    height: 18px;
+    font-size: 10px;
+    border: 2px solid #091122;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
 }
 
 .nav-badge.show { display: inline-flex; }
@@ -565,9 +620,7 @@ html, body {
 
 /* --- BOTTONI GLOBALI (TACTICAL STUDIO MATTE + BEVEL) --- */
 .btn-primary {
-    background: #16a34a;
     color: #f8fafc;
-    border: 1px solid rgba(255, 255, 255, 0.16);
     border-radius: 12px;
     padding: 11px 16px;
     min-height: 44px;
@@ -575,21 +628,24 @@ html, body {
     font-weight: 800;
     letter-spacing: 0.2px;
     cursor: pointer;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 3px 0 #14532d, 0 6px 14px rgba(0, 0, 0, 0.3);
     transition: transform 0.1s ease, background 0.14s ease, box-shadow 0.1s ease;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 7px;
+    background: linear-gradient(180deg, #22c55e 0%, #16a34a 100%);
+    border: 2px solid #4ade80;
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.28), 0 4px 0 #14532d, 0 8px 18px rgba(0, 0, 0, 0.38);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
 }
 
 .btn-primary:hover:not(:disabled) {
-    background: #18b352;
+    background: linear-gradient(180deg, #2ed46c 0%, #18b352 100%);
 }
 
 .btn-primary:active:not(:disabled) {
-    transform: translateY(2px);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 1px 0 #14532d, 0 2px 6px rgba(0, 0, 0, 0.28);
+    transform: translateY(3px);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 1px 0 #14532d;
 }
 
 .btn-primary:disabled {
@@ -601,9 +657,7 @@ html, body {
 }
 
 .btn-gold {
-    background: #d97706;
     color: #fffbeb;
-    border: 1px solid rgba(254, 240, 138, 0.36);
     border-radius: 12px;
     padding: 10px 15px;
     min-height: 42px;
@@ -611,12 +665,15 @@ html, body {
     font-weight: 900;
     letter-spacing: 0.2px;
     cursor: pointer;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26), 0 3px 0 #78350f, 0 6px 14px rgba(0, 0, 0, 0.3);
     transition: transform 0.1s ease, background 0.14s ease, box-shadow 0.1s ease;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 6px;
+    background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
+    border: 2px solid #fde047;
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.3), 0 4px 0 #78350f, 0 8px 18px rgba(0, 0, 0, 0.38);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
 }
 
 .btn-gold:hover:not(:disabled) { background: #e8860c; }
@@ -627,21 +684,21 @@ html, body {
 .btn-gold:disabled { opacity: 0.6; cursor: default; box-shadow: none; }
 
 .btn-secondary {
-    background: #1c2740;
     color: #e2e8f0;
-    border: 1px solid #33466b;
     border-radius: 11px;
     padding: 9px 14px;
     min-height: 40px;
     font-size: 13px;
     font-weight: 700;
     cursor: pointer;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 2px 0 #0d1424;
     transition: transform 0.1s ease, background 0.14s ease, border-color 0.14s ease, box-shadow 0.1s ease;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 6px;
+    background: linear-gradient(180deg, #243558 0%, #182540 100%);
+    border: 2px solid #3c568a;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 3px 0 #0a1224;
 }
 
 .btn-secondary:hover:not(:disabled) {
@@ -746,121 +803,16 @@ html, body {
     transform: translateX(-50%) translateY(0);
 }
 
-@media (max-width: 520px) {
-    .curr-pill { padding: 4px 8px; font-size: 11.5px; height: 32px; }
-    .player-pill { max-width: 136px; padding: 3px 9px 3px 3px; }
-    .player-avatar-mini { width: 26px; height: 26px; font-size: 11.5px; }
+@media (max-width: 600px) {
+    
+    
+    
     .zone-preview-wrap { height: 185px; }
     .zone-title { font-size: 18px; }
     .hp-bar-wrap { min-width: 126px; }
 }
 
 /* --- STILE TACTICAL STUDIO 3D (MIX CONCEPT v0.8) --- */
-:root {
-    --bg-panel: #15223b;
-    --bg-card: #1c2c4d;
-    --bg-elev: #243860;
-    --border: #334c7d;
-}
-
-.app-topbar {
-    background: linear-gradient(180deg, #172542 0%, #0f1a30 100%);
-    border-bottom: 2px solid #2c4370;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 4px 16px rgba(0, 0, 0, 0.48);
-}
-
-.cmdr-badge {
-    background: linear-gradient(180deg, #1f3154 0%, #14223d 100%);
-    border: 2px solid #3c588c;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 3px 0 #080f20;
-}
-
-.cmdr-crest {
-    border: 2px solid #fbbf24;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 2px 6px rgba(0, 0, 0, 0.45);
-}
-
-.cmdr-rank {
-    background: linear-gradient(180deg, #fbbf24, #d97706);
-    color: #0b1120;
-    border: 1.5px solid #fef08a;
-    font-weight: 900;
-}
-
-.res-slot {
-    background: linear-gradient(180deg, #1b2b4a 0%, #111c33 100%);
-    border: 2px solid #324a78;
-    border-radius: 12px;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 3px 0 #070d1c;
-}
-
-.res-plus {
-    background: linear-gradient(180deg, #22c55e, #15803d);
-    border: 1.5px solid #86efac;
-    box-shadow: 0 2px 0 #0f4c25;
-}
-
-.btn-primary {
-    background: linear-gradient(180deg, #22c55e 0%, #16a34a 100%);
-    border: 2px solid #4ade80;
-    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.28), 0 4px 0 #14532d, 0 8px 18px rgba(0, 0, 0, 0.38);
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
-}
-
-.btn-primary:hover:not(:disabled) {
-    background: linear-gradient(180deg, #2ed46c 0%, #18b352 100%);
-}
-
-.btn-primary:active:not(:disabled) {
-    transform: translateY(3px);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 1px 0 #14532d;
-}
-
-.btn-gold {
-    background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
-    border: 2px solid #fde047;
-    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.3), 0 4px 0 #78350f, 0 8px 18px rgba(0, 0, 0, 0.38);
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
-}
-
-.btn-secondary {
-    background: linear-gradient(180deg, #243558 0%, #182540 100%);
-    border: 2px solid #3c568a;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 3px 0 #0a1224;
-}
-
-.bottom-nav {
-    height: calc(74px + var(--safe-bottom));
-    background: linear-gradient(180deg, #172747 0%, #0b1326 100%);
-    border-top: 2.5px solid #35528a;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 -8px 24px rgba(0, 0, 0, 0.62);
-    padding-top: 4px;
-}
-
-.bottom-nav-inner {
-    gap: 6px;
-    padding: 4px 8px calc(6px + var(--safe-bottom));
-}
-
-.nav-indicator {
-    display: none !important;
-}
-
-.nav-btn {
-    border-radius: 14px;
-    padding: 6px 4px 5px;
-    gap: 3px;
-    border: 2px solid transparent;
-    background: transparent;
-    transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), background 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
-}
-
-.nav-btn svg {
-    width: 28px;
-    height: 28px;
-    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.55));
-    transition: transform 0.14s ease;
-}
 
 .nav-btn span:not(.nav-badge) {
     font-size: 10.5px;
@@ -875,30 +827,7 @@ html, body {
     filter: saturate(0.75) drop-shadow(0 2px 2px rgba(0, 0, 0, 0.45));
 }
 
-.nav-btn.active {
-    background: linear-gradient(180deg, #274378 0%, #17294d 100%);
-    border-color: #60a5fa;
-    color: #ffffff;
-    transform: translateY(-5px) scale(1.04);
-    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.22), 0 4px 0 #081022, 0 8px 18px rgba(56, 189, 248, 0.28);
-}
-
-.nav-btn.active svg {
-    transform: scale(1.08);
-    opacity: 1;
-}
-
-.nav-badge {
-    top: 2px;
-    right: calc(50% - 22px);
-    min-width: 18px;
-    height: 18px;
-    font-size: 10px;
-    border: 2px solid #091122;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
-}
-
-@media (max-width: 480px) {
+@media (max-width: 600px) {
     .app-topbar { padding: 7px 8px; gap: 5px; }
     .res-slot { padding: 3px 7px 3px 22px; gap: 4px; border-radius: 10px; }
     .res-slot.clickable { padding-right: 4px; }
@@ -909,3 +838,12 @@ html, body {
 }
 
 .pwr-ico { width: 14px; height: 14px; vertical-align: -2px; margin-right: 2px; }
+
+/* Phone landscape compatto */
+@media (orientation: landscape) and (max-height: 500px) {
+    :root { --nav-h: 54px; }
+    .app-topbar { min-height: 46px; padding-top: calc(4px + var(--safe-top)); padding-bottom: 4px; }
+    .nav-btn { padding: 3px 4px; gap: 1px; }
+    .nav-ico { width: 22px; height: 22px; }
+    .nav-lbl { font-size: 9.5px; }
+}

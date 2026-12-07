@@ -14,11 +14,12 @@
     align-items: center;
     justify-content: space-between;
     gap: 6px;
-    padding: 7px 10px;
-    background: rgba(11, 17, 32, 0.94);
     backdrop-filter: blur(10px);
-    border-bottom: 1px solid var(--border);
     z-index: 15;
+    background: linear-gradient(180deg, #182745 0%, #0d172c 100%);
+    border-bottom: 2.5px solid #324d80;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 4px 16px rgba(0, 0, 0, 0.55);
+    padding: 8px 12px;
 }
 
 .topbar-group {
@@ -42,10 +43,11 @@
 
 .hp-track {
     flex: 1;
-    height: 9px;
-    background: #1e293b;
     border-radius: 999px;
     overflow: hidden;
+    height: 11px;
+    background: #0a1224;
+    border: 1.5px solid #2b416c;
 }
 
 .hp-fill {
@@ -69,25 +71,30 @@
 }
 
 .hud-btn {
-    background: #1c2740;
     color: #f1f5f9;
-    border: 1px solid #33466b;
-    border-radius: 10px;
-    padding: 0 11px;
-    height: 36px;
-    font-size: 12.5px;
-    font-weight: 800;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 5px;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 2px 0 #0d1424;
     transition: border-color 0.14s, transform 0.1s, background 0.14s, box-shadow 0.1s;
+    background: linear-gradient(180deg, #273c66 0%, #182745 100%);
+    border: 2px solid #45649e;
+    border-radius: 13px;
+    height: 40px;
+    min-width: 42px;
+    padding: 0 13px;
+    font-size: 13px;
+    font-weight: 900;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 3px 0 #080f20;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
 }
 
 .hud-btn:hover { border-color: #4c679c; background: #243354; color: #fff; }
-.hud-btn:active { transform: translateY(1px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 1px 0 #0d1424; }
+.hud-btn:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 #080f20;
+}
 .hud-btn.admin-speed {
     background: #854d0e;
     border-color: #fbbf24;
@@ -120,15 +127,15 @@
     display: inline-flex;
     align-items: center;
     gap: 10px;
-    padding: 6px 14px;
-    border-radius: 999px;
-    background: rgba(10, 17, 34, 0.9);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
-    border: 1.5px solid #354c77;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 8px 24px rgba(0, 0, 0, 0.55);
     z-index: 15;
     white-space: nowrap;
+    background: linear-gradient(180deg, #1f3359 0%, #111d36 100%);
+    border: 2.5px solid #4768a6;
+    border-radius: 15px;
+    padding: 8px 20px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 4px 0 #060b18, 0 10px 26px rgba(0, 0, 0, 0.6);
 }
 
 .awh-wave {
@@ -151,11 +158,14 @@
     font-variant-numeric: tabular-nums;
 }
 
-.awh-next-btn {
-    min-height: 28px !important;
-    padding: 3px 10px !important;
-    font-size: 11.5px !important;
-    border-radius: 999px !important;
+.arena-wave-hud .awh-next-btn {
+    min-height: 28px;
+    padding: 3px 10px;
+    font-size: 11.5px;
+    border-radius: var(--r-pill);
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
 }
 
 #wave-banner {
@@ -246,7 +256,7 @@
     animation: modalPop 0.16s ease;
 }
 
-@media (max-width: 680px) {
+@media (max-width: 600px) {
     .game-topbar { flex-wrap: nowrap; padding: 6px 8px; gap: 5px; }
     .game-topbar .topbar-group { flex-wrap: nowrap; gap: 5px; min-width: 0; }
     .game-topbar .topbar-group:first-child { flex: 1; }
@@ -520,13 +530,11 @@
 }
 
 .deck-card-btn {
-    min-width: 76px;
     max-width: 118px;
     flex: 1;
     background: linear-gradient(180deg, #1d2b4c 0%, #131c31 100%);
     border: 2px solid var(--border);
     border-radius: 13px;
-    padding: 6px 5px;
     color: #f8fafc;
     cursor: pointer;
     display: flex;
@@ -535,16 +543,18 @@
     gap: 2px;
     position: relative;
     transition: transform 0.14s, border-color 0.14s, box-shadow 0.14s;
+    min-width: 84px;
+    padding: 7px 6px 6px;
 }
 
 .deck-card-btn:hover { transform: translateY(-2px); border-color: var(--accent); }
 .deck-card-btn:active { transform: scale(0.95); }
 
 .deck-card-btn.selected {
-    border-color: #fbbf24;
-    background: linear-gradient(180deg, #1e3a5f 0%, #172554 100%);
-    box-shadow: 0 0 16px rgba(251, 191, 36, 0.38);
-    transform: translateY(-4px);
+    border-color: #4ade80;
+    background: linear-gradient(180deg, #164e3e 0%, #0e332a 100%);
+    box-shadow: inset 0 2px 0 rgba(167, 243, 208, 0.3), 0 4px 0 #064e3b, 0 0 16px rgba(52, 211, 153, 0.4);
+    transform: translateY(-3px);
 }
 
 .deck-card-btn.unaffordable { opacity: 0.48; }
@@ -558,7 +568,7 @@
     color: #64748b;
 }
 
-@media (max-width: 820px) {
+@media (max-width: 1024px) {
     .game-footer-bar {
         flex-direction: column;
         gap: 6px;
@@ -588,12 +598,6 @@
 }
 
 /* --- STILE MOBILE GAME TACTICAL STUDIO 3D HUD IN-GAME (v0.8) --- */
-.game-topbar {
-    background: linear-gradient(180deg, #182745 0%, #0d172c 100%);
-    border-bottom: 2.5px solid #324d80;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 4px 16px rgba(0, 0, 0, 0.55);
-    padding: 8px 12px;
-}
 
 .hp-bar-wrap,
 .stat-chip {
@@ -602,38 +606,6 @@
     border-radius: 13px;
     height: 40px;
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 3px 0 #070d1c;
-}
-
-.hp-track {
-    height: 11px;
-    background: #0a1224;
-    border: 1.5px solid #2b416c;
-}
-
-.hud-btn {
-    background: linear-gradient(180deg, #273c66 0%, #182745 100%);
-    border: 2px solid #45649e;
-    border-radius: 13px;
-    height: 40px;
-    min-width: 42px;
-    padding: 0 13px;
-    font-size: 13px;
-    font-weight: 900;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 3px 0 #080f20;
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
-}
-
-.hud-btn:active {
-    transform: translateY(2px);
-    box-shadow: 0 1px 0 #080f20;
-}
-
-.arena-wave-hud {
-    background: linear-gradient(180deg, #1f3359 0%, #111d36 100%);
-    border: 2.5px solid #4768a6;
-    border-radius: 15px;
-    padding: 8px 20px;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 4px 0 #060b18, 0 10px 26px rgba(0, 0, 0, 0.6);
 }
 
 .game-footer {
@@ -651,24 +623,12 @@
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 4px 0 #070d1c;
 }
 
-.deck-card-btn {
-    min-width: 84px;
-    padding: 7px 6px 6px;
-}
-
 .deck-card-btn .dc-ico {
     width: 36px;
     height: 36px;
 }
 
-.deck-card-btn.selected {
-    border-color: #4ade80;
-    background: linear-gradient(180deg, #164e3e 0%, #0e332a 100%);
-    box-shadow: inset 0 2px 0 rgba(167, 243, 208, 0.3), 0 4px 0 #064e3b, 0 0 16px rgba(52, 211, 153, 0.4);
-    transform: translateY(-3px);
-}
-
-@media (max-width: 680px) {
+@media (max-width: 600px) {
     .game-topbar { padding: 6px 8px; }
     .hp-bar-wrap, .stat-chip, .hud-btn { height: 36px; border-radius: 11px; }
     .deck-card-btn { min-width: 72px; padding: 6px 4px 5px; }
@@ -692,11 +652,7 @@
     gap: 5px;
     min-width: 40px;
 }
-.awh-next-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-}
+
 #arena-paused-overlay {
     position: absolute;
     inset: 0;
@@ -727,4 +683,11 @@
     border: 1px solid rgba(56, 189, 248, 0.45);
     padding: 5px 14px;
     border-radius: 999px;
+}
+
+/* Arena phone landscape compatta */
+@media (orientation: landscape) and (max-height: 500px) {
+    .game-topbar { padding: calc(4px + var(--safe-top)) calc(8px + var(--safe-right)) 4px calc(8px + var(--safe-left)); }
+    .game-footer-bar { padding: 4px calc(8px + var(--safe-right)) calc(4px + var(--safe-bottom)) calc(8px + var(--safe-left)); }
+    .arena-wave-hud { top: 4px; padding: 3px 10px; font-size: 11px; }
 }
