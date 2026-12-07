@@ -1,8 +1,8 @@
-/* Entrypoint OmniSiege v0.7: Event Listeners Globali, Admin Speed (3x/5x), Pass, Esportazioni Inline & Main Loop */
+/* Entrypoint OmniSiege v0.9: Event Listeners Globali, Pinch-to-Zoom, Conferme Energia, Auto-Pausa & Main Loop */
 import { TOWER_DEFS } from './config/towers.js';
-import { getTowerSvg, SVG_GEAR, SVG_KEY, SVG_GEM } from './assets/svg-icons.js';
-import { profile, uiState, deckDrag, game, canvas, isAdmin } from './core/state.js';
-import { showToast } from './core/ui-utils.js';
+import { getTowerSvg, SVG_GEAR, SVG_KEY, SVG_GEM, SVG_ENERGY } from './assets/svg-icons.js';
+import { profile, uiState, deckDrag, game, canvas, isAdmin, syncEnergy, formatEnergyTimer, ENERGY_COST } from './core/state.js';
+import { showToast, confirmDialog, isConfirmOpen, cancelConfirm } from './core/ui-utils.js';
 import {
     initCloudStorage, saveProfile, getActiveFirebaseConfig, setAuthFeedback,
     openAuthModal, closeAuthModal, switchAuthTab,
@@ -26,10 +26,10 @@ import {
 } from './hub/shop.js';
 import { resetSkillTree } from './hub/skills.js';
 import { resizeCanvas, screenToWorld, findClosestPad, drawGame } from './game/renderer.js';
-import { renderGameDeck, closeInspector, handleArenaClick } from './game/hud.js';
+import { renderGameDeck, closeInspector, handleArenaClick, setPauseButtonState, setSpeedButtonState, inspectAtPoint } from './game/hud.js';
 import {
-    startGame, callNextWaveEarly, updateGame,
-    openPauseMenu, closePauseMenu, exitToHub
+    startGame, callNextWaveEarly, updateGame, clampCamera,
+    openPauseMenu, closePauseMenu, exitToHub, finishGame
 } from './game/simulation.js';
 
 /* Idrata icone SVG valute unificate nei nodi statici */
@@ -82,8 +82,42 @@ document.getElementById('btn-reset-skills').onclick = resetSkillTree;
 document.getElementById('btn-menu').onclick = openPauseMenu;
 document.getElementById('btn-next-wave').onclick = callNextWaveEarly;
 document.getElementById('btn-resume-game').onclick = () => closePauseMenu(true);
-document.getElementById('btn-restart-game').onclick = () => startGame(game.level ? game.level.id : (profile.currentZone || 1));
-document.getElementById('btn-exit-hub').onclick = exitToHub;
+async function confirmStartWithEnergy(zoneId, actionTitle) {
+    const st = syncEnergy(profile);
+    const hasEnergy = st.infinite || st.cur >= ENERGY_COST;
+    const statusText = st.infinite
+        ? 'Energia: ∞ (Admin)'
+        : `Energia attuale: <strong>${st.cur}/${st.max}</strong>${st.cur < st.max ? ` (+1 tra ${formatEnergyTimer(st.nextSec)})` : ''}`;
+    const ok = await confirmDialog({
+        title: actionTitle,
+        html: `<p>Avviare la Zona ${zoneId} consuma <strong>−${ENERGY_COST} <span class="inline-curr-ico">${SVG_ENERGY}</span> Energia</strong>.</p><p class="confirm-sub">${statusText}</p>`,
+        okLabel: hasEnergy
+            ? `Avvia (−${ENERGY_COST} <span class="inline-curr-ico">${SVG_ENERGY}</span>)`
+            : `Energia tra ${formatEnergyTimer(st.nextSec)}`,
+        okDisabled: !hasEnergy
+    });
+    if (ok) startGame(zoneId);
+}
+
+document.getElementById('btn-restart-game').onclick = () => {
+    const zid = game.level?.id ?? (profile.currentZone || 1);
+    confirmStartWithEnergy(zid, 'Ricominciare la Zona?');
+};
+document.getElementById('btn-exit-hub').onclick = async () => {
+    if (!game.active) { exitToHub(); return; }
+    const completed = Math.max(game.highestCompletedRound || 0, Math.max(0, (game.wave || 1) - 1));
+    const msg = completed > 0
+        ? `Hai completato <strong>${completed} round</strong>. Abbandonando riceverai il <strong>50% del bottino</strong> in Ingranaggi e XP Pass (nessuna Chiave).`
+        : 'Non hai ancora completato alcun round: abbandonando tornerai all\'Hub senza bottino.';
+    const ok = await confirmDialog({
+        title: 'Abbandonare la partita?',
+        html: `<p>${msg}</p>`,
+        okLabel: 'Abbandona',
+        cancelLabel: 'Resta',
+        danger: true
+    });
+    if (ok) finishGame(false, { abandoned: true });
+};
 document.getElementById('btn-open-settings').onclick = () => {
     document.getElementById('pause-main-view').style.display = 'none';
     document.getElementById('pause-settings-view').style.display = 'flex';
@@ -93,23 +127,28 @@ document.getElementById('btn-back-pause').onclick = () => {
     document.getElementById('pause-main-view').style.display = 'flex';
 };
 document.getElementById('btn-end-hub').onclick = exitToHub;
-document.getElementById('btn-end-retry').onclick = () => startGame(game.level.id);
+document.getElementById('btn-end-retry').onclick = () => {
+    const zid = game.level?.id ?? (profile.currentZone || 1);
+    confirmStartWithEnergy(zid, 'Rigiocare la Zona?');
+};
 
 document.getElementById('btn-pause').onclick = () => {
     if (!game.active) return;
     game.paused = !game.paused;
-    document.getElementById('btn-pause').textContent = game.paused ? '▶️' : '⏸️';
+    setPauseButtonState(game.paused);
 };
+document.getElementById('arena-paused-overlay')?.addEventListener('click', () => {
+    if (!game.active || !game.paused) return;
+    game.paused = false;
+    setPauseButtonState(false);
+});
 
 /* Velocità partita: 1x / 2x standard • 1x / 2x / 3x / 5x per account Admin! */
 document.getElementById('btn-speed').onclick = () => {
     const speeds = isAdmin() ? [1, 2, 3, 5] : [1, 2];
     const idx = speeds.indexOf(game.speed);
     game.speed = speeds[(idx + 1) % speeds.length];
-    const btn = document.getElementById('btn-speed');
-    const isHighAdmin = game.speed >= 3;
-    btn.textContent = isHighAdmin ? `👑 ${game.speed}x` : `⏩ ${game.speed}x`;
-    btn.classList.toggle('admin-speed', isHighAdmin);
+    setSpeedButtonState(game.speed);
 };
 
 document.getElementById('crate-modal').addEventListener('click', (e) => { if (e.target.id === 'crate-modal') closeCrateModal(); });
@@ -128,25 +167,93 @@ document.getElementById('btn-cancel-swap').onclick = () => {
     });
 });
 
-/* Controlli Camera */
-document.getElementById('cam-zoom-in').onclick = () => { game.cam.zoom = Math.min(1.85, game.cam.zoom + 0.15); };
-document.getElementById('cam-zoom-out').onclick = () => { game.cam.zoom = Math.max(0.6, game.cam.zoom - 0.15); };
-document.getElementById('cam-reset').onclick = () => { game.cam.x = 0; game.cam.y = 0; game.cam.zoom = 1; };
+/* Controlli Camera + Reset Animato */
+function getDefaultArenaZoom() {
+    const minDim = Math.min(window.innerWidth || 800, window.innerHeight || 600);
+    return minDim < 500 ? Math.max(0.66, Math.min(0.88, minDim / 520)) : 1;
+}
+function resetCameraAnimated() {
+    game.cam.anim = {
+        sx: game.cam.x, sy: game.cam.y, sz: game.cam.zoom,
+        tx: 0, ty: 0, tz: getDefaultArenaZoom(),
+        t: 0, dur: 0.25
+    };
+}
+document.getElementById('cam-zoom-in').onclick = () => { game.cam.anim = null; game.cam.zoom = Math.min(1.85, game.cam.zoom + 0.15); clampCamera(); };
+document.getElementById('cam-zoom-out').onclick = () => { game.cam.anim = null; game.cam.zoom = Math.max(0.6, game.cam.zoom - 0.15); clampCamera(); };
+document.getElementById('cam-reset').onclick = resetCameraAnimated;
 
-/* Eventi Mouse & Touch sul Canvas e Drag & Drop Mazzo */
+/* Eventi Mouse & Multi-Touch (Pinch-to-Zoom, Pan, Double-Tap, Long-Press) sul Canvas e Drag & Drop Mazzo */
+const activePointers = new Map();
+let pinchState = null;
+let longPressTimer = null;
+let longPressPreviewPad = null;
+let longPressHandled = false;
+let pointerDownPos = { x: 0, y: 0, type: 'mouse' };
+let lastEmptyTap = { ts: 0, x: 0, y: 0 };
+
+function clearLongPress() {
+    if (longPressTimer) { clearTimeout(longPressTimer); longPressTimer = null; }
+}
+
+function getPinchMetrics() {
+    const pts = Array.from(activePointers.values());
+    const dx = pts[1].x - pts[0].x;
+    const dy = pts[1].y - pts[0].y;
+    return {
+        dist: Math.max(10, Math.hypot(dx, dy)),
+        midX: (pts[0].x + pts[1].x) * 0.5,
+        midY: (pts[0].y + pts[1].y) * 0.5
+    };
+}
+
 canvas.addEventListener('contextmenu', (e) => {
     e.preventDefault();
     if (!game.active) return;
     if (game.selectedCard) { game.selectedCard = null; renderGameDeck(false); }
     else if (game.inspected) closeInspector();
 });
+
 canvas.addEventListener('pointerdown', (e) => {
     if (e.button !== 0 && e.pointerType === 'mouse') return;
-    game.cam.dragging = true;
-    game.cam.dragMoved = false;
-    game.cam.lastX = e.clientX;
-    game.cam.lastY = e.clientY;
+    if (!game.active) return;
+    game.cam.anim = null;
+    activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY, type: e.pointerType });
+    clearLongPress();
+    longPressPreviewPad = null;
+    longPressHandled = false;
+
+    if (activePointers.size === 2) {
+        pinchState = getPinchMetrics();
+        game.cam.dragging = false;
+        game.cam.dragMoved = true;
+        return;
+    }
+    if (activePointers.size === 1) {
+        game.cam.dragging = true;
+        game.cam.dragMoved = false;
+        game.cam.lastX = e.clientX;
+        game.cam.lastY = e.clientY;
+        pointerDownPos = { x: e.clientX, y: e.clientY, type: e.pointerType };
+
+        if (e.pointerType !== 'mouse') {
+            const cx = e.clientX, cy = e.clientY;
+            longPressTimer = setTimeout(() => {
+                longPressTimer = null;
+                if (!game.active || game.cam.dragMoved || activePointers.size !== 1) return;
+                const w = screenToWorld(cx, cy);
+                const hitPad = findClosestPad(w.x, w.y, 38);
+                if (game.selectedCard && hitPad && hitPad.unlocked && !hitPad.tower) {
+                    longPressPreviewPad = hitPad;
+                    game.hoverPad = hitPad;
+                } else if (inspectAtPoint(cx, cy)) {
+                    longPressHandled = true;
+                }
+            }, 450);
+        }
+    }
 });
+
 window.addEventListener('pointermove', (e) => {
     if (deckDrag.active) {
         const dist = Math.hypot(e.clientX - deckDrag.startX, e.clientY - deckDrag.startY);
@@ -184,19 +291,50 @@ window.addEventListener('pointermove', (e) => {
         return;
     }
     if (!game.active) return;
+
+    if (activePointers.has(e.pointerId)) {
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY, type: e.pointerType });
+    }
+
+    if (activePointers.size >= 2 && pinchState) {
+        const next = getPinchMetrics();
+        const rect = canvas.getBoundingClientRect();
+        const oldZoom = game.cam.zoom;
+        const scale = next.dist / pinchState.dist;
+        const newZoom = Math.max(0.6, Math.min(1.85, oldZoom * scale));
+        const mx = next.midX - rect.left - rect.width / 2;
+        const my = next.midY - rect.top - rect.height / 2;
+        const ratio = newZoom / oldZoom;
+        game.cam.x = mx - (mx - game.cam.x) * ratio + (next.midX - pinchState.midX);
+        game.cam.y = my - (my - game.cam.y) * ratio + (next.midY - pinchState.midY);
+        game.cam.zoom = newZoom;
+        clampCamera();
+        pinchState = next;
+        return;
+    }
+
     if (game.cam.dragging) {
         const dx = e.clientX - game.cam.lastX;
         const dy = e.clientY - game.cam.lastY;
-        if (Math.hypot(dx, dy) > 4) game.cam.dragMoved = true;
-        game.cam.x = Math.max(-380, Math.min(380, game.cam.x + dx));
-        game.cam.y = Math.max(-380, Math.min(380, game.cam.y + dy));
+        const moveThreshold = pointerDownPos.type === 'mouse' ? 4 : 8;
+        if (Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y) > moveThreshold) {
+            game.cam.dragMoved = true;
+            clearLongPress();
+            if (longPressPreviewPad) { longPressPreviewPad = null; game.hoverPad = null; }
+        }
+        if (game.cam.dragMoved) {
+            game.cam.x += dx;
+            game.cam.y += dy;
+            clampCamera();
+        }
         game.cam.lastX = e.clientX;
         game.cam.lastY = e.clientY;
-    } else {
+    } else if (e.pointerType === 'mouse') {
         const w = screenToWorld(e.clientX, e.clientY);
         game.hoverPad = findClosestPad(w.x, w.y, 34);
     }
 });
+
 window.addEventListener('pointerup', (e) => {
     if (deckDrag.active) {
         const { moved, source, towerId, fromIndex } = deckDrag;
@@ -214,22 +352,73 @@ window.addEventListener('pointerup', (e) => {
         }
         return;
     }
-    if (!game.active) return;
-    if (game.cam.dragging && !game.cam.dragMoved && e.target === canvas) handleArenaClick(e.clientX, e.clientY);
+    clearLongPress();
+    activePointers.delete(e.pointerId);
+    if (activePointers.size < 2) pinchState = null;
+    if (!game.active) { game.cam.dragging = false; return; }
+
+    if (longPressPreviewPad) {
+        const pad = longPressPreviewPad;
+        longPressPreviewPad = null;
+        game.hoverPad = null;
+        game.cam.dragging = false;
+        if (game.selectedCard && !pad.tower) handleArenaClick(e.clientX, e.clientY);
+        return;
+    }
+    if (longPressHandled) {
+        longPressHandled = false;
+        game.cam.dragging = false;
+        return;
+    }
+
+    if (game.cam.dragging && !game.cam.dragMoved && e.target === canvas) {
+        const w = screenToWorld(e.clientX, e.clientY);
+        const onBase = Math.hypot(w.x, w.y) <= 38;
+        const onPad = Boolean(findClosestPad(w.x, w.y, 34));
+        const now = performance.now();
+        if (!onBase && !onPad && !game.selectedCard) {
+            if (now - lastEmptyTap.ts < 300 && Math.hypot(e.clientX - lastEmptyTap.x, e.clientY - lastEmptyTap.y) < 32) {
+                resetCameraAnimated();
+                lastEmptyTap.ts = 0;
+            } else {
+                lastEmptyTap = { ts: now, x: e.clientX, y: e.clientY };
+                handleArenaClick(e.clientX, e.clientY);
+            }
+        } else {
+            lastEmptyTap.ts = 0;
+            handleArenaClick(e.clientX, e.clientY);
+        }
+    }
     game.cam.dragging = false;
 });
-window.addEventListener('pointercancel', () => {
+
+window.addEventListener('pointercancel', (e) => {
     if (deckDrag.active) cleanupDeckDragUI();
+    clearLongPress();
+    longPressPreviewPad = null;
+    longPressHandled = false;
+    activePointers.delete(e.pointerId);
+    if (activePointers.size < 2) pinchState = null;
     game.cam.dragging = false;
 });
+
 window.addEventListener('blur', () => {
     if (deckDrag.active) cleanupDeckDragUI();
+    clearLongPress();
+    activePointers.clear();
+    pinchState = null;
     game.cam.dragging = false;
     game.keysDown = {};
+    if (game.active && !game.paused) openPauseMenu();
+});
+
+document.addEventListener('visibilitychange', () => {
+    if (document.hidden && game.active && !game.paused) openPauseMenu();
 });
 
 canvas.addEventListener('wheel', (e) => {
     e.preventDefault();
+    game.cam.anim = null;
     const oldZoom = game.cam.zoom;
     const newZoom = Math.max(0.6, Math.min(1.85, oldZoom + (e.deltaY < 0 ? 0.12 : -0.12)));
     if (newZoom !== oldZoom) {
@@ -237,9 +426,10 @@ canvas.addEventListener('wheel', (e) => {
         const mx = e.clientX - rect.left - rect.width / 2;
         const my = e.clientY - rect.top - rect.height / 2;
         const ratio = newZoom / oldZoom;
-        game.cam.x = Math.max(-380, Math.min(380, mx - (mx - game.cam.x) * ratio));
-        game.cam.y = Math.max(-380, Math.min(380, my - (my - game.cam.y) * ratio));
+        game.cam.x = mx - (mx - game.cam.x) * ratio;
+        game.cam.y = my - (my - game.cam.y) * ratio;
         game.cam.zoom = newZoom;
+        clampCamera();
     }
 }, { passive: false });
 
@@ -291,6 +481,7 @@ window.addEventListener('keydown', (e) => {
     const isTyping = tag === 'INPUT' || tag === 'TEXTAREA';
 
     if (e.code === 'Escape') {
+        if (isConfirmOpen()) return cancelConfirm();
         if (document.getElementById('card-detail-modal').classList.contains('open')) return closeCardDetailModal();
         if (document.getElementById('auth-modal').classList.contains('open')) return closeAuthModal();
         if (document.getElementById('crate-modal').classList.contains('open')) return closeCrateModal();
@@ -310,7 +501,9 @@ window.addEventListener('keydown', (e) => {
     if (e.code === 'Space') {
         e.preventDefault();
         game.paused = !game.paused;
-        document.getElementById('btn-pause').textContent = game.paused ? '▶️' : '⏸️';
+        setPauseButtonState(game.paused);
+    } else if (e.code === 'KeyF') {
+        callNextWaveEarly();
     } else if (e.code.startsWith('Digit')) {
         const idx = parseInt(e.code.slice(5), 10) - 1;
         if (idx >= 0 && idx < profile.deck.length) {

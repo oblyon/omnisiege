@@ -7,7 +7,8 @@ import {
     saveGuestProfile, computeCommanderPower, computeCommanderRank, isAdmin, getPassTier, addPassXp, callbacks
 } from './state.js';
 import { playSfx } from './audio.js';
-import { showToast } from './ui-utils.js';
+import { SVG_POWER } from '../assets/svg-icons.js';
+import { showToast, escapeHtml } from './ui-utils.js';
 
 let firebaseApp = null;
 let db = null;
@@ -28,8 +29,9 @@ export function setCloudStatus(text, color = '#34d399') {
     const sub = document.getElementById('topbar-sub');
     if (sub) {
         const pwr = computeCommanderPower(profile);
-        const tag = isAdmin() ? '👑 Admin' : (accountState.loggedIn ? text : 'Accedi');
-        sub.textContent = `⚡ ${pwr} • ${tag}`;
+        const localSuffix = accountState.mode === 'local' ? ' • Locale' : '';
+        const tag = isAdmin() ? '👑 Admin' : (accountState.loggedIn ? `${text}${localSuffix}` : `Accedi${localSuffix}`);
+        sub.innerHTML = `<span class="inline-curr-ico pwr-ico">${SVG_POWER}</span>${pwr} • ${escapeHtml(tag)}`;
     }
 }
 
@@ -139,7 +141,7 @@ export function updateAccountHeaderUI() {
     const pwr = computeCommanderPower(profile);
     const rank = computeCommanderRank(profile);
     nameEl.textContent = admin ? `👑 ${label}` : label;
-    subEl.textContent = `⚡ ${pwr} • ${admin ? 'Admin' : (accountState.loggedIn ? accountState.statusText : 'Accedi')}`;
+    subEl.innerHTML = `<span class="inline-curr-ico pwr-ico">${SVG_POWER}</span>${pwr} • ${escapeHtml(admin ? 'Admin' : ((accountState.loggedIn ? accountState.statusText : 'Accedi') + (accountState.mode === 'local' ? ' • Locale' : '')))}`;
     avatar.textContent = label.charAt(0).toUpperCase();
     if (rankEl) rankEl.textContent = `Lv.${rank}`;
     btn.classList.toggle('logged-in', accountState.loggedIn);
@@ -201,6 +203,7 @@ function restoreLocalSession() {
             accountState.loggedIn = true;
             accountState.uid = u.uid;
             accountState.email = u.email;
+            accountState.emailVerified = false;
             accountState.displayName = u.username;
             accountState.lastSyncedAt = u.updatedAt || Date.now();
             setProfile(mergeProfile(u.profile));
@@ -214,6 +217,7 @@ function restoreLocalSession() {
     accountState.loggedIn = false;
     accountState.uid = null;
     accountState.email = '';
+    accountState.emailVerified = false;
     accountState.displayName = 'Ospite';
     accountState.lastSyncedAt = 0;
     setProfile(loadGuestProfile());
@@ -254,6 +258,7 @@ export async function initCloudStorage() {
                 accountState.loggedIn = true;
                 accountState.uid = user.uid;
                 accountState.email = user.email || '';
+                accountState.emailVerified = Boolean(user.emailVerified);
                 accountState.displayName = user.displayName || (user.email ? user.email.split('@')[0] : 'Comandante');
                 updateAccountHeaderUI();
                 attachFirestoreProfileListener(user);
@@ -261,6 +266,7 @@ export async function initCloudStorage() {
                 accountState.loggedIn = false;
                 accountState.uid = user.uid;
                 accountState.email = '';
+    accountState.emailVerified = false;
                 accountState.displayName = 'Ospite';
                 updateAccountHeaderUI();
                 attachFirestoreProfileListener(user);
@@ -272,6 +278,7 @@ export async function initCloudStorage() {
                 accountState.loggedIn = false;
                 accountState.uid = null;
                 accountState.email = '';
+    accountState.emailVerified = false;
                 accountState.displayName = 'Ospite';
                 accountState.lastSyncedAt = 0;
                 setProfile(loadGuestProfile());
@@ -396,6 +403,7 @@ export async function registerAccount(username, email, password, importGuest = t
     accountState.loggedIn = true;
     accountState.uid = uid;
     accountState.email = cleanEmail;
+    accountState.emailVerified = false;
     accountState.displayName = cleanName;
     accountState.lastSyncedAt = now;
     setProfile(mergeProfile(seedProfile));
@@ -439,6 +447,7 @@ export async function loginAccount(email, password) {
     accountState.loggedIn = true;
     accountState.uid = found.uid;
     accountState.email = found.email;
+    accountState.emailVerified = false;
     accountState.displayName = found.username;
     accountState.lastSyncedAt = found.updatedAt || Date.now();
     setProfile(mergeProfile(found.profile));
@@ -648,7 +657,7 @@ export function renderAuthModal() {
             document.getElementById('auth-profile-stats').innerHTML = `
                 <div class="profile-stat-card">
                     <span class="profile-stat-lbl">Potenza Comando</span>
-                    <strong class="profile-stat-val" style="color:#38bdf8;">⚡ ${pwr}</strong>
+                    <strong class="profile-stat-val" style="color:#38bdf8;"><span class="inline-curr-ico pwr-ico">${SVG_POWER}</span> ${pwr}</strong>
                 </div>
                 <div class="profile-stat-card">
                     <span class="profile-stat-lbl">Zone Sbloccate</span>

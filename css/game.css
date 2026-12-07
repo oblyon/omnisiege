@@ -674,3 +674,57 @@
     .deck-card-btn { min-width: 72px; padding: 6px 4px 5px; }
     .deck-card-btn .dc-ico { width: 32px; height: 32px; }
 }
+
+/* v0.9-F1: icone SVG HUD e overlay pausa rapida */
+.hud-ico {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 17px;
+    height: 17px;
+    flex-shrink: 0;
+}
+.hud-ico svg { width: 100%; height: 100%; }
+.hud-ico-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-width: 40px;
+}
+.awh-next-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+#arena-paused-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 18;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    background: rgba(6, 11, 24, 0.56);
+    backdrop-filter: blur(2px);
+    border: none;
+    cursor: pointer;
+    color: #f8fafc;
+}
+#arena-paused-overlay.show { display: flex; }
+#arena-paused-overlay .apo-title {
+    font-size: 28px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    text-shadow: 0 3px 10px rgba(0, 0, 0, 0.85);
+}
+#arena-paused-overlay .apo-sub {
+    font-size: 13px;
+    font-weight: 700;
+    color: #93c5fd;
+    background: rgba(15, 23, 42, 0.8);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    padding: 5px 14px;
+    border-radius: 999px;
+}

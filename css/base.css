@@ -907,3 +907,5 @@ html, body {
     .nav-btn svg { width: 25px; height: 25px; }
     .nav-btn span:not(.nav-badge) { font-size: 9.5px; }
 }
+
+.pwr-ico { width: 14px; height: 14px; vertical-align: -2px; margin-right: 2px; }

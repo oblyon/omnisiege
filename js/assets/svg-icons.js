@@ -69,6 +69,17 @@ export const SVG_POWER = '<svg viewBox="0 0 24 24" fill="none"><path d="M12 2.5l
 
 export const SVG_ENERGY = '<svg viewBox="0 0 24 24" fill="none"><path d="M13.8 2L4.5 13.4h6.4L9.8 22l9.7-11.6h-6.4L13.8 2z" fill="#38bdf8" stroke="#091122" stroke-width="1.6" stroke-linejoin="round"/><path d="M13.1 4.8L7.2 12.1h4.9l-.8 6.4 5.9-7.2h-4.9l.8-6.5z" fill="#bae6fd"/></svg>';
 
+/* Icone HUD partita (piene, bordo scuro, stile mobile-game) */
+export const SVG_PAUSE = '<svg viewBox="0 0 24 24" fill="none"><rect x="5" y="4" width="5" height="16" rx="1.6" fill="#e2e8f0" stroke="#0b1120" stroke-width="1.6"/><rect x="14" y="4" width="5" height="16" rx="1.6" fill="#e2e8f0" stroke="#0b1120" stroke-width="1.6"/></svg>';
+export const SVG_PLAY = '<svg viewBox="0 0 24 24" fill="none"><path d="M7 4.5v15a1 1 0 0 0 1.5.9l12-7.5a1 1 0 0 0 0-1.8l-12-7.5A1 1 0 0 0 7 4.5z" fill="#34d399" stroke="#0b1120" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+export const SVG_FAST = '<svg viewBox="0 0 24 24" fill="none"><path d="M3 5.5v13l8.5-6.5L3 5.5z" fill="#38bdf8" stroke="#0b1120" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 5.5v13l8.5-6.5L12 5.5z" fill="#7dd3fc" stroke="#0b1120" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+export const SVG_CROWN = '<svg viewBox="0 0 24 24" fill="none"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5L3 8z" fill="#fbbf24" stroke="#0b1120" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="14.5" r="1.7" fill="#fff7ed"/></svg>';
+export const SVG_COIN = '<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" fill="#f59e0b" stroke="#0b1120" stroke-width="1.6"/><circle cx="12" cy="12" r="6.2" fill="#fcd34d"/><path d="M12 8.2v7.6M9.6 10h3.6a1.5 1.5 0 0 1 0 3h-2.4a1.5 1.5 0 0 0 0 3H14" stroke="#92400e" stroke-width="1.5" stroke-linecap="round"/></svg>';
+
+export function hudIcon(svg) {
+    return `<span class="hud-ico" aria-hidden="true">${svg}</span>`;
+}
+
 export function inlineCurrSvg(kind) {
     const svg = (kind === 'keys' || kind === 'key')
         ? SVG_KEY

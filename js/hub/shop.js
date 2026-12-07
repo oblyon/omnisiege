@@ -1,8 +1,8 @@
 /* Tab Negozio: 4 Casse con Copie Variabili per Rarità, Reveal Animato Torrette, Offerte Espande & Diamanti (Gratis solo Admin) */
 import { TOWER_DEFS, RARITY_INFO, MAX_CARD_LEVEL, getCardCopyCost } from '../config/towers.js';
 import { CRATES, SHOP_CONVERSIONS, GEM_PACKS, PASS_PREMIUM_PRICE } from '../config/progression.js';
-import { getChestSvg, getTowerSvg, inlineCurrSvg } from '../assets/svg-icons.js';
-import { profile, isAdmin, callbacks } from '../core/state.js';
+import { getChestSvg, getTowerSvg, inlineCurrSvg, SVG_ENERGY } from '../assets/svg-icons.js';
+import { profile, isAdmin, callbacks, addEnergy, syncEnergy, ENERGY_OVERFLOW_MAX } from '../core/state.js';
 import { playSfx } from '../core/audio.js';
 import { showToast, bumpElement } from '../core/ui-utils.js';
 import { saveProfile } from '../core/storage.js';
@@ -54,7 +54,7 @@ export function renderShopTab() {
                 <div>
                     <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
                         <span style="font-weight:800; font-size:14px; color:${item.color}; white-space:nowrap;">
-                            ${item.title} ${inlineCurrSvg(item.curr === 'tech' ? 'gear' : 'key')}
+                            ${item.title} ${item.curr === 'energy' ? `<span class="inline-curr-ico">${SVG_ENERGY}</span>` : inlineCurrSvg(item.curr === 'tech' ? 'gear' : 'key')}
                         </span>
                         ${item.badge ? `<span class="badge" style="background:rgba(52,211,153,0.18); color:#34d399;">${item.badge}</span>` : ''}
                     </div>
@@ -74,7 +74,7 @@ export function renderShopTab() {
         passPromo.innerHTML = `
             <div style="min-width:0;">
                 <div style="font-size:15px; font-weight:900; color:#fde68a;">👑 Pass Battaglia Premium — Stagione 1</div>
-                <div style="font-size:11.5px; color:#cbd5e1; margin-top:2px;">Sblocca 20 livelli di ricompense extra: Diamanti, Casse Cristallo/Mitiche e Torri Epiche!</div>
+                <div style="font-size:11.5px; color:#cbd5e1; margin-top:2px;">Sblocca 30 livelli di ricompense extra: Diamanti, Casse Cristallo/Mitiche e Torri Epiche!</div>
             </div>
             <button type="button" class="${hasPrem ? 'btn-secondary' : (admin ? 'btn-primary' : 'btn-gold')}" ${hasPrem ? 'disabled' : 'onclick="activatePremiumPass()"'} style="white-space:nowrap; flex-shrink:0;">
                 ${hasPrem ? '✓ ATTIVO' : (admin ? '👑 GRATIS ADMIN' : `🔒 ${PASS_PREMIUM_PRICE}`)}
@@ -260,11 +260,23 @@ export function purchaseGemPack(packId) {
     const pk = GEM_PACKS.find(p => p.id === packId);
     if (!pk) return;
     if (isAdmin()) return claimFreeGems(pk.amount);
-    showToast(`🔒 ${pk.name} (${pk.priceLabel}) — Store pagamenti non ancora attivo in Beta v0.7.`);
+    showToast(`🔒 ${pk.name} (${pk.priceLabel}) — Store pagamenti non ancora attivo in Beta v0.9.`);
 }
 
 export function buyShopItem(curr, amount, gemCost) {
     if (profile.gems < gemCost) return showToast('Diamanti insufficienti! Guadagnali con Ordini Tattici, Zone e Pass.');
+    if (curr === 'energy') {
+        const st = syncEnergy(profile);
+        if (st.infinite) return showToast('👑 Admin: Energia già infinita.');
+        if (st.cur >= ENERGY_OVERFLOW_MAX) return showToast(`Energia già al massimo (${ENERGY_OVERFLOW_MAX}).`);
+        profile.gems -= gemCost;
+        const got = addEnergy(amount);
+        playSfx('upgrade');
+        saveProfile();
+        callbacks.renderHub();
+        bumpElement('curr-gems');
+        return showToast(`+${got} Energia ricaricata!`);
+    }
     profile.gems -= gemCost;
     profile[curr] += amount;
     playSfx('coin');

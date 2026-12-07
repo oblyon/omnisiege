@@ -3,13 +3,13 @@ import { TIERS, TOWER_DEFS } from '../config/towers.js';
 import { ENEMY_DEFS } from '../config/enemies.js';
 import { LEVELS } from '../config/levels.js';
 import { inlineCurrSvg } from '../assets/svg-icons.js';
-import { profile, game, getZoneProg, getSkill, addBountyProgress, addPassXp, callbacks, syncEnergy, consumeEnergy, ENERGY_COST } from '../core/state.js';
+import { profile, game, getZoneProg, getSkill, addBountyProgress, addPassXp, callbacks, syncEnergy, consumeEnergy, addEnergy, formatEnergyTimer, ENERGY_COST } from '../core/state.js';
 import { playSfx } from '../core/audio.js';
 import { showToast, showWaveBanner, setWaveTimerUI } from '../core/ui-utils.js';
 import { saveProfile } from '../core/storage.js';
 import { getTowerStats, getBaseStats } from './stats.js';
 import { resizeCanvas, spawnShockwave, spawnParticles } from './renderer.js';
-import { updateGameHud, renderGameDeck, closeInspector } from './hud.js';
+import { updateGameHud, renderGameDeck, closeInspector, setPauseButtonState, setSpeedButtonState, setNextWaveButtonContent, resetNextWaveButtonCache } from './hud.js';
 
 function initWeatherMotes() {
     game.weatherMotes = Array.from({ length: 42 }, () => ({
@@ -26,10 +26,8 @@ export function startGame(zoneId) {
     if (profile.deck.length === 0) profile.deck = ['cannon'];
     if (!consumeEnergy(ENERGY_COST, profile)) {
         const st = syncEnergy(profile);
-        const m = Math.floor(st.nextSec / 60);
-        const s = String(st.nextSec % 60).padStart(2, '0');
         playSfx('error');
-        showToast(`Energia esaurita! +1 tra ${m}:${s}`);
+        showToast(`Energia esaurita! +1 tra ${formatEnergyTimer(st.nextSec)}`);
         return;
     }
     saveProfile();
@@ -61,7 +59,9 @@ export function startGame(zoneId) {
     game.keysDown = {};
     game.lastWaveTimerText = '';
     game.inspectorSignature = '';
-    game.cam = { x: 0, y: 0, zoom: 1, dragging: false, dragMoved: false, lastX: 0, lastY: 0 };
+    const initMinDim = Math.min(window.innerWidth || 800, window.innerHeight || 600);
+    const initZoom = initMinDim < 500 ? Math.max(0.66, Math.min(0.88, initMinDim / 520)) : 1;
+    game.cam = { x: 0, y: 0, zoom: initZoom, dragging: false, dragMoved: false, lastX: 0, lastY: 0, anim: null };
 
     const maxHp = 180 + getSkill('baseHp') * 45;
     const maxShield = getSkill('baseShield') * 40;
@@ -92,12 +92,9 @@ export function startGame(zoneId) {
     document.getElementById('end-modal').classList.remove('open');
     document.getElementById('btn-next-wave').style.display = 'none';
     document.getElementById('ui-level-name').textContent = `Z.${lvDef.id} • ${lvDef.name}`;
-    const spdBtn = document.getElementById('btn-speed');
-    if (spdBtn) {
-        spdBtn.textContent = '⏩ 1x';
-        spdBtn.classList.remove('admin-speed');
-    }
-    document.getElementById('btn-pause').textContent = '⏸️';
+    resetNextWaveButtonCache();
+    setSpeedButtonState(1);
+    setPauseButtonState(false);
 
     resizeCanvas(true);
     buildWaveQueue(1);
@@ -436,7 +433,7 @@ function stepSimulation(simDt) {
         }
         game.waveTimer -= simDt;
         const earlyBonus = Math.max(6, Math.round(Math.max(0, game.waveTimer) * 4));
-        document.getElementById('btn-next-wave').textContent = `⚡ +${earlyBonus}🪙`;
+        setNextWaveButtonContent(earlyBonus);
         setWaveTimerUI(`⏱️ Prossima: ${Math.max(0, game.waveTimer).toFixed(1)}s`);
         if (game.waveTimer <= 0) {
             game.wave++;
@@ -988,14 +985,33 @@ function stepSimulation(simDt) {
     }
 }
 
+export function clampCamera() {
+    const rect = document.getElementById('game-canvas')?.getBoundingClientRect();
+    const w = rect?.width || window.innerWidth || 800;
+    const h = rect?.height || window.innerHeight || 600;
+    const maxX = Math.max(180, Math.round(480 * game.cam.zoom - w * 0.32));
+    const maxY = Math.max(180, Math.round(480 * game.cam.zoom - h * 0.32));
+    game.cam.x = Math.max(-maxX, Math.min(maxX, game.cam.x));
+    game.cam.y = Math.max(-maxY, Math.min(maxY, game.cam.y));
+}
+
 export function updateGame(dt) {
+    if (game.cam.anim) {
+        const a = game.cam.anim;
+        a.t += dt;
+        const p = Math.min(1, a.t / a.dur);
+        const e = 1 - Math.pow(1 - p, 3);
+        game.cam.x = a.sx + (a.tx - a.sx) * e;
+        game.cam.y = a.sy + (a.ty - a.sy) * e;
+        game.cam.zoom = a.sz + (a.tz - a.sz) * e;
+        if (p >= 1) game.cam.anim = null;
+    }
     const panSpd = 320 / game.cam.zoom;
-    if (game.keysDown['KeyW'] || game.keysDown['ArrowUp']) game.cam.y += panSpd * dt;
-    if (game.keysDown['KeyS'] || game.keysDown['ArrowDown']) game.cam.y -= panSpd * dt;
-    if (game.keysDown['KeyA'] || game.keysDown['ArrowLeft']) game.cam.x += panSpd * dt;
-    if (game.keysDown['KeyD'] || game.keysDown['ArrowRight']) game.cam.x -= panSpd * dt;
-    game.cam.x = Math.max(-380, Math.min(380, game.cam.x));
-    game.cam.y = Math.max(-380, Math.min(380, game.cam.y));
+    if (game.keysDown['KeyW'] || game.keysDown['ArrowUp']) { game.cam.anim = null; game.cam.y += panSpd * dt; }
+    if (game.keysDown['KeyS'] || game.keysDown['ArrowDown']) { game.cam.anim = null; game.cam.y -= panSpd * dt; }
+    if (game.keysDown['KeyA'] || game.keysDown['ArrowLeft']) { game.cam.anim = null; game.cam.x += panSpd * dt; }
+    if (game.keysDown['KeyD'] || game.keysDown['ArrowRight']) { game.cam.anim = null; game.cam.x -= panSpd * dt; }
+    clampCamera();
 
     if (game.paused) return;
 
@@ -1013,7 +1029,6 @@ export function openPauseMenu() {
     if (!game.active) return;
     game.paused = true;
     game.cam.dragging = false;
-    document.getElementById('btn-pause').textContent = '▶️';
     document.getElementById('pause-main-view').style.display = 'flex';
     document.getElementById('pause-settings-view').style.display = 'none';
     document.getElementById('set-sfx').checked = profile.settings.sfx;
@@ -1021,13 +1036,16 @@ export function openPauseMenu() {
     document.getElementById('set-particles').checked = profile.settings.particles;
     document.getElementById('set-grid').checked = profile.settings.grid;
     document.getElementById('pause-modal').classList.add('open');
+    setPauseButtonState(true);
 }
 
 export function closePauseMenu(resume = true) {
     document.getElementById('pause-modal').classList.remove('open');
     if (resume) {
         game.paused = false;
-        document.getElementById('btn-pause').textContent = '⏸️';
+        setPauseButtonState(false);
+    } else {
+        setPauseButtonState(game.paused);
     }
 }
 
@@ -1056,13 +1074,15 @@ export function exitToHub() {
     document.getElementById('pause-modal').classList.remove('open');
     document.getElementById('end-modal').classList.remove('open');
     document.getElementById('wave-banner').classList.remove('show');
+    document.getElementById('arena-paused-overlay')?.classList.remove('show');
     document.getElementById('game-screen').style.display = 'none';
     document.getElementById('hub-screen').style.display = 'flex';
     callbacks.renderHub();
 }
 
-export function finishGame(victory) {
+export function finishGame(victory, { abandoned = false } = {}) {
     const lv = game.level;
+    if (!lv) { exitToHub(); return; }
     const hpRemain = Math.max(0, Math.ceil(game.base.hp));
     const hpMax = game.base.maxHp;
     const completedRounds = victory ? lv.waves : Math.max(game.highestCompletedRound, game.wave - 1);
@@ -1073,14 +1093,27 @@ export function finishGame(victory) {
 
     game.active = false;
     game.cam.dragging = false;
+    document.getElementById('pause-modal').classList.remove('open');
     document.getElementById('wave-banner').classList.remove('show');
+    document.getElementById('arena-paused-overlay')?.classList.remove('show');
 
+    const isOldZone = lv.id < (profile.unlockedLevel || 1) - 1;
+    const oldZoneMult = isOldZone ? 0.6 : 1;
+    const abandonMult = abandoned ? 0.5 : 1;
     const gearBonusMult = 1 + getSkill('gearLoot') * 0.10;
-    const rawGears = (14 + completedRounds * (3.2 + lv.id * 1.45) + Math.floor(matchKills * 0.14)) * gearBonusMult;
-    const rGears = Math.max(18, Math.round(victory ? rawGears * 1.35 : rawGears));
-    const rKeys = victory ? 2 : (completedRounds >= 12 ? 1 : 0);
-    const rawPassXp = victory ? (80 + lv.id * 25) : Math.max(8, completedRounds * 4);
-    const gainedPassXp = addPassXp(rawPassXp);
+    const rawGears = (14 + completedRounds * (3.2 + lv.id * 1.45) + Math.floor(matchKills * 0.14)) * gearBonusMult * oldZoneMult;
+    const rGears = abandoned && completedRounds === 0
+        ? 0
+        : Math.max(abandoned ? 6 : 18, Math.round((victory ? rawGears * 1.35 : rawGears) * abandonMult));
+    const rKeys = abandoned ? 0 : (victory ? (isOldZone ? 1 : 2) : (completedRounds >= 12 ? 1 : 0));
+    const rawPassXp = Math.round((victory ? (80 + lv.id * 25) : Math.max(abandoned && completedRounds === 0 ? 0 : 8, completedRounds * 4)) * oldZoneMult * abandonMult);
+    const gainedPassXp = rawPassXp > 0 ? addPassXp(rawPassXp) : 0;
+
+    let energyRefunded = false;
+    if (!victory && !abandoned && completedRounds < 3) {
+        addEnergy(ENERGY_COST, profile);
+        energyRefunded = true;
+    }
 
     profile.tech += rGears;
     profile.keys += rKeys;
@@ -1103,12 +1136,22 @@ export function finishGame(victory) {
         }
     }
     saveProfile();
+    if (energyRefunded) showToast('Energia rimborsata (sconfitta prima del round 3)');
+    if (abandoned) {
+        if (rGears > 0 || gainedPassXp > 0) showToast(`Ritirata: +${rGears} Ingranaggi${gainedPassXp > 0 ? `, +${gainedPassXp} XP Pass` : ''}`);
+        exitToHub();
+        return;
+    }
     playSfx(victory ? 'victory' : 'defeat');
 
+    const notes = [];
+    if (isOldZone) notes.push('Bottino ridotto (×0.6) per zona già superata.');
+    if (energyRefunded) notes.push('Energia rimborsata (sconfitta prima del round 3).');
     document.getElementById('end-title').textContent = victory ? `🏆 Zona ${lv.id} Completata!` : '💀 Base Distrutta';
-    document.getElementById('end-subtitle').textContent = victory
+    document.getElementById('end-subtitle').textContent = (victory
         ? (unlockedNewZone ? `Hai sbloccato la Zona ${lv.id + 1}: ${LEVELS[lv.id].name}!` : `Hai superato tutti i 20 round di ${lv.name}!`)
-        : `Round superati: ${completedRounds} / ${lv.waves}. Usa gli Ingranaggi raccolti per potenziare Ricerca e Mazzo!`;
+        : `Round superati: ${completedRounds} / ${lv.waves}. Usa gli Ingranaggi raccolti per potenziare Ricerca e Mazzo!`)
+        + (notes.length ? ` • ${notes.join(' ')}` : '');
     document.getElementById('end-stats').innerHTML = `
         <div class="insp-stat-box">🌊 Round: <strong>${completedRounds}/${lv.waves}</strong></div>
         <div class="insp-stat-box">👾 Nemici: <strong>${matchKills}</strong></div>

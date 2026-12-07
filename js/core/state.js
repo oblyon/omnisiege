@@ -1,5 +1,5 @@
 /* Stato Condiviso Applicazione, Profilo Giocatore (Lv.25, Pass Battaglia, Admin) e Stato Partita */
-import { LOCAL_STORAGE_KEY, ADMIN_EMAILS, SKILL_NODES, BATTLE_PASS_TIERS, PASS_XP_PER_TIER } from '../config/progression.js';
+import { LOCAL_STORAGE_KEY, ADMIN_EMAILS, SKILL_NODES, BATTLE_PASS_TIERS, PASS_XP_PER_TIER, PASS_SEASON_ID } from '../config/progression.js';
 import { TOWER_DEFS, MAX_CARD_LEVEL } from '../config/towers.js';
 import { LEVELS } from '../config/levels.js';
 
@@ -32,33 +32,39 @@ export function defaultProfile() {
             builds: { progress: 0, tier: 0 }
         },
         battlePass: {
+            seasonId: PASS_SEASON_ID,
             xp: 0,
             premium: false,
             claimedFree: {},
             claimedPrem: {}
         },
         supplyReadyAt: 0,
-        energy: 5,
+        energy: 8,
         energyUpdatedAt: Date.now(),
         stats: { gamesPlayed: 0, victories: 0, totalKills: 0, totalBuilds: 0 },
         accountMeta: { displayName: '', updatedAt: 0 }
     };
 }
 
-export const MAX_ENERGY = 5;
-export const ENERGY_REGEN_MS = 5 * 60 * 1000;
+export const MAX_ENERGY = 8;
+export const ENERGY_REGEN_MS = 4 * 60 * 1000;
 export const ENERGY_COST = 1;
+/* Le ricompense (Pass, Negozio) possono superare il massimo fino a 2x; la rigenerazione si ferma a MAX_ENERGY */
+export const ENERGY_OVERFLOW_MAX = MAX_ENERGY * 2;
 
 export function syncEnergy(prof = profile) {
     const now = Date.now();
+    if (isAdmin()) {
+        return { cur: MAX_ENERGY, max: MAX_ENERGY, nextSec: 0, pct: 100, infinite: true };
+    }
     let cur = Number.isFinite(Number(prof.energy)) ? Math.floor(Number(prof.energy)) : MAX_ENERGY;
-    cur = Math.max(0, Math.min(MAX_ENERGY, cur));
+    cur = Math.max(0, Math.min(ENERGY_OVERFLOW_MAX, cur));
     let updatedAt = Number(prof.energyUpdatedAt) || now;
 
     if (cur >= MAX_ENERGY) {
-        prof.energy = MAX_ENERGY;
+        prof.energy = cur;
         prof.energyUpdatedAt = now;
-        return { cur: MAX_ENERGY, max: MAX_ENERGY, nextSec: 0, pct: 100 };
+        return { cur, max: MAX_ENERGY, nextSec: 0, pct: 100, overflow: cur > MAX_ENERGY };
     }
 
     const elapsed = Math.max(0, now - updatedAt);
@@ -83,12 +89,30 @@ export function syncEnergy(prof = profile) {
 }
 
 export function consumeEnergy(amount = ENERGY_COST, prof = profile) {
+    if (isAdmin()) return true;
     const st = syncEnergy(prof);
     if (st.cur < amount) return false;
     const wasFull = st.cur >= MAX_ENERGY;
     prof.energy = Math.max(0, st.cur - amount);
-    if (wasFull) prof.energyUpdatedAt = Date.now();
+    if (wasFull && prof.energy < MAX_ENERGY) prof.energyUpdatedAt = Date.now();
     return true;
+}
+
+/* Aggiunge Energia da ricompense/acquisti (può superare MAX fino a ENERGY_OVERFLOW_MAX) */
+export function addEnergy(amount, prof = profile) {
+    if (!amount || amount <= 0) return 0;
+    const st = syncEnergy(prof);
+    const next = Math.min(ENERGY_OVERFLOW_MAX, st.cur + amount);
+    const gained = next - st.cur;
+    prof.energy = next;
+    if (next >= MAX_ENERGY) prof.energyUpdatedAt = Date.now();
+    return gained;
+}
+
+export function formatEnergyTimer(sec) {
+    const m = Math.floor(sec / 60);
+    const s = String(sec % 60).padStart(2, '0');
+    return `${m}:${s}`;
 }
 
 export function getZoneProg(prof, zoneId) {
@@ -176,11 +200,15 @@ export function mergeProfile(parsed) {
     }
 
     const bpSrc = parsed.battlePass && typeof parsed.battlePass === 'object' ? parsed.battlePass : {};
+    /* Profili legacy senza seasonId appartengono alla Stagione 1: nessun reset. Stagione diversa = reset XP e riscatti */
+    const srcSeason = bpSrc.seasonId || PASS_SEASON_ID;
+    const sameSeason = srcSeason === PASS_SEASON_ID;
     const mergedPass = {
-        xp: Math.max(0, Number(bpSrc.xp) || 0),
-        premium: Boolean(bpSrc.premium),
-        claimedFree: bpSrc.claimedFree && typeof bpSrc.claimedFree === 'object' ? { ...bpSrc.claimedFree } : {},
-        claimedPrem: bpSrc.claimedPrem && typeof bpSrc.claimedPrem === 'object' ? { ...bpSrc.claimedPrem } : {}
+        seasonId: PASS_SEASON_ID,
+        xp: sameSeason ? Math.min(BATTLE_PASS_TIERS.length * PASS_XP_PER_TIER, Math.max(0, Number(bpSrc.xp) || 0)) : 0,
+        premium: sameSeason && Boolean(bpSrc.premium),
+        claimedFree: sameSeason && bpSrc.claimedFree && typeof bpSrc.claimedFree === 'object' ? { ...bpSrc.claimedFree } : {},
+        claimedPrem: sameSeason && bpSrc.claimedPrem && typeof bpSrc.claimedPrem === 'object' ? { ...bpSrc.claimedPrem } : {}
     };
 
     return {
@@ -199,7 +227,7 @@ export function mergeProfile(parsed) {
         bounties: mergedBounties,
         battlePass: mergedPass,
         supplyReadyAt: Math.max(0, Number(parsed.supplyReadyAt) || 0),
-        energy: Number.isFinite(Number(parsed.energy)) ? Math.max(0, Math.min(MAX_ENERGY, Math.floor(Number(parsed.energy)))) : def.energy,
+        energy: Number.isFinite(Number(parsed.energy)) ? Math.max(0, Math.min(ENERGY_OVERFLOW_MAX, Math.floor(Number(parsed.energy)))) : def.energy,
         energyUpdatedAt: Math.max(0, Number(parsed.energyUpdatedAt) || Date.now()),
         stats: { ...def.stats, ...(parsed.stats && typeof parsed.stats === 'object' ? parsed.stats : {}) },
         accountMeta: { ...def.accountMeta, ...(parsed.accountMeta && typeof parsed.accountMeta === 'object' ? parsed.accountMeta : {}) }
@@ -230,7 +258,7 @@ export function getSkill(id) {
 }
 
 export function isAdmin() {
-    if (!accountState.loggedIn || !accountState.email) return false;
+    if (accountState.mode !== 'firebase' || !accountState.loggedIn || !accountState.emailVerified || !accountState.email) return false;
     return ADMIN_EMAILS.includes(String(accountState.email).trim().toLowerCase());
 }
 
@@ -291,6 +319,7 @@ export const accountState = {
     loggedIn: false,
     uid: null,
     email: '',
+    emailVerified: false,
     displayName: 'Ospite',
     lastSyncedAt: 0,
     statusText: 'Salvato Locale',

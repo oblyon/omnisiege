@@ -1,6 +1,6 @@
 /* HUD Partita (Ondata/Mostri al Centro, Monete + Potenziamenti + 6 Carte nel Footer, Ispettore con Moduli per Arma) */
 import { TIERS, TOWER_DEFS, MODULES, TARGET_MODES, getTowerModules } from '../config/towers.js';
-import { getTowerSvg } from '../assets/svg-icons.js';
+import { getTowerSvg, SVG_PAUSE, SVG_PLAY, SVG_FAST, SVG_CROWN, SVG_COIN, hudIcon } from '../assets/svg-icons.js';
 import { profile, game } from '../core/state.js';
 import { playSfx } from '../core/audio.js';
 import { showToast } from '../core/ui-utils.js';
@@ -390,4 +390,55 @@ export function handleArenaClick(clientX, clientY) {
     } else {
         showToast('Seleziona prima una torre nella barra in basso!');
     }
+}
+
+let lastNextWaveBonus = -1;
+export function setNextWaveButtonContent(bonus) {
+    if (bonus === lastNextWaveBonus) return;
+    lastNextWaveBonus = bonus;
+    const btn = document.getElementById('btn-next-wave');
+    if (btn) btn.innerHTML = `${hudIcon(SVG_FAST)} <span>+${bonus}</span> ${hudIcon(SVG_COIN)}`;
+}
+
+export function resetNextWaveButtonCache() {
+    lastNextWaveBonus = -1;
+}
+
+export function setPauseButtonState(paused) {
+    const btn = document.getElementById('btn-pause');
+    if (btn) {
+        btn.innerHTML = hudIcon(paused ? SVG_PLAY : SVG_PAUSE);
+        btn.setAttribute('aria-label', paused ? 'Riprendi partita' : 'Metti in pausa');
+        btn.title = paused ? 'Riprendi (Spazio)' : 'Pausa (Spazio)';
+    }
+    const overlay = document.getElementById('arena-paused-overlay');
+    const modalOpen = document.getElementById('pause-modal')?.classList.contains('open');
+    if (overlay) overlay.classList.toggle('show', Boolean(game.active && paused && !modalOpen));
+}
+
+export function setSpeedButtonState(speed) {
+    const btn = document.getElementById('btn-speed');
+    if (!btn) return;
+    const isHighAdmin = speed >= 3;
+    btn.innerHTML = `${hudIcon(isHighAdmin ? SVG_CROWN : SVG_FAST)} <span>${speed}x</span>`;
+    btn.classList.toggle('admin-speed', isHighAdmin);
+}
+
+/* Ispeziona torre o base al punto (usato anche dal long-press touch) */
+export function inspectAtPoint(clientX, clientY) {
+    const w = screenToWorld(clientX, clientY);
+    if (Math.hypot(w.x, w.y) <= 38) {
+        game.selectedCard = null;
+        game.inspected = { type: 'base' };
+        renderGameDeck(false); renderInspector(true);
+        return true;
+    }
+    const hitPad = findClosestPad(w.x, w.y, 36);
+    if (hitPad && hitPad.tower) {
+        game.selectedCard = null;
+        game.inspected = { type: 'pad', pad: hitPad };
+        renderGameDeck(false); renderInspector(true);
+        return true;
+    }
+    return false;
 }

@@ -4,7 +4,7 @@ import { TOWER_DEFS, RARITY_INFO } from '../config/towers.js';
 import { ENEMY_DEFS } from '../config/enemies.js';
 import { BOUNTY_DEFS, getBountySpec, BATTLE_PASS_TIERS, PASS_XP_PER_TIER } from '../config/progression.js';
 import { getChestSvg, getTowerSvg, inlineCurrSvg, getEnemyMiniSvg, SVG_POWER, SVG_ENERGY } from '../assets/svg-icons.js';
-import { profile, getZoneProg, uiState, game, computeCommanderPower, getPassTier, addPassXp, callbacks, syncEnergy } from '../core/state.js';
+import { profile, getZoneProg, uiState, game, computeCommanderPower, getPassTier, addPassXp, callbacks, syncEnergy, formatEnergyTimer } from '../core/state.js';
 import { playSfx } from '../core/audio.js';
 import { showToast, bumpElement } from '../core/ui-utils.js';
 import { saveProfile } from '../core/storage.js';
@@ -57,8 +57,10 @@ export function renderHomeTab() {
     if (powerPill) {
         const myPower = computeCommanderPower(profile);
         const rec = lv.powerRec || 130;
-        const isReady = myPower >= rec;
-        powerPill.className = 'power-pill ' + (isReady ? 'ready' : 'warn');
+        const ratio = myPower / rec;
+        const state = ratio >= 1 ? 'ready' : (ratio >= 0.8 ? 'warn' : 'danger');
+        powerPill.className = 'power-pill ' + state;
+        powerPill.title = `Potenza Comando ${myPower} • Consigliata Zona ${lv.id}: ${rec} (${Math.round(ratio * 100)}%)`;
         powerPill.innerHTML = `<span class="power-ico" aria-hidden="true">${SVG_POWER}</span><span>${myPower} / Cons. ${rec}</span>`;
     }
 
@@ -219,7 +221,7 @@ export function renderHomeTab() {
     }
 
     document.getElementById('btn-home-play-label').textContent = 'GIOCA';
-    document.getElementById('btn-home-play-sub').textContent = `Zona ${lv.id} • 20 Round • -1 ⚡`;
+    document.getElementById('btn-home-play-sub').innerHTML = `Zona ${lv.id} • 20 Round • -1 <span class="inline-curr-ico">${SVG_ENERGY}</span>`;
     updateEnergyUI();
     cachedPreviewGradKey = '';
 }
@@ -234,16 +236,17 @@ export function updateEnergyUI() {
 
     if (icoEl && !icoEl.innerHTML) icoEl.innerHTML = SVG_ENERGY;
     const st = syncEnergy(profile);
-    valEl.textContent = `${st.cur}/${st.max}`;
+    valEl.textContent = st.infinite ? '∞' : `${st.cur}/${st.max}`;
     pill.classList.toggle('empty', st.cur <= 0);
+    pill.classList.toggle('overflow', Boolean(st.overflow));
     if (playBtn) playBtn.classList.toggle('no-energy', st.cur <= 0);
 
-    if (st.cur >= st.max) {
-        timerEl.textContent = 'CARICA';
+    if (st.infinite) {
+        timerEl.textContent = 'ADMIN';
+    } else if (st.cur >= st.max) {
+        timerEl.textContent = st.overflow ? 'EXTRA' : 'CARICA';
     } else {
-        const m = Math.floor(st.nextSec / 60);
-        const s = String(st.nextSec % 60).padStart(2, '0');
-        timerEl.textContent = `+1 tra ${m}:${s}`;
+        timerEl.textContent = `+1 tra ${formatEnergyTimer(st.nextSec)}`;
     }
 }
 
@@ -559,3 +562,5 @@ export function drawHomePreview(ts) {
     }
     c.globalAlpha = 1;
 }
+
+callbacks.updateEnergyUI = updateEnergyUI;

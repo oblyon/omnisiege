@@ -469,3 +469,11 @@
 }
 
 .link-btn:hover { text-decoration: underline; }
+
+/* v0.9-F1: modale di conferma riutilizzabile */
+.confirm-box { max-width: 390px; text-align: center; }
+.confirm-body { font-size: 13.5px; color: #cbd5e1; line-height: 1.5; }
+.confirm-body p { margin: 0 0 6px; }
+.confirm-sub { font-size: 12px; color: #94a3b8; }
+.confirm-actions { display: flex; gap: 10px; justify-content: center; margin-top: 6px; }
+.confirm-actions button { flex: 1; min-height: 44px; }

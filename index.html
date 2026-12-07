@@ -26,7 +26,7 @@
             </span>
             <span class="cmdr-meta">
                 <span class="player-name" id="topbar-name">Ospite</span>
-                <span class="player-sub" id="topbar-sub">⚡ 94 • Accedi</span>
+                <span class="player-sub" id="topbar-sub">94 • Accedi</span>
             </span>
         </button>
 
@@ -86,7 +86,7 @@
                     </button>
                     <div class="zone-control-mid">
                         <div class="zone-dots" id="home-zone-dots" aria-label="Progresso Zone"></div>
-                        <div class="power-pill" id="home-power-pill" title="Potenza del tuo Mazzo + Ricerca rispetto alla Zona">⚡ 94 / Cons. 130</div>
+                        <div class="power-pill" id="home-power-pill" title="Potenza del tuo Mazzo + Ricerca rispetto alla Zona">94 / Cons. 130</div>
                     </div>
                     <button type="button" class="zone-nav-btn" id="btn-zone-next" title="Zona Successiva" aria-label="Zona Successiva">
                         <span class="zone-nav-lbl">Succ.</span><span>›</span>
@@ -330,8 +330,8 @@
             <div class="stat-chip" id="ui-level-name" style="color:#cbd5e1;">Zona 1</div>
         </div>
         <div class="topbar-group">
-            <button class="hud-btn" id="btn-pause" title="Pausa">⏸️</button>
-            <button class="hud-btn" id="btn-speed" title="Velocità partita">⏩ 1x</button>
+            <button class="hud-btn hud-ico-btn" id="btn-pause" title="Pausa (Spazio)" aria-label="Pausa"></button>
+            <button class="hud-btn hud-ico-btn" id="btn-speed" title="Velocità partita" aria-label="Velocità partita"></button>
         </div>
     </div>
 
@@ -343,15 +343,19 @@
             <span class="awh-wave">🌊 <span id="ui-wave">Ondata 1/20</span></span>
             <span class="awh-sep" aria-hidden="true"></span>
             <span class="awh-monsters" id="ui-wave-timer">👾 0 rimasti</span>
-            <button class="btn-accent awh-next-btn" id="btn-next-wave" style="display:none;" title="Chiama subito il prossimo round">⚡ +15🪙</button>
+            <button class="btn-accent awh-next-btn" id="btn-next-wave" style="display:none;" title="Chiama subito il prossimo round (F)"></button>
         </div>
 
         <div id="wave-banner">ROUND 1 / 20</div>
+        <button type="button" id="arena-paused-overlay" aria-label="Riprendi partita">
+            <span class="apo-title">IN PAUSA</span>
+            <span class="apo-sub">Tocca per riprendere</span>
+        </button>
 
         <div class="cam-controls">
-            <button class="cam-btn" id="cam-zoom-in" title="Zoom Avanti">+</button>
-            <button class="cam-btn" id="cam-zoom-out" title="Zoom Indietro">−</button>
-            <button class="cam-btn" id="cam-reset" title="Ricentra Mappa">🎯</button>
+            <button class="cam-btn" id="cam-zoom-in" title="Zoom Avanti" aria-label="Zoom avanti">+</button>
+            <button class="cam-btn" id="cam-zoom-out" title="Zoom Indietro" aria-label="Zoom indietro">−</button>
+            <button class="cam-btn" id="cam-reset" title="Ricentra Mappa (doppio tap)" aria-label="Ricentra mappa">🎯</button>
         </div>
 
         <div id="inspector-panel"></div>
@@ -414,6 +418,18 @@
             <button class="btn-secondary" id="btn-end-retry" style="flex:1;">🔄 Rigioca</button>
             <button class="btn-primary" id="btn-end-next" style="display:none; flex:1;">⏭️ Prossima Zona</button>
             <button class="btn-primary" id="btn-end-hub" style="flex:1;">🏠 Home</button>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== MODALE CONFERMA GENERICA ==================== -->
+<div class="modal-overlay" id="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="modal-box confirm-box">
+        <h2 id="confirm-title">Confermi?</h2>
+        <div id="confirm-body" class="confirm-body"></div>
+        <div class="confirm-actions">
+            <button class="btn-secondary" id="btn-confirm-cancel" type="button">Annulla</button>
+            <button class="btn-primary" id="btn-confirm-ok" type="button">Conferma</button>
         </div>
     </div>
 </div>

@@ -1,8 +1,8 @@
-/* Tab Pass Battaglia: Stagione 1 (20 Livelli, Traccia Gratuita + Premium a pagamento / Gratis Admin) */
-import { BATTLE_PASS_TIERS, PASS_SEASON_NAME, PASS_XP_PER_TIER, PASS_PREMIUM_PRICE, CRATES } from '../config/progression.js';
+/* Tab Pass Battaglia: Stagione 1 (30 Livelli con fine stagione, Traccia Gratuita + Premium a pagamento / Gratis Admin) */
+import { BATTLE_PASS_TIERS, PASS_SEASON_NAME, PASS_XP_PER_TIER, PASS_PREMIUM_PRICE, PASS_SEASON_ENDS_AT, CRATES } from '../config/progression.js';
 import { TOWER_DEFS, RARITY_INFO } from '../config/towers.js';
-import { getChestSvg, getTowerSvg, inlineCurrSvg } from '../assets/svg-icons.js';
-import { profile, isAdmin, getPassTier, callbacks } from '../core/state.js';
+import { getChestSvg, getTowerSvg, inlineCurrSvg, SVG_ENERGY } from '../assets/svg-icons.js';
+import { profile, isAdmin, getPassTier, callbacks, addEnergy } from '../core/state.js';
 import { playSfx } from '../core/audio.js';
 import { showToast, bumpElement } from '../core/ui-utils.js';
 import { saveProfile } from '../core/storage.js';
@@ -24,6 +24,7 @@ function renderRewardIcon(rw) {
     if (rw.type === 'tech') return `<div class="pass-rw-ico curr">${inlineCurrSvg('gear')}</div><div class="pass-rw-val">+${rw.amount}</div>`;
     if (rw.type === 'keys') return `<div class="pass-rw-ico curr">${inlineCurrSvg('key')}</div><div class="pass-rw-val">+${rw.amount}</div>`;
     if (rw.type === 'gems') return `<div class="pass-rw-ico curr">${inlineCurrSvg('gem')}</div><div class="pass-rw-val">+${rw.amount}</div>`;
+    if (rw.type === 'energy') return `<div class="pass-rw-ico curr energy">${SVG_ENERGY}</div><div class="pass-rw-val">+${rw.amount}</div>`;
     if (rw.type === 'crate') {
         const c = CRATES.find(x => x.id === rw.crateId) || CRATES[0];
         return `<div class="pass-rw-ico chest">${getChestSvg(c.id, false)}</div><div class="pass-rw-val">${c.name.replace('Cassa di ', '').replace('Cassa d\'', '').replace('Cassa ', '')}</div>`;
@@ -51,6 +52,11 @@ function applyPassReward(rw, openCrateModal = true) {
         profile.gems += rw.amount;
         bumpElement('curr-gems');
         return `+${rw.amount} 💎 Diamanti`;
+    }
+    if (rw.type === 'energy') {
+        const got = addEnergy(rw.amount);
+        callbacks.updateEnergyUI?.();
+        return `+${got} Energia`;
     }
     if (rw.type === 'card') {
         const st = profile.cards[rw.towerId];
@@ -154,7 +160,10 @@ export function renderPassTab() {
     const claimable = countClaimablePassRewards();
 
     const titleEl = document.getElementById('pass-season-title');
-    if (titleEl) titleEl.textContent = PASS_SEASON_NAME;
+    if (titleEl) {
+        const daysLeft = Math.max(0, Math.ceil((PASS_SEASON_ENDS_AT - Date.now()) / 86400000));
+        titleEl.textContent = `${PASS_SEASON_NAME} • ${daysLeft > 0 ? `termina tra ${daysLeft} g` : 'in chiusura'}`;
+    }
     const tierEl = document.getElementById('pass-cur-tier');
     if (tierEl) tierEl.textContent = `Livello ${curTier} / ${maxTier}`;
     const xpTxt = document.getElementById('pass-xp-text');
