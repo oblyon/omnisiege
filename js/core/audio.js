@@ -69,3 +69,61 @@ export function playSfx(type) {
         }
     } catch (_) {}
 }
+
+/* --- MUSICA PROCEDURALE LEGGERA PER BIOMA (2 INTENSITÀ: CALMA / BOSS) --- */
+const BIOME_SCALES = [
+    [220, 261.6, 329.6, 392, 440],     // Z1 Orbitale (La minore)
+    [233.1, 277.2, 311.1, 370, 466.2], // Z2 Dune (Sib minore)
+    [261.6, 311.1, 392, 466.2, 523.3], // Z3 Crio (Do minore)
+    [196, 233.1, 293.7, 349.2, 392],   // Z4 Magma (Sol minore)
+    [246.9, 293.7, 370, 440, 493.9],   // Z5 Arcano (Si minore)
+    [185, 220, 277.2, 329.6, 370],     // Z6 Vuoto (Fa# minore)
+    [261.6, 293.7, 392, 440, 523.3],   // Z7 Cyber (Pentatonica)
+    [293.7, 349.2, 440, 523.3, 587.3]  // Z8 Solare (Re minore)
+];
+
+let musicTimer = null;
+let musicStep = 0;
+let musicZone = 1;
+let musicBoss = false;
+
+export function unlockAudio() {
+    try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+    } catch (_) {}
+}
+
+function tickMusic() {
+    const volPct = Number(profile?.settings?.music ?? 40);
+    if (!audioCtx || audioCtx.state !== 'running' || volPct <= 0) return;
+    const scale = BIOME_SCALES[(Math.max(1, musicZone) - 1) % BIOME_SCALES.length];
+    const baseVol = (volPct / 100) * (musicBoss ? 0.032 : 0.022);
+    const note = scale[musicStep % scale.length] * (musicBoss && musicStep % 4 === 0 ? 0.5 : 1);
+    playTone(musicBoss ? 'sawtooth' : 'triangle', note, note, musicBoss ? 0.16 : 0.24, baseVol);
+    if (musicBoss && musicStep % 2 === 0) {
+        playTone('sine', scale[0] * 0.5, scale[0] * 0.45, 0.18, baseVol * 1.15);
+    }
+    musicStep++;
+}
+
+export function startBiomeMusic(zoneId = 1, bossMode = false) {
+    musicZone = zoneId || 1;
+    musicBoss = Boolean(bossMode);
+    if (musicTimer) clearInterval(musicTimer);
+    musicTimer = setInterval(tickMusic, musicBoss ? 240 : 420);
+}
+
+export function setMusicBossMode(bossMode) {
+    const next = Boolean(bossMode);
+    if (next === musicBoss || !musicTimer) return;
+    startBiomeMusic(musicZone, next);
+}
+
+export function stopBiomeMusic() {
+    if (musicTimer) {
+        clearInterval(musicTimer);
+        musicTimer = null;
+    }
+    musicBoss = false;
+}

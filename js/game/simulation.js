@@ -4,7 +4,7 @@ import { ENEMY_DEFS } from '../config/enemies.js';
 import { LEVELS } from '../config/levels.js';
 import { inlineCurrSvg } from '../assets/svg-icons.js';
 import { profile, game, getZoneProg, getSkill, addBountyProgress, addDailyProgress, addPassXp, callbacks, syncEnergy, consumeEnergy, addEnergy, formatEnergyTimer, ENERGY_COST } from '../core/state.js';
-import { playSfx } from '../core/audio.js';
+import { playSfx, startBiomeMusic, setMusicBossMode, stopBiomeMusic } from '../core/audio.js';
 import { showToast, showWaveBanner, setWaveTimerUI } from '../core/ui-utils.js';
 import { saveProfile } from '../core/storage.js';
 import { getTowerStats, getBaseStats } from './stats.js';
@@ -132,6 +132,7 @@ export function startGame(zoneId) {
     closeInspector();
     updateBossHud(null);
     startTutorialIfNeeded(false);
+    startBiomeMusic(lvDef.id, false);
 }
 
 function buildWaveQueue(waveNum) {
@@ -1140,6 +1141,7 @@ export function updateGame(dt) {
     }
     const activeBoss = game.enemies.find(e => e.isBoss && e.hp > 0) || null;
     updateBossHud(activeBoss);
+    setMusicBossMode(Boolean(activeBoss));
 }
 
 export function openPauseMenu() {
@@ -1152,6 +1154,12 @@ export function openPauseMenu() {
     document.getElementById('set-floating').checked = profile.settings.floatingText;
     document.getElementById('set-particles').checked = profile.settings.particles;
     document.getElementById('set-grid').checked = profile.settings.grid;
+    const vibEl = document.getElementById('set-vibrate');
+    if (vibEl) vibEl.checked = profile.settings.vibrate !== false;
+    const qEl = document.getElementById('set-quality');
+    if (qEl) qEl.value = profile.settings.quality || 'auto';
+    const mEl = document.getElementById('set-music');
+    if (mEl) mEl.value = String(profile.settings.music ?? 40);
     document.getElementById('pause-modal').classList.add('open');
     setPauseButtonState(true);
 }
@@ -1194,6 +1202,7 @@ export function exitToHub() {
     document.getElementById('arena-paused-overlay')?.classList.remove('show');
     updateBossHud(null);
     stopTutorial(false);
+    stopBiomeMusic();
     document.getElementById('game-screen').style.display = 'none';
     document.getElementById('hub-screen').style.display = 'flex';
     callbacks.renderHub();
@@ -1273,6 +1282,7 @@ export function finishGame(victory, { abandoned = false } = {}) {
     if (energyRefunded) notes.push('Energia rimborsata (sconfitta prima del round 3).');
     updateBossHud(null);
     stopTutorial(false);
+    stopBiomeMusic();
     const starsStr = earnedStars ? (' ' + '★'.repeat(earnedStars) + '☆'.repeat(3 - earnedStars)) : '';
     document.getElementById('end-title').textContent = victory ? `🏆 Zona ${lv.id} Completata!${starsStr}` : '💀 Base Distrutta';
     document.getElementById('end-subtitle').textContent = (victory

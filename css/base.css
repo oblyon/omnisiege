@@ -883,3 +883,12 @@ html, body {
 }
 .fly-reward-ico svg { width: 100%; height: 100%; }
 .res-val, .energy-val, .footer-coins-val, #ui-hp, #ui-wave { font-variant-numeric: tabular-nums; }
+
+/* v0.9-F6: accessibilità focus-visible da tastiera */
+button:focus-visible,
+select:focus-visible,
+input:focus-visible,
+[tabindex]:focus-visible {
+    outline: 2.5px solid var(--accent);
+    outline-offset: 2px;
+}

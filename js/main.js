@@ -2,6 +2,7 @@
 import { TOWER_DEFS } from './config/towers.js';
 import { getTowerSvg, SVG_GEAR, SVG_KEY, SVG_GEM, SVG_ENERGY } from './assets/svg-icons.js';
 import { profile, uiState, deckDrag, game, canvas, isAdmin, syncEnergy, formatEnergyTimer, ENERGY_COST } from './core/state.js';
+import { unlockAudio } from './core/audio.js';
 import { showToast, confirmDialog, isConfirmOpen, cancelConfirm } from './core/ui-utils.js';
 import {
     initCloudStorage, saveProfile, getActiveFirebaseConfig, setAuthFeedback,
@@ -163,6 +164,20 @@ document.getElementById('btn-cancel-swap').onclick = () => {
     clearDeckSwapMode();
     renderDeckTab();
 };
+
+document.getElementById('set-vibrate')?.addEventListener('change', (e) => {
+    profile.settings.vibrate = e.target.checked;
+    saveProfile();
+});
+document.getElementById('set-quality')?.addEventListener('change', (e) => {
+    profile.settings.quality = e.target.value;
+    saveProfile();
+});
+document.getElementById('set-music')?.addEventListener('input', (e) => {
+    profile.settings.music = Number(e.target.value) || 0;
+    saveProfile();
+});
+window.addEventListener('pointerdown', unlockAudio, { once: true, passive: true });
 
 ['sfx', 'floating', 'particles', 'grid'].forEach((k) => {
     const mapKey = k === 'floating' ? 'floatingText' : k;
@@ -602,6 +617,10 @@ function initApp() {
         loopStarted = true;
         requestAnimationFrame(loop);
     }
+}
+
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
 }
 
 initApp();
