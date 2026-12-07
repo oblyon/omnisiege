@@ -8,7 +8,7 @@ import { playSfx } from '../core/audio.js';
 import { showToast, showWaveBanner, setWaveTimerUI } from '../core/ui-utils.js';
 import { saveProfile } from '../core/storage.js';
 import { getTowerStats, getBaseStats } from './stats.js';
-import { resizeCanvas, spawnShockwave, spawnParticles } from './renderer.js';
+import { resizeCanvas, spawnShockwave, spawnParticles, triggerScreenShake } from './renderer.js';
 import { updateGameHud, renderGameDeck, closeInspector, setPauseButtonState, setSpeedButtonState, setNextWaveButtonContent, resetNextWaveButtonCache, updateBossHud } from './hud.js';
 import { startTutorialIfNeeded, stopTutorial, notifyTutorialEvent } from './tutorial.js';
 
@@ -79,6 +79,9 @@ export function startGame(zoneId) {
     game.shockwaves = [];
     game.particles = [];
     game.floatTexts = [];
+    game.shakeTime = 0;
+    game.shakeMag = 0;
+    game.baseHurtFlash = 0;
     game.selectedCard = null;
     game.inspected = null;
     game.hoverPad = null;
@@ -298,6 +301,7 @@ function spawnEnemy(entry, customPos = null) {
 }
 
 function handleEnemyDeath(enemy, source = null) {
+    if (enemy.isBoss) triggerScreenShake(8, 0.32);
     game.coins += enemy.reward;
     game.kills++;
     if (source) source.kills = (source.kills || 0) + 1;
@@ -356,6 +360,7 @@ function handleEnemyDeath(enemy, source = null) {
 
 function applyDamage(enemy, rawDmg, dmgType, armorPen, critChance, critMult, source = null, shieldMult = 1) {
     if (!enemy || enemy.hp <= 0) return false;
+    enemy.hitFlash = 0.06;
     let dmg = rawDmg;
     let isCrit = false;
     if (Math.random() < critChance) {
@@ -584,9 +589,12 @@ function stepSimulation(simDt) {
 
     // 3. Torri sulle piazzole (18 torri + moduli specifici per arma)
     if (game.corridorHintTimer > 0) game.corridorHintTimer = Math.max(0, game.corridorHintTimer - simDt);
+    if (game.shakeTime > 0) game.shakeTime = Math.max(0, game.shakeTime - simDt);
+    if (game.baseHurtFlash > 0) game.baseHurtFlash = Math.max(0, game.baseHurtFlash - simDt);
     for (const pad of game.pads) {
         const t = pad.tower;
         if (!t) continue;
+        if (t.buildAnim > 0) t.buildAnim = Math.max(0, t.buildAnim - simDt);
         if (t.freezeTimer > 0) { t.freezeTimer = Math.max(0, t.freezeTimer - simDt); continue; }
         const def = TOWER_DEFS[t.id];
         const st = getTowerStats(t, pad);
@@ -975,6 +983,7 @@ function stepSimulation(simDt) {
             }
         }
 
+        if (e.hitFlash > 0) e.hitFlash = Math.max(0, e.hitFlash - simDt);
         if (e.slowTimer > 0) {
             e.slowTimer -= simDt;
             if (e.slowTimer <= 0) e.slowFactor = 1;

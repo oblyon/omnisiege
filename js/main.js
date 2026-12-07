@@ -550,10 +550,26 @@ window.adminQuickGrant = adminQuickGrant;
 /* --- MAIN LOOP & AVVIO --- */
 let lastTs = 0;
 let loopStarted = false;
+let lowFpsAccum = 0;
 function loop(ts) {
-    const dt = Math.min(0.05, (ts - lastTs) / 1000 || 0.016);
+    const rawDt = (ts - lastTs) / 1000 || 0.016;
+    const dt = Math.min(0.05, rawDt);
     lastTs = ts;
     if (game.active) {
+        const qMode = profile.settings.quality || 'auto';
+        if (qMode === 'low') {
+            game.lowQuality = true;
+        } else if (qMode === 'high') {
+            game.lowQuality = false;
+        } else if (!game.paused && rawDt > 0 && rawDt < 0.25) {
+            const fps = 1 / rawDt;
+            if (fps < 45) {
+                lowFpsAccum += rawDt;
+                if (lowFpsAccum >= 3) game.lowQuality = true;
+            } else {
+                lowFpsAccum = Math.max(0, lowFpsAccum - rawDt * 0.5);
+            }
+        }
         resizeCanvas();
         updateGame(dt);
         drawGame();

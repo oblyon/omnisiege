@@ -10,8 +10,19 @@ export function spawnShockwave(x, y, color, maxRadius, duration = 0.35) {
     game.shockwaves.push({ x, y, color, r: 6, maxR: maxRadius, life: duration, maxLife: duration });
 }
 
+export function triggerScreenShake(mag = 5, dur = 0.22) {
+    if (game.lowQuality) return;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    game.shakeMag = Math.max(game.shakeMag || 0, mag);
+    game.shakeTime = Math.max(game.shakeTime || 0, dur);
+}
+
 export function spawnParticles(x, y, color, count) {
     if (!profile.settings.particles) return;
+    const isLow = Boolean(game.lowQuality) || (window.innerWidth <= 600);
+    const maxP = isLow ? 250 : 600;
+    if (game.particles.length >= maxP) return;
+    if (game.lowQuality) count = Math.max(1, Math.ceil(count * 0.5));
     for (let i = 0; i < count; i++) {
         const a = Math.random() * Math.PI * 2;
         const s = 30 + Math.random() * 90;
@@ -29,7 +40,7 @@ export function resizeCanvas(force = false) {
     if (!force && !canvasSizeDirty && canvas.width > 1 && canvas.height > 1) return;
     const rect = canvas.getBoundingClientRect();
     if (rect.width < 1 || rect.height < 1) return;
-    const dpr = window.devicePixelRatio || 1;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const targetW = Math.max(1, Math.floor(rect.width * dpr));
     const targetH = Math.max(1, Math.floor(rect.height * dpr));
     if (canvas.width !== targetW || canvas.height !== targetH) {
@@ -292,7 +303,7 @@ export function drawTowerGraphic(x, y, tower, alpha = 1) {
 
 export function drawGame() {
     const rect = canvas.getBoundingClientRect();
-    const dpr = window.devicePixelRatio || 1;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const theme = game.level.theme;
     const now = performance.now();
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -301,7 +312,12 @@ export function drawGame() {
     ctx.fillRect(0, 0, rect.width, rect.height);
 
     ctx.save();
-    ctx.translate(rect.width / 2 + game.cam.x, rect.height / 2 + game.cam.y);
+    let sx = 0, sy = 0;
+    if (game.shakeTime > 0 && game.shakeMag > 0) {
+        sx = (Math.random() - 0.5) * 2 * game.shakeMag;
+        sy = (Math.random() - 0.5) * 2 * game.shakeMag;
+    }
+    ctx.translate(rect.width / 2 + game.cam.x + sx, rect.height / 2 + game.cam.y + sy);
     ctx.scale(game.cam.zoom, game.cam.zoom);
 
     // Bagliore radiale tematico
@@ -508,7 +524,18 @@ export function drawGame() {
                 ctx.stroke();
                 ctx.restore();
             }
-            drawTowerGraphic(pad.x, pad.y, pad.tower, 1);
+            if (pad.tower.buildAnim > 0) {
+                const bp = Math.max(0, pad.tower.buildAnim / 0.22);
+                const dropY = -18 * bp * bp;
+                const sc = 1 + 0.22 * bp;
+                ctx.save();
+                ctx.translate(pad.x, pad.y + dropY);
+                ctx.scale(sc, sc);
+                drawTowerGraphic(0, 0, pad.tower, 1);
+                ctx.restore();
+            } else {
+                drawTowerGraphic(pad.x, pad.y, pad.tower, 1);
+            }
             if (pad.tower.soldiers) {
                 for (const s of pad.tower.soldiers) {
                     if (s.hp <= 0) continue;
@@ -668,14 +695,13 @@ export function drawGame() {
     ctx.globalAlpha = 1;
     ctx.restore();
 
-    if (game.paused && !document.getElementById('pause-modal').classList.contains('open')) {
-        ctx.save();
-        ctx.fillStyle = 'rgba(11, 17, 32, 0.48)';
+    // Vignettatura rossa quando la base subisce danno
+    if (game.baseHurtFlash > 0) {
+        const a = Math.min(0.45, game.baseHurtFlash * 1.15);
+        const vg = ctx.createRadialGradient(rect.width / 2, rect.height / 2, Math.min(rect.width, rect.height) * 0.28, rect.width / 2, rect.height / 2, Math.max(rect.width, rect.height) * 0.68);
+        vg.addColorStop(0, 'rgba(220, 38, 38, 0)');
+        vg.addColorStop(1, `rgba(220, 38, 38, ${a})`);
+        ctx.fillStyle = vg;
         ctx.fillRect(0, 0, rect.width, rect.height);
-        ctx.fillStyle = '#f8fafc'; ctx.font = '800 22px system-ui, sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText('⏸️ IN PAUSA', rect.width / 2, rect.height / 2 - 6);
-        ctx.fillStyle = '#94a3b8'; ctx.font = '600 13px system-ui, sans-serif';
-        ctx.fillText('Puoi piazzare e potenziare torri anche in pausa', rect.width / 2, rect.height / 2 + 18);
-        ctx.restore();
     }
 }

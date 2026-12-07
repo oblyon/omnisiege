@@ -1,3 +1,106 @@
+const SPRITE_CACHE = new Map();
+
+function getEnemyFamily(type) {
+    if (!type) return 'orbital';
+    if (/raider|scarab|scorpion|dune|sand_mite/.test(type)) return 'dune';
+    if (/shard|frost|cryo/.test(type)) return 'cryo';
+    if (/magma|obsidian|pyro|ash/.test(type)) return 'magma';
+    if (/acolyte|runic|weaver|arcane/.test(type)) return 'arcane';
+    if (/void|juggernaut|phase/.test(type)) return 'void';
+    if (/cyber/.test(type)) return 'cyber';
+    if (/solar/.test(type)) return 'solar';
+    return 'orbital';
+}
+
+function drawFamilyAccents(c, fam, r, col, isBoss, damaged) {
+    c.save();
+    if (fam === 'dune') {
+        // Zampe/chele laterali
+        c.strokeStyle = '#fef3c7';
+        c.lineWidth = isBoss ? 2.4 : 1.5;
+        for (const sgn of [-1, 1]) {
+            c.beginPath();
+            c.moveTo(r * 0.25, sgn * r * 0.65);
+            c.lineTo(r * 0.88, sgn * r * 1.05);
+            c.moveTo(-r * 0.2, sgn * r * 0.72);
+            c.lineTo(-r * 0.65, sgn * r * 1.08);
+            c.stroke();
+        }
+    } else if (fam === 'cryo') {
+        // Punte cristalline
+        c.strokeStyle = '#e0f2fe';
+        c.lineWidth = 1.5;
+        for (let i = 0; i < 4; i++) {
+            const a = (i * Math.PI) / 2 + Math.PI / 4;
+            c.beginPath();
+            c.moveTo(Math.cos(a) * r * 0.5, Math.sin(a) * r * 0.5);
+            c.lineTo(Math.cos(a) * r * 1.12, Math.sin(a) * r * 1.12);
+            c.stroke();
+        }
+    } else if (fam === 'magma') {
+        // Crepe laviche incandescenti
+        c.strokeStyle = '#fde047';
+        c.lineWidth = isBoss ? 2 : 1.3;
+        c.beginPath();
+        c.moveTo(-r * 0.45, -r * 0.2); c.lineTo(0, r * 0.1); c.lineTo(r * 0.42, -r * 0.3);
+        c.moveTo(0, r * 0.1); c.lineTo(-r * 0.15, r * 0.5);
+        c.stroke();
+    } else if (fam === 'arcane') {
+        // Anello runico luminoso
+        c.strokeStyle = '#f5d0fe';
+        c.lineWidth = 1.3;
+        c.setLineDash([3, 3]);
+        c.beginPath();
+        c.arc(0, 0, r * 0.68, 0, Math.PI * 2);
+        c.stroke();
+        c.setLineDash([]);
+    } else if (fam === 'void') {
+        // Nucleo oscuro con fessura neon
+        c.fillStyle = '#090414';
+        c.beginPath();
+        c.arc(0, 0, r * 0.42, 0, Math.PI * 2);
+        c.fill();
+        c.strokeStyle = '#f472b6';
+        c.lineWidth = 1.4;
+        c.beginPath();
+        c.moveTo(-r * 0.45, 0); c.lineTo(r * 0.45, 0);
+        c.stroke();
+    } else if (fam === 'cyber') {
+        // Visore rettangolare + linee circuito
+        c.fillStyle = '#a7f3d0';
+        c.fillRect(r * 0.18, -r * 0.26, r * 0.36, r * 0.52);
+        c.strokeStyle = '#064e3b';
+        c.lineWidth = 1.2;
+        c.strokeRect(-r * 0.42, -r * 0.42, r * 0.84, r * 0.84);
+    } else if (fam === 'solar') {
+        // Raggi corona solare
+        c.strokeStyle = '#fef08a';
+        c.lineWidth = isBoss ? 2.2 : 1.4;
+        for (let i = 0; i < 6; i++) {
+            const a = (i * Math.PI) / 3;
+            c.beginPath();
+            c.moveTo(Math.cos(a) * r * 0.78, Math.sin(a) * r * 0.78);
+            c.lineTo(Math.cos(a) * r * 1.15, Math.sin(a) * r * 1.15);
+            c.stroke();
+        }
+    }
+    if (isBoss && damaged) {
+        // Fase 2 Boss: crepe rosse luminose + anello d'allarme
+        c.strokeStyle = '#ff4d4f';
+        c.lineWidth = 2.2;
+        c.beginPath();
+        c.arc(0, 0, r * 1.06, 0, Math.PI * 2);
+        c.stroke();
+        c.strokeStyle = '#fef08a';
+        c.lineWidth = 1.8;
+        c.beginPath();
+        c.moveTo(-r * 0.6, -r * 0.35); c.lineTo(r * 0.1, 0); c.lineTo(r * 0.55, r * 0.4);
+        c.moveTo(r * 0.4, -r * 0.5); c.lineTo(-r * 0.2, r * 0.45);
+        c.stroke();
+    }
+    c.restore();
+}
+
 /* Rendering Canvas 2D dei 25 Nemici Tematici (orientati verso la base + dettagli + status) */
 
 function poly(ctx, sides, r, rot = 0) {
@@ -194,6 +297,14 @@ export function drawEnemySprite(ctx, e, now) {
         ctx.fill();
     }
 
+    drawFamilyAccents(ctx, getEnemyFamily(e.type), r, e.color, Boolean(e.isBoss), Boolean(e.isBoss && e.hp <= e.maxHp * 0.5));
+    if (e.hitFlash > 0) {
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+        ctx.beginPath();
+        ctx.arc(0, 0, r * 0.96, 0, Math.PI * 2);
+        ctx.fill();
+    }
+
     ctx.restore(); // fine rotazione
 
     // Croce verde per nemici Medici
@@ -226,7 +337,8 @@ export function drawEnemySprite(ctx, e, now) {
         ctx.stroke();
     }
 
-    // Barra HP + barra Scudo (stile pulito con bordo arrotondato)
+    // Barra HP + barra Scudo (mostrata solo se danneggiato, boss o con scudo)
+    if (e.hp < e.maxHp || e.isBoss || (e.maxShield > 0 && e.shield > 0)) {
     const bw = Math.max(22, r * 2.25);
     const bh = e.isBoss ? 5 : 4;
     const by = -r - 11;
@@ -238,6 +350,7 @@ export function drawEnemySprite(ctx, e, now) {
     if (e.maxShield > 0 && e.shield > 0) {
         ctx.fillStyle = '#67e8f9';
         ctx.fillRect(-bw / 2, by - 3.5, bw * Math.max(0, e.shield / e.maxShield), 2.5);
+    }
     }
 
     ctx.restore();

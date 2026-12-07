@@ -430,7 +430,7 @@ export function handleArenaClick(clientX, clientY) {
         if (game.coins >= def.cost) {
             game.coins -= def.cost;
             hitPad.tower = {
-                id: def.id, level: 1, cd: 0, angle: 0, recoil: 0, spin: 0,
+                id: def.id, level: 1, cd: 0, angle: 0, recoil: 0, spin: 0, buildAnim: 0.22,
                 module: 'none', spent: def.cost, kills: 0, totalDmg: 0,
                 targetMode: (def.id === 'orbital' || def.id === 'sniper' || def.id === 'railgun') ? 'strong' : 'closest'
             };
