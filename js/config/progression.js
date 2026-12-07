@@ -17,31 +17,42 @@ export const FIREBASE_CONFIG = {
     appId: '1:137663678628:web:2697344420e837d6de3e31'
 };
 
-/* 4 CASSE CON NUMERO COPIE VARIABILE IN PROPORZIONE ALLA RARITÀ */
+/* 5 CASSE SU 7 RARITÀ CON NUMERO COPIE VARIABILE IN PROPORZIONE ALLA RARITÀ */
 export const CRATES = [
     {
         id: 'bronze', name: 'Cassa di Bronzo', costKeys: 1, cardsCount: 2,
-        aura: '#d97706', weights: { common: 66, rare: 27, epic: 6, legendary: 1 },
-        copyRanges: { common: [3, 6], rare: [2, 4], epic: [1, 2], legendary: [1, 1] },
-        desc: 'Ottima per accumulare rapidamente copie Comuni e Rare.'
+        aura: '#d97706',
+        weights: { common: 48, uncommon: 28, rare: 18, epic: 5, legendary: 1, mythic: 0, divine: 0 },
+        copyRanges: { common: [4, 7], uncommon: [3, 5], rare: [2, 4], epic: [1, 2], legendary: [1, 1], mythic: [1, 1], divine: [1, 1] },
+        desc: 'Ottima per accumulare rapidamente carte Comuni, Non Comuni e Rare.'
     },
     {
         id: 'gold', name: 'Cassa d\'Oro', costKeys: 3, cardsCount: 4,
-        aura: '#eab308', weights: { common: 25, rare: 45, epic: 24, legendary: 6 },
-        copyRanges: { common: [6, 11], rare: [4, 7], epic: [2, 4], legendary: [1, 2] },
-        desc: 'Tante copie Rare ed Epiche (EMP, Lanciamissili, Spira Crio).'
+        aura: '#eab308',
+        weights: { common: 16, uncommon: 22, rare: 34, epic: 21, legendary: 6, mythic: 1, divine: 0 },
+        copyRanges: { common: [6, 11], uncommon: [5, 8], rare: [4, 7], epic: [2, 4], legendary: [1, 2], mythic: [1, 1], divine: [1, 1] },
+        desc: 'Tante copie Rare ed Epiche con possibilità di Leggendarie e Mitiche.'
     },
     {
         id: 'crystal', name: 'Cassa di Cristallo', costKeys: 6, cardsCount: 5,
-        aura: '#c026d3', weights: { common: 8, rare: 28, epic: 42, legendary: 22 },
-        copyRanges: { common: [10, 16], rare: [6, 10], epic: [3, 6], legendary: [1, 3] },
-        desc: 'Alta probabilità di Leggendarie: Prisma, Railgun e Orbitale!'
+        aura: '#c026d3',
+        weights: { common: 0, uncommon: 10, rare: 26, epic: 38, legendary: 19, mythic: 6, divine: 1 },
+        copyRanges: { common: [10, 16], uncommon: [7, 12], rare: [6, 10], epic: [3, 6], legendary: [1, 3], mythic: [1, 2], divine: [1, 1] },
+        desc: 'Zero Comuni! Alta probabilità di Epiche, Leggendarie e prime Mitiche.'
     },
     {
         id: 'mythic', name: 'Cassa Mitica', costKeys: 10, cardsCount: 6,
-        aura: '#f43f5e', weights: { common: 0, rare: 20, epic: 46, legendary: 34 },
-        copyRanges: { common: [14, 20], rare: [9, 14], epic: [5, 9], legendary: [2, 4] },
-        desc: 'Zero Comuni! Solo torri Rare, Epiche e Leggendarie con copie maxi.'
+        aura: '#f43f5e',
+        weights: { common: 0, uncommon: 0, rare: 14, epic: 34, legendary: 30, mythic: 17, divine: 5 },
+        copyRanges: { common: [14, 20], uncommon: [10, 15], rare: [9, 14], epic: [5, 9], legendary: [2, 4], mythic: [1, 3], divine: [1, 2] },
+        desc: 'Solo Rare+ con alte chance di Leggendarie, Mitiche (Droni, Nova) e Celesti!'
+    },
+    {
+        id: 'celestial', name: 'Cassa Celeste', costKeys: 15, cardsCount: 6,
+        aura: '#22d3ee',
+        weights: { common: 0, uncommon: 0, rare: 0, epic: 20, legendary: 34, mythic: 30, divine: 16 },
+        copyRanges: { common: [16, 22], uncommon: [12, 18], rare: [10, 16], epic: [7, 11], legendary: [3, 6], mythic: [2, 4], divine: [1, 3] },
+        desc: 'Forziere Supremo! Solo Epiche, Leggendarie, Mitiche e Celesti (Guglia, Crono).'
     }
 ];
 

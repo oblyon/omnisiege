@@ -725,11 +725,75 @@ function stepSimulation(simDt) {
             continue;
         }
 
+        // Hangar Droni (Evocatore: droni autonomi pattugliatori)
+        if (t.id === 'drone_bay') {
+            const desiredDrones = Math.max(2, st.droneCount || 2);
+            if (!t.drones) t.drones = [];
+            while (t.drones.length < desiredDrones) {
+                const idx = t.drones.length;
+                const a = (idx * Math.PI * 2) / desiredDrones;
+                t.drones.push({
+                    x: pad.x + Math.cos(a) * 28,
+                    y: pad.y + Math.sin(a) * 28,
+                    angle: a,
+                    orbitA: a,
+                    atkCd: 0.15 * idx,
+                    target: null
+                });
+            }
+            const dSpeed = 165 * (st.droneSpeedMult || 1);
+            for (const d of t.drones) {
+                d.orbitA += simDt * 1.9;
+                if (d.target && (d.target.hp <= 0 || Math.hypot(d.target.x - pad.x, d.target.y - pad.y) > st.range + 55)) {
+                    d.target = null;
+                }
+                if (!d.target) {
+                    d.target = pickTowerTarget(pad, st.range + 30, t.targetMode || 'closest');
+                }
+                if (d.target && d.target.hp > 0) {
+                    const dx = d.target.x - d.x;
+                    const dy = d.target.y - d.y;
+                    const dist = Math.hypot(dx, dy);
+                    d.angle = Math.atan2(dy, dx);
+                    if (dist > 44) {
+                        d.x += (dx / dist) * dSpeed * simDt;
+                        d.y += (dy / dist) * dSpeed * simDt;
+                    } else {
+                        d.x += Math.cos(d.orbitA) * 32 * simDt;
+                        d.y += Math.sin(d.orbitA) * 32 * simDt;
+                    }
+                    d.atkCd -= simDt;
+                    if (d.atkCd <= 0 && dist <= 95) {
+                        d.atkCd = 1 / st.rate;
+                        game.lightningArcs.push({ x1: d.x, y1: d.y, x2: d.target.x, y2: d.target.y, color: '#fb7185', life: 0.13, straight: true });
+                        applyDamage(d.target, st.dmg, 'physical', st.armorPen, st.crit, st.critMult, t, st.shieldMult);
+                        spawnParticles(d.target.x, d.target.y, '#fda4af', 3);
+                        playSfx('shoot');
+                    }
+                } else {
+                    const hx = pad.x + Math.cos(d.orbitA) * 34;
+                    const hy = pad.y + Math.sin(d.orbitA) * 34;
+                    const dx = hx - d.x, dy = hy - d.y;
+                    const dist = Math.hypot(dx, dy);
+                    if (dist > 2) {
+                        d.angle = Math.atan2(dy, dx);
+                        d.x += (dx / dist) * Math.min(dist, dSpeed * 0.75 * simDt);
+                        d.y += (dy / dist) * Math.min(dist, dSpeed * 0.75 * simDt);
+                    }
+                }
+            }
+            continue;
+        }
+
         // Torri d'attacco
         t.cd -= simDt;
         if (t.cd <= 0) {
-            const defaultMode = (t.id === 'orbital' || t.id === 'sniper' || t.id === 'railgun') ? 'strong' : 'closest';
+            const defaultMode = (t.id === 'orbital' || t.id === 'sniper' || t.id === 'railgun' || t.id === 'celestial_spire') ? 'strong' : 'closest';
             const target = pickTowerTarget(pad, st.range, t.targetMode || defaultMode);
+            if (!target && t.id === 'celestial_spire') {
+                t.lockTarget = null;
+                t.lockStacks = 0;
+            }
             if (target) {
                 t.angle = Math.atan2(target.y - pad.y, target.x - pad.x);
                 t.cd = 1 / st.rate;
@@ -853,6 +917,86 @@ function stepSimulation(simDt) {
                         }
                     }
                     playSfx('laser');
+                } else if (t.id === 'pulse') {
+                    // Onda d'urto sonica a 360°
+                    spawnShockwave(pad.x, pad.y, '#10b981', st.range, 0.34);
+                    spawnParticles(pad.x, pad.y, '#34d399', 8);
+                    for (const e of game.enemies) {
+                        if (e.hp > 0 && Math.hypot(e.x - pad.x, e.y - pad.y) <= st.range) {
+                            applyStatusEffects(e, st, t);
+                            applyDamage(e, st.dmg, 'magic', st.armorPen, st.crit, st.critMult, t, st.shieldMult);
+                        }
+                    }
+                    playSfx('frost');
+                } else if (t.id === 'ballista') {
+                    // Dardo perforante che attraversa fino a 2 nemici in linea
+                    const ex = pad.x + Math.cos(t.angle) * st.range;
+                    const ey = pad.y + Math.sin(t.angle) * st.range;
+                    const ux = Math.cos(t.angle), uy = Math.sin(t.angle);
+                    const hits = [];
+                    for (const e of game.enemies) {
+                        if (e.hp <= 0) continue;
+                        const vx = e.x - pad.x, vy = e.y - pad.y;
+                        const proj = vx * ux + vy * uy;
+                        if (proj < 0 || proj > st.range + e.radius) continue;
+                        const perp = Math.abs(vx * uy - vy * ux);
+                        if (perp <= e.radius + 12) hits.push({ e, proj });
+                    }
+                    hits.sort((a, b) => a.proj - b.proj);
+                    const maxP = Math.max(2, st.pierceCount || 2);
+                    const pierced = hits.slice(0, maxP);
+                    const last = pierced[pierced.length - 1]?.e || target;
+                    game.lightningArcs.push({ x1: pad.x, y1: pad.y, x2: last ? last.x : ex, y2: last ? last.y : ey, color: '#34d399', life: 0.16, thick: true, straight: true });
+                    pierced.forEach((h, idx) => {
+                        applyDamage(h.e, st.dmg * (idx === 0 ? 1 : 0.78), 'physical', st.armorPen, st.crit, st.critMult, t, st.shieldMult);
+                        spawnParticles(h.e.x, h.e.y, '#6ee7b7', 4);
+                    });
+                    playSfx('shoot');
+                } else if (t.id === 'nova_core') {
+                    // Esplosione termonucleare a 360° con armor shred
+                    spawnShockwave(pad.x, pad.y, '#f43f5e', st.range, 0.40);
+                    spawnShockwave(pad.x, pad.y, '#fbbf24', st.range * 0.65, 0.28);
+                    spawnParticles(pad.x, pad.y, '#fb7185', 14);
+                    for (const e of game.enemies) {
+                        if (e.hp > 0 && Math.hypot(e.x - pad.x, e.y - pad.y) <= st.range) {
+                            applyStatusEffects(e, st, t);
+                            applyDamage(e, st.dmg, 'pure', 1.0, st.crit, st.critMult, t, st.shieldMult);
+                        }
+                    }
+                    playSfx('orbital');
+                } else if (t.id === 'celestial_spire') {
+                    // Laser continuo celeste con ramp-up fino a 3.2x sullo stesso bersaglio
+                    if (t.lockTarget === target && target.hp > 0) {
+                        t.lockStacks = Math.min(11, (t.lockStacks || 0) + 1);
+                    } else {
+                        t.lockTarget = target;
+                        t.lockStacks = 0;
+                    }
+                    const rampMult = 1 + (t.lockStacks || 0) * 0.20;
+                    const beamCol = rampMult >= 2.2 ? '#fde047' : '#22d3ee';
+                    game.lightningArcs.push({ x1: pad.x, y1: pad.y, x2: target.x, y2: target.y, color: beamCol, life: 0.46, thick: true, straight: true });
+                    game.lightningArcs.push({ x1: pad.x, y1: pad.y, x2: target.x, y2: target.y, color: '#ffffff', life: 0.22, straight: true });
+                    applyDamage(target, st.dmg * rampMult, 'pure', 1.0, st.crit, st.critMult, t, st.shieldMult);
+                    spawnParticles(target.x, target.y, beamCol, 5 + Math.floor(t.lockStacks / 3));
+                    if (st.splitBeam) {
+                        const second = pickTowerTarget(pad, st.range, t.targetMode || 'strong', target);
+                        if (second) {
+                            game.lightningArcs.push({ x1: pad.x, y1: pad.y, x2: second.x, y2: second.y, color: '#a78bfa', life: 0.30, straight: true });
+                            applyDamage(second, st.dmg * rampMult * 0.55, 'pure', 1.0, st.crit, st.critMult, t, st.shieldMult);
+                        }
+                    }
+                    playSfx('laser');
+                } else if (t.id === 'chronos') {
+                    // Campo temporale celeste a impulsi (danno puro + slow 55% + aura buff torri)
+                    spawnShockwave(pad.x, pad.y, '#22d3ee', st.range, 0.44);
+                    spawnParticles(pad.x, pad.y, '#a5f3fc', 10);
+                    for (const e of game.enemies) {
+                        if (e.hp > 0 && Math.hypot(e.x - pad.x, e.y - pad.y) <= st.range) {
+                            applyStatusEffects(e, st, t);
+                            applyDamage(e, st.dmg, 'pure', 1.0, st.crit, st.critMult, t, st.shieldMult);
+                        }
+                    }
+                    playSfx('frost');
                 } else if (t.id === 'orbital') {
                     const strikeAt = (tg, mult = 1) => {
                         const tx = tg.x, ty = tg.y;

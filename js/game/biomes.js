@@ -339,6 +339,125 @@ function drawSolarBiome(c, R, rand) {
     }
 }
 
+function drawForestBiome(c, R, rand) {
+    // Radici bioluminescenti radiali + radure muschio
+    const fGrad = c.createRadialGradient(0, 0, 35, 0, 0, R);
+    fGrad.addColorStop(0, 'rgba(34, 197, 94, 0.10)');
+    fGrad.addColorStop(0.55, 'rgba(21, 128, 61, 0.06)');
+    fGrad.addColorStop(1, 'rgba(6, 78, 59, 0.02)');
+    c.fillStyle = fGrad;
+    c.beginPath(); c.arc(0, 0, R, 0, Math.PI * 2); c.fill();
+
+    for (let i = 0; i < 10; i++) {
+        const baseA = (i * Math.PI * 2) / 10 + (rand() - 0.5) * 0.2;
+        c.beginPath();
+        let x = Math.cos(baseA) * 62, y = Math.sin(baseA) * 62;
+        c.moveTo(x, y);
+        let a = baseA;
+        for (let s = 0; s < 5; s++) {
+            a += (rand() - 0.5) * 0.42;
+            x += Math.cos(a) * (60 + rand() * 35);
+            y += Math.sin(a) * (60 + rand() * 35);
+            c.lineTo(x, y);
+        }
+        c.strokeStyle = 'rgba(74, 222, 128, 0.16)';
+        c.lineWidth = 4;
+        c.lineCap = 'round';
+        c.stroke();
+    }
+    // Chiome & spore bioluminescenti ai margini
+    for (let i = 0; i < 28; i++) {
+        const a = rand() * Math.PI * 2;
+        const d = R * 0.64 + rand() * (R * 0.32);
+        const rx = Math.cos(a) * d, ry = Math.sin(a) * d;
+        c.beginPath(); c.arc(rx, ry, 10 + rand() * 18, 0, Math.PI * 2);
+        c.fillStyle = i % 3 === 0 ? 'rgba(132, 204, 22, 0.10)' : 'rgba(22, 163, 74, 0.14)';
+        c.fill();
+    }
+}
+
+function drawRuinsBiome(c, R, rand) {
+    // Pavimentazione dorata a lastre radiali + glifi piramidali
+    c.strokeStyle = 'rgba(245, 158, 11, 0.14)';
+    c.lineWidth = 1.6;
+    for (const r of [110, 210, 315, 420]) {
+        c.beginPath(); c.arc(0, 0, r, 0, Math.PI * 2); c.stroke();
+    }
+    // Quadrati sacri ruotati (tempio solare)
+    c.strokeStyle = 'rgba(251, 191, 36, 0.12)';
+    for (const rot of [0, Math.PI / 4]) {
+        c.save(); c.rotate(rot);
+        c.strokeRect(-220, -220, 440, 440);
+        c.restore();
+    }
+    for (let i = 0; i < 16; i++) {
+        const a = (i * Math.PI * 2) / 16;
+        const rx = Math.cos(a) * (350 + (i % 2) * 38);
+        const ry = Math.sin(a) * (350 + (i % 2) * 38);
+        c.fillStyle = 'rgba(217, 119, 6, 0.18)';
+        c.fillRect(rx - 10, ry - 10, 20, 20);
+        c.strokeStyle = 'rgba(253, 224, 71, 0.22)';
+        c.strokeRect(rx - 10, ry - 10, 20, 20);
+    }
+}
+
+function drawAbyssBiome(c, R, rand) {
+    // Fenditure cyber-arcane viola & ciano
+    for (let i = 0; i < 12; i++) {
+        const a = (i * Math.PI * 2) / 12;
+        c.beginPath();
+        c.moveTo(Math.cos(a) * 65, Math.sin(a) * 65);
+        c.lineTo(Math.cos(a + 0.14) * 240, Math.sin(a + 0.14) * 240);
+        c.lineTo(Math.cos(a - 0.08) * (R - 20), Math.sin(a - 0.08) * (R - 20));
+        c.strokeStyle = i % 2 === 0 ? 'rgba(168, 85, 247, 0.18)' : 'rgba(34, 211, 238, 0.16)';
+        c.lineWidth = 2.4;
+        c.stroke();
+    }
+    for (let i = 0; i < 22; i++) {
+        const a = rand() * Math.PI * 2;
+        const d = 130 + rand() * (R - 160);
+        drawHexTile(c, Math.cos(a) * d, Math.sin(a) * d, 10 + rand() * 14);
+        c.fillStyle = i % 2 === 0 ? 'rgba(139, 92, 246, 0.08)' : 'rgba(34, 211, 238, 0.07)';
+        c.fill();
+        c.strokeStyle = 'rgba(232, 121, 249, 0.16)';
+        c.lineWidth = 1;
+        c.stroke();
+    }
+}
+
+function drawCelestialBiome(c, R, rand) {
+    // Santuario Celeste: anelli astrali dorati/ciano + costellazioni
+    const celGrad = c.createRadialGradient(0, 0, 30, 0, 0, R);
+    celGrad.addColorStop(0, 'rgba(34, 211, 238, 0.16)');
+    celGrad.addColorStop(0.5, 'rgba(167, 139, 250, 0.08)');
+    celGrad.addColorStop(1, 'rgba(253, 224, 71, 0.03)');
+    c.fillStyle = celGrad;
+    c.beginPath(); c.arc(0, 0, R, 0, Math.PI * 2); c.fill();
+
+    for (const [r, col] of [[115, 'rgba(34,211,238,0.20)'], [225, 'rgba(253,224,71,0.16)'], [335, 'rgba(167,139,250,0.18)'], [435, 'rgba(34,211,238,0.14)']]) {
+        c.strokeStyle = col;
+        c.lineWidth = 1.6;
+        c.beginPath(); c.arc(0, 0, r, 0, Math.PI * 2); c.stroke();
+    }
+    // Stella a 8 punte celeste
+    c.strokeStyle = 'rgba(253, 224, 71, 0.15)';
+    c.lineWidth = 1.3;
+    for (let i = 0; i < 8; i++) {
+        const a = (i * Math.PI) / 4;
+        c.beginPath();
+        c.moveTo(Math.cos(a) * 70, Math.sin(a) * 70);
+        c.lineTo(Math.cos(a) * 430, Math.sin(a) * 430);
+        c.stroke();
+    }
+    // Stelle luminose
+    for (let i = 0; i < 36; i++) {
+        const a = rand() * Math.PI * 2;
+        const d = 80 + rand() * (R - 100);
+        c.fillStyle = i % 3 === 0 ? 'rgba(254, 240, 138, 0.45)' : 'rgba(165, 243, 252, 0.42)';
+        c.beginPath(); c.arc(Math.cos(a) * d, Math.sin(a) * d, 1.4 + rand() * 2.2, 0, Math.PI * 2); c.fill();
+    }
+}
+
 /**
  * Restituisce un canvas offscreen (1040x1040 centrato) con il bioma della Zona.
  * Cache per levelId: disegnato una sola volta.
@@ -368,7 +487,11 @@ export function getBiomeCanvas(levelId) {
     else if (levelId === 5) drawArcaneBiome(c, R);
     else if (levelId === 6) drawVoidBiome(c, R, rand);
     else if (levelId === 7) drawCyberBiome(c, R, rand);
-    else drawSolarBiome(c, R, rand);
+    else if (levelId === 8) drawSolarBiome(c, R, rand);
+    else if (levelId === 9) drawForestBiome(c, R, rand);
+    else if (levelId === 10) drawRuinsBiome(c, R, rand);
+    else if (levelId === 11) drawAbyssBiome(c, R, rand);
+    else drawCelestialBiome(c, R, rand);
 
     c.restore();
     biomeCache.set(levelId, off);

@@ -73,8 +73,8 @@
                         <div class="zone-hud-corners" aria-hidden="true"></div>
                         <div class="zone-overlay-top">
                             <div style="display:flex; align-items:center; gap:6px;">
-                                <span class="badge zone-id-pill" id="home-zone-badge">ZONA 1 / 8</span>
-                                <span class="ver-badge">v0.9.5</span>
+                                <span class="badge zone-id-pill" id="home-zone-badge">ZONA 1 / 12</span>
+                                <span class="ver-badge">v0.9.6</span>
                             </div>
                             <span class="badge zone-diff-pill" id="home-zone-diff">Tattico</span>
                         </div>
@@ -228,13 +228,16 @@
             </div>
 
             <div class="deck-toolbar">
-                <div class="shop-section-title" style="margin:0;">Arsenale Torri (18 Carte • Cap Lv.25)</div>
+                <div class="shop-section-title" style="margin:0;">Arsenale Torri (24 Carte • Cap Lv.25)</div>
                 <div class="deck-filter-row" role="group" aria-label="Filtra per rarità">
                     <button type="button" class="deck-filter-chip active" data-rarity="all">Tutte</button>
                     <button type="button" class="deck-filter-chip rar-common" data-rarity="common">Comuni</button>
+                    <button type="button" class="deck-filter-chip rar-uncommon" data-rarity="uncommon">Non Com.</button>
                     <button type="button" class="deck-filter-chip rar-rare" data-rarity="rare">Rare</button>
                     <button type="button" class="deck-filter-chip rar-epic" data-rarity="epic">Epiche</button>
                     <button type="button" class="deck-filter-chip rar-legendary" data-rarity="legendary">Legg.</button>
+                    <button type="button" class="deck-filter-chip rar-mythic" data-rarity="mythic">Mitiche</button>
+                    <button type="button" class="deck-filter-chip rar-divine" data-rarity="divine">Celesti</button>
                     <select id="deck-sort-select" class="deck-sort-select" aria-label="Ordina carte">
                         <option value="rarity">Ordina: Rarità</option>
                         <option value="level">Ordina: Livello</option>
@@ -512,6 +515,7 @@
         <div class="crate-open-hero" id="crate-open-hero">
             <div class="crate-rays"></div>
             <div class="crate-hero-svg" id="crate-hero-svg"></div>
+            <div class="crate-particles" id="crate-particles"></div>
         </div>
         <div id="crate-modal-body"></div>
         <button class="btn-primary" onclick="closeCrateModal()">Ottimo!</button>

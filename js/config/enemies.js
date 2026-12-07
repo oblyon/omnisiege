@@ -55,5 +55,35 @@ export const ENEMY_DEFS = {
     solar_swarm:  { name: 'Nucleo Corona',       hp: 112,  spd: 58,  armor: 0.22, dmg: 20, reward: 21,  r: 15, color: '#fbbf24', shape: 'diamond', burnImmune: true, splitInto: 'solar_spark', splitCount: 3 },
     solar_spark:  { name: 'Scintilla Solare',    hp: 30,   spd: 110, armor: 0.00, dmg: 9,  reward: 5,   r: 8,  color: '#fef08a', shape: 'circle', burnImmune: true },
     solar_guard:  { name: 'Guardiano Plasma',    hp: 255,  spd: 32,  armor: 0.56, dmg: 38, reward: 30,  r: 19, color: '#f97316', shape: 'hex', shieldRatio: 0.55, burnImmune: true },
-    boss_solar:   { name: 'Ipernova',            hp: 1480, spd: 25,  armor: 0.52, dmg: 105, reward: 220, r: 32, color: '#facc15', shape: 'oct', boss: true, shieldRatio: 0.60, burnImmune: true, explodeOnDeath: 45 }
+    boss_solar:   { name: 'Ipernova',            hp: 1480, spd: 25,  armor: 0.52, dmg: 105, reward: 220, r: 32, color: '#facc15', shape: 'oct', boss: true, shieldRatio: 0.60, burnImmune: true, explodeOnDeath: 45 },
+
+    // Zona 9: Foresta Antica
+    briar_stalker: { name: 'Predatore Rovo',     hp: 108,  spd: 88,  armor: 0.16, dmg: 22, reward: 20,  r: 12, color: '#22c55e', shape: 'tri', regenPct: 0.018 },
+    spore_drifter: { name: 'Spora Madre',        hp: 126,  spd: 54,  armor: 0.20, dmg: 20, reward: 22,  r: 15, color: '#84cc16', shape: 'diamond', splitInto: 'spore_mite', splitCount: 3 },
+    spore_mite:    { name: 'Micro-Spora',        hp: 34,   spd: 105, armor: 0.00, dmg: 10, reward: 6,   r: 8,  color: '#bef264', shape: 'circle' },
+    treant_guard:  { name: 'Colosso Silvano',    hp: 295,  spd: 29,  armor: 0.52, dmg: 40, reward: 33,  r: 20, color: '#15803d', shape: 'hex', regenPct: 0.032 },
+    bloom_healer:  { name: 'Ninfa Curatrice',    hp: 118,  spd: 56,  armor: 0.18, dmg: 18, reward: 24,  r: 13, color: '#4ade80', shape: 'circle', healAura: 0.10, healRange: 120 },
+    boss_forest:   { name: 'Guardiano Silvano',  hp: 1740, spd: 24,  armor: 0.48, dmg: 112, reward: 250, r: 32, color: '#16a34a', shape: 'oct', boss: true, regenPct: 0.022, slowResist: 0.40 },
+
+    // Zona 10: Rovine del Deserto d'Oro
+    anubis_blade:  { name: 'Lama di Anubi',      hp: 92,   spd: 116, armor: 0.14, dmg: 24, reward: 22,  r: 12, color: '#eab308', shape: 'tri', dashBurst: true },
+    scarab_swarm:  { name: 'Reliquiario Scarab.', hp: 138, spd: 56,  armor: 0.28, dmg: 22, reward: 24,  r: 15, color: '#ca8a04', shape: 'diamond', splitInto: 'gold_beetle', splitCount: 3 },
+    gold_beetle:   { name: 'Scarabeo d\'Oro',    hp: 38,   spd: 112, armor: 0.10, dmg: 11, reward: 7,   r: 8,  color: '#fde047', shape: 'circle' },
+    sand_golem:    { name: 'Guardiano Obelisco', hp: 330,  spd: 30,  armor: 0.58, dmg: 44, reward: 36,  r: 20, color: '#d97706', shape: 'hex', shieldRatio: 0.45 },
+    sun_priest:    { name: 'Sacerdote Solare',   hp: 132,  spd: 54,  armor: 0.22, dmg: 22, reward: 26,  r: 14, color: '#fbbf24', shape: 'circle', shieldRatio: 0.55, healAura: 0.10, healRange: 125 },
+    boss_pharaoh:  { name: 'Faraone Eterno',     hp: 2050, spd: 25,  armor: 0.54, dmg: 122, reward: 280, r: 33, color: '#f59e0b', shape: 'oct', boss: true, shieldRatio: 0.65, magicResist: 0.35 },
+
+    // Zona 11: Abisso Cyber-Arcano
+    abyss_crawler: { name: 'Strisciante Abisso', hp: 142,  spd: 76,  armor: 0.26, dmg: 26, reward: 25,  r: 14, color: '#8b5cf6', shape: 'diamond', shieldRatio: 0.45 },
+    glitch_phantom:{ name: 'Spettro Glitch',     hp: 96,   spd: 122, armor: 0.14, dmg: 25, reward: 24,  r: 11, color: '#22d3ee', shape: 'tri', dashBurst: true, shieldRatio: 0.45, slowResist: 0.55 },
+    dread_core:    { name: 'Nucleo Terrore',     hp: 375,  spd: 31,  armor: 0.58, dmg: 48, reward: 40,  r: 20, color: '#6d28d9', shape: 'hex', magicResist: 0.55, shieldRatio: 0.40 },
+    nexus_weaver:  { name: 'Tessitore Nexus',    hp: 152,  spd: 64,  armor: 0.22, dmg: 26, reward: 28,  r: 14, color: '#e879f9', shape: 'diamond', shieldRatio: 0.55, frenzyLowHp: true },
+    boss_abyss:    { name: 'Sovrano Abisso',     hp: 2420, spd: 25,  armor: 0.54, dmg: 135, reward: 320, r: 34, color: '#a855f7', shape: 'oct', boss: true, shieldRatio: 0.70, magicResist: 0.40, explodeOnDeath: 55 },
+
+    // Zona 12: Santuario Celeste
+    seraph_drone:  { name: 'Serafino Aereo',     hp: 165,  spd: 82,  armor: 0.28, dmg: 30, reward: 28,  r: 14, color: '#38bdf8', shape: 'diamond', shieldRatio: 0.60 },
+    star_lancer:   { name: 'Lanciere Astrale',   hp: 115,  spd: 126, armor: 0.18, dmg: 28, reward: 27,  r: 12, color: '#fde047', shape: 'tri', dashBurst: true, shieldRatio: 0.50 },
+    aegis_paladin: { name: 'Paladino Egida',     hp: 430,  spd: 32,  armor: 0.60, dmg: 54, reward: 46,  r: 21, color: '#22d3ee', shape: 'hex', shieldRatio: 0.65, regenPct: 0.022 },
+    celestial_oracle:{ name: 'Oracolo Celeste',  hp: 178,  spd: 58,  armor: 0.26, dmg: 28, reward: 32,  r: 15, color: '#a5f3fc', shape: 'circle', shieldRatio: 0.65, healAura: 0.11, healRange: 130 },
+    boss_celestial:{ name: 'Arconte Celeste',    hp: 2950, spd: 26,  armor: 0.58, dmg: 150, reward: 400, r: 36, color: '#22d3ee', shape: 'oct', boss: true, shieldRatio: 0.80, regenPct: 0.018, slowResist: 0.50 }
 };

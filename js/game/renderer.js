@@ -93,30 +93,80 @@ export function drawStarsBelow(x, y, level) {
 }
 
 export function drawTowerGraphic(x, y, tower, alpha = 1) {
-    const tier = TIERS[Math.max(0, Math.min(4, (tower.level || 1) - 1))];
+    const lv = Math.max(1, Math.min(5, tower.level || 1));
+    const tier = TIERS[lv - 1];
     const recoil = (tower.recoil || 0) * 4;
     const now = performance.now();
     ctx.save();
     ctx.globalAlpha = alpha;
     ctx.translate(x, y);
 
-    if (alpha === 1 && (tower.level || 1) >= 4) {
-        ctx.beginPath(); ctx.arc(0, 0, 24, 0, Math.PI * 2);
-        ctx.fillStyle = tower.level === 5 ? 'rgba(232, 121, 249, 0.16)' : 'rgba(56, 189, 248, 0.13)';
-        ctx.fill();
+    // --- EVOLUZIONE SKIN PER STAR TIER (3★ Aura, 4★ Glow+Schegge, 5★ Corona Ascended) ---
+    if (alpha === 1 && lv >= 3) {
+        const pulse = 0.5 + 0.5 * Math.sin(now * 0.005);
+        const auraR = lv === 5 ? 27 : (lv === 4 ? 24.5 : 21.5);
+        const auraGrad = ctx.createRadialGradient(0, 0, 8, 0, 0, auraR);
+        if (lv === 5) {
+            auraGrad.addColorStop(0, 'rgba(232, 121, 249, 0.34)');
+            auraGrad.addColorStop(0.6, 'rgba(34, 211, 238, 0.16)');
+            auraGrad.addColorStop(1, 'rgba(232, 121, 249, 0)');
+        } else if (lv === 4) {
+            auraGrad.addColorStop(0, 'rgba(56, 189, 248, 0.28)');
+            auraGrad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+        } else {
+            auraGrad.addColorStop(0, 'rgba(251, 191, 36, 0.22)');
+            auraGrad.addColorStop(1, 'rgba(251, 191, 36, 0)');
+        }
+        ctx.fillStyle = auraGrad;
+        ctx.beginPath(); ctx.arc(0, 0, auraR, 0, Math.PI * 2); ctx.fill();
+
+        // 5★ Corona energetica rotante
+        if (lv === 5) {
+            ctx.save();
+            ctx.rotate(now * 0.0018);
+            ctx.strokeStyle = `rgba(240, 171, 252, ${0.55 + pulse * 0.3})`;
+            ctx.lineWidth = 1.6;
+            ctx.setLineDash([6, 4]);
+            ctx.beginPath(); ctx.arc(0, 0, 23.5, 0, Math.PI * 2); ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.restore();
+        }
     }
 
     ctx.fillStyle = 'rgba(2, 6, 23, 0.44)';
     ctx.beginPath(); ctx.ellipse(2, 6, 19, 14, 0, 0, Math.PI * 2); ctx.fill();
 
+    // 3★+ Moduli stabilizzatori laterali (doppie alette/pod sul telaio)
+    if (lv >= 3) {
+        ctx.fillStyle = '#0f172a';
+        ctx.strokeStyle = tier.color;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.roundRect(-20.5, -5.5, 5, 11, 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.roundRect(15.5, -5.5, 5, 11, 2); ctx.fill(); ctx.stroke();
+    }
+
     // Base ottagonale metallica con rilievo + bordo Tier
-    drawPolygon(0, 0, 8, 17.5, Math.PI / 8);
-    ctx.fillStyle = '#1e293b'; ctx.fill();
-    ctx.lineWidth = 2.4; ctx.strokeStyle = tier.color; ctx.stroke();
+    drawPolygon(0, 0, 8, lv >= 4 ? 18.2 : 17.5, Math.PI / 8);
+    ctx.fillStyle = lv >= 4 ? '#1b2744' : '#1e293b'; ctx.fill();
+    ctx.lineWidth = lv >= 4 ? 2.8 : 2.4; ctx.strokeStyle = tier.color; ctx.stroke();
 
     drawPolygon(0, 0, 8, 13.5, Math.PI / 8);
     ctx.fillStyle = '#0f172a'; ctx.fill();
-    ctx.strokeStyle = 'rgba(148, 163, 184, 0.2)'; ctx.lineWidth = 1; ctx.stroke();
+    ctx.strokeStyle = lv >= 2 ? tier.color : 'rgba(148, 163, 184, 0.2)';
+    ctx.globalAlpha = alpha * (lv >= 2 ? 0.55 : 1);
+    ctx.lineWidth = lv >= 2 ? 1.3 : 1; ctx.stroke();
+    ctx.globalAlpha = alpha;
+
+    // 2★+ Rinforzi angolari metallici
+    if (lv >= 2) {
+        ctx.fillStyle = tier.color;
+        for (let k = 0; k < 4; k++) {
+            const ka = Math.PI / 4 + (k * Math.PI) / 2;
+            ctx.beginPath();
+            ctx.arc(Math.cos(ka) * 14.8, Math.sin(ka) * 14.8, lv >= 4 ? 2.1 : 1.6, 0, Math.PI * 2);
+            ctx.fill();
+        }
+    }
 
     if (tower.id === 'cannon') {
         ctx.rotate(tower.angle || 0);
@@ -284,8 +334,87 @@ export function drawTowerGraphic(x, y, tower, alpha = 1) {
         ctx.strokeStyle = '#fda4af'; ctx.lineWidth = 1.2;
         ctx.beginPath(); ctx.moveTo(-7, -7); ctx.lineTo(7, 7); ctx.moveTo(7, -7); ctx.lineTo(-7, 7); ctx.stroke();
         ctx.beginPath(); ctx.arc(0, 0, 5.2, 0, Math.PI * 2); ctx.fillStyle = '#fff1f2'; ctx.fill();
+    } else if (tower.id === 'pulse') {
+        const pR = 8.5 + Math.sin(now * 0.008) * 1.6;
+        ctx.beginPath(); ctx.arc(0, 0, 12.2, 0, Math.PI * 2);
+        ctx.strokeStyle = '#10b981'; ctx.lineWidth = 2; ctx.setLineDash([5, 3]); ctx.stroke(); ctx.setLineDash([]);
+        ctx.beginPath(); ctx.arc(0, 0, pR, 0, Math.PI * 2);
+        ctx.fillStyle = '#065f46'; ctx.fill();
+        ctx.strokeStyle = '#34d399'; ctx.lineWidth = 1.8; ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, 0, 3.8, 0, Math.PI * 2); ctx.fillStyle = '#a7f3d0'; ctx.fill();
+    } else if (tower.id === 'ballista') {
+        ctx.rotate(tower.angle || 0);
+        ctx.strokeStyle = '#10b981'; ctx.lineWidth = 2.8;
+        ctx.beginPath(); ctx.moveTo(-4, -12); ctx.quadraticCurveTo(6, 0, -4, 12); ctx.stroke();
+        ctx.strokeStyle = '#a7f3fc'; ctx.lineWidth = 1.1;
+        ctx.beginPath(); ctx.moveTo(-4, -11); ctx.lineTo(-9 - recoil, 0); ctx.lineTo(-4, 11); ctx.stroke();
+        ctx.fillStyle = '#059669'; ctx.fillRect(-8 - recoil, -2.5, 25, 5);
+        ctx.fillStyle = '#ecfdf5';
+        ctx.beginPath(); ctx.moveTo(21 - recoil, 0); ctx.lineTo(14 - recoil, -4); ctx.lineTo(14 - recoil, 4); ctx.closePath(); ctx.fill();
+    } else if (tower.id === 'drone_bay') {
+        ctx.fillStyle = '#881337';
+        ctx.beginPath(); ctx.roundRect(-10, -10, 20, 20, 4); ctx.fill();
+        ctx.strokeStyle = '#fb7185'; ctx.lineWidth = 1.6; ctx.stroke();
+        ctx.strokeStyle = '#fde047'; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(-7, -7); ctx.lineTo(7, 7); ctx.moveTo(7, -7); ctx.lineTo(-7, 7); ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, 0, 5.2, 0, Math.PI * 2);
+        ctx.fillStyle = '#f43f5e'; ctx.fill();
+        ctx.beginPath(); ctx.arc(0, 0, 2.2, 0, Math.PI * 2); ctx.fillStyle = '#fef08a'; ctx.fill();
+    } else if (tower.id === 'nova_core') {
+        ctx.rotate(tower.spin || 0);
+        drawPolygon(0, 0, 5, 13, 0);
+        ctx.fillStyle = '#be123c'; ctx.fill();
+        ctx.strokeStyle = '#fda4af'; ctx.lineWidth = 1.5; ctx.stroke();
+        const nR = 6 + Math.sin(now * 0.012) * 1.4;
+        ctx.beginPath(); ctx.arc(0, 0, nR, 0, Math.PI * 2); ctx.fillStyle = '#f97316'; ctx.fill();
+        ctx.beginPath(); ctx.arc(0, 0, nR * 0.5, 0, Math.PI * 2); ctx.fillStyle = '#fffbeb'; ctx.fill();
+    } else if (tower.id === 'celestial_spire') {
+        ctx.rotate(-(tower.spin || 0) * 1.1);
+        ctx.beginPath(); ctx.arc(0, 0, 12.5, 0, Math.PI * 2);
+        ctx.strokeStyle = '#a78bfa'; ctx.lineWidth = 1.6; ctx.setLineDash([4, 3]); ctx.stroke(); ctx.setLineDash([]);
+        drawPolygon(0, 0, 4, 13.5, 0);
+        ctx.fillStyle = '#0891b2'; ctx.fill();
+        ctx.strokeStyle = '#a5f3fc'; ctx.lineWidth = 1.8; ctx.stroke();
+        drawPolygon(0, 0, 4, 7.5, Math.PI / 4);
+        ctx.fillStyle = '#22d3ee'; ctx.fill();
+        ctx.beginPath(); ctx.arc(0, 0, 3.6, 0, Math.PI * 2); ctx.fillStyle = '#ffffff'; ctx.fill();
+    } else if (tower.id === 'chronos') {
+        ctx.beginPath(); ctx.arc(0, 0, 12.2, 0, Math.PI * 2);
+        ctx.fillStyle = '#083344'; ctx.fill();
+        ctx.strokeStyle = '#22d3ee'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.save();
+        ctx.rotate(now * 0.002);
+        ctx.beginPath(); ctx.arc(0, 0, 8.2, 0, Math.PI * 2);
+        ctx.strokeStyle = '#fde047'; ctx.lineWidth = 1.2; ctx.setLineDash([3, 3]); ctx.stroke(); ctx.setLineDash([]);
+        ctx.restore();
+        ctx.strokeStyle = '#ecfeff'; ctx.lineWidth = 2; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -6.5); ctx.moveTo(0, 0); ctx.lineTo(5, 2.5); ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, 0, 2.4, 0, Math.PI * 2); ctx.fillStyle = '#fde047'; ctx.fill();
     }
     ctx.restore();
+
+    // --- OVERLAY EVOLUZIONE SKIN 4★ (Schegge rotanti) e 5★ (Particelle orbitali Ascended) ---
+    if (alpha === 1 && lv >= 4) {
+        ctx.save();
+        ctx.translate(x, y);
+        const orbitCount = lv === 5 ? 3 : 2;
+        const orbitR = lv === 5 ? 23 : 21;
+        const speed = lv === 5 ? 0.0032 : 0.0022;
+        for (let i = 0; i < orbitCount; i++) {
+            const a = now * speed + (i * Math.PI * 2) / orbitCount;
+            const ox = Math.cos(a) * orbitR;
+            const oy = Math.sin(a) * orbitR;
+            ctx.fillStyle = lv === 5 ? (i === 0 ? '#fde047' : (i === 1 ? '#22d3ee' : '#e879f9')) : '#7dd3fc';
+            ctx.beginPath();
+            ctx.moveTo(ox, oy - 3.2);
+            ctx.lineTo(ox + 2.6, oy);
+            ctx.lineTo(ox, oy + 3.2);
+            ctx.lineTo(ox - 2.6, oy);
+            ctx.closePath();
+            ctx.fill();
+        }
+        ctx.restore();
+    }
 
     if (alpha === 1 && tower.module && tower.module !== 'none') {
         const mod = MODULES[tower.module];
@@ -369,19 +498,20 @@ export function drawGame() {
     ctx.stroke();
     ctx.restore();
 
-    // Linee aura Faro Tattico verso torri alleate potenziate
+    // Linee aura Faro Tattico & Crono-Obelisco verso torri alleate potenziate
     for (const bp of game.pads) {
-        if (bp.tower?.id !== 'beacon') continue;
+        if (bp.tower?.id !== 'beacon' && bp.tower?.id !== 'chronos') continue;
+        const isChrono = bp.tower.id === 'chronos';
         const bRange = getTowerStats(bp.tower, bp).range;
         ctx.save();
         ctx.beginPath(); ctx.arc(bp.x, bp.y, bRange, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(245, 158, 11, 0.05)'; ctx.fill();
-        ctx.strokeStyle = 'rgba(251, 191, 36, 0.22)'; ctx.lineWidth = 1; ctx.stroke();
+        ctx.fillStyle = isChrono ? 'rgba(34, 211, 238, 0.055)' : 'rgba(245, 158, 11, 0.05)'; ctx.fill();
+        ctx.strokeStyle = isChrono ? 'rgba(103, 232, 249, 0.25)' : 'rgba(251, 191, 36, 0.22)'; ctx.lineWidth = 1; ctx.stroke();
         for (const tp of game.pads) {
-            if (!tp.tower || tp === bp || tp.tower.id === 'beacon' || tp.tower.id === 'generator') continue;
+            if (!tp.tower || tp === bp || tp.tower.id === 'beacon' || tp.tower.id === 'generator' || tp.tower.id === 'chronos') continue;
             if (Math.hypot(tp.x - bp.x, tp.y - bp.y) <= bRange) {
                 ctx.beginPath(); ctx.moveTo(bp.x, bp.y); ctx.lineTo(tp.x, tp.y);
-                ctx.strokeStyle = 'rgba(251, 191, 36, 0.25)'; ctx.lineWidth = 1.5; ctx.setLineDash([4, 4]); ctx.stroke();
+                ctx.strokeStyle = isChrono ? 'rgba(103, 232, 249, 0.28)' : 'rgba(251, 191, 36, 0.25)'; ctx.lineWidth = 1.5; ctx.setLineDash([4, 4]); ctx.stroke();
             }
         }
         ctx.restore();
@@ -561,6 +691,25 @@ export function drawGame() {
                     ctx.strokeStyle = '#5b21b6'; ctx.lineWidth = 2; ctx.stroke();
                     ctx.fillStyle = '#0f172a'; ctx.fillRect(s.x - 8, s.y - 12, 16, 3);
                     ctx.fillStyle = '#34d399'; ctx.fillRect(s.x - 8, s.y - 12, 16 * Math.max(0, s.hp / s.maxHp), 3);
+                }
+            }
+            if (pad.tower.drones) {
+                for (const d of pad.tower.drones) {
+                    ctx.save();
+                    ctx.translate(d.x, d.y);
+                    ctx.rotate(d.angle || 0);
+                    ctx.fillStyle = 'rgba(244, 63, 94, 0.24)';
+                    ctx.beginPath(); ctx.arc(0, 0, 10, 0, Math.PI * 2); ctx.fill();
+                    ctx.fillStyle = '#f43f5e';
+                    ctx.strokeStyle = '#fde047';
+                    ctx.lineWidth = 1.4;
+                    ctx.beginPath();
+                    ctx.moveTo(9, 0); ctx.lineTo(-6, -6); ctx.lineTo(-3, 0); ctx.lineTo(-6, 6);
+                    ctx.closePath();
+                    ctx.fill(); ctx.stroke();
+                    ctx.fillStyle = '#fffbeb';
+                    ctx.beginPath(); ctx.arc(1, 0, 2, 0, Math.PI * 2); ctx.fill();
+                    ctx.restore();
                 }
             }
         }

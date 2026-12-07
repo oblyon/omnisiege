@@ -1,6 +1,6 @@
 /* Tab Mazzo & Collezione: Cap Lv.25, Highlight MAX, Carte in Mazzo Disattivate in Collezione, Drag & Drop + Moduli */
 import {
-    TOWER_DEFS, RARITY_INFO, MAX_CARD_LEVEL,
+    TIERS, TOWER_DEFS, RARITY_INFO, MAX_CARD_LEVEL,
     getCardCopyCost, getCardGearCost, getCardStatMult, getTowerModules
 } from '../config/towers.js';
 import { getTowerSvg, inlineCurrSvg, uiIcon } from '../assets/svg-icons.js';
@@ -127,11 +127,21 @@ export function startDeckPointer(e, source, towerId, fromIndex, el) {
     deckDrag.srcEl = el;
 }
 
-export function openCardDetailModal(towerId) {
+const STAR_EVO_DESCS = [
+    '1★ Bronzo: Design base pulito e bilanciato.',
+    '2★ Ferro: Rinforzi metallici angolari, canna potenziata e proiettili maggiorati.',
+    '3★ Oro: Moduli stabilizzatori laterali doppi, aura dorata alla base e scia potenziata.',
+    '4★ Diamante: Schegge energetiche fluttuanti rotanti e bagliore radiale intenso.',
+    '5★ Cristallo (MAX): Forma Ascended con corona energetica, particelle orbitali e aura massima.'
+];
+
+export function openCardDetailModal(towerId, previewStar = 1) {
     const def = TOWER_DEFS[towerId];
     const st = profile.cards[towerId];
     if (!def || !st) return;
 
+    const starLv = Math.max(1, Math.min(5, Number(previewStar) || 1));
+    const tierInfo = TIERS[starLv - 1];
     const rInfo = RARITY_INFO[def.rarity];
     const inDeck = profile.deck.includes(towerId);
     const isMax = st.level >= MAX_CARD_LEVEL;
@@ -143,22 +153,22 @@ export function openCardDetailModal(towerId) {
     const mods = getTowerModules(def.id);
 
     const primaryStat = def.id === 'generator'
-        ? { lbl: 'Resa / Ciclo', val: `${Math.round(def.income * cardMult)} 🪙` }
+        ? { lbl: 'Resa / Ciclo', val: `${Math.round(def.income * cardMult * tierInfo.dmgMult)} 🪙` }
         : (def.id === 'beacon'
-            ? { lbl: 'Aura Danno', val: `+${Math.round(def.buffDmg * cardMult * 100)}%` }
-            : { lbl: 'Danno Base', val: `${Math.round(def.dmg * cardMult)}` });
+            ? { lbl: 'Aura Danno', val: `+${Math.round(def.buffDmg * cardMult * (1 + (starLv - 1) * 0.25) * 100)}%` }
+            : { lbl: 'Danno Base', val: `${Math.round(def.dmg * cardMult * tierInfo.dmgMult)}` });
     const secondaryStat = def.id === 'beacon'
-        ? { lbl: 'Aura Velocità', val: `+${Math.round(def.buffRate * cardMult * 100)}%` }
+        ? { lbl: 'Aura Velocità', val: `+${Math.round(def.buffRate * cardMult * (1 + (starLv - 1) * 0.22) * 100)}%` }
         : (def.id === 'barracks'
-            ? { lbl: 'HP Soldati', val: `${Math.round(def.soldierHp * cardMult)}` }
-            : { lbl: 'Rateo', val: `${def.rate.toFixed(2)}/s` });
+            ? { lbl: 'HP Soldati', val: `${Math.round(def.soldierHp * cardMult * tierInfo.dmgMult)}` }
+            : { lbl: 'Rateo', val: `${(def.rate * tierInfo.rateMult).toFixed(2)}/s` });
 
     const box = document.getElementById('card-detail-box');
     box.innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
             <div style="display:flex; align-items:center; gap:12px;">
-                <div style="width:58px; height:58px; border-radius:15px; background:#0b1120; border:2px solid ${isMax ? '#fbbf24' : rInfo.color}; padding:8px; flex-shrink:0; ${isMax ? 'box-shadow:0 0 18px rgba(251,191,36,0.4);' : ''}">
-                    ${getTowerSvg(def.id)}
+                <div id="cd-preview-ico" style="width:64px; height:64px; border-radius:16px; background:#0b1120; border:2.5px solid ${starLv >= 3 ? tierInfo.color : rInfo.color}; padding:6px; flex-shrink:0; box-shadow:0 0 18px color-mix(in srgb, ${starLv >= 3 ? tierInfo.color : rInfo.color} 40%, transparent);">
+                    ${getTowerSvg(def.id, starLv)}
                 </div>
                 <div>
                     <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
@@ -174,11 +184,26 @@ export function openCardDetailModal(towerId) {
 
         <p style="font-size:12.5px; color:#cbd5e1; line-height:1.45;">${def.desc}</p>
 
+        <div class="star-evo-box">
+            <div class="star-evo-head">
+                <span>Evoluzione Skin in Partita</span>
+                <span style="color:${tierInfo.color};">${tierInfo.stars} ${tierInfo.name}</span>
+            </div>
+            <div class="star-evo-bar">
+                ${TIERS.map(t => `
+                    <button type="button" class="star-evo-btn ${t.level === starLv ? 'active' : ''}" data-star="${t.level}" style="--tier-col:${t.color};">
+                        <span>${t.level}★</span>
+                    </button>
+                `).join('')}
+            </div>
+            <div class="star-evo-desc">${STAR_EVO_DESCS[starLv - 1]}</div>
+        </div>
+
         <div class="insp-stat-grid">
             <div class="insp-stat-box">Costo: <strong>${def.cost} 🪙</strong></div>
             <div class="insp-stat-box">${primaryStat.lbl}: <strong>${primaryStat.val}</strong></div>
             <div class="insp-stat-box">${secondaryStat.lbl}: <strong>${secondaryStat.val}</strong></div>
-            <div class="insp-stat-box">Gittata: <strong>${def.range}</strong></div>
+            <div class="insp-stat-box">Gittata: <strong>${Math.round(def.range * tierInfo.rngMult)}</strong></div>
         </div>
 
         <div style="background:#0b1120; border:1px solid var(--border); border-radius:12px; padding:9px 11px;">
@@ -249,6 +274,10 @@ export function openCardDetailModal(towerId) {
         }
     }
 
+    box.querySelectorAll('.star-evo-btn').forEach((btn) => {
+        btn.onclick = () => openCardDetailModal(towerId, Number(btn.dataset.star));
+    });
+
     document.getElementById('card-detail-modal').classList.add('open');
 }
 
@@ -256,7 +285,7 @@ export function closeCardDetailModal() {
     document.getElementById('card-detail-modal').classList.remove('open');
 }
 
-const RARITY_RANK = { legendary: 4, epic: 3, rare: 2, common: 1 };
+const RARITY_RANK = { divine: 7, mythic: 6, legendary: 5, epic: 4, rare: 3, uncommon: 2, common: 1 };
 let deckFilterRarity = 'all';
 let deckSortBy = 'rarity';
 

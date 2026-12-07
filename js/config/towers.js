@@ -27,14 +27,19 @@ export const TIERS = [
     { level: 5, name: 'Cristallo', color: '#e879f9', stars: '★★★★★', dmgMult: 3.90, rateMult: 1.60, rngMult: 1.34 }
 ];
 
+export const RARITY_ORDER = ['common', 'uncommon', 'rare', 'epic', 'legendary', 'mythic', 'divine'];
+
 export const RARITY_INFO = {
-    common:    { label: 'Comune',      color: '#94a3b8', cls: 'rarity-common' },
-    rare:      { label: 'Rara',        color: '#38bdf8', cls: 'rarity-rare' },
-    epic:      { label: 'Epica',       color: '#c084fc', cls: 'rarity-epic' },
-    legendary: { label: 'Leggendaria', color: '#fbbf24', cls: 'rarity-legendary' }
+    common:    { label: 'Comune',      short: 'Com', color: '#94a3b8', cls: 'rarity-common',    rank: 1 },
+    uncommon:  { label: 'Non Comune',  short: 'N.C.', color: '#10b981', cls: 'rarity-uncommon',  rank: 2 },
+    rare:      { label: 'Rara',        short: 'Rar', color: '#38bdf8', cls: 'rarity-rare',      rank: 3 },
+    epic:      { label: 'Epica',       short: 'Epi', color: '#c084fc', cls: 'rarity-epic',      rank: 4 },
+    legendary: { label: 'Leggendaria', short: 'Leg', color: '#fbbf24', cls: 'rarity-legendary', rank: 5 },
+    mythic:    { label: 'Mitica',      short: 'Mit', color: '#f43f5e', cls: 'rarity-mythic',    rank: 6 },
+    divine:    { label: 'Celeste',     short: 'Cel', color: '#22d3ee', cls: 'rarity-divine',    rank: 7 }
 };
 
-/* 18 TORRI TATTICHE CON FAMIGLIA ARMA (weaponType) PER MODULI DEDICATI */
+/* 24 TORRI TATTICHE SU 7 RARITÀ CON FAMIGLIA ARMA (weaponType) PER MODULI DEDICATI */
 export const TOWER_DEFS = {
     cannon: {
         id: 'cannon', name: 'Cannone', rarity: 'common', weaponType: 'standard', color: '#60a5fa',
@@ -62,9 +67,19 @@ export const TOWER_DEFS = {
         desc: 'Gittata estrema e colpi perforanti ad altissimo critico contro Boss e Tank.'
     },
     flamethrower: {
-        id: 'flamethrower', name: 'Lanciafiamme', rarity: 'rare', weaponType: 'fire', color: '#fb923c',
-        cost: 85, dmg: 14, rate: 2.1, range: 145, dmgType: 'magic', coneRadius: 72, burnDps: 14, burnDur: 2.8, crit: 0.08,
+        id: 'flamethrower', name: 'Lanciafiamme', rarity: 'uncommon', weaponType: 'fire', color: '#fb923c',
+        cost: 80, dmg: 14, rate: 2.1, range: 145, dmgType: 'magic', coneRadius: 72, burnDps: 14, burnDur: 2.8, crit: 0.08,
         desc: 'Getto termico ad area che incendia interi gruppi a corto raggio.'
+    },
+    pulse: {
+        id: 'pulse', name: 'Impulso Sonico', rarity: 'uncommon', weaponType: 'cryo', color: '#10b981',
+        cost: 75, dmg: 16, rate: 0.95, range: 148, dmgType: 'magic', pulseWave: true, slow: 0.35, slowDur: 2.0, stunDur: 0.22, crit: 0.08,
+        desc: 'Emette onde d\'urto a 360° che rallentano e stordiscono gli sciami vicini.'
+    },
+    ballista: {
+        id: 'ballista', name: 'Balista', rarity: 'uncommon', weaponType: 'standard', color: '#34d399',
+        cost: 78, dmg: 38, rate: 0.92, range: 235, dmgType: 'physical', pierceCount: 2, armorPen: 0.38, crit: 0.18,
+        desc: 'Dardi pesanti ad alta velocità che perforano fino a 2 nemici in linea.'
     },
     barracks: {
         id: 'barracks', name: 'Caserma', rarity: 'rare', weaponType: 'barracks', color: '#a78bfa',
@@ -125,6 +140,26 @@ export const TOWER_DEFS = {
         id: 'orbital', name: 'Cannone Orbitale', rarity: 'legendary', weaponType: 'arcane', color: '#f43f5e',
         cost: 155, dmg: 115, rate: 0.48, range: 340, dmgType: 'pure', splash: 46, armorPen: 1.0, crit: 0.22,
         desc: 'Laser orbitale a lunghissima gittata: devasta Tank e Boss ad area.'
+    },
+    drone_bay: {
+        id: 'drone_bay', name: 'Hangar Droni', rarity: 'mythic', weaponType: 'drone', color: '#f43f5e',
+        cost: 165, dmg: 30, rate: 2.2, range: 255, dmgType: 'physical', droneCount: 2, armorPen: 0.45, crit: 0.18,
+        desc: 'Evoca 2 droni autonomi pattugliatori che inseguono e colpiscono i nemici.'
+    },
+    nova_core: {
+        id: 'nova_core', name: 'Nucleo Nova', rarity: 'mythic', weaponType: 'arcane', color: '#fb7185',
+        cost: 170, dmg: 88, rate: 0.62, range: 195, dmgType: 'pure', novaBlast: true, armorShred: 0.40, armorPen: 1.0, crit: 0.20,
+        desc: 'Scatena esplosioni termonucleari a 360° che sciolgono armatura e gruppi.'
+    },
+    celestial_spire: {
+        id: 'celestial_spire', name: 'Guglia Celeste', rarity: 'divine', weaponType: 'arcane', color: '#22d3ee',
+        cost: 190, dmg: 46, rate: 2.4, range: 265, dmgType: 'pure', rampBeam: true, armorPen: 1.0, crit: 0.26,
+        desc: 'Raggio laser continuo: più resta sullo stesso bersaglio più sale il danno (fino a 3.2x)!'
+    },
+    chronos: {
+        id: 'chronos', name: 'Crono-Obelisco', rarity: 'divine', weaponType: 'support', color: '#67e8f9',
+        cost: 185, dmg: 34, rate: 0.95, range: 215, dmgType: 'pure', chronoField: true, slow: 0.55, slowDur: 2.6, buffDmg: 0.16, buffRate: 0.20, armorPen: 1.0, crit: 0.15,
+        desc: 'Distorce il tempo: rallenta i nemici (-55%), infligge danno puro e potenzia le torri vicine.'
     }
 };
 
@@ -182,6 +217,11 @@ export const MODULES = {
     sup_wide: { id: 'sup_wide', label: '🌐 Onda Estesa', cost: 50, color: '#38bdf8', desc: '+32% Raggio dell\'aura di supporto.' },
     sup_crit: { id: 'sup_crit', label: '🎯 Mirino Rete', cost: 55, color: '#fbbf24', desc: 'Conferisce +15% Probabilità Critico alle torri nell\'aura.' },
 
+    // Hangar Droni (Evocatore)
+    drn_swarm: { id: 'drn_swarm', label: '🛸 +1 Drone',     cost: 65, color: '#f43f5e', desc: 'Schiera 1 drone pattugliatore extra nel settore.' },
+    drn_laser: { id: 'drn_laser', label: '⚡ Micro-Laser',  cost: 60, color: '#38bdf8', desc: '+32% Danno droni & +30% Perforazione Armatura.' },
+    drn_speed: { id: 'drn_speed', label: '🚀 Propulsori',   cost: 55, color: '#fbbf24', desc: '+35% Velocità di volo e cadenza dei droni.' },
+
     // Alias retrocompatibili (se mai referenziati)
     crit:    { id: 'crit',    label: '🎯 Mirino',  cost: 45, color: '#fbbf24', desc: '+22% Critico & +35% Danno Crit.' },
     pierce:  { id: 'pierce',  label: '🗡️ Perfor.', cost: 45, color: '#f87171', desc: '+45% Perforazione Armatura.' },
@@ -198,7 +238,8 @@ export const WEAPON_MODULE_MAP = {
     arcane:    ['arc_focus', 'arc_split', 'arc_over'],
     barracks:  ['bar_armor', 'bar_blade', 'bar_squad'],
     eco:       ['eco_turbo', 'eco_fast', 'eco_boost'],
-    support:   ['sup_amp', 'sup_wide', 'sup_crit']
+    support:   ['sup_amp', 'sup_wide', 'sup_crit'],
+    drone:     ['drn_swarm', 'drn_laser', 'drn_speed']
 };
 
 export function getTowerModules(towerId) {

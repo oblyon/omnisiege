@@ -1,5 +1,5 @@
 /* Tab Negozio: 4 Casse con Copie Variabili per Rarità, Reveal Animato Torrette, Offerte Espande & Diamanti (Gratis solo Admin) */
-import { TOWER_DEFS, RARITY_INFO, MAX_CARD_LEVEL, getCardCopyCost } from '../config/towers.js';
+import { TOWER_DEFS, RARITY_INFO, RARITY_ORDER, MAX_CARD_LEVEL, getCardCopyCost } from '../config/towers.js';
 import { CRATES, SHOP_CONVERSIONS, GEM_PACKS, PASS_PREMIUM_PRICE } from '../config/progression.js';
 import { getChestSvg, getTowerSvg, inlineCurrSvg, SVG_ENERGY, uiIcon } from '../assets/svg-icons.js';
 import { profile, isAdmin, callbacks, addEnergy, syncEnergy, ENERGY_OVERFLOW_MAX } from '../core/state.js';
@@ -32,11 +32,8 @@ export function renderShopTab() {
                     <div style="font-size:16.5px; font-weight:900;">${c.name}</div>
                     <div style="font-size:11px; color:#94a3b8; margin-top:2px;">${c.desc}</div>
                 </div>
-                <div style="display:flex; justify-content:space-around; font-size:10.5px; font-weight:800; background:rgba(11,17,32,0.75); padding:6px 6px; border-radius:10px;">
-                    ${c.weights.common > 0 ? `<span style="color:#94a3b8;">Com ${c.weights.common}%</span>` : ''}
-                    <span style="color:#38bdf8;">Rar ${c.weights.rare}%</span>
-                    <span style="color:#c084fc;">Epi ${c.weights.epic}%</span>
-                    <span style="color:#fbbf24;">Leg ${c.weights.legendary}%</span>
+                <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:4px 8px; font-size:10px; font-weight:800; background:rgba(11,17,32,0.75); padding:6px 6px; border-radius:10px;">
+                    ${RARITY_ORDER.filter(r => (c.weights[r] || 0) > 0).map(r => `<span style="color:${RARITY_INFO[r].color};">${RARITY_INFO[r].short} ${c.weights[r]}%</span>`).join('')}
                 </div>
                 <button class="btn-primary" ${canBuy ? '' : 'disabled'} onclick="openCrate('${c.id}')">
                     Apri (${c.cardsCount} estraz.) • ${c.costKeys} ${inlineCurrSvg('key')}
@@ -114,7 +111,7 @@ export function showCrateInfo(crateId) {
     const c = CRATES.find(x => x.id === crateId);
     if (!c) return;
     document.getElementById('crate-info-title').textContent = `${c.name} — Probabilità & Copie`;
-    const listByRarity = ['common', 'rare', 'epic', 'legendary'].map((r) => {
+    const listByRarity = RARITY_ORDER.filter(r => (c.weights[r] || 0) > 0).map((r) => {
         const towers = Object.values(TOWER_DEFS).filter(t => t.rarity === r);
         const rInfo = RARITY_INFO[r];
         const range = c.copyRanges?.[r] || [1, 2];
@@ -233,14 +230,29 @@ export function openCrateDirect(crateId, isFreeReward = false) {
             }).join('')}
         </div>
     `;
-    const rarRank = { legendary: 4, epic: 3, rare: 2, common: 1 };
     let topRar = 'common';
     for (const r of rewards) {
-        const d = TOWER_DEFS[r.towerId];
-        if (d && (rarRank[d.rarity] || 0) > (rarRank[topRar] || 0)) topRar = d.rarity;
+        const d = r.def;
+        if (d && (RARITY_INFO[d.rarity]?.rank || 0) > (RARITY_INFO[topRar]?.rank || 0)) topRar = d.rarity;
     }
+    const topColor = RARITY_INFO[topRar]?.color || c.aura || '#38bdf8';
     const crateModal = document.getElementById('crate-modal');
-    crateModal.style.setProperty('--crate-rar-color', RARITY_INFO[topRar]?.color || '#38bdf8');
+    crateModal.style.setProperty('--crate-rar-color', topColor);
+    if (heroWrap) heroWrap.style.setProperty('--crate-rar-color', topColor);
+
+    const pWrap = document.getElementById('crate-particles');
+    if (pWrap) {
+        const palette = [topColor, c.aura || '#fbbf24', '#ffffff', '#fde047'];
+        pWrap.innerHTML = Array.from({ length: 18 }, (_, i) => {
+            const ang = (i / 18) * Math.PI * 2 + (Math.random() - 0.5) * 0.28;
+            const dist = 62 + Math.random() * 52;
+            const px = Math.round(Math.cos(ang) * dist);
+            const py = Math.round(Math.sin(ang) * dist * 0.78);
+            const delay = (0.18 + Math.random() * 0.22).toFixed(2);
+            const col = palette[i % palette.length];
+            return `<span class="crate-particle" style="--px:${px}px;--py:${py}px;--p-col:${col};animation-delay:${delay}s;"></span>`;
+        }).join('');
+    }
     crateModal.classList.add('open');
 }
 

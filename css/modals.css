@@ -70,61 +70,140 @@
     cursor: pointer;
 }
 
-/* --- ANIMAZIONE APERTURA CASSA --- */
+/* --- ANIMAZIONE APERTURA CASSA (RADIALE MORBIDA, ZERO CLIPPING SQUADRATO) --- */
 .crate-open-hero {
     position: relative;
-    height: 118px;
+    height: 152px;
+    width: 100%;
     display: flex;
     align-items: center;
     justify-content: center;
-    overflow: hidden;
-    border-radius: 16px;
-    background: radial-gradient(circle, color-mix(in srgb, var(--crate-aura, #fbbf24) 26%, transparent), transparent 72%);
+    overflow: visible;
+    background: none;
+    isolation: isolate;
+    margin: -4px 0 2px;
+}
+
+.crate-open-hero::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 220px;
+    height: 220px;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: radial-gradient(
+        circle,
+        color-mix(in srgb, var(--crate-rar-color, var(--crate-aura, #fbbf24)) 44%, transparent) 0%,
+        color-mix(in srgb, var(--crate-rar-color, var(--crate-aura, #fbbf24)) 18%, transparent) 42%,
+        transparent 72%
+    );
+    pointer-events: none;
+    z-index: 0;
 }
 
 .crate-rays {
     position: absolute;
+    left: 50%;
+    top: 50%;
     width: 240px;
     height: 240px;
-    background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--crate-aura, #fbbf24) 22%, transparent) 0deg 15deg, transparent 15deg 30deg);
-    animation: raysSpin 10s linear infinite;
+    margin-left: -120px;
+    margin-top: -120px;
+    border-radius: 50%;
+    background: repeating-conic-gradient(
+        from 0deg,
+        color-mix(in srgb, var(--crate-rar-color, var(--crate-aura, #fbbf24)) 36%, transparent) 0deg 14deg,
+        transparent 14deg 28deg
+    );
+    -webkit-mask-image: radial-gradient(circle, rgba(0, 0, 0, 0.95) 22%, rgba(0, 0, 0, 0.42) 52%, transparent 72%);
+    mask-image: radial-gradient(circle, rgba(0, 0, 0, 0.95) 22%, rgba(0, 0, 0, 0.42) 52%, transparent 72%);
+    transform-origin: center center;
+    animation: raysSpin 12s linear infinite;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.crate-particles {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+    z-index: 3;
+}
+
+.crate-particle {
+    position: absolute;
+    width: 7px;
+    height: 7px;
+    margin: -3.5px 0 0 -3.5px;
+    border-radius: 50%;
+    background: var(--p-col, #fde047);
+    box-shadow: 0 0 10px var(--p-col, #fde047);
+    animation: crateParticleBurst 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     pointer-events: none;
 }
 
 .crate-hero-svg {
-    width: 108px;
-    height: 94px;
+    width: 118px;
+    height: 102px;
     position: relative;
     z-index: 2;
-    animation: chestOpenShake 0.65s ease;
-    filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.55));
+    transform-origin: center center;
+    animation: chestOpenShake 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+    filter: drop-shadow(0 10px 20px color-mix(in srgb, var(--crate-rar-color, #000) 35%, rgba(0, 0, 0, 0.7)));
 }
 
 .crate-reveal-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(136px, 1fr));
-    gap: 10px;
+    grid-template-columns: repeat(auto-fit, minmax(134px, 1fr));
+    gap: 11px;
+    padding-top: 6px;
+}
+
+@media (max-width: 480px) {
+    .crate-reveal-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 9px;
+    }
 }
 
 .crate-reveal-card {
     position: relative;
     background: linear-gradient(180deg, #1b2847 0%, #10192e 100%);
-    border: 2px solid var(--card-rar, var(--border));
+    border: 2.5px solid var(--card-rar, var(--border));
     border-radius: 15px;
-    padding: 12px 9px 10px;
+    padding: 13px 9px 10px;
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 4px;
     opacity: 0;
     animation: crateCardFlip 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 8px 18px rgba(0, 0, 0, 0.38);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.12),
+        0 0 16px color-mix(in srgb, var(--card-rar, #38bdf8) 22%, transparent),
+        0 8px 18px rgba(0, 0, 0, 0.42);
 }
 
 .crate-reveal-card.is-new {
-    border-color: #fbbf24;
-    background: linear-gradient(180deg, rgba(120, 72, 14, 0.42) 0%, #141c33 100%);
-    box-shadow: 0 0 22px rgba(251, 191, 36, 0.28);
+    border-color: var(--card-rar, #fbbf24);
+    background: linear-gradient(
+        180deg,
+        color-mix(in srgb, var(--card-rar, #fbbf24) 22%, #1b2847) 0%,
+        #121b33 100%
+    );
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.18),
+        0 0 22px color-mix(in srgb, var(--card-rar, #fbbf24) 42%, transparent),
+        0 8px 18px rgba(0, 0, 0, 0.45);
+}
+
+.crate-reveal-card.rarity-divine {
+    animation: crateCardFlip 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards, divineHoloShift 3.6s linear infinite;
 }
 
 .reveal-new-ribbon {
@@ -515,8 +594,73 @@
 #crate-modal .crate-rays {
     background: repeating-conic-gradient(
         from 0deg,
-        color-mix(in srgb, var(--crate-rar-color, #38bdf8) 42%, transparent) 0deg 14deg,
+        color-mix(in srgb, var(--crate-rar-color, #38bdf8) 46%, transparent) 0deg 14deg,
         transparent 14deg 28deg
     );
-    filter: drop-shadow(0 0 24px var(--crate-rar-color, #38bdf8));
+    filter: drop-shadow(0 0 22px var(--crate-rar-color, #38bdf8));
+}
+
+#crate-modal .modal-box {
+    overflow-x: hidden;
+    overflow-y: auto;
+}
+
+/* Anteprima evoluzione skin 1★ - 5★ nella scheda dettagli */
+.star-evo-box {
+    background: #0b1120;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 10px 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.star-evo-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 800;
+    color: #94a3b8;
+    text-transform: uppercase;
+    letter-spacing: 0.35px;
+}
+
+.star-evo-bar {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 5px;
+}
+
+.star-evo-btn {
+    min-height: 36px;
+    border-radius: 9px;
+    border: 1.5px solid #2b3c5e;
+    background: #141e36;
+    color: #cbd5e1;
+    font-size: 11px;
+    font-weight: 900;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    transition: transform 0.12s ease, border-color 0.14s ease, background 0.14s ease;
+}
+
+.star-evo-btn:hover { background: #1e2c4d; }
+.star-evo-btn.active {
+    border-color: var(--tier-col, #fbbf24);
+    background: color-mix(in srgb, var(--tier-col, #fbbf24) 18%, #141e36);
+    color: var(--tier-col, #fbbf24);
+    box-shadow: 0 0 12px color-mix(in srgb, var(--tier-col, #fbbf24) 32%, transparent);
+}
+
+.star-evo-desc {
+    font-size: 11px;
+    color: #cbd5e1;
+    line-height: 1.35;
 }

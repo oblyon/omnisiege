@@ -29,8 +29,12 @@
     .home-stack .zone-hero-card { order: 1; }
     .home-stack .zone-control-bar { order: 2; }
     .home-stack .battle-dock { order: 3; }
-    .home-stack .home-pass-strip { order: 4; }
+    .home-stack .home-pass-strip { order: 4; width: 100%; min-width: 0; }
     .home-stack .battle-ops-grid { order: 5; }
+    .zone-control-bar { padding: 6px 8px; gap: 6px; }
+    .zone-nav-btn { min-height: 44px; min-width: 48px; padding: 0 10px; }
+    .zone-dots { gap: 4px; padding: 4px 7px; }
+    .zone-dot { width: 6px; height: 6px; }
 }
 
 .home-pass-strip {
@@ -945,8 +949,6 @@
 .coll-card:hover { transform: translate3d(0, -2px, 0); }
 .coll-card:active { cursor: grabbing; }
 
-.coll-card
-
 .coll-card.in-deck-locked {
     opacity: 0.48;
     filter: saturate(0.45);
@@ -1053,19 +1055,32 @@
 .copies-fill.maxed { background: linear-gradient(90deg, #f59e0b, #fde047); box-shadow: 0 0 8px rgba(251, 191, 36, 0.55); }
 
 .rarity-common {
-    border-color: #64748b;
+    border-color: var(--rar-common);
+    box-shadow: inset 0 1px 0 rgba(203, 213, 225, 0.18), 0 4px 0 #0b1222;
+}
+.rarity-uncommon {
+    border-color: var(--rar-uncommon);
+    box-shadow: inset 0 1px 0 rgba(110, 231, 183, 0.28), 0 4px 0 #062c1e, 0 0 12px rgba(16, 185, 129, 0.22);
 }
 .rarity-rare {
-    border-color: #38bdf8;
-    box-shadow: inset 0 1px 0 rgba(125, 211, 252, 0.25), 0 4px 0 #0c2b48;
+    border-color: var(--rar-rare);
+    box-shadow: inset 0 1px 0 rgba(125, 211, 252, 0.28), 0 4px 0 #0c2b48, 0 0 14px rgba(56, 189, 248, 0.24);
 }
 .rarity-epic {
-    border-color: #c084fc;
-    box-shadow: inset 0 1px 0 rgba(216, 180, 254, 0.25), 0 4px 0 #2e1065;
+    border-color: var(--rar-epic);
+    box-shadow: inset 0 1px 0 rgba(216, 180, 254, 0.30), 0 4px 0 #2e1065, 0 0 16px rgba(192, 132, 252, 0.28);
 }
 .rarity-legendary {
-    border-color: #fbbf24;
-    box-shadow: inset 0 1px 0 rgba(254, 240, 138, 0.3), 0 4px 0 #451a03, 0 0 18px rgba(251, 191, 36, 0.25);
+    border-color: var(--rar-legendary);
+    box-shadow: inset 0 1px 0 rgba(254, 240, 138, 0.34), 0 4px 0 #451a03, 0 0 18px rgba(251, 191, 36, 0.32);
+}
+.rarity-mythic {
+    border-color: var(--rar-mythic);
+    box-shadow: inset 0 1px 0 rgba(253, 164, 175, 0.36), 0 4px 0 #4c0519, 0 0 20px rgba(244, 63, 94, 0.38);
+}
+.rarity-divine {
+    border-color: var(--rar-divine);
+    animation: divineHoloShift 3.6s linear infinite;
 }
 
 /* --- NEGOZIO & CASSE ANIMATE --- */
@@ -1085,12 +1100,12 @@
 
 .crates-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
     gap: 14px;
 }
 
-@media (min-width: 1025px) {
-    .crates-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (min-width: 1180px) {
+    .crates-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 }
 
 .crate-card {
@@ -1918,36 +1933,124 @@
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 1px 0 var(--stroke-dark);
 }
 
-/* Carte Torre stile Clash / Brawl */
+/* Carte Torre stile Clash / Brawl — Bordi Rarità 7-Tier ripristinati e ben visibili */
 .coll-card {
     position: relative;
     overflow: hidden;
     background: linear-gradient(180deg, #1E2742 0%, #151B2E 100%);
-    border: 3.5px solid var(--rar-common);
+    border-width: 3px;
+    border-style: solid;
+    border-color: var(--rar-common);
     border-radius: 18px;
     padding: 9px;
     gap: 6px;
     box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.14), 0 5px 0 var(--shadow-solid);
 }
-.coll-card.rar-common    { border-color: #94A3B8; }
-.coll-card.rar-rare      { border-color: #38BDF8; }
-.coll-card.rar-epic      { border-color: #C084FC; }
-.coll-card.rar-legendary {
-    border-color: #FACC15;
-    box-shadow: inset 0 2px 0 rgba(254, 240, 138, 0.35), 0 5px 0 var(--shadow-solid), 0 0 16px rgba(250, 204, 21, 0.28);
+.coll-card.rarity-common,
+.deck-mini-slot.rarity-common,
+.home-deck-chip.rarity-common {
+    border-color: #94A3B8;
 }
-.coll-card.rar-legendary::after,
-.deck-mini-slot.rar-legendary::after,
-.home-deck-chip.rar-legendary::after {
+.coll-card.rarity-uncommon,
+.deck-mini-slot.rarity-uncommon,
+.home-deck-chip.rarity-uncommon {
+    border-color: #10B981;
+    box-shadow: inset 0 2px 0 rgba(110, 231, 183, 0.28), 0 5px 0 var(--shadow-solid), 0 0 14px rgba(16, 185, 129, 0.26);
+}
+.coll-card.rarity-rare,
+.deck-mini-slot.rarity-rare,
+.home-deck-chip.rarity-rare {
+    border-color: #38BDF8;
+    box-shadow: inset 0 2px 0 rgba(125, 211, 252, 0.28), 0 5px 0 var(--shadow-solid), 0 0 14px rgba(56, 189, 248, 0.26);
+}
+.coll-card.rarity-epic,
+.deck-mini-slot.rarity-epic,
+.home-deck-chip.rarity-epic {
+    border-color: #C084FC;
+    box-shadow: inset 0 2px 0 rgba(216, 180, 254, 0.30), 0 5px 0 var(--shadow-solid), 0 0 16px rgba(192, 132, 252, 0.30);
+}
+.coll-card.rarity-legendary,
+.deck-mini-slot.rarity-legendary,
+.home-deck-chip.rarity-legendary {
+    border-color: #FACC15;
+    box-shadow: inset 0 2px 0 rgba(254, 240, 138, 0.35), 0 5px 0 var(--shadow-solid), 0 0 18px rgba(250, 204, 21, 0.34);
+}
+.coll-card.rarity-mythic,
+.deck-mini-slot.rarity-mythic,
+.home-deck-chip.rarity-mythic {
+    border-color: #F43F5E;
+    background: linear-gradient(180deg, #2d162a 0%, #15172c 100%);
+    box-shadow: inset 0 2px 0 rgba(253, 164, 175, 0.38), 0 5px 0 var(--shadow-solid), 0 0 20px rgba(244, 63, 94, 0.40);
+}
+.coll-card.rarity-divine,
+.deck-mini-slot.rarity-divine,
+.home-deck-chip.rarity-divine {
+    border-color: #22D3EE;
+    background: linear-gradient(160deg, rgba(34, 211, 238, 0.16) 0%, rgba(167, 139, 250, 0.14) 50%, #131b32 100%);
+    animation: divineHoloShift 3.6s linear infinite;
+}
+.coll-card.rarity-legendary::after,
+.deck-mini-slot.rarity-legendary::after,
+.home-deck-chip.rarity-legendary::after,
+.coll-card.rarity-mythic::after,
+.deck-mini-slot.rarity-mythic::after,
+.coll-card.rarity-divine::after,
+.deck-mini-slot.rarity-divine::after {
     content: '';
     position: absolute;
     top: 0;
     left: 0;
     width: 48%;
     height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(254, 240, 138, 0.34), transparent);
+    background: linear-gradient(90deg, transparent, rgba(254, 240, 138, 0.30), transparent);
     pointer-events: none;
-    animation: legShimmer 3.6s ease-in-out infinite;
+    animation: legShimmer 3.4s ease-in-out infinite;
+}
+.coll-card.rarity-mythic::after,
+.deck-mini-slot.rarity-mythic::after {
+    background: linear-gradient(90deg, transparent, rgba(251, 113, 133, 0.32), transparent);
+}
+.coll-card.rarity-divine::after,
+.deck-mini-slot.rarity-divine::after {
+    background: linear-gradient(90deg, transparent, rgba(103, 232, 249, 0.42), rgba(192, 132, 252, 0.32), transparent);
+    animation: legShimmer 2.6s ease-in-out infinite;
+}
+
+.crate-card.tier-celestial {
+    border-color: rgba(34, 211, 238, 0.85);
+    background:
+        radial-gradient(circle at 50% 0%, rgba(34, 211, 238, 0.24), rgba(167, 139, 250, 0.12) 45%, transparent 72%),
+        var(--bg-panel);
+    box-shadow: inset 0 1px 0 rgba(165, 243, 252, 0.28), 0 5px 0 var(--shadow-solid), 0 0 24px rgba(34, 211, 238, 0.26);
+}
+
+.deck-filter-chip.rar-uncommon { color: #34d399; }
+.deck-filter-chip.rar-mythic   { color: #fb7185; }
+.deck-filter-chip.rar-divine   { color: #67e8f9; }
+.deck-filter-chip.rar-uncommon.active { border-color: #10b981; background: rgba(16, 185, 129, 0.2); }
+.deck-filter-chip.rar-mythic.active   { border-color: #f43f5e; background: rgba(244, 63, 94, 0.22); }
+.deck-filter-chip.rar-divine.active   { border-color: #22d3ee; background: rgba(34, 211, 238, 0.22); }
+
+@media (max-width: 680px) {
+    .deck-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+    }
+    .deck-filter-row {
+        display: flex;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        padding-bottom: 2px;
+        gap: 6px;
+    }
+    .deck-filter-row::-webkit-scrollbar { display: none; }
+    .deck-filter-chip, .deck-sort-select {
+        flex-shrink: 0;
+        min-height: 38px;
+    }
 }
 
 .card-clash-top {

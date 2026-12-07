@@ -11,17 +11,18 @@ export function getBeaconBuffsForPad(targetPad) {
     for (const p of game.pads) {
         const bt = p.tower;
         if (!bt || p === targetPad) continue;
-        if (bt.id === 'beacon') {
+        if (bt.id === 'beacon' || bt.id === 'chronos') {
+            const bDef = TOWER_DEFS[bt.id];
             const tier = TIERS[Math.max(0, Math.min(4, bt.level - 1))];
-            const cardLv = profile.cards.beacon?.level || 1;
+            const cardLv = profile.cards[bt.id]?.level || 1;
             const cardMult = getCardStatMult(cardLv);
             const wideMult = bt.module === 'sup_wide' ? 1.32 : 1;
-            const range = TOWER_DEFS.beacon.range * tier.rngMult * (p.bonus === 'rng' ? 1.2 : 1) * (1 + getSkill('towerRange') * 0.04) * wideMult * elemRadMult;
+            const range = bDef.range * tier.rngMult * (p.bonus === 'rng' ? 1.2 : 1) * (1 + getSkill('towerRange') * 0.04) * wideMult * elemRadMult;
             if (Math.hypot(targetPad.x - p.x, targetPad.y - p.y) <= range) {
                 const ampD = bt.module === 'sup_amp' ? 0.12 : 0;
                 const ampR = bt.module === 'sup_amp' ? 0.10 : 0;
-                dmgBonus = Math.max(dmgBonus, (TOWER_DEFS.beacon.buffDmg + ampD) * (1 + (bt.level - 1) * 0.25) * cardMult);
-                rateBonus = Math.max(rateBonus, (TOWER_DEFS.beacon.buffRate + ampR) * (1 + (bt.level - 1) * 0.22) * cardMult);
+                dmgBonus = Math.max(dmgBonus, (bDef.buffDmg + ampD) * (1 + (bt.level - 1) * 0.25) * cardMult);
+                rateBonus = Math.max(rateBonus, (bDef.buffRate + ampR) * (1 + (bt.level - 1) * 0.22) * cardMult);
                 if (bt.module === 'sup_crit') critBonus = Math.max(critBonus, 0.15);
             }
         } else if (bt.id === 'generator' && bt.module === 'eco_boost') {
@@ -90,6 +91,9 @@ export function getTowerStats(tower, pad, overrideLevel = null) {
     let soldierCount = 2;
     let soldierRespawnMult = 1;
     let soldierRegenMult = 1;
+    let droneCount = def.droneCount || 0;
+    let droneSpeedMult = 1;
+    let pierceCount = def.pierceCount || 0;
 
     if (pad?.bonus === 'dmg') dmg *= 1.25;
     if (pad?.bonus === 'spd') rate *= 1.20;
@@ -131,11 +135,14 @@ export function getTowerStats(tower, pad, overrideLevel = null) {
     else if (mod === 'eco_turbo') { income *= 1.38; }
     else if (mod === 'eco_fast') { rate *= 1.33; }
     else if (mod === 'sup_wide') { range *= 1.32; }
+    else if (mod === 'drn_swarm') { droneCount += 1; }
+    else if (mod === 'drn_laser') { dmg *= 1.32; armorPen += 0.30; }
+    else if (mod === 'drn_speed') { rate *= 1.35; droneSpeedMult = 1.35; }
     else if (mod === 'crit') { crit += 0.22; critMult += 0.35; }
     else if (mod === 'pierce') { armorPen += 0.45; }
 
-    const ampD = (tower.id === 'beacon' && mod === 'sup_amp') ? 0.12 : 0;
-    const ampR = (tower.id === 'beacon' && mod === 'sup_amp') ? 0.10 : 0;
+    const ampD = ((tower.id === 'beacon' || tower.id === 'chronos') && mod === 'sup_amp') ? 0.12 : 0;
+    const ampR = ((tower.id === 'beacon' || tower.id === 'chronos') && mod === 'sup_amp') ? 0.10 : 0;
 
     return {
         dmg: Math.round(dmg),
@@ -162,6 +169,9 @@ export function getTowerStats(tower, pad, overrideLevel = null) {
         armorShred,
         clusterBombs,
         splitBeam,
+        droneCount,
+        droneSpeedMult,
+        pierceCount,
         income: Math.round(income),
         soldierHp: Math.round(soldierHp),
         soldierCount,

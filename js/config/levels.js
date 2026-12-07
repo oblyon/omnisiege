@@ -161,5 +161,69 @@ export const LEVELS = [
             ...makeRingPads(8, 132, 0, [0, 1, 2, 3, 4, 5], { 0: 'dmg', 2: 'spd', 4: 'dmg', 6: 'spd' }, 95),
             ...makeRingPads(10, 242, Math.PI / 10, [], { 0: 'rng', 2: 'dmg', 4: 'spd', 6: 'rng', 8: 'dmg' }, 125)
         ]
+    },
+    {
+        id: 9, name: 'Foresta Antica', diff: 'Mitico II', diffColor: '#22c55e', waves: 20,
+        hpMult: 23.00, dmgMult: 4.50, spdMult: 1.26, powerRec: 3800,
+        desc: 'Bosco bioluminescente • Spore a scissione, Colossi rigeneranti e Ninfe',
+        theme: { bg: '#06170e', glow: 'rgba(34,197,94,0.17)', grid: 'rgba(74,222,128,0.07)', ring: 'rgba(34,197,94,0.22)', weather: 'forest', accent: '#22c55e' },
+        enemies: { basic: 'spore_drifter', fast: 'briar_stalker', heavy: 'treant_guard', special: 'bloom_healer', boss: 'boss_forest' },
+        milestones: {
+            10: { tech: 420, keys: 6, gems: 85, chest: 'crystal' },
+            15: { tech: 620, keys: 9, gems: 120, chest: 'mythic' },
+            20: { tech: 920, keys: 14, gems: 210, chest: 'mythic' }
+        },
+        pads: [
+            ...makeRingPads(7, 134, -Math.PI / 2, [0, 1, 2, 3, 4, 5], { 0: 'spd', 2: 'dmg', 4: 'spd', 6: 'rng' }, 100),
+            ...makeRingPads(10, 245, Math.PI / 10, [], { 1: 'dmg', 3: 'rng', 5: 'dmg', 7: 'spd', 9: 'rng' }, 130)
+        ]
+    },
+    {
+        id: 10, name: 'Rovine del Deserto d\'Oro', diff: 'Leggenda', diffColor: '#f59e0b', waves: 20,
+        hpMult: 31.00, dmgMult: 5.10, spdMult: 1.28, powerRec: 4900,
+        desc: 'Tempio sepolto • Lame di Anubi, Obelischi corazzati e Faraone Eterno',
+        theme: { bg: '#1a1206', glow: 'rgba(245,158,11,0.18)', grid: 'rgba(251,191,36,0.08)', ring: 'rgba(234,179,8,0.22)', weather: 'sand', accent: '#f59e0b' },
+        enemies: { basic: 'scarab_swarm', fast: 'anubis_blade', heavy: 'sand_golem', special: 'sun_priest', boss: 'boss_pharaoh' },
+        milestones: {
+            10: { tech: 510, keys: 7, gems: 100, chest: 'crystal' },
+            15: { tech: 760, keys: 10, gems: 145, chest: 'mythic' },
+            20: { tech: 1120, keys: 16, gems: 250, chest: 'celestial' }
+        },
+        pads: [
+            ...makeRingPads(8, 136, Math.PI / 8, [0, 1, 2, 4, 5, 6], { 0: 'dmg', 2: 'rng', 4: 'dmg', 6: 'spd' }, 105),
+            ...makeRingPads(10, 248, 0, [], { 0: 'spd', 2: 'dmg', 4: 'rng', 6: 'dmg', 8: 'spd' }, 135)
+        ]
+    },
+    {
+        id: 11, name: 'Abisso Cyber-Arcano', diff: 'Sovrano', diffColor: '#a855f7', waves: 20,
+        hpMult: 42.00, dmgMult: 5.80, spdMult: 1.30, powerRec: 6200,
+        desc: 'Fenditura neurale • Spettri Glitch, Nuclei antimagia e Sovrano Abisso',
+        theme: { bg: '#0c071b', glow: 'rgba(168,85,247,0.20)', grid: 'rgba(34,211,238,0.08)', ring: 'rgba(192,132,252,0.22)', weather: 'cyber', accent: '#a855f7' },
+        enemies: { basic: 'abyss_crawler', fast: 'glitch_phantom', heavy: 'dread_core', special: 'nexus_weaver', boss: 'boss_abyss' },
+        milestones: {
+            10: { tech: 620, keys: 8, gems: 120, chest: 'mythic' },
+            15: { tech: 920, keys: 12, gems: 175, chest: 'mythic' },
+            20: { tech: 1380, keys: 18, gems: 300, chest: 'celestial' }
+        },
+        pads: [
+            ...makeRingPads(8, 132, 0, [0, 1, 2, 3, 4, 5], { 0: 'dmg', 2: 'spd', 4: 'dmg', 6: 'rng' }, 110),
+            ...makeRingPads(12, 246, Math.PI / 12, [], { 0: 'rng', 2: 'dmg', 4: 'spd', 6: 'dmg', 8: 'rng', 10: 'spd' }, 145)
+        ]
+    },
+    {
+        id: 12, name: 'Santuario Celeste', diff: 'Divino', diffColor: '#22d3ee', waves: 20,
+        hpMult: 56.00, dmgMult: 6.60, spdMult: 1.33, powerRec: 7800,
+        desc: 'Cittadella astrale finale • Paladini Egida, Serafini e Arconte Celeste',
+        theme: { bg: '#061422', glow: 'rgba(34,211,238,0.22)', grid: 'rgba(165,243,252,0.08)', ring: 'rgba(34,211,238,0.26)', weather: 'arcane', accent: '#22d3ee' },
+        enemies: { basic: 'seraph_drone', fast: 'star_lancer', heavy: 'aegis_paladin', special: 'celestial_oracle', boss: 'boss_celestial' },
+        milestones: {
+            10: { tech: 750, keys: 10, gems: 150, chest: 'mythic' },
+            15: { tech: 1150, keys: 14, gems: 220, chest: 'celestial' },
+            20: { tech: 1800, keys: 22, gems: 400, chest: 'celestial' }
+        },
+        pads: [
+            ...makeRingPads(8, 130, Math.PI / 8, [0, 1, 2, 3, 4, 5], { 0: 'dmg', 2: 'spd', 4: 'dmg', 6: 'spd' }, 120),
+            ...makeRingPads(12, 246, 0, [], { 0: 'dmg', 2: 'rng', 4: 'spd', 6: 'dmg', 8: 'rng', 10: 'spd' }, 155)
+        ]
     }
 ];

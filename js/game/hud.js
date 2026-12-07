@@ -1,5 +1,5 @@
 /* HUD Partita (Ondata/Mostri al Centro, Monete + Potenziamenti + 6 Carte nel Footer, Ispettore con Moduli per Arma) */
-import { TIERS, TOWER_DEFS, MODULES, TARGET_MODES, getTowerModules } from '../config/towers.js';
+import { TIERS, TOWER_DEFS, RARITY_INFO, MODULES, TARGET_MODES, getTowerModules } from '../config/towers.js';
 import { getTowerSvg, SVG_PAUSE, SVG_PLAY, SVG_FAST, SVG_CROWN, SVG_COIN, hudIcon, uiIcon } from '../assets/svg-icons.js';
 import { profile, game } from '../core/state.js';
 import { playSfx } from '../core/audio.js';
@@ -117,7 +117,8 @@ export function renderGameDeck(rebuild = true) {
             if (!def) return;
             const btn = document.createElement('button');
             btn.dataset.tid = tid;
-            btn.className = 'deck-card-btn';
+            const rarCls = RARITY_INFO[def.rarity]?.cls || 'rarity-common';
+            btn.className = `deck-card-btn ${rarCls}`;
             btn.title = `${def.name} (${def.cost}🪙) — ${def.desc}`;
             btn.innerHTML = `
                 <span class="deck-hotkey">${idx + 1}</span>

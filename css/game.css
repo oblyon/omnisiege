@@ -19,7 +19,7 @@
     background: linear-gradient(180deg, #182745 0%, #0d172c 100%);
     border-bottom: 2.5px solid #324d80;
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 4px 16px rgba(0, 0, 0, 0.55);
-    padding: 8px 12px;
+    padding: calc(8px + var(--safe-top)) calc(12px + var(--safe-right)) 8px calc(12px + var(--safe-left));
 }
 
 .topbar-group {
@@ -257,15 +257,16 @@
 }
 
 @media (max-width: 600px) {
-    .game-topbar { flex-wrap: nowrap; padding: 6px 8px; gap: 5px; }
+    .game-topbar { flex-wrap: nowrap; padding: calc(6px + var(--safe-top)) calc(8px + var(--safe-right)) 6px calc(8px + var(--safe-left)); gap: 5px; }
     .game-topbar .topbar-group { flex-wrap: nowrap; gap: 5px; min-width: 0; }
     .game-topbar .topbar-group:first-child { flex: 1; }
-    .game-topbar .hud-btn { padding: 0 9px; font-size: 12px; }
-    #btn-menu { font-size: 0; width: 38px; padding: 0; }
+    .game-topbar .hud-btn { padding: 0 9px; font-size: 12px; min-height: 44px; min-width: 44px; }
+    #btn-menu { font-size: 0; width: 44px; padding: 0; }
     #btn-menu .ui-ico { width: 19px; height: 19px; }
+    .cam-btn { width: 44px; height: 44px; }
     .hp-bar-wrap { min-width: 0; flex: 0 1 132px; padding: 5px 7px; }
     #ui-level-name { min-width: 0; flex: 1 1 auto; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; display: block; line-height: 34px; font-size: 11.5px; padding: 0 8px; }
-    .arena-wave-hud { padding: 5px 11px; gap: 7px; }
+    .arena-wave-hud { padding: 5px 11px; gap: 7px; max-width: calc(100% - 16px); }
     .awh-wave, .awh-monsters { font-size: 11.5px; }
     #inspector-panel {
         left: 10px;
@@ -281,6 +282,15 @@
         left: 10px;
     }
 }
+
+/* Bordi rarità sulle carte del mazzo in partita */
+.deck-card-btn.rarity-common    { border-color: var(--rar-common); }
+.deck-card-btn.rarity-uncommon  { border-color: var(--rar-uncommon); box-shadow: inset 0 1px 0 rgba(110, 231, 183, 0.22), 0 0 10px rgba(16, 185, 129, 0.18); }
+.deck-card-btn.rarity-rare      { border-color: var(--rar-rare); box-shadow: inset 0 1px 0 rgba(125, 211, 252, 0.22), 0 0 10px rgba(56, 189, 248, 0.18); }
+.deck-card-btn.rarity-epic      { border-color: var(--rar-epic); box-shadow: inset 0 1px 0 rgba(216, 180, 254, 0.24), 0 0 12px rgba(192, 132, 252, 0.22); }
+.deck-card-btn.rarity-legendary { border-color: var(--rar-legendary); box-shadow: inset 0 1px 0 rgba(254, 240, 138, 0.28), 0 0 14px rgba(251, 191, 36, 0.28); }
+.deck-card-btn.rarity-mythic    { border-color: var(--rar-mythic); box-shadow: inset 0 1px 0 rgba(253, 164, 175, 0.30), 0 0 16px rgba(244, 63, 94, 0.32); }
+.deck-card-btn.rarity-divine    { border-color: var(--rar-divine); animation: divineHoloShift 3.6s linear infinite; }
 
 .insp-stat-grid {
     display: grid;
