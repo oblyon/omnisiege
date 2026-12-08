@@ -10,12 +10,12 @@ import {
     loginAccount, registerAccount, logoutAccount,
     resetAccountPassword, updateCommanderName, syncProfileNow,
     applyFirebaseConfigJson, clearCustomFirebaseConfig,
-    resetOwnAccount, adminQuickGrant
+    resetOwnAccount, adminQuickGrant, selectProfileAvatar, selectProfileFrame
 } from './core/storage.js';
-import { switchHubTab, renderHub, updateNavIndicator, initHubSwipe } from './hub/hub.js';
+import { switchHubTab, renderHub, updateNavIndicator, initHubSwipe, jumpToShopSection } from './hub/hub.js';
 import { drawHubAmbient } from './hub/ambient.js';
 import { renderHomeTab, claimMilestoneReward, claimOrbitalSupply, updateSupplyUI, updateEnergyUI, drawHomePreview } from './hub/home.js';
-import { claimPassReward, claimAllPassRewards, activatePremiumPass, activatePremiumPlusPass } from './hub/pass.js';
+import { claimPassReward, claimAllPassRewards, activatePremiumPass, activatePremiumPlusPass, openPassInfoModal, closePassInfoModal } from './hub/pass.js';
 import {
     clearDeckSwapMode, equipTowerAtSlot, removeTowerFromDeckById,
     cleanupDeckDragUI, findDeckSlotAtPoint, isPointInRemoveArea,
@@ -49,7 +49,9 @@ document.querySelectorAll('[data-ui-ico]').forEach(el => {
 document.querySelectorAll('.nav-btn').forEach(btn => {
     btn.addEventListener('click', () => { playSfx('pop'); switchHubTab(btn.dataset.tab); });
 });
-document.getElementById('pill-gems-shop').onclick = () => switchHubTab('shop');
+document.getElementById('pill-tech-shop').onclick = () => { playSfx('pop'); jumpToShopSection('shop-sec-gears'); };
+document.getElementById('pill-keys-shop').onclick = () => { playSfx('pop'); jumpToShopSection('shop-sec-gems-keys'); };
+document.getElementById('pill-gems-shop').onclick = () => { playSfx('pop'); jumpToShopSection('shop-sec-gems-keys'); };
 document.getElementById('home-deck-strip').onclick = () => switchHubTab('deck');
 document.getElementById('home-pass-strip').onclick = () => switchHubTab('pass');
 document.getElementById('btn-home-play').onclick = () => startGame(profile.currentZone || 1);
@@ -165,6 +167,7 @@ document.getElementById('btn-speed').onclick = () => {
 document.getElementById('crate-modal').addEventListener('click', (e) => { if (e.target.id === 'crate-modal') closeCrateModal(); });
 document.getElementById('crate-info-modal').addEventListener('click', (e) => { if (e.target.id === 'crate-info-modal') closeCrateInfoModal(); });
 document.getElementById('card-detail-modal').addEventListener('click', (e) => { if (e.target.id === 'card-detail-modal') closeCardDetailModal(); });
+document.getElementById('pass-info-modal')?.addEventListener('click', (e) => { if (e.target.id === 'pass-info-modal') closePassInfoModal(); });
 document.getElementById('btn-cancel-swap').onclick = () => {
     clearDeckSwapMode();
     renderDeckTab();
@@ -570,6 +573,11 @@ window.claimMilestoneReward = claimMilestoneReward;
 window.claimPassReward = claimPassReward;
 window.activatePremiumPass = activatePremiumPass;
 window.activatePremiumPlusPass = activatePremiumPlusPass;
+window.openPassInfoModal = openPassInfoModal;
+window.closePassInfoModal = closePassInfoModal;
+window.switchHubTab = switchHubTab;
+window.selectProfileAvatar = selectProfileAvatar;
+window.selectProfileFrame = selectProfileFrame;
 window.adminQuickGrant = adminQuickGrant;
 
 /* --- MAIN LOOP & AVVIO --- */

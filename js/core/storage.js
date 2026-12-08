@@ -1,5 +1,5 @@
 /* Gestione Utenti, Autenticazione, Admin e DB Dual-Mode (Firebase + Locale SHA-256) */
-import { appId, LOCAL_USERS_KEY, LOCAL_SESSION_KEY, CUSTOM_FB_CONFIG_KEY, FIREBASE_CONFIG, SKILL_NODES, BATTLE_PASS_TIERS } from '../config/progression.js';
+import { appId, LOCAL_USERS_KEY, LOCAL_SESSION_KEY, CUSTOM_FB_CONFIG_KEY, FIREBASE_CONFIG, SKILL_NODES, BATTLE_PASS_TIERS, PROFILE_FRAMES } from '../config/progression.js';
 import { LEVELS } from '../config/levels.js';
 import { TOWER_DEFS } from '../config/towers.js';
 import {
@@ -7,7 +7,7 @@ import {
     saveGuestProfile, computeCommanderPower, computeCommanderRank, isAdmin, getPassTier, addPassXp, callbacks
 } from './state.js';
 import { playSfx } from './audio.js';
-import { SVG_POWER, uiIcon } from '../assets/svg-icons.js';
+import { SVG_POWER, uiIcon, getTowerSvg, inlineCurrSvg } from '../assets/svg-icons.js';
 import { showToast, escapeHtml } from './ui-utils.js';
 
 let firebaseApp = null;
@@ -129,6 +129,78 @@ function formatTimeAgo(ts) {
     }
 }
 
+export function isProfileFrameUnlocked(frameDef) {
+    if (!frameDef) return false;
+    if (frameDef.unlockType === 'default') return true;
+    if (isAdmin()) return true;
+    const owned = Array.isArray(profile.accountMeta?.ownedFrames) ? profile.accountMeta.ownedFrames : [];
+    if (owned.includes(frameDef.id)) return true;
+    if (frameDef.unlockType === 'zone') return (profile.unlockedLevel || 1) >= (frameDef.reqVal || 3);
+    if (frameDef.unlockType === 'skills') {
+        const tot = Object.values(profile.skills || {}).reduce((a, b) => a + (b || 0), 0);
+        return tot >= (frameDef.reqVal || 15);
+    }
+    if (frameDef.unlockType === 'premium') return Boolean(profile.battlePass?.premium);
+    if (frameDef.unlockType === 'plus') return Boolean(profile.battlePass?.premiumPlus);
+    if (frameDef.unlockType === 'gems') return computeCommanderRank(profile) >= (frameDef.reqRank || 20);
+    return false;
+}
+
+function applyAvatarToElement(el, towerId, frameId, fallbackLetter) {
+    if (!el) return;
+    for (const f of PROFILE_FRAMES) el.classList.remove(`frame-${f.id}`);
+    const validFrame = PROFILE_FRAMES.find(f => f.id === frameId) ? frameId : 'steel';
+    el.classList.add(`frame-${validFrame}`);
+    if (towerId && TOWER_DEFS[towerId] && profile.cards?.[towerId]?.owned) {
+        el.classList.add('has-tower-avatar');
+        el.innerHTML = getTowerSvg(towerId);
+    } else {
+        el.classList.remove('has-tower-avatar');
+        el.textContent = fallbackLetter;
+    }
+}
+
+export function selectProfileAvatar(towerId) {
+    if (!TOWER_DEFS[towerId] || !profile.cards?.[towerId]?.owned) {
+        return showToast('🔒 Sblocca questa torretta nell\'Arsenale per usarla come Avatar!');
+    }
+    if (!profile.accountMeta) profile.accountMeta = {};
+    profile.accountMeta.avatarTowerId = towerId;
+    playSfx('pop');
+    saveProfile();
+    updateAccountHeaderUI();
+    renderAuthModal();
+    showToast(`Avatar aggiornato: ${TOWER_DEFS[towerId].name}!`);
+}
+
+export function selectProfileFrame(frameId) {
+    const f = PROFILE_FRAMES.find(x => x.id === frameId);
+    if (!f) return;
+    if (!isProfileFrameUnlocked(f)) {
+        if (f.unlockType === 'gems' && f.costGems) {
+            if (profile.gems < f.costGems) return showToast(`Servono ${f.costGems} 💎 Diamanti (o Rango Lv.${f.reqRank})!`);
+            profile.gems -= f.costGems;
+            if (!profile.accountMeta) profile.accountMeta = {};
+            if (!Array.isArray(profile.accountMeta.ownedFrames)) profile.accountMeta.ownedFrames = ['steel'];
+            profile.accountMeta.ownedFrames.push(f.id);
+            profile.accountMeta.avatarFrameId = f.id;
+            playSfx('upgrade');
+            saveProfile();
+            callbacks.renderHub();
+            renderAuthModal();
+            return showToast(`✨ Cornice "${f.name}" sbloccata e applicata!`);
+        }
+        return showToast(`🔒 ${f.desc}`);
+    }
+    if (!profile.accountMeta) profile.accountMeta = {};
+    profile.accountMeta.avatarFrameId = f.id;
+    playSfx('pop');
+    saveProfile();
+    updateAccountHeaderUI();
+    renderAuthModal();
+    showToast(`Cornice applicata: ${f.name}!`);
+}
+
 export function updateAccountHeaderUI() {
     const btn = document.getElementById('btn-account');
     const avatar = document.getElementById('topbar-avatar');
@@ -142,7 +214,9 @@ export function updateAccountHeaderUI() {
     const rank = computeCommanderRank(profile);
     nameEl.innerHTML = admin ? `${uiIcon('crown')} ${escapeHtml(label)}` : escapeHtml(label);
     subEl.innerHTML = `<span class="inline-curr-ico pwr-ico">${SVG_POWER}</span>${pwr} • ${escapeHtml(admin ? 'Admin' : ((accountState.loggedIn ? accountState.statusText : 'Accedi') + (accountState.mode === 'local' ? ' • Locale' : '')))}`;
-    avatar.textContent = label.charAt(0).toUpperCase();
+    const avTower = profile.accountMeta?.avatarTowerId || 'cannon';
+    const avFrame = profile.accountMeta?.avatarFrameId || 'steel';
+    applyAvatarToElement(avatar, avTower, avFrame, label.charAt(0).toUpperCase());
     if (rankEl) rankEl.textContent = `Lv.${rank}`;
     btn.classList.toggle('logged-in', accountState.loggedIn);
     btn.classList.toggle('is-admin', admin);
@@ -625,7 +699,9 @@ export function renderAuthModal() {
         const rank = computeCommanderRank(profile);
         const pwr = computeCommanderPower(profile);
         const avatarEl = document.getElementById('auth-profile-avatar');
-        avatarEl.textContent = name.charAt(0).toUpperCase();
+        const curAvTower = profile.accountMeta?.avatarTowerId || 'cannon';
+        const curAvFrame = profile.accountMeta?.avatarFrameId || 'steel';
+        applyAvatarToElement(avatarEl, curAvTower, curAvFrame, name.charAt(0).toUpperCase());
         avatarEl.classList.toggle('admin-crest', admin);
 
         const rankBadge = document.getElementById('auth-profile-rank');
@@ -679,6 +755,44 @@ export function renderAuthModal() {
                     <span class="profile-stat-lbl">Pass & Kill Totali</span>
                     <strong class="profile-stat-val">Lv.${passLv}/${BATTLE_PASS_TIERS.length} • ${profile.stats.totalKills || 0}</strong>
                 </div>
+            `;
+        }
+
+        // Sezione Personalizzazione Avatar Torrette & Cornici Profilo
+        const custBox = document.getElementById('auth-customizer-box');
+        if (custBox) {
+            const towersArr = Object.values(TOWER_DEFS);
+            const avatarsHtml = towersArr.map(t => {
+                const owned = Boolean(profile.cards?.[t.id]?.owned);
+                const selected = curAvTower === t.id;
+                return `
+                    <button type="button" class="prof-av-btn ${selected ? 'selected' : ''} ${owned ? '' : 'locked'}" onclick="selectProfileAvatar('${t.id}')" title="${owned ? t.name : `${t.name} — Sblocca la torre per usare questo avatar`}">
+                        <span class="prof-av-svg">${getTowerSvg(t.id)}</span>
+                        ${owned ? '' : '<span class="prof-av-lock">🔒</span>'}
+                    </button>
+                `;
+            }).join('');
+            const framesHtml = PROFILE_FRAMES.map(f => {
+                const unlocked = isProfileFrameUnlocked(f);
+                const selected = curAvFrame === f.id;
+                const priceTag = (!unlocked && f.unlockType === 'gems') ? `${f.costGems} ${inlineCurrSvg('gem')}` : (unlocked ? (selected ? '✓ Attiva' : 'Usa') : '🔒');
+                return `
+                    <button type="button" class="prof-frame-btn ${selected ? 'selected' : ''} ${unlocked ? '' : 'locked'}" style="--fr-col:${f.color};" onclick="selectProfileFrame('${f.id}')" title="${f.desc}">
+                        <span class="prof-frame-swatch frame-${f.id}"></span>
+                        <span class="prof-frame-name">${f.name}</span>
+                        <span class="prof-frame-state">${priceTag}</span>
+                    </button>
+                `;
+            }).join('');
+            custBox.innerHTML = `
+                <div class="prof-cust-head">
+                    <strong>🎨 Avatar Torrette & Cornici Profilo</strong>
+                    <span style="font-size:10.5px; color:#94a3b8;">Anteprima live in alto</span>
+                </div>
+                <div class="prof-cust-sub">Avatar Torretta (${ownedCount}/${totalTowers} sbloccate)</div>
+                <div class="prof-av-grid">${avatarsHtml}</div>
+                <div class="prof-cust-sub" style="margin-top:6px;">Cornice Profilo (7 disponibili)</div>
+                <div class="prof-frame-grid">${framesHtml}</div>
             `;
         }
 

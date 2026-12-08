@@ -71,12 +71,28 @@ export function switchHubTab(tabName) {
         if (isTarget && dirCls) p.classList.add(dirCls);
     });
 
-    if (contentEl && prevTab !== tabName) {
-        contentEl.scrollTop = tabScrollTop[tabName] || 0;
+    if (contentEl) {
+        contentEl.classList.toggle('skills-full-mode', tabName === 'skills');
+        if (prevTab !== tabName && tabName !== 'skills') {
+            contentEl.scrollTop = tabScrollTop[tabName] || 0;
+        }
     }
 
     applyHubThemeVars();
     updateNavIndicator();
+}
+
+export function jumpToShopSection(sectionId) {
+    switchHubTab('shop');
+    requestAnimationFrame(() => {
+        const el = document.getElementById(sectionId);
+        if (!el) return;
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        el.classList.remove('shop-sec-flash');
+        void el.offsetWidth;
+        el.classList.add('shop-sec-flash');
+        setTimeout(() => el.classList.remove('shop-sec-flash'), 1200);
+    });
 }
 
 export function updateNavBadges() {

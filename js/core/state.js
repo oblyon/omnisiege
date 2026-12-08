@@ -47,7 +47,7 @@ export function defaultProfile() {
         energyCharges: 1,
         energyUpdatedAt: Date.now(),
         stats: { gamesPlayed: 0, victories: 0, totalKills: 0, totalBuilds: 0 },
-        accountMeta: { displayName: '', updatedAt: 0 }
+        accountMeta: { displayName: '', updatedAt: 0, avatarTowerId: 'cannon', avatarFrameId: 'steel', ownedFrames: ['steel'] }
     };
 }
 

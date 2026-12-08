@@ -520,6 +520,15 @@ html, body {
     scrollbar-color: var(--border) transparent;
 }
 
+.hub-content.skills-full-mode,
+.hub-content:has(#tab-skills.active) {
+    max-width: none;
+    padding: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
 .tab-panel {
     display: none;
     contain: layout style;

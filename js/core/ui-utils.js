@@ -91,11 +91,24 @@ export function haptic(ms = 10) {
     } catch (_) {}
 }
 
-/* Animazione fly-to-counter quando si riscatta una valuta */
+/* Animazione sciame "Flying Resources" (8-12 icone con traiettoria curva + count-up sul contatore Top Bar) */
 const FLY_TARGET = { tech: 'curr-tech', gear: 'curr-tech', keys: 'curr-keys', key: 'curr-keys', gems: 'curr-gems', gem: 'curr-gems', energy: 'home-energy-pill' };
 const FLY_SVG = { tech: SVG_GEAR, gear: SVG_GEAR, keys: SVG_KEY, key: SVG_KEY, gems: SVG_GEM, gem: SVG_GEM, energy: SVG_ENERGY };
 
-export function flyRewardToCounter(kind, fromEl = null) {
+export function animateCounterCountUp(elId, fromVal, toVal, duration = 420) {
+    const el = document.getElementById(elId);
+    if (!el || !Number.isFinite(fromVal) || !Number.isFinite(toVal) || fromVal === toVal) return;
+    const t0 = performance.now();
+    const step = (now) => {
+        const p = Math.min(1, (now - t0) / duration);
+        const ease = 1 - Math.pow(1 - p, 3);
+        el.textContent = String(Math.round(fromVal + (toVal - fromVal) * ease));
+        if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+}
+
+export function flyRewardToCounter(kind, fromEl = null, count = 9, countUp = null) {
     const targetId = FLY_TARGET[kind];
     const svg = FLY_SVG[kind];
     if (!targetId || !svg) return;
@@ -112,19 +125,41 @@ export function flyRewardToCounter(kind, fromEl = null) {
     const tx = tr.left + tr.width / 2;
     const ty = tr.top + tr.height / 2;
 
-    const node = document.createElement('div');
-    node.className = 'fly-reward-ico';
-    node.innerHTML = svg;
-    node.style.left = `${sx}px`;
-    node.style.top = `${sy}px`;
-    document.body.appendChild(node);
+    const swarmCount = Math.max(1, Math.min(12, count));
+    for (let i = 0; i < swarmCount; i++) {
+        const delay = i * 38;
+        const spreadX = (Math.random() - 0.5) * 76;
+        const spreadY = (Math.random() - 0.5) * 44 - 22;
+        const dur = 520 + Math.random() * 160;
 
-    requestAnimationFrame(() => {
-        node.style.transform = `translate3d(${tx - sx}px, ${ty - sy}px, 0) scale(0.55)`;
-        node.style.opacity = '0.25';
-    });
-    setTimeout(() => {
-        node.remove();
-        bumpElement(targetId);
-    }, 520);
+        setTimeout(() => {
+            const node = document.createElement('div');
+            node.className = 'fly-reward-ico';
+            node.innerHTML = svg;
+            node.style.left = `${sx}px`;
+            node.style.top = `${sy}px`;
+            document.body.appendChild(node);
+
+            const midX = (tx - sx) * 0.42 + spreadX;
+            const midY = (ty - sy) * 0.42 + spreadY - 40;
+
+            const anim = node.animate([
+                { transform: 'translate3d(-50%, -50%, 0) scale(0.7)', opacity: 0.95 },
+                { transform: `translate3d(calc(-50% + ${midX}px), calc(-50% + ${midY}px), 0) scale(1.12)`, opacity: 1, offset: 0.42 },
+                { transform: `translate3d(calc(-50% + ${tx - sx}px), calc(-50% + ${ty - sy}px), 0) scale(0.55)`, opacity: 0.25 }
+            ], {
+                duration: dur,
+                easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+                fill: 'forwards'
+            });
+
+            anim.onfinish = () => {
+                node.remove();
+                bumpElement(targetId);
+                if (i === 0 && countUp) {
+                    animateCounterCountUp(targetId, countUp.from, countUp.to, 380);
+                }
+            };
+        }, delay);
+    }
 }

@@ -16,6 +16,23 @@ import { saveProfile } from '../core/storage.js';
 
 const MIN_ZOOM = 0.30;
 const MAX_ZOOM = 1.65;
+const HUD_H_STORAGE_KEY = 'omnisiege_skill_hud_h';
+const HUD_MODE_STORAGE_KEY = 'omnisiege_skill_hud_mode';
+const HUD_MODES = ['standard', 'extended', 'compact', 'minimized'];
+const HUD_MODE_LABELS = { standard: 'Standard', extended: 'Esteso', compact: 'Compatto', minimized: 'Minimizza' };
+
+let hudMode = (() => {
+    try {
+        const v = localStorage.getItem(HUD_MODE_STORAGE_KEY);
+        return HUD_MODES.includes(v) ? v : 'standard';
+    } catch (_) { return 'standard'; }
+})();
+let hudCustomHeight = (() => {
+    try {
+        const n = Number(localStorage.getItem(HUD_H_STORAGE_KEY));
+        return Number.isFinite(n) && n >= 140 ? n : null;
+    } catch (_) { return null; }
+})();
 
 let selectedSkillId = 'core_nexus';
 let activeSectorFilter = 'all';
@@ -192,10 +209,10 @@ function ensureViewportBindings() {
     if (!vp) return;
     bindingsReady = true;
 
-    // Mouse Pan
+    // Mouse Pan (ignora HUD destro, toolbar zoom e barra ricerca/settori)
     vp.addEventListener('mousedown', (e) => {
         if (e.button !== 0) return;
-        if (e.target.closest('.skill-zoom-controls')) return;
+        if (e.target.closest('.skill-zoom-controls, .skill-top-hud, #skill-detail-card')) return;
         if (cam.animId) { cancelAnimationFrame(cam.animId); cam.animId = null; }
         cam.dragging = true;
         cam.dragMoved = false;
@@ -223,8 +240,9 @@ function ensureViewportBindings() {
         setTimeout(() => { cam.dragMoved = false; }, 30);
     });
 
-    // Mouse Wheel Zoom
+    // Mouse Wheel Zoom (ignora scroll dentro il pannello HUD destro)
     vp.addEventListener('wheel', (e) => {
+        if (e.target.closest('#skill-detail-card, .skill-top-hud')) return;
         e.preventDefault();
         const factor = e.deltaY < 0 ? 1.14 : 1 / 1.14;
         zoomAtClientPoint(e.clientX, e.clientY, factor);
@@ -232,7 +250,7 @@ function ensureViewportBindings() {
 
     // Touch Pan + Pinch Zoom
     vp.addEventListener('touchstart', (e) => {
-        if (e.target.closest('.skill-zoom-controls')) return;
+        if (e.target.closest('.skill-zoom-controls, .skill-top-hud, #skill-detail-card')) return;
         if (cam.animId) { cancelAnimationFrame(cam.animId); cam.animId = null; }
         if (e.touches.length === 1) {
             cam.dragging = true;
@@ -736,11 +754,87 @@ export function renderSkillTreeTab() {
 }
 
 /* ============================================================================
- * PANNELLO DETTAGLIO LATERALE (+1, +5, MAX & RIEPILOGO CUMULATIVO)
+ * PANNELLO HUD FISSO A DESTRA DENTRO L'ALBERO (+1/+5/MAX, RESIZE & MODES)
  * ========================================================================== */
+function applyHudSizeStyles(det) {
+    if (!det) return;
+    det.classList.remove('mode-compact', 'mode-standard', 'mode-extended', 'mode-minimized');
+    det.classList.add(`mode-${hudMode}`);
+    if (hudMode === 'minimized') {
+        det.style.height = '';
+    } else if (hudCustomHeight) {
+        det.style.height = `${hudCustomHeight}px`;
+    } else {
+        det.style.height = '';
+    }
+}
+
+function bindHudStopAndResize(det) {
+    if (!det || det.dataset.hudBound === '1') return;
+    det.dataset.hudBound = '1';
+    // Blocca propagazione verso l'albero sottostante
+    ['mousedown', 'touchstart', 'wheel', 'pointerdown', 'dblclick'].forEach(ev => {
+        det.addEventListener(ev, (e) => e.stopPropagation(), { passive: ev !== 'wheel' });
+    });
+}
+
+function attachResizeHandle(det) {
+    const handle = det.querySelector('.skill-hud-resize-handle');
+    if (!handle) return;
+    const startResize = (startY) => {
+        const vp = document.getElementById('skill-viewport');
+        const maxH = Math.max(220, (vp?.clientHeight || window.innerHeight) - 24);
+        const startH = det.getBoundingClientRect().height;
+        hudMode = 'standard';
+        det.classList.remove('mode-minimized', 'mode-compact', 'mode-extended');
+        det.classList.add('mode-standard', 'resizing');
+
+        const onMove = (clientY) => {
+            const nextH = Math.max(170, Math.min(maxH, Math.round(startH + (clientY - startY))));
+            hudCustomHeight = nextH;
+            det.style.height = `${nextH}px`;
+        };
+        const onMouseMove = (e) => onMove(e.clientY);
+        const onTouchMove = (e) => {
+            if (e.touches[0]) {
+                e.preventDefault();
+                onMove(e.touches[0].clientY);
+            }
+        };
+        const onEnd = () => {
+            det.classList.remove('resizing');
+            try {
+                if (hudCustomHeight) localStorage.setItem(HUD_H_STORAGE_KEY, String(hudCustomHeight));
+                localStorage.setItem(HUD_MODE_STORAGE_KEY, hudMode);
+            } catch (_) {}
+            window.removeEventListener('mousemove', onMouseMove);
+            window.removeEventListener('mouseup', onEnd);
+            window.removeEventListener('touchmove', onTouchMove);
+            window.removeEventListener('touchend', onEnd);
+        };
+        window.addEventListener('mousemove', onMouseMove);
+        window.addEventListener('mouseup', onEnd);
+        window.addEventListener('touchmove', onTouchMove, { passive: false });
+        window.addEventListener('touchend', onEnd);
+    };
+
+    handle.addEventListener('mousedown', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        startResize(e.clientY);
+    });
+    handle.addEventListener('touchstart', (e) => {
+        if (!e.touches[0]) return;
+        e.stopPropagation();
+        startResize(e.touches[0].clientY);
+    }, { passive: true });
+}
+
 function renderSkillDetailPanel() {
     const det = document.getElementById('skill-detail-card');
     if (!det) return;
+    bindHudStopAndResize(det);
+    applyHudSizeStyles(det);
 
     const node = SKILL_NODE_MAP[selectedSkillId] || SKILL_NODES[0];
     const lv = profile.skills[node.id] || 0;
@@ -766,46 +860,66 @@ function renderSkillDetailPanel() {
 
     const pipsCount = Math.min(node.maxLv, 15);
     const pipsHtml = `<div class="skill-pips-row">${Array.from({ length: pipsCount }, (_, idx) => `<span class="skill-pip ${idx < lv ? 'filled' : ''}" style="--pip-col:${lv >= node.maxLv ? '#fbbf24' : bColor};"></span>`).join('')}</div>`;
+    const nextMode = HUD_MODES[(HUD_MODES.indexOf(hudMode) + 1) % HUD_MODES.length];
 
     det.innerHTML = `
-        <div style="display:flex; align-items:center; gap:12px;">
-            <div style="width:54px; height:54px; border-radius:15px; background:#0b1120; border:2.5px solid ${bColor}; display:flex; align-items:center; justify-content:center; padding:8px; flex-shrink:0; box-shadow:0 0 18px color-mix(in srgb, ${bColor} 38%, transparent);">
-                ${getSkillSvg(node.icon)}
-            </div>
-            <div style="min-width:0;">
-                <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-                    <span class="badge" style="background:rgba(15,23,42,0.9); color:${bColor}; border:1px solid ${bColor};">${node.branch}</span>
-                    <span class="badge" style="background:#0f172a; color:#94a3b8;">${node.tier}</span>
+        <div class="skill-hud-header">
+            <div style="display:flex; align-items:center; gap:9px; min-width:0;">
+                <div style="width:40px; height:40px; border-radius:12px; background:#0b1120; border:2px solid ${bColor}; display:flex; align-items:center; justify-content:center; padding:6px; flex-shrink:0; box-shadow:0 0 14px color-mix(in srgb, ${bColor} 38%, transparent);">
+                    ${getSkillSvg(node.icon)}
                 </div>
-                <div style="font-size:18px; font-weight:900; margin-top:3px;">${node.name}</div>
+                <div style="min-width:0;">
+                    <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
+                        <span class="badge" style="background:rgba(15,23,42,0.9); color:${bColor}; border:1px solid ${bColor}; font-size:9.5px;">${node.branch}</span>
+                        <span class="badge" style="background:#0f172a; color:#94a3b8; font-size:9.5px;">${node.tier}</span>
+                    </div>
+                    <div style="font-size:15.5px; font-weight:900; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${node.name}</div>
+                </div>
             </div>
-        </div>
-        <div style="font-size:13px; color:#cbd5e1; line-height:1.45;">${node.desc}</div>
-        ${pipsHtml}
-        <div style="background:#0b1120; border:1px solid var(--border); padding:11px 13px; border-radius:14px; font-size:13px; display:flex; flex-direction:column; gap:6px;">
-            <div style="display:flex; justify-content:space-between;">
-                <span style="color:#94a3b8;">Livello attuale</span>
-                <strong style="color:#fbbf24;">${lv} / ${node.maxLv}</strong>
-            </div>
-            <div style="display:flex; justify-content:space-between; gap:8px;">
-                <span style="color:#94a3b8;">Bonus attivo</span>
-                <strong style="color:#34d399; text-align:right;">${node.bonusText(lv)}</strong>
-            </div>
-            ${lv < node.maxLv ? `<div style="display:flex; justify-content:space-between; gap:8px; font-size:12px;"><span style="color:#64748b;">Prossimo livello</span><span style="color:#38bdf8; font-weight:800; text-align:right;">${node.bonusText(lv + 1)}</span></div>` : ''}
-            ${reqHtml}
-        </div>
-        <div class="skill-buy-actions">
-            <button class="btn-primary" id="btn-buy-skill-1" ${canBuy1 ? '' : 'disabled'}>
-                ${lv >= node.maxLv ? '★ MAX' : `+1 • ${cost1} ${inlineCurrSvg('gear')}`}
+            <button type="button" class="skill-hud-mode-btn" id="btn-hud-mode" title="Cambia dimensione pannello (${HUD_MODE_LABELS[nextMode]})">
+                ${hudMode === 'minimized' ? '▢ Apri' : HUD_MODE_LABELS[hudMode]}
             </button>
-            ${plan5.levels >= 2 ? `<button class="btn-secondary" id="btn-buy-skill-5">+${plan5.levels} • ${plan5.totalCost} ${inlineCurrSvg('gear')}</button>` : ''}
-            ${planMax.levels >= 2 && planMax.levels !== plan5.levels ? `<button class="btn-gold" id="btn-buy-skill-max">MAX (+${planMax.levels}) • ${planMax.totalCost} ${inlineCurrSvg('gear')}</button>` : ''}
         </div>
-        <div class="lab-summary-box">
-            <div class="lab-summary-title">Riepilogo Bonus Cumulativi (${totalLv}/${maxTotalLv})</div>
-            ${buildCumulativeSummaryHtml()}
+
+        <div class="skill-hud-body">
+            <div style="font-size:12.5px; color:#cbd5e1; line-height:1.45;">${node.desc}</div>
+            ${pipsHtml}
+            <div style="background:#0b1120; border:1px solid var(--border); padding:10px 12px; border-radius:13px; font-size:12.5px; display:flex; flex-direction:column; gap:5px;">
+                <div style="display:flex; justify-content:space-between;">
+                    <span style="color:#94a3b8;">Livello attuale</span>
+                    <strong style="color:#fbbf24;">${lv} / ${node.maxLv}</strong>
+                </div>
+                <div style="display:flex; justify-content:space-between; gap:8px;">
+                    <span style="color:#94a3b8;">Bonus attivo</span>
+                    <strong style="color:#34d399; text-align:right;">${node.bonusText(lv)}</strong>
+                </div>
+                ${lv < node.maxLv ? `<div style="display:flex; justify-content:space-between; gap:8px; font-size:11.5px;"><span style="color:#64748b;">Prossimo livello</span><span style="color:#38bdf8; font-weight:800; text-align:right;">${node.bonusText(lv + 1)}</span></div>` : ''}
+                ${reqHtml}
+            </div>
+            <div class="skill-buy-actions">
+                <button class="btn-primary" id="btn-buy-skill-1" ${canBuy1 ? '' : 'disabled'}>
+                    ${lv >= node.maxLv ? '★ MAX' : `+1 • ${cost1} ${inlineCurrSvg('gear')}`}
+                </button>
+                ${plan5.levels >= 2 ? `<button class="btn-secondary" id="btn-buy-skill-5">+${plan5.levels} • ${plan5.totalCost} ${inlineCurrSvg('gear')}</button>` : ''}
+                ${planMax.levels >= 2 && planMax.levels !== plan5.levels ? `<button class="btn-gold" id="btn-buy-skill-max">MAX (+${planMax.levels}) • ${planMax.totalCost} ${inlineCurrSvg('gear')}</button>` : ''}
+            </div>
+            <div class="lab-summary-box">
+                <div class="lab-summary-title">Riepilogo Bonus Totali (${totalLv}/${maxTotalLv})</div>
+                ${buildCumulativeSummaryHtml()}
+            </div>
         </div>
+        <div class="skill-hud-resize-handle" title="Trascina per ridimensionare verticalmente"><span></span></div>
     `;
+
+    det.querySelector('#btn-hud-mode')?.addEventListener('click', () => {
+        hudMode = nextMode;
+        hudCustomHeight = null;
+        try {
+            localStorage.setItem(HUD_MODE_STORAGE_KEY, hudMode);
+            localStorage.removeItem(HUD_H_STORAGE_KEY);
+        } catch (_) {}
+        renderSkillDetailPanel();
+    });
 
     det.querySelectorAll('.btn-jump-req').forEach(b => {
         b.addEventListener('click', () => {
@@ -820,4 +934,5 @@ function renderSkillDetailPanel() {
     det.querySelector('#btn-buy-skill-1')?.addEventListener('click', () => tryUpgradeNode(node, 1, false));
     det.querySelector('#btn-buy-skill-5')?.addEventListener('click', () => tryUpgradeNode(node, 5, false));
     det.querySelector('#btn-buy-skill-max')?.addEventListener('click', () => tryUpgradeNode(node, 999, false));
+    attachResizeHandle(det);
 }

@@ -154,14 +154,51 @@ const STAR_EVO_DESCS = [
     '5★ Cristallo (MAX): Forma Ascended con corona energetica, particelle orbitali e aura massima.'
 ];
 
+const ROLE_META = {
+    standard:  { label: 'DPS Singolo',  color: '#60a5fa' },
+    explosive: { label: 'AoE Esplos.',  color: '#fb923c' },
+    cryo:      { label: 'Gelo / Ctrl',  color: '#38bdf8' },
+    fire:      { label: 'Fuoco DoT',    color: '#f87171' },
+    electro:   { label: 'Elettrico',    color: '#22d3ee' },
+    toxic:     { label: 'Tossico',      color: '#84cc16' },
+    arcane:    { label: 'Arcano Puro',  color: '#e879f9' },
+    support:   { label: 'Supporto',     color: '#fbbf24' },
+    eco:       { label: 'Economia',     color: '#34d399' },
+    barracks:  { label: 'Evocazione',   color: '#a78bfa' },
+    drone:     { label: 'Droni Auto',   color: '#f43f5e' }
+};
+
+function getTowerRole(def) {
+    if (def.novaBlast || def.splash || def.coneRadius) {
+        if (def.weaponType === 'explosive') return ROLE_META.explosive;
+    }
+    return ROLE_META[def.weaponType] || ROLE_META.standard;
+}
+
+function getOrderedTowerIds() {
+    const arr = Object.values(TOWER_DEFS);
+    arr.sort((a, b) => {
+        const sa = profile.cards[a.id], sb = profile.cards[b.id];
+        if (sa.owned !== sb.owned) return sa.owned ? -1 : 1;
+        return (RARITY_RANK[b.rarity] - RARITY_RANK[a.rarity]) || (sb.level - sa.level);
+    });
+    return arr.map(t => t.id);
+}
+
 export function openCardDetailModal(towerId, previewStar = 1) {
     const def = TOWER_DEFS[towerId];
     const st = profile.cards[towerId];
     if (!def || !st) return;
 
+    const orderedIds = getOrderedTowerIds();
+    const curIdx = Math.max(0, orderedIds.indexOf(towerId));
+    const prevId = orderedIds[(curIdx - 1 + orderedIds.length) % orderedIds.length];
+    const nextId = orderedIds[(curIdx + 1) % orderedIds.length];
+
     const starLv = Math.max(1, Math.min(5, Number(previewStar) || 1));
     const tierInfo = TIERS[starLv - 1];
     const rInfo = RARITY_INFO[def.rarity];
+    const role = getTowerRole(def);
     const inDeck = profile.deck.includes(towerId);
     const isMax = st.level >= MAX_CARD_LEVEL;
     const needCopies = getCardCopyCost(st.level);
@@ -169,44 +206,89 @@ export function openCardDetailModal(towerId, previewStar = 1) {
     const canUpg = st.owned && !isMax && st.copies >= needCopies && profile.tech >= upgTech;
     const maxCardAff = st.owned && !isMax ? computeMaxCardUpgrades(st, profile.tech) : { levels: 0, totalCopies: 0, totalTech: 0 };
     const cardMult = getCardStatMult(st.level);
+    const nextMult = isMax ? cardMult : getCardStatMult(st.level + 1);
     const copyPct = isMax ? 100 : Math.min(100, (st.copies / Math.max(1, needCopies)) * 100);
     const mods = getTowerModules(def.id);
 
-    const primaryStat = def.id === 'generator'
-        ? { lbl: 'Resa / Ciclo', val: `${Math.round(def.income * cardMult * tierInfo.dmgMult)} 🪙` }
-        : (def.id === 'beacon'
-            ? { lbl: 'Aura Danno', val: `+${Math.round(def.buffDmg * cardMult * (1 + (starLv - 1) * 0.25) * 100)}%` }
-            : { lbl: 'Danno Base', val: `${Math.round(def.dmg * cardMult * tierInfo.dmgMult)}` });
-    const secondaryStat = def.id === 'beacon'
-        ? { lbl: 'Aura Velocità', val: `+${Math.round(def.buffRate * cardMult * (1 + (starLv - 1) * 0.22) * 100)}%` }
-        : (def.id === 'barracks'
-            ? { lbl: 'HP Soldati', val: `${Math.round(def.soldierHp * cardMult * tierInfo.dmgMult)}` }
-            : { lbl: 'Rateo', val: `${(def.rate * tierInfo.rateMult).toFixed(2)}/s` });
+    const deltaHtml = (cur, nxt, suffix = '') => {
+        if (isMax || nxt <= cur) return '';
+        const diff = Math.round((nxt - cur) * 10) / 10;
+        return ` <span class="cd-stat-delta">+${diff}${suffix}</span>`;
+    };
+
+    const statRows = [];
+    statRows.push({ lbl: 'Costo Piazzamento', val: `${def.cost} 🪙`, delta: '' });
+    if (def.id === 'generator') {
+        const curV = Math.round(def.income * cardMult * tierInfo.dmgMult);
+        const nxtV = Math.round(def.income * nextMult * tierInfo.dmgMult);
+        statRows.push({ lbl: 'Resa / Ciclo', val: `${curV} 🪙`, delta: deltaHtml(curV, nxtV, ' 🪙') });
+    } else if (def.id === 'beacon') {
+        const curD = Math.round(def.buffDmg * cardMult * (1 + (starLv - 1) * 0.25) * 100);
+        const nxtD = Math.round(def.buffDmg * nextMult * (1 + (starLv - 1) * 0.25) * 100);
+        const curR = Math.round(def.buffRate * cardMult * (1 + (starLv - 1) * 0.22) * 100);
+        const nxtR = Math.round(def.buffRate * nextMult * (1 + (starLv - 1) * 0.22) * 100);
+        statRows.push({ lbl: 'Aura Danno', val: `+${curD}%`, delta: deltaHtml(curD, nxtD, '%') });
+        statRows.push({ lbl: 'Aura Cadenza', val: `+${curR}%`, delta: deltaHtml(curR, nxtR, '%') });
+    } else {
+        const curD = Math.round(def.dmg * cardMult * tierInfo.dmgMult);
+        const nxtD = Math.round(def.dmg * nextMult * tierInfo.dmgMult);
+        statRows.push({ lbl: 'Danno Base', val: `${curD}`, delta: deltaHtml(curD, nxtD) });
+        statRows.push({ lbl: 'Cadenza', val: `${(def.rate * tierInfo.rateMult).toFixed(2)}/s`, delta: '' });
+    }
+    statRows.push({ lbl: 'Gittata', val: `${Math.round(def.range * tierInfo.rngMult)} px`, delta: '' });
+    if (def.crit > 0) statRows.push({ lbl: 'Critico Base', val: `${Math.round(def.crit * 100)}%`, delta: '' });
+    if (def.armorPen > 0) statRows.push({ lbl: 'Perf. Armatura', val: `${Math.round(def.armorPen * 100)}%`, delta: '' });
+    if (def.slow) statRows.push({ lbl: 'Rallentamento', val: `-${Math.round(def.slow * 100)}% (${def.slowDur}s)`, delta: '' });
+    if (def.splash) statRows.push({ lbl: 'Raggio AoE', val: `${def.splash} px`, delta: '' });
+    if (def.chain) statRows.push({ lbl: 'Catene Fulmine', val: `${def.chain} bersagli`, delta: '' });
+    if (def.burnDps) {
+        const cB = Math.round(def.burnDps * cardMult * tierInfo.dmgMult);
+        const nB = Math.round(def.burnDps * nextMult * tierInfo.dmgMult);
+        statRows.push({ lbl: 'Fuoco DoT', val: `${cB}/s`, delta: deltaHtml(cB, nB, '/s') });
+    }
+    if (def.acidDps) {
+        const cA = Math.round(def.acidDps * cardMult * tierInfo.dmgMult);
+        const nA = Math.round(def.acidDps * nextMult * tierInfo.dmgMult);
+        statRows.push({ lbl: 'Acido DoT', val: `${cA}/s`, delta: deltaHtml(cA, nA, '/s') });
+    }
+    if (def.soldierHp) {
+        const cH = Math.round(def.soldierHp * cardMult * tierInfo.dmgMult);
+        const nH = Math.round(def.soldierHp * nextMult * tierInfo.dmgMult);
+        statRows.push({ lbl: 'HP Soldati', val: `${cH}`, delta: deltaHtml(cH, nH) });
+    }
+    if (def.droneCount) statRows.push({ lbl: 'Droni Attivi', val: `${def.droneCount} unità`, delta: '' });
 
     const box = document.getElementById('card-detail-box');
     box.innerHTML = `
+        <div class="cd-nav-strip">
+            <button type="button" class="cd-nav-btn" id="cd-btn-prev" title="Torre Precedente">← ${TOWER_DEFS[prevId].name}</button>
+            <span class="cd-nav-pos">${curIdx + 1} / ${orderedIds.length}</span>
+            <button type="button" class="cd-nav-btn" id="cd-btn-next" title="Torre Successiva">${TOWER_DEFS[nextId].name} →</button>
+        </div>
+
         <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
             <div style="display:flex; align-items:center; gap:12px;">
-                <div id="cd-preview-ico" style="width:64px; height:64px; border-radius:16px; background:#0b1120; border:2.5px solid ${starLv >= 3 ? tierInfo.color : rInfo.color}; padding:6px; flex-shrink:0; box-shadow:0 0 18px color-mix(in srgb, ${starLv >= 3 ? tierInfo.color : rInfo.color} 40%, transparent);">
+                <div id="cd-preview-ico" class="cd-hero-art" style="border-color:${starLv >= 3 ? tierInfo.color : rInfo.color}; --aura-col:${starLv >= 3 ? tierInfo.color : rInfo.color};">
                     ${getTowerSvg(def.id, starLv)}
                 </div>
                 <div>
-                    <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                    <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
                         <span class="badge" style="background:#0f172a; color:${rInfo.color}; border:1px solid ${rInfo.color};">${rInfo.label}</span>
+                        <span class="badge" style="background:rgba(15,23,42,0.9); color:${role.color}; border:1px solid color-mix(in srgb, ${role.color} 55%, transparent);">${role.label}</span>
                         ${inDeck ? '<span class="coll-equipped-tag">IN MAZZO</span>' : ''}
-                        ${isMax ? '<span class="card-max-pill">★ MAX Lv.25</span>' : ''}
+                        ${isMax ? '<span class="card-max-pill">★ MAX</span>' : ''}
                     </div>
-                    <h2 style="font-size:19px; margin-top:4px;">${def.name} ${st.owned ? `<span style="color:#fbbf24; font-size:13px;">Lv.${st.level}/${MAX_CARD_LEVEL}</span>` : ''}</h2>
+                    <h2 style="font-size:20px; margin-top:4px;">${def.name} ${st.owned ? `<span style="color:#fbbf24; font-size:13.5px;">Lv.${st.level}/${MAX_CARD_LEVEL}</span>` : ''}</h2>
                 </div>
             </div>
             <button type="button" class="icon-btn" onclick="closeCardDetailModal()" title="Chiudi">✕</button>
         </div>
 
-        <p style="font-size:12.5px; color:#cbd5e1; line-height:1.45;">${def.desc}</p>
+        <p style="font-size:12.5px; color:#cbd5e1; line-height:1.45; margin:0;">${def.desc}</p>
 
         <div class="star-evo-box">
             <div class="star-evo-head">
-                <span>Evoluzione Skin in Partita</span>
+                <span>Anteprima Evoluzione Star Tier</span>
                 <span style="color:${tierInfo.color};">${tierInfo.stars} ${tierInfo.name}</span>
             </div>
             <div class="star-evo-bar">
@@ -220,18 +302,19 @@ export function openCardDetailModal(towerId, previewStar = 1) {
         </div>
 
         <div class="insp-stat-grid">
-            <div class="insp-stat-box">Costo: <strong>${def.cost} 🪙</strong></div>
-            <div class="insp-stat-box">${primaryStat.lbl}: <strong>${primaryStat.val}</strong></div>
-            <div class="insp-stat-box">${secondaryStat.lbl}: <strong>${secondaryStat.val}</strong></div>
-            <div class="insp-stat-box">Gittata: <strong>${Math.round(def.range * tierInfo.rngMult)}</strong></div>
+            ${statRows.map(r => `<div class="insp-stat-box"><span>${r.lbl}</span><strong>${r.val}${r.delta}</strong></div>`).join('')}
         </div>
 
-        <div style="background:#0b1120; border:1px solid var(--border); border-radius:12px; padding:9px 11px;">
-            <div style="font-size:11px; font-weight:800; color:#94a3b8; margin-bottom:6px; text-transform:uppercase; letter-spacing:0.35px;">Moduli Speciali in Partita</div>
-            <div style="display:flex; flex-direction:column; gap:5px;">
+        <div class="cd-modules-box">
+            <div class="cd-modules-head">Moduli Personalizzati (${mods.length} disponibili in partita)</div>
+            <div class="cd-modules-list">
                 ${mods.map(m => `
-                    <div style="font-size:11.5px; line-height:1.35;">
-                        <strong style="color:${m.color};">${m.label}:</strong> <span style="color:#cbd5e1;">${m.desc}</span>
+                    <div class="cd-mod-chip" style="border-left-color:${m.color};">
+                        <div class="cd-mod-top">
+                            <strong style="color:${m.color};">${m.label}</strong>
+                            <span class="cd-mod-cost">${m.cost} 🪙</span>
+                        </div>
+                        <div class="cd-mod-desc">${m.desc}</div>
                     </div>
                 `).join('')}
             </div>
@@ -243,25 +326,28 @@ export function openCardDetailModal(towerId, previewStar = 1) {
                     <span>${isMax ? 'Livello Massimo Raggiunto' : `Copie per Lv.${st.level + 1}`}</span>
                     <span style="color:${isMax ? '#fbbf24' : (canUpg ? '#34d399' : '#38bdf8')};">${isMax ? '★ MAX 25/25' : `${st.copies} / ${needCopies}`}</span>
                 </div>
-                <div class="copies-bar" style="height:7px; margin-top:6px;"><div class="copies-fill ${isMax ? 'maxed' : (canUpg ? 'ready' : '')}" style="width:${copyPct}%;"></div></div>
+                <div class="copies-bar" style="height:8px; margin-top:6px;"><div class="copies-fill ${isMax ? 'maxed' : (canUpg ? 'ready' : '')}" style="width:${copyPct}%;"></div></div>
             </div>
 
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
                 ${inDeck
-                    ? `<button type="button" class="btn-danger" id="cd-btn-remove" style="flex:1;">Rimuovi dal Mazzo</button>`
-                    : `<button type="button" class="btn-accent" id="cd-btn-equip" style="flex:1;">${profile.deck.length < 6 ? 'Aggiungi al Mazzo' : 'Sostituisci nel Mazzo'}</button>`
+                    ? `<button type="button" class="btn-danger" id="cd-btn-remove" style="flex:1; min-height:44px;">Rimuovi dal Mazzo</button>`
+                    : `<button type="button" class="btn-accent" id="cd-btn-equip" style="flex:1; min-height:44px;">${profile.deck.length < 6 ? 'Aggiungi al Mazzo' : 'Sostituisci nel Mazzo'}</button>`
                 }
-                <button type="button" class="${isMax ? 'btn-gold' : 'btn-primary'}" id="cd-btn-upg" style="flex:1;" ${canUpg ? '' : 'disabled'}>
+                <button type="button" class="${isMax ? 'btn-gold' : 'btn-primary'}" id="cd-btn-upg" style="flex:1.1; min-height:44px;" ${canUpg ? '' : 'disabled'}>
                     ${isMax ? '★ LIVELLO MAX 25' : `Potenzia • ${upgTech} ${inlineCurrSvg('gear')}`}
                 </button>
-                ${maxCardAff.levels >= 2 ? `<button type="button" class="btn-gold" id="cd-btn-upg-max" style="flex:0.95; white-space:nowrap;">+${maxCardAff.levels} MAX • ${maxCardAff.totalTech} ${inlineCurrSvg('gear')}</button>` : ''}
+                ${maxCardAff.levels >= 2 ? `<button type="button" class="btn-gold" id="cd-btn-upg-max" style="flex:0.95; min-height:44px; white-space:nowrap;">+${maxCardAff.levels} MAX • ${maxCardAff.totalTech} ${inlineCurrSvg('gear')}</button>` : ''}
             </div>
         ` : `
             <div style="background:rgba(245,158,11,0.12); border:1px solid rgba(251,191,36,0.4); border-radius:12px; padding:11px; text-align:center; font-size:12.5px; font-weight:800; color:#fbbf24;">
-                Torre bloccata — Apri le Casse nel Negozio o avanza nel Pass per sbloccarla!
+                🔒 Torre bloccata — Apri le Casse nel Negozio o avanza nel Pass per sbloccarla!
             </div>
         `}
     `;
+
+    box.querySelector('#cd-btn-prev')?.addEventListener('click', () => openCardDetailModal(prevId, 1));
+    box.querySelector('#cd-btn-next')?.addEventListener('click', () => openCardDetailModal(nextId, 1));
 
     if (st.owned) {
         const btnEq = box.querySelector('#cd-btn-equip');
@@ -289,7 +375,7 @@ export function openCardDetailModal(towerId, previewStar = 1) {
                 playSfx('upgrade');
                 saveProfile();
                 callbacks.renderHub();
-                openCardDetailModal(towerId);
+                openCardDetailModal(towerId, starLv);
                 showToast(`${def.name} potenziata al Lv.${st.level}!`);
             };
         }
@@ -414,6 +500,8 @@ export function renderDeckTab() {
             ? 'Trovabile nelle Casse o nel Pass'
             : (inDeck ? 'Già nel Mazzo (spostala o rimuovila dagli slot in alto • tocca per dettagli/potenzia)' : 'Trascina in uno slot sopra oppure tocca per dettagli');
 
+        const role = getTowerRole(def);
+        const mods = getTowerModules(def.id);
         el.innerHTML = `
             <div class="card-clash-top">
                 <span class="card-cost-pill">${uiIcon('coin', 'card-coin-ico')}<span>${def.cost}</span></span>
@@ -422,10 +510,17 @@ export function renderDeckTab() {
             <div class="card-clash-art">
                 <div class="tower-svg-box">${getTowerSvg(def.id)}</div>
                 ${inDeck ? '<span class="coll-equipped-tag">IN MAZZO</span>' : ''}
+                ${canUpg ? '<span class="card-ready-upg-pill">▲ UP!</span>' : ''}
             </div>
             <div class="card-clash-meta">
                 <div class="card-clash-name">${def.name}</div>
-                <span class="badge card-rar-tag" style="color:${rInfo.color};">${rInfo.label}</span>
+                <div class="card-sub-tags">
+                    <span class="badge card-rar-tag" style="color:${rInfo.color};">${rInfo.short}</span>
+                    <span class="card-role-tag" style="color:${role.color}; border-color:color-mix(in srgb, ${role.color} 45%, transparent);">${role.label}</span>
+                </div>
+                <div class="card-mod-dots" title="${mods.length} Moduli Speciali disponibili">
+                    ${mods.map(m => `<span class="card-mod-dot" style="background:${m.color};"></span>`).join('')}
+                </div>
             </div>
             ${st.owned ? `
                 <div class="card-xp-wrap ${canUpg ? 'upgradable' : ''}">

@@ -1,11 +1,19 @@
-/* Tab Negozio: 4 Casse con Copie Variabili per Rarità, Reveal Animato Torrette, Offerte Espande & Diamanti (Gratis solo Admin) */
+/* Tab Negozio Organizzato in 6 Sezioni Tematiche:
+ * 1. Pass Battaglia (Compact a riga singola con ⓘ Info & Admin Gratis)
+ * 2. Casse & Forzieri (Dettaglio con barre probabilità + miniature SVG torri + Sunburst & 3D Flip)
+ * 3. Cariche & Pacchetti Energia
+ * 4. Pacchetti Ingranaggi
+ * 5. Pacchetti Gemme & Chiavi
+ * 6. Convertitore Risorse (con Flying Resources swarm & count-up animato)
+ */
 import { TOWER_DEFS, RARITY_INFO, RARITY_ORDER, MAX_CARD_LEVEL, getCardCopyCost } from '../config/towers.js';
-import { CRATES, SHOP_CONVERSIONS, ENERGY_CHARGE_PACKS, GEM_PACKS, PASS_PREMIUM_PRICE } from '../config/progression.js';
-import { getChestSvg, getTowerSvg, inlineCurrSvg, SVG_ENERGY, uiIcon } from '../assets/svg-icons.js';
+import { CRATES, SHOP_CONVERSIONS, ENERGY_CHARGE_PACKS, GEM_PACKS } from '../config/progression.js';
+import { getChestSvg, getTowerSvg, inlineCurrSvg, SVG_ENERGY } from '../assets/svg-icons.js';
 import { profile, isAdmin, callbacks, addEnergy, syncEnergy, ENERGY_OVERFLOW_MAX, getLabBonuses } from '../core/state.js';
 import { playSfx } from '../core/audio.js';
-import { showToast, bumpElement } from '../core/ui-utils.js';
+import { showToast, bumpElement, flyRewardToCounter } from '../core/ui-utils.js';
 import { saveProfile } from '../core/storage.js';
+import { renderCompactPassBoxesHtml } from './pass.js';
 
 let shopBuyQty = 1;
 
@@ -23,10 +31,38 @@ function randInt(min, max) {
     return min + Math.floor(Math.random() * (max - min + 1));
 }
 
+function renderShopCardItem(item, mult = 1) {
+    const totAmt = item.amount * mult;
+    const totCost = item.gemCost * mult;
+    const titleTxt = mult > 1 ? `+${totAmt} ${item.curr === 'tech' ? 'Ingranaggi' : 'Chiavi'}` : item.title;
+    return `
+        <div class="shop-item">
+            <div>
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                    <span style="font-weight:800; font-size:14px; color:${item.color}; white-space:nowrap;">
+                        ${titleTxt} ${item.curr === 'energy' ? `<span class="inline-curr-ico">${SVG_ENERGY}</span>` : inlineCurrSvg(item.curr === 'tech' ? 'gear' : 'key')}
+                    </span>
+                    ${item.badge ? `<span class="badge" style="background:rgba(52,211,153,0.18); color:#34d399;">${item.badge}</span>` : ''}
+                </div>
+                <div style="font-size:11.5px; color:#94a3b8; margin-top:2px;">${item.sub}${mult > 1 ? ` (x${mult})` : ''}</div>
+            </div>
+            <button class="btn-secondary" ${profile.gems >= totCost ? '' : 'disabled'} onclick="buyShopItem('${item.curr}', ${totAmt}, ${totCost}, this)">
+                Compra${mult > 1 ? ` x${mult}` : ''} • ${totCost} ${inlineCurrSvg('gem')}
+            </button>
+        </div>
+    `;
+}
+
 export function renderShopTab() {
     const admin = isAdmin();
 
-    // 1. 5 Casse Torri (Bronzo, Oro, Cristallo, Mitica, Celeste) con apertura x1 / x5 / x10
+    // 1. PASS BATTAGLIA (Box compatti a riga singola + ⓘ Info + Admin Gratis)
+    const passPromo = document.getElementById('shop-pass-banner');
+    if (passPromo) {
+        passPromo.innerHTML = renderCompactPassBoxesHtml();
+    }
+
+    // 2. CASSE & FORZIERI (5 Casse su 7 Rarità con apertura x1 / x5 / x10)
     const grid = document.getElementById('crates-grid');
     if (grid) {
         grid.innerHTML = '';
@@ -37,7 +73,7 @@ export function renderShopTab() {
             const card = document.createElement('div');
             card.className = `crate-card tier-${c.id}`;
             card.innerHTML = `
-                <button class="crate-info-pill" onclick="showCrateInfo('${c.id}')" title="Probabilità e Copie" aria-label="Probabilità ${c.name}">i</button>
+                <button class="crate-info-pill" onclick="showCrateInfo('${c.id}')" title="Probabilità, Copie e Torri" aria-label="Probabilità ${c.name}">i</button>
                 <div class="crate-stage">
                     <div class="crate-aura" style="background:${c.aura};"></div>
                     <div class="crate-svg-art">${getChestSvg(c.id, false)}</div>
@@ -67,57 +103,27 @@ export function renderShopTab() {
         });
     }
 
-    // 2. Convertitore Risorse Espanso con selettore quantità x1 / x5 / x10
-    const qtyBar = document.getElementById('shop-qty-bar');
-    if (qtyBar) {
-        qtyBar.innerHTML = [1, 5, 10].map(q => `
-            <button type="button" class="shop-qty-btn ${shopBuyQty === q ? 'active' : ''}" onclick="setShopQty(${q})">x${q}</button>
-        `).join('');
-    }
-    const convEl = document.getElementById('shop-conversions-grid');
-    if (convEl) {
-        convEl.innerHTML = SHOP_CONVERSIONS.map(item => {
-            const mult = item.curr === 'energy' ? 1 : shopBuyQty;
-            const totAmt = item.amount * mult;
-            const totCost = item.gemCost * mult;
-            const titleTxt = mult > 1 ? `+${totAmt} ${item.curr === 'tech' ? 'Ingranaggi' : 'Chiavi'}` : item.title;
-            return `
-                <div class="shop-item">
-                    <div>
-                        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-                            <span style="font-weight:800; font-size:14px; color:${item.color}; white-space:nowrap;">
-                                ${titleTxt} ${item.curr === 'energy' ? `<span class="inline-curr-ico">${SVG_ENERGY}</span>` : inlineCurrSvg(item.curr === 'tech' ? 'gear' : 'key')}
-                            </span>
-                            ${item.badge ? `<span class="badge" style="background:rgba(52,211,153,0.18); color:#34d399;">${item.badge}</span>` : ''}
-                        </div>
-                        <div style="font-size:11.5px; color:#94a3b8; margin-top:2px;">${item.sub}${mult > 1 ? ` (x${mult})` : ''}</div>
-                    </div>
-                    <button class="btn-secondary" ${profile.gems >= totCost ? '' : 'disabled'} onclick="buyShopItem('${item.curr}', ${totAmt}, ${totCost})">
-                        Compra${mult > 1 ? ` x${mult}` : ''} • ${totCost} ${inlineCurrSvg('gem')}
-                    </button>
-                </div>
-            `;
-        }).join('');
-    }
-
-    // 2b. Cariche Energia Consumabili nel Negozio (inventario + acquisto + utilizzo rapido)
+    // 3. CARICHE & PACCHETTI ENERGIA
     const chargeEl = document.getElementById('shop-energy-charges-grid');
     if (chargeEl) {
         const ownedCharges = profile.energyCharges || 0;
+        const lab = getLabBonuses();
+        const chargeAmt = 8 + (lab.chargeBonus || 0);
         const headerHtml = `
             <div class="energy-charge-inv-bar">
                 <div style="display:flex; align-items:center; gap:8px;">
                     <span class="inline-curr-ico" style="width:22px;height:22px;">${SVG_ENERGY}</span>
                     <div>
                         <div style="font-size:14px; font-weight:900; color:#bef264;">Cariche Energia in Inventario: <strong style="color:#fde047;">${ownedCharges}</strong></div>
-                        <div style="font-size:11px; color:#94a3b8;">Usa una Carica per ricaricare istantaneamente +8 Energia (anche oltre il max)</div>
+                        <div style="font-size:11px; color:#94a3b8;">Usa una Carica per ricaricare istantaneamente +${chargeAmt} Energia (anche oltre il max)</div>
                     </div>
                 </div>
-                <button type="button" class="btn-primary" style="min-height:42px; padding:6px 16px; white-space:nowrap;" ${ownedCharges > 0 ? '' : 'disabled'} onclick="useEnergyCharge()">
-                    ⚡ Usa Carica (+8)
+                <button type="button" class="btn-primary" style="min-height:42px; padding:6px 16px; white-space:nowrap;" ${ownedCharges > 0 ? '' : 'disabled'} onclick="useEnergyCharge(this)">
+                    ⚡ Usa Carica (+${chargeAmt})
                 </button>
             </div>
         `;
+        const energyDirect = SHOP_CONVERSIONS.filter(it => it.curr === 'energy').map(it => renderShopCardItem(it, 1)).join('');
         const cardsHtml = ENERGY_CHARGE_PACKS.map(pk => {
             const hasEnough = pk.curr === 'tech' ? profile.tech >= pk.cost : profile.gems >= pk.cost;
             return `
@@ -129,36 +135,30 @@ export function renderShopTab() {
                         </div>
                         <div style="font-size:11.5px; color:#94a3b8; margin-top:3px;">${pk.sub}</div>
                     </div>
-                    <button class="btn-secondary" ${hasEnough ? '' : 'disabled'} onclick="buyEnergyCharge('${pk.id}')">
+                    <button class="btn-secondary" ${hasEnough ? '' : 'disabled'} onclick="buyEnergyCharge('${pk.id}', this)">
                         Compra • ${pk.cost} ${inlineCurrSvg(pk.curr === 'tech' ? 'gear' : 'gem')}
                     </button>
                 </div>
             `;
         }).join('');
-        chargeEl.innerHTML = `${headerHtml}<div class="shop-row-grid">${cardsHtml}</div>`;
+        chargeEl.innerHTML = `${headerHtml}<div class="shop-row-grid">${energyDirect}${cardsHtml}</div>`;
     }
 
-    // 3. Banner Pass Premium nel Negozio
-    const passPromo = document.getElementById('shop-pass-banner');
-    if (passPromo) {
-        const hasPrem = Boolean(profile.battlePass?.premium);
-        passPromo.innerHTML = `
-            <div style="min-width:0;">
-                <div style="font-size:15px; font-weight:900; color:#fde68a;">👑 Pass Battaglia Premium — Stagione 1</div>
-                <div style="font-size:11.5px; color:#cbd5e1; margin-top:2px;">Sblocca 30 livelli di ricompense extra: Diamanti, Casse Cristallo/Mitiche e Torri Epiche!</div>
-            </div>
-            <button type="button" class="${hasPrem ? 'btn-secondary' : (admin ? 'btn-primary' : 'btn-gold')}" ${hasPrem ? 'disabled' : 'onclick="activatePremiumPass()"'} style="white-space:nowrap; flex-shrink:0;">
-                ${hasPrem ? '✓ ATTIVO' : (admin ? '👑 GRATIS ADMIN' : `🔒 ${PASS_PREMIUM_PRICE}`)}
-            </button>
-        `;
+    // 4. PACCHETTI INGRANAGGI
+    const gearsGrid = document.getElementById('shop-gears-grid');
+    if (gearsGrid) {
+        gearsGrid.innerHTML = SHOP_CONVERSIONS
+            .filter(it => it.curr === 'tech')
+            .map(it => renderShopCardItem(it, 1))
+            .join('');
     }
 
-    // 4. Tesoreria Diamanti (A pagamento per giocatori, GRATIS solo per Admin)
+    // 5. PACCHETTI GEMME & CHIAVI
     const gemsTitle = document.getElementById('shop-gems-title');
     if (gemsTitle) {
-        gemsTitle.textContent = admin
-            ? 'Tesoreria Diamanti (👑 Modalità Admin: Riscatto Gratuito)'
-            : 'Tesoreria Diamanti (Negozio Ufficiale)';
+        gemsTitle.innerHTML = admin
+            ? `${inlineCurrSvg('gem')} Pacchetti Gemme & Chiavi <span class="badge" style="background:rgba(251,191,36,0.2);color:#fde047;margin-left:6px;">👑 ADMIN GRATIS</span>`
+            : `${inlineCurrSvg('gem')} Pacchetti Gemme & Chiavi`;
     }
     const gemsGrid = document.getElementById('shop-gems-grid');
     if (gemsGrid) {
@@ -170,40 +170,81 @@ export function renderShopTab() {
                         ${pk.badge ? `<span class="badge" style="background:rgba(251,191,36,0.2); color:#fbbf24;">${pk.badge}</span>` : ''}
                     </div>
                     <div style="font-size:17px; font-weight:900; color:#38bdf8; margin-top:4px;">+${pk.amount} ${inlineCurrSvg('gem')}</div>
-                    <div style="font-size:11px; color:#94a3b8; margin-top:2px;">${pk.sub}</div>
+                    <div style="font-size:11px; color:#94a3b8; margin-top:2px;">${pk.sub}${admin ? ` • Standard: ${pk.priceLabel}` : ''}</div>
                 </div>
                 ${admin
-                    ? `<button class="btn-primary" onclick="claimFreeGems(${pk.amount})">👑 GRATIS ADMIN (+${pk.amount} ${inlineCurrSvg('gem')})</button>`
+                    ? `<button class="btn-primary" onclick="claimFreeGems(${pk.amount}, this)">👑 GRATIS (+${pk.amount} ${inlineCurrSvg('gem')})</button>`
                     : `<button class="btn-gold" onclick="purchaseGemPack('${pk.id}')">🔒 Acquista • ${pk.priceLabel}</button>`
                 }
             </div>
         `).join('');
     }
+    const keysGrid = document.getElementById('shop-keys-grid');
+    if (keysGrid) {
+        keysGrid.innerHTML = SHOP_CONVERSIONS
+            .filter(it => it.curr === 'keys')
+            .map(it => renderShopCardItem(it, 1))
+            .join('');
+    }
+
+    // 6. CONVERTITORE RISORSE (con selettore multiplo x1 / x5 / x10)
+    const qtyBar = document.getElementById('shop-qty-bar');
+    if (qtyBar) {
+        qtyBar.innerHTML = [1, 5, 10].map(q => `
+            <button type="button" class="shop-qty-btn ${shopBuyQty === q ? 'active' : ''}" onclick="setShopQty(${q})">x${q}</button>
+        `).join('');
+    }
+    const convEl = document.getElementById('shop-conversions-grid');
+    if (convEl) {
+        convEl.innerHTML = SHOP_CONVERSIONS
+            .filter(it => it.curr !== 'energy')
+            .map(item => renderShopCardItem(item, shopBuyQty))
+            .join('');
+    }
 }
 
+/* DETTAGLIO CASSE MIGLIORATO: Barre Probabilità Colorate + Miniature SVG Torri per Rarità */
 export function showCrateInfo(crateId) {
     const c = CRATES.find(x => x.id === crateId);
     if (!c) return;
-    document.getElementById('crate-info-title').textContent = `${c.name} — Probabilità & Copie`;
+    const lab = getLabBonuses();
+    document.getElementById('crate-info-title').textContent = `${c.name} — Contenuto & Probabilità`;
     const listByRarity = RARITY_ORDER.filter(r => (c.weights[r] || 0) > 0).map((r) => {
         const towers = Object.values(TOWER_DEFS).filter(t => t.rarity === r);
         const rInfo = RARITY_INFO[r];
         const range = c.copyRanges?.[r] || [1, 2];
-        const copyLbl = range[0] === range[1] ? `${range[0]} copia` : `${range[0]}–${range[1]} copie`;
+        const extra = lab.extraCopies || 0;
+        const minC = range[0] + extra;
+        const maxC = range[1] + extra;
+        const copyLbl = minC === maxC ? `${minC} copia` : `${minC}–${maxC} copie`;
+        const pct = c.weights[r];
         return `
-            <div style="background:#1b2845; padding:10px; border-radius:12px; border-left:4px solid ${rInfo.color};">
-                <div style="display:flex; justify-content:space-between; font-weight:800; color:${rInfo.color}; gap:8px;">
+            <div class="crate-info-tier" style="border-left-color:${rInfo.color};">
+                <div class="crate-info-tier-head" style="color:${rInfo.color};">
                     <span>${rInfo.label}</span>
-                    <span>${c.weights[r]}% • ${copyLbl}</span>
+                    <span>${pct}% • ${copyLbl}${extra > 0 ? ` (+${extra} Lab)` : ''}</span>
                 </div>
-                <div style="margin-top:4px; color:#cbd5e1; font-size:11.5px;">
-                    ${towers.map(t => t.name).join(' • ')}
+                <div class="crate-prob-bar">
+                    <div class="crate-prob-fill" style="width:${Math.min(100, pct)}%; background:${rInfo.color};"></div>
+                </div>
+                <div class="crate-info-towers-strip">
+                    ${towers.map(t => `
+                        <div class="crate-info-tower-chip" style="border-color:color-mix(in srgb, ${rInfo.color} 50%, transparent);" title="${t.name}">
+                            <span class="crate-info-tower-svg">${getTowerSvg(t.id)}</span>
+                            <span class="crate-info-tower-name">${t.name}</span>
+                        </div>
+                    `).join('')}
                 </div>
             </div>
         `;
     }).join('');
     document.getElementById('crate-info-body').innerHTML = `
-        <p style="color:#94a3b8;">Ogni apertura estrae <strong>${c.cardsCount} slot torre</strong> con quantità di copie variabile in proporzione alla rarità.</p>
+        <div style="display:flex; align-items:center; gap:12px; background:rgba(11,17,32,0.78); padding:10px 12px; border-radius:12px; border:1px solid var(--border);">
+            <div style="width:52px; height:44px; flex-shrink:0;">${getChestSvg(c.id, false)}</div>
+            <div style="font-size:12px; color:#cbd5e1; line-height:1.4;">
+                Ogni apertura garantisce <strong>${c.cardsCount} slot torre</strong> con copie proporzionali alla rarità${lab.chestLuckPct > 0 ? ` • <strong style="color:#e879f9;">+${Math.round(lab.chestLuckPct)}% Fortuna Lab attiva</strong>` : ''}.
+            </div>
+        </div>
         ${listByRarity}
     `;
     document.getElementById('crate-info-modal').classList.add('open');
@@ -271,7 +312,6 @@ export function openCrateDirect(crateId, isFreeReward = false, count = 1) {
         });
     }
 
-    // Ordina le carte rivelate dalla rarità più alta alla più bassa (le nuove per prime)
     rewards.sort((a, b) => {
         if (a.isNew !== b.isNew) return a.isNew ? -1 : 1;
         return (RARITY_INFO[b.def.rarity]?.rank || 0) - (RARITY_INFO[a.def.rarity]?.rank || 0);
@@ -284,9 +324,19 @@ export function openCrateDirect(crateId, isFreeReward = false, count = 1) {
     const crateModal = document.getElementById('crate-modal');
     crateModal.classList.remove('crate-modal-skip');
     document.getElementById('crate-modal-title').textContent = openCount > 1 ? `${c.name} ×${openCount} Aperte!` : `${c.name} Aperta!`;
+
+    let topRar = 'common';
+    for (const r of rewards) {
+        const d = r.def;
+        if (d && (RARITY_INFO[d.rarity]?.rank || 0) > (RARITY_INFO[topRar]?.rank || 0)) topRar = d.rarity;
+    }
+    const topColor = RARITY_INFO[topRar]?.color || c.aura || '#38bdf8';
+    crateModal.style.setProperty('--crate-rar-color', topColor);
+
     const heroWrap = document.getElementById('crate-open-hero');
     if (heroWrap) {
-        heroWrap.style.setProperty('--crate-aura', c.aura);
+        heroWrap.style.setProperty('--crate-aura', topColor);
+        heroWrap.style.setProperty('--crate-rar-color', topColor);
         const oldRing = heroWrap.querySelector('.crate-burst-ring');
         if (oldRing) {
             const freshRing = oldRing.cloneNode(true);
@@ -331,24 +381,16 @@ export function openCrateDirect(crateId, isFreeReward = false, count = 1) {
             }).join('')}
         </div>
     `;
-    let topRar = 'common';
-    for (const r of rewards) {
-        const d = r.def;
-        if (d && (RARITY_INFO[d.rarity]?.rank || 0) > (RARITY_INFO[topRar]?.rank || 0)) topRar = d.rarity;
-    }
-    const topColor = RARITY_INFO[topRar]?.color || c.aura || '#38bdf8';
-    crateModal.style.setProperty('--crate-rar-color', topColor);
-    if (heroWrap) heroWrap.style.setProperty('--crate-rar-color', topColor);
 
     const pWrap = document.getElementById('crate-particles');
     if (pWrap) {
         const palette = [topColor, c.aura || '#fbbf24', '#ffffff', '#fde047'];
-        pWrap.innerHTML = Array.from({ length: 24 }, (_, i) => {
-            const ang = (i / 24) * Math.PI * 2 + (Math.random() - 0.5) * 0.25;
-            const dist = 74 + Math.random() * 64;
+        pWrap.innerHTML = Array.from({ length: 28 }, (_, i) => {
+            const ang = (i / 28) * Math.PI * 2 + (Math.random() - 0.5) * 0.25;
+            const dist = 76 + Math.random() * 68;
             const px = Math.round(Math.cos(ang) * dist);
             const py = Math.round(Math.sin(ang) * dist * 0.78);
-            const delay = (0.16 + Math.random() * 0.22).toFixed(2);
+            const delay = (0.14 + Math.random() * 0.24).toFixed(2);
             const col = palette[i % palette.length];
             return `<span class="crate-particle" style="--px:${px}px;--py:${py}px;--p-col:${col};animation-delay:${delay}s;"></span>`;
         }).join('');
@@ -374,26 +416,27 @@ export function closeCrateModal() {
     document.getElementById('crate-modal').classList.remove('open');
 }
 
-export function claimFreeGems(amount) {
+export function claimFreeGems(amount, btnEl = null) {
     if (!isAdmin()) {
         return showToast('🔒 I Diamanti gratuiti sono riservati agli account Admin.');
     }
+    const prev = profile.gems;
     profile.gems += amount;
     playSfx('coin');
     saveProfile();
     callbacks.renderHub();
-    bumpElement('curr-gems');
-    showToast(`👑 Admin: riscattati +${amount} 💎 Diamanti!`);
+    flyRewardToCounter('gems', btnEl, 10, { from: prev, to: profile.gems });
+    showToast(`👑 Admin: +${amount} 💎 Diamanti riscattati gratis!`);
 }
 
 export function purchaseGemPack(packId) {
     const pk = GEM_PACKS.find(p => p.id === packId);
     if (!pk) return;
     if (isAdmin()) return claimFreeGems(pk.amount);
-    showToast(`🔒 ${pk.name} (${pk.priceLabel}) — Store pagamenti non ancora attivo in Beta v0.9.`);
+    showToast(`🔒 ${pk.name} (${pk.priceLabel}) — Store pagamenti in arrivo al lancio!`);
 }
 
-export function buyEnergyCharge(packId) {
+export function buyEnergyCharge(packId, btnEl = null) {
     const pk = ENERGY_CHARGE_PACKS.find(p => p.id === packId);
     if (!pk) return;
     if (pk.curr === 'tech') {
@@ -409,16 +452,18 @@ export function buyEnergyCharge(packId) {
     playSfx('upgrade');
     saveProfile();
     callbacks.renderHub();
+    flyRewardToCounter('energy', btnEl, 8);
     showToast(`⚡ Acquistat${pk.amount === 1 ? 'a' : 'e'} +${pk.amount} Caric${pk.amount === 1 ? 'a' : 'he'} Energia!`);
 }
 
-export function useEnergyCharge() {
+export function useEnergyCharge(btnEl = null) {
     if ((profile.energyCharges || 0) <= 0) return showToast('Nessuna Carica Energia disponibile!');
     const st = syncEnergy(profile);
     if (st.infinite) {
         profile.energyCharges = Math.max(0, (profile.energyCharges || 0) - 1);
         saveProfile();
         callbacks.renderHub();
+        flyRewardToCounter('energy', btnEl, 8);
         return showToast('👑 Admin: Energia già infinita (Carica consumata per test).');
     }
     if (st.cur >= ENERGY_OVERFLOW_MAX) return showToast(`Energia già al massimo (${ENERGY_OVERFLOW_MAX})!`);
@@ -429,10 +474,11 @@ export function useEnergyCharge() {
     playSfx('upgrade');
     saveProfile();
     callbacks.renderHub();
+    flyRewardToCounter('energy', btnEl, 9);
     showToast(`⚡ Carica usata: +${got} Energia!`);
 }
 
-export function buyShopItem(curr, amount, gemCost) {
+export function buyShopItem(curr, amount, gemCost, btnEl = null) {
     if (profile.gems < gemCost) return showToast('Diamanti insufficienti! Guadagnali con Ordini Tattici, Zone e Pass.');
     if (curr === 'energy') {
         const st = syncEnergy(profile);
@@ -444,13 +490,15 @@ export function buyShopItem(curr, amount, gemCost) {
         saveProfile();
         callbacks.renderHub();
         bumpElement('curr-gems');
+        flyRewardToCounter('energy', btnEl, 9);
         return showToast(`+${got} Energia ricaricata!`);
     }
+    const prev = profile[curr] || 0;
     profile.gems -= gemCost;
-    profile[curr] += amount;
+    profile[curr] = prev + amount;
     playSfx('coin');
     saveProfile();
     callbacks.renderHub();
-    bumpElement(curr === 'tech' ? 'curr-tech' : 'curr-keys');
+    flyRewardToCounter(curr, btnEl, 10, { from: prev, to: profile[curr] });
     showToast(`Acquistati +${amount} ${curr === 'tech' ? '⚙️ Ingranaggi' : '🗝️ Chiavi'}!`);
 }

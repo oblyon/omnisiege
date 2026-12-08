@@ -206,6 +206,99 @@ export function activatePremiumPlusPass() {
     }
 }
 
+export function openPassInfoModal(tierType = 'prem') {
+    const box = document.getElementById('pass-info-box');
+    const modal = document.getElementById('pass-info-modal');
+    if (!box || !modal) return;
+    const isPlus = tierType === 'plus';
+    const bp = profile.battlePass || {};
+    const admin = isAdmin();
+    const pSum = summarizeTrack('prem');
+    const plusSum = summarizeTrack('plus');
+    const active = isPlus ? bp.premiumPlus : bp.premium;
+    const stdPrice = isPlus ? `${PASS_PLUS_PRICE} / 1.200 Gemme` : `${PASS_PREMIUM_PRICE} / 500 Gemme`;
+
+    const items = isPlus ? [
+        ['👑', 'Include TUTTO il Pass Premium', 'Sblocca immediatamente sia la traccia Premium che la traccia Plus.'],
+        ['💎', `+${plusSum.gems} Diamanti Extra`, `Oltre ai +${pSum.gems} Diamanti della traccia Premium!`],
+        ['⚡', `+${plusSum.charges} Cariche Energia`, 'Consumabili per ricaricare +8 Energia quando vuoi.'],
+        ['🎁', `${plusSum.crates} Casse Alte (${plusSum.mythicPlusCrates} Mitiche/Celesti)`, 'Massima probabilità di sbloccare Torri Mitiche e Celesti.'],
+        ['🏰', 'Carte Esclusive Stagione 1', 'Hangar Droni, Nucleo Nova, Guglia Celeste e Crono-Obelisco.'],
+        ['✨', 'Cornice Profilo Esclusiva', 'Sblocca la cornice "Aura Cosmica Iridescente" nel Profilo!']
+    ] : [
+        ['💎', `+${pSum.gems} Diamanti Totali`, 'Riscattabili avanzando nei 30 livelli della Stagione 1.'],
+        ['⚙️', `+${pSum.tech} Ingranaggi Lab`, 'Perfetti per potenziare carte e il Mega-Albero da 145 nodi.'],
+        ['🎁', `${pSum.crates} Casse + ${pSum.keys} Chiavi`, `Incluse ${pSum.mythicPlusCrates} Casse Mitiche ad alta rarità.`],
+        ['🏰', `+${pSum.cards} Copie Torri Epiche & Leggendarie`, 'Accelera il level-up fino a Lv.25 del tuo Mazzo.'],
+        ['⚡', 'Bonus Passivo +15% XP Pass', 'Avanza più velocemente nel Pass a fine partita.'],
+        ['👑', 'Cornice Profilo Esclusiva', 'Sblocca la cornice "Corona Dorata" nel Profilo!']
+    ];
+
+    box.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+            <div style="display:flex; align-items:center; gap:8px;">
+                <span style="font-size:22px;">${isPlus ? '💎' : '👑'}</span>
+                <div>
+                    <h2 style="font-size:19px; color:${isPlus ? '#67e8f9' : '#fde047'}; margin:0;">${isPlus ? 'Pass Premium Plus' : 'Pass Premium'}</h2>
+                    <div style="font-size:11.5px; color:#94a3b8;">${PASS_SEASON_NAME}</div>
+                </div>
+            </div>
+            <button type="button" class="icon-btn" onclick="closePassInfoModal()" title="Chiudi">✕</button>
+        </div>
+        <div class="pass-info-list">
+            ${items.map(([ico, title, sub]) => `
+                <div class="pass-info-item">
+                    <span class="pass-info-ico">${ico}</span>
+                    <div>
+                        <div class="pass-info-t">${title}</div>
+                        <div class="pass-info-s">${sub}</div>
+                    </div>
+                </div>
+            `).join('')}
+        </div>
+        <div class="pass-info-foot">
+            <div style="font-size:11.5px; color:#94a3b8;">
+                ${admin ? `👑 Account Admin: <strong style="color:#34d399;">GRATIS (0 €)</strong> • Costo standard: ${stdPrice}` : `Costo standard: <strong style="color:#fde047;">${stdPrice}</strong>`}
+            </div>
+            <button type="button" class="${active ? 'btn-secondary' : (admin ? 'btn-primary' : (isPlus ? 'btn-accent' : 'btn-gold'))}" style="width:100%; min-height:44px;" ${active ? 'disabled' : `onclick="closePassInfoModal(); ${isPlus ? 'activatePremiumPlusPass()' : 'activatePremiumPass()'}"`}>
+                ${active ? '✓ GIÀ ATTIVO' : (admin ? `👑 ATTIVA GRATIS (${isPlus ? 'PLUS' : 'PREMIUM'})` : `🔒 Sblocca • ${isPlus ? PASS_PLUS_PRICE : PASS_PREMIUM_PRICE}`)}
+            </button>
+        </div>
+    `;
+    modal.classList.add('open');
+}
+
+export function closePassInfoModal() {
+    document.getElementById('pass-info-modal')?.classList.remove('open');
+}
+
+/* Riquadri Compatti a Riga Singola (Nome | ⓘ Info | Costo / GRATIS Admin) condivisi tra Pass e Negozio */
+export function renderCompactPassBoxesHtml() {
+    const bp = profile.battlePass || {};
+    const admin = isAdmin();
+    const renderRow = (type) => {
+        const isPlus = type === 'plus';
+        const active = isPlus ? bp.premiumPlus : bp.premium;
+        const name = isPlus ? '💎 Pass Premium Plus' : '👑 Pass Premium';
+        const stdRef = isPlus ? `Costo standard: ${PASS_PLUS_PRICE} / 1.200 Gemme` : `Costo standard: ${PASS_PREMIUM_PRICE} / 500 Gemme`;
+        const priceLbl = isPlus ? PASS_PLUS_PRICE : PASS_PREMIUM_PRICE;
+        const actFn = isPlus ? 'activatePremiumPlusPass()' : 'activatePremiumPass()';
+        return `
+            <div class="pass-compact-row ${isPlus ? 'plus' : 'prem'}">
+                <div class="pass-compact-name">
+                    <strong style="color:${isPlus ? '#67e8f9' : '#fde047'};">${name}</strong>
+                    ${admin ? `<span class="pass-std-ref">${stdRef}</span>` : ''}
+                </div>
+                <button type="button" class="pass-info-btn" onclick="openPassInfoModal('${type}')" title="Scopri tutte le ricompense incluse" aria-label="Dettagli ${name}">i</button>
+                <button type="button" class="pass-compact-cta ${active ? 'btn-secondary' : (admin ? 'btn-primary' : (isPlus ? 'btn-accent' : 'btn-gold'))}" ${active ? 'disabled' : `onclick="${actFn}"`}>
+                    ${active ? '✓ ATTIVO' : (admin ? 'GRATIS (0)' : `🔒 ${priceLbl}`)}
+                </button>
+            </div>
+        `;
+    };
+    return renderRow('prem') + renderRow('plus');
+}
+
 export function renderPassTab() {
     const bp = profile.battlePass;
     if (!bp.claimedPlus) bp.claimedPlus = {};
@@ -252,39 +345,10 @@ export function renderPassTab() {
         }
     }
 
-    // Box Resoconto Vantaggi (Premium vs Premium Plus)
+    // Box Compatti a Riga Singola con ⓘ Info Popover (Premium & Premium Plus)
     const benEl = document.getElementById('pass-benefits-box');
     if (benEl) {
-        const pSum = summarizeTrack('prem');
-        const plusSum = summarizeTrack('plus');
-        benEl.innerHTML = `
-            <div class="pass-ben-card prem">
-                <div class="pass-ben-head">
-                    <strong style="color:#fde047;">👑 Pass Premium</strong>
-                    <span class="badge" style="background:rgba(250,204,21,0.18);color:#fde047;">${bp.premium ? 'ATTIVO' : PASS_PREMIUM_PRICE}</span>
-                </div>
-                <ul class="pass-ben-list">
-                    <li><strong>+${pSum.gems}</strong> Diamanti & <strong>+${pSum.tech}</strong> Ingranaggi totali</li>
-                    <li><strong>${pSum.crates} Casse</strong> (incluse ${pSum.mythicPlusCrates} Mitiche) + <strong>+${pSum.keys}</strong> Chiavi</li>
-                    <li><strong>+${pSum.cards}</strong> Copie Torri Epiche & Leggendarie</li>
-                    <li>Bonus passivo: <strong>+15% XP Pass</strong> in ogni partita</li>
-                </ul>
-            </div>
-            <div class="pass-ben-card plus">
-                <div class="pass-ben-head">
-                    <strong style="color:#67e8f9;">💎 Pass Premium Plus</strong>
-                    <button type="button" class="${bp.premiumPlus ? 'btn-secondary' : (admin ? 'btn-primary' : 'btn-accent')}" style="min-height:32px;padding:4px 12px;font-size:11.5px;" ${bp.premiumPlus ? 'disabled' : 'onclick="activatePremiumPlusPass()"'}>
-                        ${bp.premiumPlus ? '✓ ATTIVO' : (admin ? '💎 Attiva GRATIS' : `🔒 ${PASS_PLUS_PRICE}`)}
-                    </button>
-                </div>
-                <ul class="pass-ben-list">
-                    <li><strong>Include TUTTO il Pass Premium</strong> + traccia esclusiva Plus</li>
-                    <li><strong>+${plusSum.gems}</strong> Diamanti extra & <strong>+${plusSum.charges} Cariche Energia</strong></li>
-                    <li><strong>${plusSum.crates} Casse Alte</strong> (<strong>${plusSum.mythicPlusCrates} Mitiche & Celesti!</strong>)</li>
-                    <li>Carte esclusive: <strong>Hangar Droni, Nucleo Nova, Guglia Celeste, Crono-Obelisco</strong></li>
-                </ul>
-            </div>
-        `;
+        benEl.innerHTML = renderCompactPassBoxesHtml();
     }
 
     const trackEl = document.getElementById('pass-tiers-list');

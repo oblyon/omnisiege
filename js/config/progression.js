@@ -89,6 +89,17 @@ export {
     computeLabBonuses
 } from './skill-tree.js';
 
+/* CORNICI PROFILO SBLOCCABILI (7 CORNICI) */
+export const PROFILE_FRAMES = [
+    { id: 'steel',      name: 'Base Acciaio',       unlockType: 'default',  desc: 'Cornice tattica standard.',                                  color: '#94a3b8' },
+    { id: 'orbital',    name: 'Circuito Orbitale',  unlockType: 'zone',     reqVal: 3,   desc: 'Sblocca raggiungendo la Zona 3.',                color: '#38bdf8' },
+    { id: 'solar',      name: 'Fiamma Solare',      unlockType: 'skills',   reqVal: 15,  desc: 'Sblocca investendo 15+ livelli nel Lab.',        color: '#f97316' },
+    { id: 'cryo',       name: 'Gelo Criogenico',    unlockType: 'skills',   reqVal: 40,  desc: 'Sblocca investendo 40+ livelli nel Lab.',        color: '#22d3ee' },
+    { id: 'gold_crown', name: 'Corona Dorata',      unlockType: 'premium',  desc: 'Esclusiva del Pass Battaglia Premium.',                     color: '#fbbf24' },
+    { id: 'cosmic',     name: 'Aura Cosmica',       unlockType: 'plus',     desc: 'Esclusiva del Pass Battaglia Premium Plus.',                color: '#e879f9' },
+    { id: 'legend',     name: 'Leggenda OmniSiege', unlockType: 'gems',     costGems: 250, reqRank: 20, desc: 'Rango Lv.20+ oppure 250 Diamanti.', color: '#fde047' }
+];
+
 /* PACCHETTI CARICA ENERGIA (CONSUMABILE ACQUISTABILE NEL NEGOZIO) */
 export const ENERGY_CHARGE_PACKS = [
     { id: 'ec_1',  amount: 1,  cost: 15,  curr: 'gems', title: '1× Carica Energia',  sub: 'Ricarica istantanea +8 Energia quando vuoi', badge: '' },
