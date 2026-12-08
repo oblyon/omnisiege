@@ -197,7 +197,7 @@ function centerOnPoint(wx, wy, targetZoom = null, animate = true) {
 
 function fitTreeToViewport(animate = true) {
     const safe = getSafeViewportRect();
-    const z = Math.max(0.24, Math.min(0.62, Math.min(safe.safeW, safe.safeH) / 2520));
+    const z = Math.max(0.24, Math.min(0.60, Math.min(safe.safeW, safe.safeH) / 2700));
     centerOnPoint(TREE_CENTER, TREE_CENTER, z, animate);
 }
 
