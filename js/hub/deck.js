@@ -3,7 +3,7 @@ import {
     TIERS, TOWER_DEFS, RARITY_INFO, MAX_CARD_LEVEL,
     getCardCopyCost, getCardGearCost, getCardStatMult, getTowerModules
 } from '../config/towers.js';
-import { getTowerSvg, inlineCurrSvg, uiIcon, getAbilitySvg } from '../assets/svg-icons.js';
+import { getTowerSvg, inlineCurrSvg, uiIcon, getAbilitySvg, getModuleAbilityIconKey, cleanModuleTitle } from '../assets/svg-icons.js';
 import { profile, uiState, deckDrag, callbacks } from '../core/state.js';
 import { playSfx } from '../core/audio.js';
 import { showToast } from '../core/ui-utils.js';
@@ -185,25 +185,6 @@ function getOrderedTowerIds() {
     return arr.map(t => t.id);
 }
 
-function getModuleAbilityIconKey(m) {
-    const lbl = `${m.label || ''} ${m.desc || ''} ${m.effect || ''}`.toLowerCase();
-    if (lbl.includes('singolar') || lbl.includes('buco') || lbl.includes('nova') || lbl.includes('gravit')) return 'singularity';
-    if (lbl.includes('rifraz') || lbl.includes('sdoppia') || lbl.includes('arc_split') || lbl.includes('prisma')) return 'refraction';
-    if (lbl.includes('gelo') || lbl.includes('crio') || lbl.includes('rallent') || lbl.includes('fragil')) return 'frost';
-    if (lbl.includes('elett') || lbl.includes('caten') || lbl.includes('tesla') || lbl.includes('volt') || lbl.includes('bobina')) return 'electro';
-    if (lbl.includes('fuoco') || lbl.includes('napalm') || lbl.includes('bruciat') || lbl.includes('pirolisi') || lbl.includes('fusione')) return 'fire';
-    if (lbl.includes('acido') || lbl.includes('tossic') || lbl.includes('corros') || lbl.includes('virulen')) return 'toxic';
-    if (lbl.includes('crit') || lbl.includes('iperfoco')) return 'crit';
-    if (lbl.includes('esplos') || lbl.includes('grappolo') || lbl.includes('termob') || lbl.includes('area')) return 'aoe';
-    if (lbl.includes('veloc') || lbl.includes('canna') || lbl.includes('caricat') || lbl.includes('cadenza')) return 'rate';
-    if (lbl.includes('gittata') || lbl.includes('ottica') || lbl.includes('raggio') || lbl.includes('aura')) return 'range';
-    if (lbl.includes('armat') || lbl.includes('perfor')) return 'armor';
-    if (lbl.includes('droni') || lbl.includes('sciame')) return 'drone';
-    if (lbl.includes('soldat') || lbl.includes('corazz') || lbl.includes('lame')) return 'barracks';
-    if (lbl.includes('monet') || lbl.includes('rendit') || lbl.includes('eco')) return 'coin';
-    return 'damage';
-}
-
 export function openCardDetailModal(towerId, previewStar = 1) {
     const def = TOWER_DEFS[towerId];
     const st = profile.cards[towerId];
@@ -301,7 +282,7 @@ export function openCardDetailModal(towerId, previewStar = 1) {
                     <h2 style="font-size:20px; margin-top:4px;">${def.name} ${st.owned ? `<span style="color:#fbbf24; font-size:13.5px;">Lv.${st.level}/${MAX_CARD_LEVEL}</span>` : ''}</h2>
                 </div>
             </div>
-            <button type="button" class="icon-btn btn-sm" style="width:36px;min-width:36px;padding:0!important;" onclick="closeCardDetailModal()" title="Chiudi">✕</button>
+            <button type="button" class="icon-btn btn-sm" style="width:36px;min-width:36px;padding:0!important;" onclick="closeCardDetailModal()" title="Chiudi">${uiIcon('close')}</button>
         </div>
 
         <p style="font-size:12.5px; color:#cbd5e1; line-height:1.42; margin:0;">${def.desc}</p>
@@ -337,7 +318,7 @@ export function openCardDetailModal(towerId, previewStar = 1) {
             <div class="cd-modules-tiles">
                 ${mods.map(m => {
                     const icoKey = getModuleAbilityIconKey(m);
-                    const cleanTitle = String(m.label || '').replace(/^[^\wÀ-ÿ]+/u, '').trim() || m.label;
+                    const cleanTitle = cleanModuleTitle(m.label);
                     return `
                         <div class="cd-mod-tile" style="--mod-col:${m.color};">
                             <div class="cd-mod-tile-head">
@@ -373,7 +354,7 @@ export function openCardDetailModal(towerId, previewStar = 1) {
             </div>
         ` : `
             <div style="background:rgba(245,158,11,0.12); border:1px solid rgba(251,191,36,0.4); border-radius:12px; padding:11px; text-align:center; font-size:12.5px; font-weight:800; color:#fbbf24;">
-                🔒 Torre bloccata — Apri le Casse nel Negozio o avanza nel Pass per sbloccarla!
+                ${uiIcon('lock')} Torre bloccata — Apri le Casse nel Negozio o avanza nel Pass per sbloccarla!
             </div>
         `}
     `;

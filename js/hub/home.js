@@ -3,7 +3,7 @@ import { LEVELS } from '../config/levels.js';
 import { TOWER_DEFS, RARITY_INFO } from '../config/towers.js';
 import { ENEMY_DEFS } from '../config/enemies.js';
 import { BOUNTY_DEFS, getBountySpec, BATTLE_PASS_TIERS, PASS_XP_PER_TIER, DAILY_MISSION_POOL } from '../config/progression.js';
-import { getChestSvg, getTowerSvg, inlineCurrSvg, getEnemyMiniSvg, SVG_POWER, SVG_ENERGY } from '../assets/svg-icons.js';
+import { getChestSvg, getTowerSvg, inlineCurrSvg, getEnemyMiniSvg, SVG_POWER, SVG_ENERGY, uiIcon } from '../assets/svg-icons.js';
 import { profile, getZoneProg, uiState, game, computeCommanderPower, getPassTier, addPassXp, callbacks, syncEnergy, addEnergy, formatEnergyTimer, syncDailyMissions } from '../core/state.js';
 import { playSfx } from '../core/audio.js';
 import { showToast, bumpElement, flyRewardToCounter, haptic } from '../core/ui-utils.js';
@@ -88,13 +88,13 @@ export function renderHomeTab() {
         const prem = Boolean(profile.battlePass?.premium);
         passStrip.innerHTML = `
             <div class="hps-left">
-                <span class="hps-badge ${prem ? 'prem' : ''}">${prem ? '👑' : '🎖️'} Lv.${curTier}/${maxTier}</span>
+                <span class="hps-badge ${prem ? 'prem' : ''}">${prem ? uiIcon('crown') : uiIcon('trophy')} Lv.${curTier}/${maxTier}</span>
                 <div class="hps-meta">
                     <div class="hps-title">Pass Battaglia • Stagione 1</div>
                     <div class="hps-bar"><div class="hps-fill" style="width:${pct}%;"></div></div>
                 </div>
             </div>
-            <span class="hps-cta ${ready > 0 ? 'ready' : ''}">${ready > 0 ? `🎁 ${ready} Pront${ready === 1 ? 'o' : 'i'}` : `${xpIn}/${PASS_XP_PER_TIER} XP ›`}</span>
+            <span class="hps-cta ${ready > 0 ? 'ready' : ''}">${ready > 0 ? `${uiIcon('gift')} ${ready} Pront${ready === 1 ? 'o' : 'i'}` : `${xpIn}/${PASS_XP_PER_TIER} XP ›`}</span>
         `;
     }
 

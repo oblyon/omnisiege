@@ -243,7 +243,7 @@ export function openPassInfoModal(tierType = 'prem') {
                     <div style="font-size:11.5px; color:#94a3b8;">${PASS_SEASON_NAME}</div>
                 </div>
             </div>
-            <button type="button" class="icon-btn btn-sm" style="width:36px;min-width:36px;padding:0!important;" onclick="closePassInfoModal()" title="Chiudi">✕</button>
+            <button type="button" class="icon-btn btn-sm" style="width:36px;min-width:36px;padding:0!important;" onclick="closePassInfoModal()" title="Chiudi">${uiIcon('close')}</button>
         </div>
         <div class="pass-info-list">
             ${items.map(([ico, title, sub]) => `
@@ -382,7 +382,7 @@ export function renderPassTab() {
                     <div class="pass-cell-state">${premClaimed ? '✓ PRESO' : (premReady ? 'RISCATTA!' : (bp.premium ? `${row.tier * PASS_XP_PER_TIER} XP` : `${uiIcon('lock')} PREMIUM`))}</div>
                 </button>
                 <button type="button" class="pass-cell plus ${plusCls}" ${plusReady ? `onclick="claimPassReward(${row.tier}, 'plus')"` : (bp.premiumPlus ? 'disabled' : 'onclick="activatePremiumPlusPass()"')}>
-                    <div class="pass-cell-tag plus-tag">💎 PLUS</div>
+                    <div class="pass-cell-tag plus-tag">${inlineCurrSvg('gem')} PLUS</div>
                     <div class="pass-cell-main">${renderRewardIcon(row.plus)}</div>
                     <div class="pass-cell-state">${plusClaimed ? '✓ PRESO' : (plusReady ? 'RISCATTA!' : (bp.premiumPlus ? `${row.tier * PASS_XP_PER_TIER} XP` : `${uiIcon('lock')} PLUS`))}</div>
                 </button>

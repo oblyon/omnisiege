@@ -539,10 +539,10 @@ function buildCumulativeSummaryHtml() {
         b.thornsPct > 0 && ['Riflessione Spine', `${Math.round(b.thornsPct)}%`, '#34d399'],
         b.waveHealPct > 0 && ['Riparazione Post-Wave', `+${Math.round(b.waveHealPct)}% HP`, '#34d399'],
         b.secondLife > 0 && ['Protocollo Fenice', `${b.secondLife}× Seconda Vita`, '#fde047'],
-        b.startCoins > 0 && ['Monete Iniziali', `+${Math.round(b.startCoins)} 🪙`, '#fbbf24'],
+        b.startCoins > 0 && ['Monete Iniziali', `+${Math.round(b.startCoins)} ${uiIcon('coin', 'hud-coin-ico')}`, '#fbbf24'],
         b.killCoinsPct > 0 && ['Monete per Kill', `+${Math.round(b.killCoinsPct)}%`, '#fbbf24'],
         b.waveCoinsPct > 0 && ['Monete Fine Round', `+${Math.round(b.waveCoinsPct)}%`, '#fbbf24'],
-        b.coinsPerSec > 0 && ['Monete Passive', `+${b.coinsPerSec} 🪙/s`, '#fbbf24'],
+        b.coinsPerSec > 0 && ['Monete Passive', `+${b.coinsPerSec} ${uiIcon('coin', 'hud-coin-ico')}/s`, '#fbbf24'],
         b.interestPct > 0 && ['Interessi Fine Wave', `+${Math.round(b.interestPct * 10) / 10}%`, '#fbbf24'],
         b.buildDiscPct > 0 && ['Sconto Costruzione', `-${Math.min(45, Math.round(b.buildDiscPct))}%`, '#fbbf24'],
         b.upgDiscPct > 0 && ['Sconto Upgrade Tier', `-${Math.min(45, Math.round(b.upgDiscPct))}%`, '#fbbf24'],
@@ -555,7 +555,7 @@ function buildCumulativeSummaryHtml() {
         b.gearLootPct > 0 && ['Ingranaggi Post-Partita', `+${Math.round(b.gearLootPct)}%`, '#e879f9'],
         b.passXpPct > 0 && ['XP Pass Battaglia', `+${Math.round(b.passXpPct)}%`, '#e879f9'],
         b.doubleRewardPct > 0 && ['Doppia Ricompensa', `${Math.min(85, Math.round(b.doubleRewardPct))}%`, '#e879f9'],
-        b.chargeBonus > 0 && ['Bonus Carica Energia', `+${b.chargeBonus} ⚡`, '#fde047']
+        b.chargeBonus > 0 && ['Bonus Carica Energia', `+${b.chargeBonus} ${uiIcon('energy')}`, '#fde047']
     ].filter(Boolean);
 
     const masteryCount = Object.keys(b.towerMastery).length;
@@ -863,7 +863,7 @@ function renderSkillDetailPanel() {
 
     const reqHtml = (!reqOk && parents.length > 0)
         ? `<div style="margin-top:6px; font-size:12px; color:#f87171;">
-            🔒 Richiede ${node.reqAny ? 'almeno uno tra' : ''}:
+            ${uiIcon('lock')} Richiede ${node.reqAny ? 'almeno uno tra' : ''}:
             <div style="display:flex; flex-wrap:wrap; gap:5px; margin-top:5px;">
                 ${parents.map(p => `<button type="button" class="btn-secondary btn-jump-req" data-req="${p.id}" style="min-height:30px; padding:4px 10px; font-size:11.5px;">→ ${p.name}</button>`).join('')}
             </div>

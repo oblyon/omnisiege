@@ -248,7 +248,7 @@ function renderAvatarCustomizerModal() {
             <button type="button" class="prof-av-btn ${selected ? 'selected' : ''} ${owned ? '' : 'locked'}" onclick="selectProfileAvatar('${t.id}')" title="${owned ? t.name : `${t.name} — Sblocca la torre per usare questo avatar`}">
                 <span class="prof-av-svg">${getTowerSvg(t.id)}</span>
                 <span class="prof-av-lbl">${t.name}</span>
-                ${owned ? '' : '<span class="prof-av-lock">🔒</span>'}
+                ${owned ? '' : `<span class="prof-av-lock">${uiIcon('lock')}</span>`}
             </button>
         `;
     }).join('');
@@ -256,7 +256,7 @@ function renderAvatarCustomizerModal() {
     const framesHtml = PROFILE_FRAMES.map(f => {
         const unlocked = isProfileFrameUnlocked(f);
         const selected = draftAvatarFrame === f.id;
-        const priceTag = (!unlocked && f.unlockType === 'gems') ? `${f.costGems} ${inlineCurrSvg('gem')}` : (unlocked ? (selected ? '✓ Selezionata' : 'Disponibile') : '🔒 Bloccata');
+        const priceTag = (!unlocked && f.unlockType === 'gems') ? `${f.costGems} ${inlineCurrSvg('gem')}` : (unlocked ? (selected ? `${uiIcon('check')} Selezionata` : 'Disponibile') : `${uiIcon('lock')} Bloccata`);
         return `
             <button type="button" class="prof-frame-btn ${selected ? 'selected' : ''} ${unlocked ? '' : 'locked'}" style="--fr-col:${f.color};" onclick="selectProfileFrame('${f.id}')" title="${f.desc}">
                 <span class="prof-frame-swatch frame-${f.id}"></span>
@@ -271,8 +271,8 @@ function renderAvatarCustomizerModal() {
 
     box.innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
-            <h2 style="font-size:19px; margin:0;">🎨 Personalizza Profilo</h2>
-            <button type="button" class="icon-btn" onclick="closeAvatarCustomizerModal()" title="Chiudi">✕</button>
+            <h2 style="font-size:19px; margin:0; display:flex; align-items:center; gap:6px;">${uiIcon('sparkles')} Personalizza Profilo</h2>
+            <button type="button" class="icon-btn" onclick="closeAvatarCustomizerModal()" title="Chiudi">${uiIcon('close')}</button>
         </div>
 
         <div class="av-cust-preview">
@@ -287,8 +287,8 @@ function renderAvatarCustomizerModal() {
         </div>
 
         <div class="av-cust-tabs">
-            <button type="button" class="av-cust-tab btn-sm ${customizerActiveTab === 'avatars' ? 'active' : ''}" onclick="switchAvatarCustomizerTab('avatars')">🏰 Avatar Torrette (${ownedCount}/${towersArr.length})</button>
-            <button type="button" class="av-cust-tab btn-sm ${customizerActiveTab === 'frames' ? 'active' : ''}" onclick="switchAvatarCustomizerTab('frames')">✨ Cornici Profilo (${PROFILE_FRAMES.length})</button>
+            <button type="button" class="av-cust-tab btn-sm ${customizerActiveTab === 'avatars' ? 'active' : ''}" onclick="switchAvatarCustomizerTab('avatars')">${uiIcon('shield')} Avatar Torrette (${ownedCount}/${towersArr.length})</button>
+            <button type="button" class="av-cust-tab btn-sm ${customizerActiveTab === 'frames' ? 'active' : ''}" onclick="switchAvatarCustomizerTab('frames')">${uiIcon('sparkles')} Cornici Profilo (${PROFILE_FRAMES.length})</button>
         </div>
 
         ${customizerActiveTab === 'avatars'
@@ -298,7 +298,7 @@ function renderAvatarCustomizerModal() {
 
         <div style="display:flex; gap:8px; margin-top:4px;">
             <button type="button" class="btn-secondary btn-md" style="flex:0.7;" onclick="closeAvatarCustomizerModal()">Annulla</button>
-            <button type="button" class="btn-primary btn-md" style="flex:1.4;" onclick="confirmAvatarCustomization()">✓ Conferma & Applica</button>
+            <button type="button" class="btn-primary btn-md" style="flex:1.4;" onclick="confirmAvatarCustomization()">${uiIcon('check')} Conferma & Applica</button>
         </div>
     `;
 }
@@ -727,17 +727,17 @@ export async function resetOwnAccount() {
     const btn = document.getElementById('btn-admin-reset-account');
     if (!adminResetArmed) {
         adminResetArmed = true;
-        if (btn) btn.textContent = '⚠️ Conferma Reset Totale Account';
+        if (btn) btn.innerHTML = `${uiIcon('trash')} Conferma Reset Totale Account`;
         clearTimeout(adminResetTimer);
         adminResetTimer = setTimeout(() => {
             adminResetArmed = false;
-            if (btn) btn.textContent = '🗑️ Reset Account';
+            if (btn) btn.innerHTML = `${uiIcon('trash')} Reset Account`;
         }, 4000);
         return;
     }
     adminResetArmed = false;
     clearTimeout(adminResetTimer);
-    if (btn) btn.textContent = '🗑️ Reset Account';
+    if (btn) btn.innerHTML = `${uiIcon('trash')} Reset Account`;
 
     const fresh = defaultProfile();
     fresh.accountMeta.displayName = accountState.displayName || 'Admin';
@@ -790,7 +790,7 @@ export function renderAuthModal() {
     const dbBanner = document.getElementById('auth-db-banner');
 
     const isCloud = accountState.mode === 'firebase';
-    dbBanner.textContent = isCloud ? '☁️ Firebase Auth & Cloud Firestore attivi' : '💾 Salvataggio: DB Locale Multi-Utente';
+    dbBanner.innerHTML = isCloud ? `${uiIcon('cloud')} Firebase Auth & Cloud Firestore attivi` : `${uiIcon('save')} Salvataggio: DB Locale Multi-Utente`;
 
     if (accountState.loggedIn) {
         const admin = isAdmin();
@@ -817,7 +817,7 @@ export function renderAuthModal() {
         if (adminBadge) adminBadge.style.display = admin ? 'inline-flex' : 'none';
 
         const modeBadge = document.getElementById('auth-mode-badge');
-        modeBadge.textContent = isCloud ? '☁️ Cloud' : '💾 Locale';
+        modeBadge.innerHTML = isCloud ? `${uiIcon('cloud')} Cloud` : `${uiIcon('save')} Locale`;
         modeBadge.style.color = isCloud ? '#38bdf8' : '#34d399';
 
         const ownedCount = Object.values(profile.cards).filter(c => c.owned).length;
@@ -872,7 +872,7 @@ export function renderAuthModal() {
                         <div style="font-size:12.5px; font-weight:900; color:#f8fafc;">Stile Profilo: ${curTowerObj.name}</div>
                         <div style="font-size:11px; color:${curFrameObj.color}; font-weight:700;">Cornice: ${curFrameObj.name}</div>
                     </div>
-                    <button type="button" class="btn-secondary btn-sm" onclick="openAvatarCustomizerModal('avatars')">🎨 Cambia Avatar</button>
+                    <button type="button" class="btn-secondary btn-sm" onclick="openAvatarCustomizerModal('avatars')">${uiIcon('sparkles')} Cambia Avatar</button>
                 </div>
             `;
         }

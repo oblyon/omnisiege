@@ -7,17 +7,32 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <link rel="manifest" href="manifest.webmanifest">
-    <title>OmniSiege v2.4 — Tower Defense 360°</title>
+    <title>OmniSiege v2.5 — Tower Defense 360°</title>
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1120'/%3E%3Cpolygon points='32,8 50,16 50,34 32,56 14,34 14,16' fill='%2338bdf8' stroke='%23e0f2fe' stroke-width='2.5'/%3E%3Ccircle cx='32' cy='30' r='7' fill='%230b1120'/%3E%3C/svg%3E">
         <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/base.css?v=2.4.1">
-    <link rel="stylesheet" href="css/hub.css?v=2.4.1">
-    <link rel="stylesheet" href="css/game.css?v=2.4.1">
-    <link rel="stylesheet" href="css/modals.css?v=2.4.1">
+    <link rel="stylesheet" href="css/base.css?v=2.5.0">
+    <link rel="stylesheet" href="css/hub.css?v=2.5.0">
+    <link rel="stylesheet" href="css/game.css?v=2.5.0">
+    <link rel="stylesheet" href="css/modals.css?v=2.5.0">
 </head>
 <body>
+
+<!-- Gradienti SVG globali condivisi da tutte le icone (oggetto in rendering, NON display:none) -->
+<svg id="global-svg-defs" width="0" height="0" style="position:absolute; width:0; height:0; overflow:hidden;" aria-hidden="true" focusable="false">
+    <defs>
+        <linearGradient id="gGold" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#FEF9C3"/><stop offset="0.38" stop-color="#FACC15"/><stop offset="1" stop-color="#B45309"/></linearGradient>
+        <linearGradient id="gBlue" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#BAE6FD"/><stop offset="0.4" stop-color="#38BDF8"/><stop offset="1" stop-color="#0369A1"/></linearGradient>
+        <linearGradient id="gCyan" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stop-color="#CFFAFE"/><stop offset="0.4" stop-color="#00D4FF"/><stop offset="1" stop-color="#1D4ED8"/></linearGradient>
+        <linearGradient id="gRed" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#FECACA"/><stop offset="0.4" stop-color="#F43F5E"/><stop offset="1" stop-color="#9F1239"/></linearGradient>
+        <linearGradient id="gGreen" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#ECFCCB"/><stop offset="0.4" stop-color="#84CC16"/><stop offset="1" stop-color="#3F6212"/></linearGradient>
+        <linearGradient id="gPurple" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#F5D0FE"/><stop offset="0.4" stop-color="#A855F7"/><stop offset="1" stop-color="#581C87"/></linearGradient>
+        <linearGradient id="gSteel" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#F1F5F9"/><stop offset="0.45" stop-color="#94A3B8"/><stop offset="1" stop-color="#334155"/></linearGradient>
+        <linearGradient id="gOrange" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#FED7AA"/><stop offset="0.4" stop-color="#F97316"/><stop offset="1" stop-color="#9A3412"/></linearGradient>
+    </defs>
+</svg>
+
 
 <!-- ==================== SCHERMATA HUB (APP MOBILE) ==================== -->
 <div id="offline-banner" role="status" aria-live="polite">Modalità Offline • I progressi vengono salvati in locale</div>
@@ -311,7 +326,7 @@
                     <div class="skill-top-row">
                         <span class="skill-main-title">Mega-Albero Lab</span>
                         <span id="skill-total-progress" class="skill-prog-pill">0/1060</span>
-                        <span class="skill-hint-pill">⚡ Doppio Click = +1</span>
+                        <span class="skill-hint-pill"><span class="ui-ico" data-ui-ico="energy"></span> Doppio Click = +1</span>
                         <div class="skill-search-wrap">
                             <input type="search" id="skill-search-input" class="skill-search-input" placeholder="Cerca bonus (critico, scudo, gelo...)" autocomplete="off">
                             <span id="skill-search-count" class="skill-search-count"></span>
@@ -326,8 +341,8 @@
                     <button type="button" class="skill-ctrl-btn" id="btn-skill-zoom-in" title="Zoom Avanti">+</button>
                     <button type="button" class="skill-ctrl-btn" id="btn-skill-zoom-out" title="Zoom Indietro">−</button>
                     <span class="skill-zoom-readout" id="skill-zoom-readout">75%</span>
-                    <button type="button" class="skill-ctrl-btn wide" id="btn-skill-center" title="Centra sul Nucleo">🎯 Nucleo</button>
-                    <button type="button" class="skill-ctrl-btn wide" id="btn-skill-fit" title="Adatta intero albero allo schermo">🗺️ Adatta</button>
+                    <button type="button" class="skill-ctrl-btn wide" id="btn-skill-center" title="Centra sul Nucleo"><span class="ui-ico" data-ui-ico="target"></span> Nucleo</button>
+                    <button type="button" class="skill-ctrl-btn wide" id="btn-skill-fit" title="Adatta intero albero allo schermo"><span class="ui-ico" data-ui-ico="map"></span> Adatta</button>
                 </div>
 
                 <!-- HUD RIEPILOGO & DETTAGLI NODO FISSO A DESTRA DENTRO L'ALBERO (RIDIMENSIONABILE) -->
@@ -595,7 +610,7 @@
     <div class="modal-box" style="max-height:78dvh;">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
             <h2 id="crate-info-title" style="font-size:17.5px; margin:0;">Probabilità Cassa</h2>
-            <button type="button" class="icon-btn btn-sm" style="width:36px;min-width:36px;padding:0!important;" onclick="closeCrateInfoModal()" title="Chiudi">✕</button>
+            <button type="button" class="icon-btn btn-sm" style="width:36px;min-width:36px;padding:0!important;" onclick="closeCrateInfoModal()" title="Chiudi"><span class="ui-ico" data-ui-ico="close"></span></button>
         </div>
         <div id="crate-info-body" style="display:flex; flex-direction:column; gap:8px; font-size:12.5px;"></div>
         <button class="btn-secondary btn-md" onclick="closeCrateInfoModal()">Chiudi</button>
@@ -607,7 +622,7 @@
     <div class="modal-box" style="max-width:480px;">
         <div style="display:flex; justify-content:space-between; align-items:center;">
             <h2 id="auth-modal-title" style="font-size:19px;">Account Comandante</h2>
-            <button class="icon-btn" onclick="closeAuthModal()" title="Chiudi" aria-label="Chiudi modale account">✕</button>
+            <button class="icon-btn" onclick="closeAuthModal()" title="Chiudi" aria-label="Chiudi modale account"><span class="ui-ico" data-ui-ico="close"></span></button>
         </div>
 
         <div id="auth-feedback" class="auth-feedback"></div>
@@ -666,7 +681,7 @@
                         <strong id="auth-profile-name" style="font-size:16px;">Comandante</strong>
                         <span class="badge" id="auth-profile-rank" style="background:rgba(56,189,248,0.16); color:#7dd3fc; border:1px solid rgba(56,189,248,0.4);">Rango Lv.1</span>
                         <span class="badge" id="auth-admin-badge" style="display:none; background:rgba(251,191,36,0.22); color:#fde047; border:1px solid #fbbf24;"><span class="ui-ico" data-ui-ico="crown"></span> ADMIN</span>
-                        <span class="badge" id="auth-mode-badge" style="background:#0f172a; color:#34d399;">💾 Locale</span>
+                        <span class="badge" id="auth-mode-badge" style="background:#0f172a; color:#34d399;"><span class="ui-ico" data-ui-ico="save"></span> Locale</span>
                     </div>
                     <div id="auth-profile-email" style="font-size:12px; color:#94a3b8; overflow:hidden; text-overflow:ellipsis; margin-top:2px;"></div>
                     <div id="auth-profile-sync" style="font-size:11px; color:#64748b; margin-top:2px;"></div>
@@ -690,7 +705,7 @@
                     <button type="button" class="btn-secondary admin-mini-btn" onclick="adminQuickGrant('pass')">+300 XP Pass</button>
                     <button type="button" class="btn-secondary admin-mini-btn" onclick="adminQuickGrant('zones')">Sblocca Zone</button>
                 </div>
-                <button type="button" class="btn-danger" id="btn-admin-reset-account" style="min-height:36px; font-size:12.5px;">🗑️ Reset Account</button>
+                <button type="button" class="btn-danger" id="btn-admin-reset-account" style="min-height:36px; font-size:12.5px;"><span class="ui-ico" data-ui-ico="trash"></span> Reset Account</button>
             </div>
 
             <div style="display:flex; gap:6px;">
@@ -746,8 +761,8 @@
 <div id="hub-toast">Messaggio</div>
 
 <!-- Versione di gioco fissa in basso a destra -->
-<div id="app-ver-badge" class="ver-badge-fixed" aria-label="Versione di gioco">v2.4.1</div>
+<div id="app-ver-badge" class="ver-badge-fixed" aria-label="Versione di gioco">v2.5.0</div>
 
-<script type="module" src="js/main.js?v=2.4.1"></script>
+<script type="module" src="js/main.js?v=2.5.0"></script>
 </body>
 </html>

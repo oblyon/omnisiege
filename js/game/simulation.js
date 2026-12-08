@@ -1409,7 +1409,7 @@ export function openPauseMenu() {
     const sumEl = document.getElementById('pause-match-summary');
     if (sumEl && game.level) {
         const towersPlaced = game.pads.filter(p => p.tower).length;
-        sumEl.textContent = `Zona ${game.level.id}: ${game.level.name} • Ondata ${game.wave}/${game.level.waves} • 💀 ${game.matchKills || 0} • 🏰 ${towersPlaced}`;
+        sumEl.innerHTML = `Zona ${game.level.id}: ${game.level.name} • Ondata ${game.wave}/${game.level.waves} • ${uiIcon('skull')} ${game.matchKills || 0} • ${uiIcon('shield')} ${towersPlaced}`;
     }
     document.getElementById('pause-main-view').style.display = 'flex';
     document.getElementById('pause-settings-view').style.display = 'none';
@@ -1571,7 +1571,7 @@ export function finishGame(victory, { abandoned = false } = {}) {
     const msNote = document.getElementById('end-milestones-note');
     if (game.newlyReachedMilestones.length > 0) {
         msNote.style.display = 'block';
-        msNote.textContent = `🎁 Nuove casse traguardo riscattabili in Home: Round ${game.newlyReachedMilestones.join(', ')}!`;
+        msNote.innerHTML = `${uiIcon('gift')} Nuove casse traguardo riscattabili in Home: Round ${game.newlyReachedMilestones.join(', ')}!`;
     } else {
         msNote.style.display = 'none';
     }

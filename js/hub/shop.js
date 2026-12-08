@@ -38,8 +38,8 @@ function renderShopCardItem(item, mult = 1) {
     return `
         <div class="shop-item">
             <div>
-                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-                    <span style="font-weight:800; font-size:14px; color:${item.color}; white-space:nowrap;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:4px 6px; flex-wrap:wrap;">
+                    <span style="font-weight:800; font-size:14px; color:${item.color};">
                         ${titleTxt} ${item.curr === 'energy' ? `<span class="inline-curr-ico">${SVG_ENERGY}</span>` : inlineCurrSvg(item.curr === 'tech' ? 'gear' : 'key')}
                     </span>
                     ${item.badge ? `<span class="badge" style="background:rgba(52,211,153,0.18); color:#34d399;">${item.badge}</span>` : ''}
@@ -129,7 +129,7 @@ export function renderShopTab() {
             return `
                 <div class="shop-item">
                     <div>
-                        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:4px 6px; flex-wrap:wrap;">
                             <span style="font-weight:900; font-size:14.5px; color:#a3e635;">${pk.title}</span>
                             ${pk.badge ? `<span class="badge" style="background:rgba(163,230,53,0.18); color:#bef264;">${pk.badge}</span>` : ''}
                         </div>
@@ -171,8 +171,8 @@ export function renderShopTab() {
         gemsGrid.innerHTML = GEM_PACKS.map(pk => `
             <div class="shop-item ${admin ? 'admin-gem-card' : ''}">
                 <div>
-                    <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-                        <span style="font-weight:800; font-size:14px; white-space:nowrap;">${pk.name}</span>
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:4px 6px; flex-wrap:wrap;">
+                        <span style="font-weight:800; font-size:14px;">${pk.name}</span>
                         ${pk.badge ? `<span class="badge" style="background:rgba(251,191,36,0.2); color:#fbbf24;">${pk.badge}</span>` : ''}
                     </div>
                     <div style="font-size:17px; font-weight:900; color:#38bdf8; margin-top:4px;">+${pk.amount}${inlineCurrSvg('gem')}</div>
@@ -291,7 +291,7 @@ function renderSummaryGrid() {
                     return `
                         <div class="crate-reveal-card ${rw.isNew ? 'is-new' : ''} ${rInfo.cls}" style="--card-rar:${rInfo.color}; animation-delay:${(0.04 * Math.min(idx, 10)).toFixed(2)}s;">
                             ${rw.isNew
-                                ? '<span class="reveal-new-ribbon">✨ NUOVA!</span>'
+                                ? `<span class="reveal-new-ribbon">${uiIcon('sparkles')} NUOVA!</span>`
                                 : `<span class="reveal-lv-pill">Lv.${rw.level}${isMax ? ' MAX' : ''}</span>`}
                             <div class="reveal-turret-stage">
                                 <div class="reveal-turret-glow" style="background:${rInfo.color};"></div>
@@ -351,7 +351,7 @@ function renderUnpackCardStep() {
                         </div>
                         <div class="unpack-card-face unpack-card-front ${rw.isNew ? 'is-new' : ''}">
                             ${rw.isNew
-                                ? '<span class="reveal-new-ribbon">✨ NUOVA!</span>'
+                                ? `<span class="reveal-new-ribbon">${uiIcon('sparkles')} NUOVA!</span>`
                                 : `<span class="reveal-lv-pill">Lv.${rw.level}${isMax ? ' MAX' : ''}</span>`}
                             <div class="reveal-turret-stage" style="width:82px;height:82px;">
                                 <div class="reveal-turret-glow" style="background:${rInfo.color};"></div>
@@ -516,10 +516,10 @@ export function openCrateDirect(crateId, isFreeReward = false, count = 1) {
     };
 
     document.getElementById('crate-modal-body').innerHTML = `
-        <div class="unpack-charge-msg">⚡ Caricamento nucleo forziere...</div>
+        <div class="unpack-charge-msg">${uiIcon('energy')} Caricamento nucleo forziere...</div>
     `;
     document.getElementById('crate-modal-actions').innerHTML = `
-        <button type="button" class="btn-secondary btn-md" onclick="revealAllCrateCards()">⚡ Rivela Tutte</button>
+        <button type="button" class="btn-secondary btn-md" onclick="revealAllCrateCards()">${uiIcon('fast')} Rivela Tutte</button>
     `;
 
     // FASE 2 (0.65s): Esplosione coperchio + shockwave + 34 particelle + squash & stretch

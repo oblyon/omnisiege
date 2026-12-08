@@ -1,6 +1,6 @@
 /* HUD Partita (Ondata/Mostri al Centro, Monete + Potenziamenti + 6 Carte nel Footer, Ispettore con Moduli per Arma) */
 import { TIERS, TOWER_DEFS, RARITY_INFO, MODULES, TARGET_MODES, getTowerModules } from '../config/towers.js';
-import { getTowerSvg, SVG_PAUSE, SVG_PLAY, SVG_FAST, SVG_CROWN, SVG_COIN, hudIcon, uiIcon } from '../assets/svg-icons.js';
+import { getTowerSvg, getAbilitySvg, getModuleAbilityIconKey, cleanModuleTitle, SVG_PAUSE, SVG_PLAY, SVG_FAST, SVG_CROWN, SVG_COIN, hudIcon, uiIcon } from '../assets/svg-icons.js';
 import { profile, game } from '../core/state.js';
 import { playSfx } from '../core/audio.js';
 import { showToast, haptic } from '../core/ui-utils.js';
@@ -55,7 +55,7 @@ export function renderFooterUpgradeSlot() {
                 </div>
             </div>
             <button type="button" class="fupg-btn ${canUpg ? 'ready' : ''}" id="btn-footer-upg" ${canUpg ? '' : 'disabled'}>
-                ${t.level >= 5 ? '✨ MAX' : `⬆️ ${upgCost}🪙`}
+                ${t.level >= 5 ? `${uiIcon('star')} MAX` : `${uiIcon('up')} ${upgCost}${uiIcon('coin','hud-coin-ico')}`}
             </button>
         `;
         const b = slot.querySelector('#btn-footer-upg');
@@ -71,14 +71,14 @@ export function renderFooterUpgradeSlot() {
     slot.classList.remove('active-target');
     slot.innerHTML = `
         <button type="button" class="fupg-info fupg-select-base" id="btn-footer-sel-base" title="Ispeziona Base Centrale">
-            <span style="font-size:17px;">🛡️</span>
+            <span style="width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;">${uiIcon('shield')}</span>
             <div style="min-width:0;text-align:left;">
                 <div class="fupg-name">Base Centrale</div>
                 <div class="fupg-tier" style="color:${tier.color};">${tier.stars} Lv.${b.level}/5</div>
             </div>
         </button>
         <button type="button" class="fupg-btn ${canUpg ? 'ready' : ''}" id="btn-footer-upg-base" ${canUpg ? '' : 'disabled'}>
-            ${b.level >= 5 ? '✨ MAX' : `⬆️ ${upgCost}🪙`}
+            ${b.level >= 5 ? `${uiIcon('star')} MAX` : `${uiIcon('up')} ${upgCost}${uiIcon('coin','hud-coin-ico')}`}
         </button>
     `;
     const selB = slot.querySelector('#btn-footer-sel-base');
@@ -348,24 +348,24 @@ export function renderInspector(force = false) {
             <div class="insp-handle" title="Trascina per espandere o chiudere"><span></span></div>
             <div style="display:flex; justify-content:space-between; align-items:center;">
                 <strong>${uiIcon('shield')} Base Centrale</strong>
-                <button class="icon-btn" style="width:28px; height:28px;" id="insp-close">✕</button>
+                <button class="icon-btn" style="width:36px; height:36px;" id="insp-close">${uiIcon('close')}</button>
             </div>
             <div style="color:${tier.color}; font-weight:800; font-size:13px;">${tier.name} (Lv.${b.level}/5) ${tier.stars}</div>
             <div class="insp-stat-grid">
-                <div class="insp-stat-box">⚔️ Danno: <strong>${st.dmg}</strong>${nextSt ? ` <span style="color:#34d399;">→${nextSt.dmg}</span>` : ''}</div>
-                <div class="insp-stat-box">⚡ Rateo: <strong>${st.rate.toFixed(2)}/s</strong></div>
-                <div class="insp-stat-box">📏 Gittata: <strong>${st.range}</strong>${nextSt ? ` <span style="color:#34d399;">→${nextSt.range}</span>` : ''}</div>
-                <div class="insp-stat-box">${b.maxShield > 0 ? `🛡️ Scudo: <strong>${Math.ceil(b.shield)}/${b.maxShield}</strong>` : `📊 DPS: <strong>${Math.round(st.dmg * st.rate)}</strong>`}</div>
+                <div class="insp-stat-box">${uiIcon('damage')} Danno: <strong>${st.dmg}</strong>${nextSt ? ` <span style="color:#34d399;">→${nextSt.dmg}</span>` : ''}</div>
+                <div class="insp-stat-box">${uiIcon('energy')} Rateo: <strong>${st.rate.toFixed(2)}/s</strong></div>
+                <div class="insp-stat-box">${uiIcon('range')} Gittata: <strong>${st.range}</strong>${nextSt ? ` <span style="color:#34d399;">→${nextSt.range}</span>` : ''}</div>
+                <div class="insp-stat-box">${b.maxShield > 0 ? `${uiIcon('shield')} Scudo: <strong>${Math.ceil(b.shield)}/${b.maxShield}</strong>` : `${uiIcon('damage')} DPS: <strong>${Math.round(st.dmg * st.rate)}</strong>`}</div>
             </div>
             <div class="insp-meta-row">
-                <span>💀 Kill: <strong>${b.kills || 0}</strong></span>
-                <span>💥 Danno: <strong>${Math.round(b.totalDmg || 0)}</strong></span>
+                <span>${uiIcon('skull')} Kill: <strong>${b.kills || 0}</strong></span>
+                <span>${uiIcon('damage')} Danno: <strong>${Math.round(b.totalDmg || 0)}</strong></span>
             </div>
             <button class="btn-primary" id="insp-upg-base" ${canUpg ? '' : 'disabled'}>
-                ${b.level >= 5 ? '✨ TIER CRISTALLO MAX' : `⬆️ ${TIERS[b.level].name} (+40 HP • ${upgCost}🪙)`}
+                ${b.level >= 5 ? `${uiIcon('star')} TIER CRISTALLO MAX` : `${uiIcon('up')} ${TIERS[b.level].name} (+40 HP • ${upgCost}${uiIcon('coin','hud-coin-ico')})`}
             </button>
             <button class="btn-secondary" id="insp-rep-base" ${canRep ? '' : 'disabled'}>
-                🔧 Ripara +60 HP (${repCost}🪙)
+                ${uiIcon('wrench')} Ripara +60 HP (${repCost}${uiIcon('coin','hud-coin-ico')})
             </button>
         `;
         bindInspectorSheetHandle(panel);
@@ -413,7 +413,7 @@ export function renderInspector(force = false) {
                 <div class="tower-svg-box" style="width:28px; height:28px;">${getTowerSvg(t.id)}</div>
                 <strong>${def.name}</strong>
             </div>
-            <button class="icon-btn" style="width:28px; height:28px;" id="insp-close">✕</button>
+            <button class="icon-btn" style="width:36px; height:36px;" id="insp-close">${uiIcon('close')}</button>
         </div>
         <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
             <span style="color:${tier.color}; font-weight:800; font-size:13px;">${tier.name} (Lv.${t.level}/5) ${tier.stars}</span>
@@ -421,50 +421,52 @@ export function renderInspector(force = false) {
         </div>
         <div class="insp-stat-grid">
             <div class="insp-stat-box">${t.id === 'generator'
-                ? `🪙 Resa: <strong>${st.income}</strong>${nextSt ? ` <span style="color:#34d399;">→${nextSt.income}</span>` : ''}`
+                ? `${uiIcon('coin','hud-coin-ico')} Resa: <strong>${st.income}</strong>${nextSt ? ` <span style="color:#34d399;">→${nextSt.income}</span>` : ''}`
                 : (t.id === 'beacon'
-                    ? `⚔️ Aura DMG: <strong>+${st.buffDmgPct}%</strong>`
-                    : `⚔️ Danno: <strong>${st.dmg}</strong>${nextSt ? ` <span style="color:#34d399;">→${nextSt.dmg}</span>` : ''}`)}</div>
+                    ? `${uiIcon('damage')} Aura DMG: <strong>+${st.buffDmgPct}%</strong>`
+                    : `${uiIcon('damage')} Danno: <strong>${st.dmg}</strong>${nextSt ? ` <span style="color:#34d399;">→${nextSt.dmg}</span>` : ''}`)}</div>
             <div class="insp-stat-box">${t.id === 'beacon'
-                ? `⚡ Aura VEL: <strong>+${st.buffRatePct}%</strong>`
-                : `⚡ Rateo: <strong>${st.rate.toFixed(2)}/s</strong>`}</div>
+                ? `${uiIcon('energy')} Aura VEL: <strong>+${st.buffRatePct}%</strong>`
+                : `${uiIcon('energy')} Rateo: <strong>${st.rate.toFixed(2)}/s</strong>`}</div>
             <div class="insp-stat-box">${t.id === 'barracks'
-                ? `🛡️ Sold.: <strong>${st.soldierCount} × ${st.soldierHp}</strong>`
-                : `📏 Gittata: <strong>${st.range}</strong>${nextSt ? ` <span style="color:#34d399;">→${nextSt.range}</span>` : ''}`}</div>
+                ? `${uiIcon('shield')} Sold.: <strong>${st.soldierCount} × ${st.soldierHp}</strong>`
+                : `${uiIcon('range')} Gittata: <strong>${st.range}</strong>${nextSt ? ` <span style="color:#34d399;">→${nextSt.range}</span>` : ''}`}</div>
             <div class="insp-stat-box">${st.burnDps > 0
-                ? `🔥 Burn: <strong>${st.burnDps}/s</strong>`
+                ? `${uiIcon('fire')} Burn: <strong>${st.burnDps}/s</strong>`
                 : (st.acidDps > 0
-                    ? `☣️ Acido: <strong>${st.acidDps}/s</strong>`
+                    ? `${uiIcon('toxic')} Acido: <strong>${st.acidDps}/s</strong>`
                     : (st.chain > 0
-                        ? `⚡ Catene: <strong>${st.chain}</strong>`
+                        ? `${uiIcon('energy')} Catene: <strong>${st.chain}</strong>`
                         : (st.slow > 0
-                            ? `❄️ Slow: <strong>${Math.round(st.slow * 100)}%</strong>`
-                            : `🎯 Crit: <strong>${Math.round(st.crit * 100)}%</strong>`)))}</div>
+                            ? `${uiIcon('frost')} Slow: <strong>${Math.round(st.slow * 100)}%</strong>`
+                            : `${uiIcon('crit')} Crit: <strong>${Math.round(st.crit * 100)}%</strong>`)))}</div>
         </div>
         <div class="insp-meta-row">
-            <span>${t.id === 'generator' ? `🪙 Generati: <strong>${Math.round(t.totalDmg || 0)}</strong>` : (t.id === 'beacon' ? '📡 Aura Supporto' : `💀 Kill: <strong>${t.kills || 0}</strong>`)}</span>
-            <span>${t.id === 'generator' || t.id === 'beacon' ? `Carta Lv.${profile.cards[t.id]?.level || 1}/25` : `💥 Danno: <strong>${Math.round(t.totalDmg || 0)}</strong>`}</span>
+            <span>${t.id === 'generator' ? `${uiIcon('coin','hud-coin-ico')} Generati: <strong>${Math.round(t.totalDmg || 0)}</strong>` : (t.id === 'beacon' ? `${uiIcon('radar')} Aura Supporto` : `${uiIcon('skull')} Kill: <strong>${t.kills || 0}</strong>`)}</span>
+            <span>${t.id === 'generator' || t.id === 'beacon' ? `Carta Lv.${profile.cards[t.id]?.level || 1}/25` : `${uiIcon('damage')} Danno: <strong>${Math.round(t.totalDmg || 0)}</strong>`}</span>
         </div>
         ${isAttackTower ? `
             <div>
-                <div style="font-size:11px; color:#94a3b8; font-weight:700; margin-bottom:4px;">🎯 Priorità Bersaglio:</div>
+                <div style="font-size:11px; color:#94a3b8; font-weight:700; margin-bottom:4px;">${uiIcon('crit')} Priorità Bersaglio:</div>
                 <div class="target-row">
                     ${TARGET_MODES.map(tm => `<button class="tgt-btn ${curMode === tm.id ? 'active' : ''}" data-tgt="${tm.id}" title="${tm.title}">${tm.label}</button>`).join('')}
                 </div>
             </div>
         ` : ''}
         <div>
-            <div style="font-size:11.5px; color:#cbd5e1; font-weight:800; margin-bottom:5px;">🔧 Moduli ${modCategoryLbl} (scegli 1 variante):</div>
+            <div style="font-size:11.5px; color:#cbd5e1; font-weight:800; margin-bottom:5px;">${uiIcon('wrench')} Moduli ${modCategoryLbl} (scegli 1 variante):</div>
             <div class="module-list">
                 ${towerMods.map(m => {
                     const active = t.module === m.id;
                     const mCost = Math.round(m.cost * modDisc);
                     const afford = game.coins >= mCost;
+                    const modIco = getAbilitySvg(getModuleAbilityIconKey(m));
+                    const cleanName = cleanModuleTitle(m.label);
                     return `
                         <button type="button" class="mod-card-btn ${active ? 'active' : ''}" data-mod="${m.id}" ${!active && !afford ? 'style="opacity:0.58;"' : ''}>
                             <div class="mod-card-top">
-                                <span class="mod-card-name" style="color:${active ? '#fff' : m.color};">${m.label}</span>
-                                <span class="mod-card-cost ${active ? 'is-on' : ''}">${active ? '✓ ATTIVO' : `${mCost}🪙`}</span>
+                                <span class="mod-card-name" style="color:${active ? '#fff' : m.color};display:inline-flex;align-items:center;gap:5px;"><span class="ui-ico" style="width:16px;height:16px;">${modIco}</span>${cleanName}</span>
+                                <span class="mod-card-cost ${active ? 'is-on' : ''}">${active ? `${uiIcon('check')} ATTIVO` : `${mCost}${uiIcon('coin','hud-coin-ico')}`}</span>
                             </div>
                             <div class="mod-card-desc">${m.desc}</div>
                         </button>
@@ -473,7 +475,7 @@ export function renderInspector(force = false) {
             </div>
         </div>
         <button class="btn-primary" id="insp-upg-tower" ${canUpg ? '' : 'disabled'}>
-            ${t.level >= 5 ? 'CRISTALLO MAX' : `${uiIcon('up')} ${TIERS[t.level].name} (${upgCost} ${uiIcon('coin', 'hud-coin-ico')})`}
+            ${t.level >= 5 ? `${uiIcon('star')} CRISTALLO MAX` : `${uiIcon('up')} ${TIERS[t.level].name} (${upgCost} ${uiIcon('coin', 'hud-coin-ico')})`}
         </button>
         <button class="btn-danger" id="insp-sell-tower">Vendi (+${sellVal} ${uiIcon('coin', 'hud-coin-ico')})</button>
     `;
@@ -486,14 +488,14 @@ export function renderInspector(force = false) {
         if (sellBtn.dataset.armed !== '1') {
             sellBtn.dataset.armed = '1';
             sellBtn.classList.add('sell-armed');
-            sellBtn.textContent = `Conferma vendita (+${sellVal})`;
+            sellBtn.innerHTML = `Conferma vendita (+${sellVal} ${uiIcon('coin', 'hud-coin-ico')})`;
             haptic(12);
             if (sellArmTimer) clearTimeout(sellArmTimer);
             sellArmTimer = setTimeout(() => {
                 if (sellBtn.isConnected) {
                     sellBtn.dataset.armed = '';
                     sellBtn.classList.remove('sell-armed');
-                    sellBtn.textContent = `Vendi (+${sellVal} ${uiIcon('coin', 'hud-coin-ico')})`;
+                    sellBtn.innerHTML = `Vendi (+${sellVal} ${uiIcon('coin', 'hud-coin-ico')})`;
                 }
             }, 3000);
             return;
@@ -546,7 +548,7 @@ export function handleArenaClick(clientX, clientY) {
             spawnShockwave(hitPad.x, hitPad.y, '#fbbf24', 36, 0.3);
             updateGameHud(); showToast('Piazzola sbloccata!');
         } else {
-            showToast(`Servono ${hitPad.unlockCost} 🪙 per sbloccare questa piazzola!`);
+            showToast(`Servono ${hitPad.unlockCost} monete per sbloccare questa piazzola!`);
         }
         return;
     }
@@ -575,7 +577,7 @@ export function handleArenaClick(clientX, clientY) {
             spawnShockwave(hitPad.x, hitPad.y, def.color, 34, 0.25);
             updateGameHud(true);
         } else {
-            showToast(`Servono ${buildCost} 🪙 per piazzare ${def.name}!`);
+            showToast(`Servono ${buildCost} monete per piazzare ${def.name}!`);
         }
     } else {
         showToast('Seleziona prima una torre nella barra in basso!');
