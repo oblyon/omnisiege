@@ -3,7 +3,7 @@ import { TIERS, TOWER_DEFS } from '../config/towers.js';
 import { ENEMY_DEFS } from '../config/enemies.js';
 import { LEVELS } from '../config/levels.js';
 import { inlineCurrSvg, uiIcon } from '../assets/svg-icons.js';
-import { profile, game, getZoneProg, getSkill, addBountyProgress, addDailyProgress, addPassXp, callbacks, syncEnergy, consumeEnergy, addEnergy, formatEnergyTimer, ENERGY_COST } from '../core/state.js';
+import { profile, game, getZoneProg, getSkill, getLabBonuses, addBountyProgress, addDailyProgress, addPassXp, callbacks, syncEnergy, consumeEnergy, addEnergy, formatEnergyTimer, ENERGY_COST } from '../core/state.js';
 import { playSfx, startBiomeMusic, setMusicBossMode, stopBiomeMusic } from '../core/audio.js';
 import { showToast, showWaveBanner, setWaveTimerUI } from '../core/ui-utils.js';
 import { saveProfile } from '../core/storage.js';
@@ -56,11 +56,13 @@ export function startGame(zoneId) {
     }
     saveProfile();
 
+    const lab = getLabBonuses();
     game.active = true;
     game.paused = false;
     game.speed = 1;
     game.level = lvDef;
-    game.coins = 130 + getSkill('startCoin') * 25;
+    game.coins = Math.round(130 + lab.startCoins);
+    game.passiveCoinAcc = 0;
     game.wave = 1;
     game.waveTimer = 2.0;
     game.inInterWave = false;
@@ -92,19 +94,20 @@ export function startGame(zoneId) {
     const initZoom = initMinDim < 500 ? Math.max(0.66, Math.min(0.88, initMinDim / 520)) : 1;
     game.cam = { x: 0, y: 0, zoom: initZoom, dragging: false, dragMoved: false, lastX: 0, lastY: 0, anim: null };
 
-    const maxHp = 180 + getSkill('baseHp') * 45;
-    const maxShield = getSkill('baseShield') * 40;
+    const maxHp = Math.round((180 + lab.baseHpFlat) * (1 + lab.baseHpPct / 100));
+    const maxShield = Math.round(lab.baseShieldFlat);
     game.base = {
         x: 0, y: 0, hp: maxHp, maxHp,
         shield: maxShield, maxShield,
         level: 1, angle: 0, cd: 0, recoil: 0,
-        baseDmg: Math.round(15 * (1 + getSkill('baseDmg') * 0.20)),
+        baseDmg: Math.round(15 * (1 + lab.baseDmgPct / 100)),
         baseRate: 1.4, baseRange: 205,
         kills: 0, totalDmg: 0,
-        aegisCd: 6, shotCount: 0
+        aegisCd: 6, shotCount: 0,
+        revivesLeft: lab.secondLife || 0
     };
 
-    const slotDisc = Math.max(0.4, 1 - getSkill('slotDisc') * 0.10);
+    const slotDisc = Math.max(0.4, 1 - lab.slotDiscPct / 100);
     game.pads = lvDef.pads.map((p, idx) => ({
         id: idx, x: p.x, y: p.y,
         unlocked: p.unlocked,
@@ -210,13 +213,26 @@ function buildWaveQueue(waveNum) {
 
 function recordRoundCompletion(completedRound) {
     game.highestCompletedRound = Math.max(game.highestCompletedRound, completedRound);
-    // Interesse +5% sulle monete risparmiate (max +40)
-    if (game.active && game.coins >= 20) {
-        const interest = Math.min(40, Math.floor(game.coins * 0.05));
-        if (interest > 0) {
-            game.coins += interest;
+    const lab = getLabBonuses();
+    // Riparazione HP Base post-wave (Fortezza)
+    if (game.active && game.base && lab.waveHealPct > 0 && game.base.hp < game.base.maxHp) {
+        const heal = Math.max(1, Math.round(game.base.maxHp * (lab.waveHealPct / 100)));
+        game.base.hp = Math.min(game.base.maxHp, game.base.hp + heal);
+        if (profile.settings.floatingText) {
+            game.floatTexts.push({ x: 0, y: -74, text: `+${heal} HP Ripar.`, color: '#34d399', life: 1.0 });
+        }
+    }
+    // Bonus Monete Fine Round + Interessi composti (Reattore)
+    if (game.active) {
+        const waveBonus = Math.round((8 + completedRound * 2) * (lab.waveCoinsPct / 100));
+        const intRate = 0.05 + lab.interestPct / 100;
+        const intCap = Math.round(40 + lab.interestPct * 8);
+        const interest = game.coins >= 20 ? Math.min(intCap, Math.floor(game.coins * intRate)) : 0;
+        const totWaveCoins = waveBonus + interest;
+        if (totWaveCoins > 0) {
+            game.coins += totWaveCoins;
             if (profile.settings.floatingText) {
-                game.floatTexts.push({ x: 0, y: -56, text: `+${interest}🪙 Interesse`, color: '#fbbf24', life: 1.1 });
+                game.floatTexts.push({ x: 0, y: -56, text: `+${totWaveCoins}🪙 Fine Round`, color: '#fbbf24', life: 1.1 });
             }
         }
     }
@@ -263,7 +279,8 @@ function spawnEnemy(entry, customPos = null) {
     const wScale = (1 + (game.wave - 1) * 0.22 + lateSurge) * game.level.hpMult * (isObj && entry.mult ? entry.mult : 1);
     const dmgScale = (game.level.dmgMult || 1) * (1 + (game.wave - 1) * 0.025);
     const spdScale = game.level.spdMult || 1;
-    const bountyMult = 1 + getSkill('bounty') * 0.10 + getSkill('apexCore') * 0.10;
+    const lab = getLabBonuses();
+    const bountyMult = 1 + lab.killCoinsPct / 100;
 
     const maxHp = Math.round(def.hp * wScale);
     const maxShield = def.shieldRatio ? Math.round(maxHp * def.shieldRatio) : 0;
@@ -360,12 +377,31 @@ function handleEnemyDeath(enemy, source = null) {
     updateGameHud();
 }
 
-function applyDamage(enemy, rawDmg, dmgType, armorPen, critChance, critMult, source = null, shieldMult = 1) {
+function applyDamage(enemy, rawDmg, dmgType, armorPen, critChance, critMult, source = null, shieldMult = 1, isSecondary = false) {
     if (!enemy || enemy.hp <= 0) return false;
+    const lab = getLabBonuses();
     enemy.hitFlash = 0.06;
     let dmg = rawDmg;
+
+    // Bonus Artiglieria: Boss, Elite/Tank, Corto/Lungo Raggio, Vulnerabilità su Rallentati
+    if (enemy.isBoss && lab.bossDmgPct > 0) dmg *= (1 + lab.bossDmgPct / 100);
+    if (!enemy.isBoss && (enemy.armor >= 0.25 || enemy.isMiniBoss) && lab.eliteDmgPct > 0) dmg *= (1 + lab.eliteDmgPct / 100);
+    const distFromBase = Math.hypot(enemy.x, enemy.y);
+    if (distFromBase <= 210 && lab.closeDmgPct > 0) dmg *= (1 + lab.closeDmgPct / 100);
+    else if (distFromBase > 210 && lab.farDmgPct > 0) dmg *= (1 + lab.farDmgPct / 100);
+    if (enemy.slowTimer > 0 && lab.slowVulnPct > 0) dmg *= (1 + lab.slowVulnPct / 100);
+
     let isCrit = false;
-    if (Math.random() < critChance) {
+    let isSuperCrit = false;
+    if (critChance >= 1.0) {
+        dmg *= critMult;
+        isCrit = true;
+        const superChance = critChance - 1.0;
+        if (superChance > 0 && Math.random() < superChance) {
+            dmg *= (1.45 + lab.superCrit / 100);
+            isSuperCrit = true;
+        }
+    } else if (Math.random() < critChance) {
         dmg *= critMult;
         isCrit = true;
     }
@@ -395,13 +431,44 @@ function applyDamage(enemy, rawDmg, dmgType, armorPen, critChance, critMult, sou
     enemy.hp -= remaining;
     if (source) source.totalDmg = (source.totalDmg || 0) + (dmg - remaining) + dealt;
 
+    // Keystone Ghigliottina: esecuzione istantanea sotto soglia HP (non-Boss) o danno extra su Boss feriti
+    if (lab.execThreshold > 0 && enemy.hp > 0) {
+        const hpRatio = enemy.hp / enemy.maxHp;
+        if (!enemy.isBoss && hpRatio <= Math.min(0.32, lab.execThreshold / 100)) {
+            enemy.hp = 0;
+            if (profile.settings.floatingText) {
+                game.floatTexts.push({ x: enemy.x, y: enemy.y - enemy.radius - 14, text: '☠️ EXEC', color: '#ef4444', life: 0.7 });
+            }
+        }
+    }
+
+    // Effetti Critici del Settore Precisione: Sanguinamento & Esplosione Critica AoE
+    if (isCrit && !isSecondary) {
+        if (lab.critBleedPct > 0 && enemy.hp > 0) {
+            const bleedDps = Math.max(4, Math.round(dmg * (lab.critBleedPct / 100) * 0.45));
+            enemy.burnDps = Math.max(enemy.burnDps || 0, bleedDps);
+            enemy.burnTimer = Math.max(enemy.burnTimer || 0, 2.4);
+            enemy.burnSource = source || enemy.burnSource;
+        }
+        if (lab.critBlastPct > 0) {
+            const blastDmg = Math.max(5, Math.round(dmg * (lab.critBlastPct / 100)));
+            const blastR = Math.round(52 * (1 + lab.aoePct / 100));
+            spawnShockwave(enemy.x, enemy.y, '#fb923c', blastR, 0.24);
+            for (const other of game.enemies) {
+                if (other !== enemy && other.hp > 0 && Math.hypot(other.x - enemy.x, other.y - enemy.y) <= blastR) {
+                    applyDamage(other, blastDmg, 'physical', armorPen, 0, 1, source, shieldMult, true);
+                }
+            }
+        }
+    }
+
     if (profile.settings.floatingText) {
         game.floatTexts.push({
             x: enemy.x + (Math.random() - 0.5) * 14,
             y: enemy.y - enemy.radius - 4,
-            text: isCrit ? `💥${dmg}` : `${dmg}`,
-            color: isCrit ? '#fbbf24' : (dmgType === 'pure' ? '#e879f9' : (remaining < dmg ? '#67e8f9' : '#f8fafc')),
-            life: 0.65
+            text: isSuperCrit ? `⚡${dmg}!` : (isCrit ? `💥${dmg}` : `${dmg}`),
+            color: isSuperCrit ? '#f43f5e' : (isCrit ? '#fbbf24' : (dmgType === 'pure' ? '#e879f9' : (remaining < dmg ? '#67e8f9' : '#f8fafc'))),
+            life: isSuperCrit ? 0.85 : 0.65
         });
     }
 
@@ -489,13 +556,27 @@ function pickTowerTarget(pad, range, mode = 'closest', exclude = null) {
 }
 
 function stepSimulation(simDt) {
-    // 0. Rigenerazione passiva Base (Nanobot) + Onda Aegis EMP
-    const regenRate = getSkill('baseRegen') * 2;
-    if (regenRate > 0 && game.base.hp > 0 && game.base.hp < game.base.maxHp && (game.enemies.length > 0 || game.spawnQueue.length > 0)) {
-        game.base.hp = Math.min(game.base.maxHp, game.base.hp + regenRate * simDt);
+    const lab = getLabBonuses();
+    // 0. Rigenerazione passiva Base (Nanobot), Scudo/s, Monete/s + Onda Aegis EMP
+    const inCombat = game.enemies.length > 0 || game.spawnQueue.length > 0;
+    if (inCombat) {
+        if (lab.baseRegen > 0 && game.base.hp > 0 && game.base.hp < game.base.maxHp) {
+            game.base.hp = Math.min(game.base.maxHp, game.base.hp + lab.baseRegen * simDt);
+        }
+        if (lab.shieldRegen > 0 && game.base.maxShield > 0 && game.base.shield < game.base.maxShield) {
+            game.base.shield = Math.min(game.base.maxShield, game.base.shield + lab.shieldRegen * simDt);
+        }
+        if (lab.coinsPerSec > 0) {
+            game.passiveCoinAcc = (game.passiveCoinAcc || 0) + lab.coinsPerSec * simDt;
+            if (game.passiveCoinAcc >= 1) {
+                const add = Math.floor(game.passiveCoinAcc);
+                game.passiveCoinAcc -= add;
+                game.coins += add;
+            }
+        }
     }
 
-    const aegisLv = getSkill('aegisPulse');
+    const aegisLv = lab.aegisPulseLv || 0;
     if (aegisLv > 0 && game.enemies.length > 0) {
         game.base.aegisCd -= simDt;
         if (game.base.aegisCd <= 0) {
@@ -1035,24 +1116,30 @@ function stepSimulation(simDt) {
                     }
                     playSfx('shoot');
                 } else {
-                    game.projectiles.push({
-                        x: pad.x + Math.cos(t.angle) * 16,
-                        y: pad.y + Math.sin(t.angle) * 16,
-                        target,
-                        tx: target.x, ty: target.y,
-                        speed: t.id === 'mortar' ? 280 : (t.id === 'sniper' ? 920 : 470),
-                        dmg: st.dmg, dmgType: def.dmgType,
-                        armorPen: st.armorPen, crit: st.crit, critMult: st.critMult,
-                        shieldMult: st.shieldMult,
-                        splash: st.splash || 0,
-                        clusterBombs: st.clusterBombs || 0,
-                        slow: st.slow || 0, slowDur: st.slowDur || 0, brittleBonus: st.brittleBonus || 0,
-                        burnDps: st.burnDps, burnDur: st.burnDur || 0, burnExplode: st.burnExplode, burnShred: st.burnShred || 0,
-                        acidDps: st.acidDps, acidDur: st.acidDur || 0, armorShred: st.armorShred || 0,
-                        color: def.color,
-                        radius: t.id === 'mortar' ? 6 : (t.id === 'sniper' ? 3.5 : 4),
-                        source: t
-                    });
+                    const projSpdMult = 1 + lab.projSpeedPct / 100;
+                    const shotCount = (lab.multishotChance > 0 && Math.random() * 100 < lab.multishotChance) ? 2 : 1;
+                    for (let ms = 0; ms < shotCount; ms++) {
+                        const offAngle = shotCount === 2 ? (ms === 0 ? -0.10 : 0.10) : 0;
+                        const ang = t.angle + offAngle;
+                        game.projectiles.push({
+                            x: pad.x + Math.cos(ang) * 16,
+                            y: pad.y + Math.sin(ang) * 16,
+                            target,
+                            tx: target.x, ty: target.y,
+                            speed: (t.id === 'mortar' ? 280 : (t.id === 'sniper' ? 920 : 470)) * projSpdMult,
+                            dmg: st.dmg, dmgType: def.dmgType,
+                            armorPen: st.armorPen, crit: st.crit, critMult: st.critMult,
+                            shieldMult: st.shieldMult,
+                            splash: st.splash || 0,
+                            clusterBombs: st.clusterBombs || 0,
+                            slow: st.slow || 0, slowDur: st.slowDur || 0, brittleBonus: st.brittleBonus || 0,
+                            burnDps: st.burnDps, burnDur: st.burnDur || 0, burnExplode: st.burnExplode, burnShred: st.burnShred || 0,
+                            acidDps: st.acidDps, acidDur: st.acidDur || 0, armorShred: st.armorShred || 0,
+                            color: def.color,
+                            radius: t.id === 'mortar' ? 6 : (t.id === 'sniper' ? 3.5 : 4),
+                            source: t
+                        });
+                    }
                     playSfx(t.id === 'gatling' ? 'gatling' : (t.id === 'frost' ? 'frost' : (t.id === 'toxic' ? 'toxic' : 'shoot')));
                 }
             }
@@ -1180,18 +1267,43 @@ function stepSimulation(simDt) {
         if (!e.blockedBy && e.stunTimer <= 0) {
             const d = Math.hypot(e.x, e.y);
             if (d <= 36 + e.radius) {
-                const dmgRed = Math.max(0.55, 1 - getSkill('baseArmor') * 0.07);
+                const dmgRed = Math.max(0.30, 1 - lab.baseArmorPct / 100);
                 let finalDmg = Math.max(1, Math.round(e.baseDmg * dmgRed));
+                const rawHit = finalDmg;
                 if (game.base.shield > 0) {
                     const abs = Math.min(game.base.shield, finalDmg);
                     game.base.shield -= abs;
                     finalDmg -= abs;
                 }
                 if (finalDmg > 0) game.base.hp = Math.max(0, game.base.hp - finalDmg);
+                // Spine / Riflessione danni sui nemici vicini alla Base
+                if (lab.thornsPct > 0) {
+                    const thornDmg = Math.max(6, Math.round(rawHit * (lab.thornsPct / 100)));
+                    spawnShockwave(0, 0, '#34d399', 120, 0.28);
+                    for (const other of game.enemies) {
+                        if (other !== e && other.hp > 0 && Math.hypot(other.x, other.y) <= 125) {
+                            applyDamage(other, thornDmg, 'pure', 1.0, 0, 1, game.base, 1, true);
+                        }
+                    }
+                }
                 spawnParticles(e.x, e.y, finalDmg > 0 ? '#ef4444' : '#67e8f9', 12);
                 spawnShockwave(0, 0, finalDmg > 0 ? '#ef4444' : '#67e8f9', 52, 0.3);
                 playSfx('hitBase');
                 game.enemies.splice(i, 1);
+                // Keystone Protocollo Fenice (Seconda Vita)
+                if (game.base.hp <= 0 && (game.base.revivesLeft || 0) > 0) {
+                    game.base.revivesLeft--;
+                    game.base.hp = Math.max(1, Math.round(game.base.maxHp * 0.35));
+                    game.base.shield = game.base.maxShield;
+                    spawnShockwave(0, 0, '#fde047', 260, 0.55);
+                    for (const other of game.enemies) {
+                        if (other.hp > 0 && Math.hypot(other.x, other.y) <= 260) {
+                            other.stunTimer = Math.max(other.stunTimer, 2.5);
+                        }
+                    }
+                    showWaveBanner('🔥 PROTOCOLLO FENICE ATTIVATO! (+35% HP)', 'milestone');
+                    playSfx('upgrade');
+                }
                 updateGameHud();
                 if (game.base.hp <= 0) { finishGame(false); return; }
                 continue;
@@ -1378,11 +1490,16 @@ export function finishGame(victory, { abandoned = false } = {}) {
     const isOldZone = lv.id < (profile.unlockedLevel || 1) - 1;
     const oldZoneMult = isOldZone ? 0.6 : 1;
     const abandonMult = abandoned ? 0.5 : 1;
-    const gearBonusMult = 1 + getSkill('gearLoot') * 0.10;
+    const lab = getLabBonuses();
+    const gearBonusMult = 1 + lab.gearLootPct / 100;
     const rawGears = (14 + completedRounds * (3.2 + lv.id * 1.45) + Math.floor(matchKills * 0.14)) * gearBonusMult * oldZoneMult;
-    const rGears = abandoned && completedRounds === 0
+    let rGears = abandoned && completedRounds === 0
         ? 0
         : Math.max(abandoned ? 6 : 18, Math.round((victory ? rawGears * 1.35 : rawGears) * abandonMult));
+    if (!abandoned && rGears > 0 && lab.doubleRewardPct > 0 && Math.random() * 100 < Math.min(85, lab.doubleRewardPct)) {
+        rGears *= 2;
+        showToast('✨ ANOMALIA COSMICA: Ingranaggi Raddoppiati (2x)!');
+    }
     const rKeys = abandoned ? 0 : (victory ? (isOldZone ? 1 : 2) : (completedRounds >= 12 ? 1 : 0));
     const rawPassXp = Math.round((victory ? (80 + lv.id * 25) : Math.max(abandoned && completedRounds === 0 ? 0 : 8, completedRounds * 4)) * oldZoneMult * abandonMult);
     const gainedPassXp = rawPassXp > 0 ? addPassXp(rawPassXp) : 0;

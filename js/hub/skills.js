@@ -1,23 +1,53 @@
-/* Tab Albero Ricerca: 13 Nodi, 4 Tier, Connessioni Bezier SVG e Reset 100% Tech */
-import { SKILL_NODES, BRANCH_COLORS } from '../config/progression.js';
+/* MEGA-ALBERO DEL LABORATORIO (145 Nodi, 4 Anelli, 8 Settori)
+ * - Pan & Zoom fluidi (Mouse drag, Touch drag, Wheel zoom, Pinch-to-zoom, Toolbar + / - / Nucleo / Adatta)
+ * - Doppio Click / Doppio Tap diretto su qualsiasi nodo per Potenzia +1 con VFX esplosivi (onda d'urto, scintille, floating +valore)
+ * - Ricerca in tempo reale con pulse sui nodi trovati & Pulsanti salto rapido agli 8 Settori
+ * - Pannello dettagli con Potenzia +1, +5, MAX + Riepilogo Cumulativo Statistiche Attive + Reset 100%
+ */
+import {
+    TREE_SIZE, TREE_CENTER, SKILL_SECTORS, BRANCH_COLORS,
+    SKILL_NODES, SKILL_NODE_MAP, getSkillCost, computeLabBonuses
+} from '../config/progression.js';
 import { getSkillSvg, inlineCurrSvg, uiIcon } from '../assets/svg-icons.js';
-import { profile, callbacks } from '../core/state.js';
+import { profile, callbacks, invalidateLabCache } from '../core/state.js';
 import { playSfx } from '../core/audio.js';
 import { showToast, bumpElement } from '../core/ui-utils.js';
 import { saveProfile } from '../core/storage.js';
 
-let selectedSkillId = 'baseHp';
-let activeBranchFilter = 'all';
+const MIN_ZOOM = 0.30;
+const MAX_ZOOM = 1.65;
 
-function getSkillCost(node, lv) {
-    return node.baseCost + lv * node.stepCost;
-}
+let selectedSkillId = 'core_nexus';
+let activeSectorFilter = 'all';
+let searchQuery = '';
 
-function computeMaxAffordableUpgrades(node, curLv, tech) {
+/* Stato Camera Pan & Zoom */
+const cam = {
+    x: 0,
+    y: 0,
+    zoom: 0.72,
+    initialized: false,
+    dragging: false,
+    dragMoved: false,
+    startX: 0,
+    startY: 0,
+    origX: 0,
+    origY: 0,
+    pinchDist: 0,
+    pinchZoom: 1,
+    animId: null
+};
+
+let bindingsReady = false;
+let ringsBuilt = false;
+let lastTapId = null;
+let lastTapTime = 0;
+
+function computeMultiUpgrade(node, curLv, tech, maxSteps = 999) {
     let levels = 0;
     let totalCost = 0;
     let lv = curLv;
-    while (lv < node.maxLv) {
+    while (lv < node.maxLv && levels < maxSteps) {
         const c = getSkillCost(node, lv);
         if (totalCost + c > tech) break;
         totalCost += c;
@@ -50,14 +80,14 @@ export function computeSpentSkillTech() {
     let total = 0;
     for (const node of SKILL_NODES) {
         const lv = profile.skills[node.id] || 0;
-        for (let i = 0; i < lv; i++) total += node.baseCost + i * node.stepCost;
+        for (let i = 0; i < lv; i++) total += getSkillCost(node, i);
     }
     return total;
 }
 
 export function resetSkillTree() {
     const spent = computeSpentSkillTech();
-    if (spent <= 0) return showToast('Nessun Ingranaggio investito nell\'albero.');
+    if (spent <= 0) return showToast('Nessun Ingranaggio investito nel Mega-Albero.');
     if (!resetConfirmArmed) {
         resetConfirmArmed = true;
         const btn = document.getElementById('btn-reset-skills');
@@ -77,134 +107,653 @@ export function resetSkillTree() {
     clearTimeout(resetConfirmTimer);
     for (const node of SKILL_NODES) profile.skills[node.id] = 0;
     profile.tech += spent;
+    invalidateLabCache();
     playSfx('coin');
     saveProfile();
     callbacks.renderHub();
     bumpElement('curr-tech');
-    showToast(`Albero resettato! Rimborsati +${spent} ⚙️ Ingranaggi.`);
+    showToast(`Mega-Albero resettato! Rimborsati +${spent} ⚙️ Ingranaggi.`);
 }
 
-export function renderSkillTreeTab() {
-    const wrap = document.getElementById('skill-tree-container');
-    const svg = document.getElementById('skill-svg');
-    wrap.querySelectorAll('.skill-node-btn').forEach(b => b.remove());
-    svg.innerHTML = '';
+/* ============================================================================
+ * CAMERA PAN & ZOOM (GPU translate3d + scale)
+ * ========================================================================== */
+function applyCamera() {
+    const stage = document.getElementById('skill-stage');
+    if (stage) {
+        stage.style.transform = `translate3d(${cam.x}px, ${cam.y}px, 0) scale(${cam.zoom})`;
+    }
+    const ro = document.getElementById('skill-zoom-readout');
+    if (ro) ro.textContent = `${Math.round(cam.zoom * 100)}%`;
+}
 
-    // Aggiorna contatore totale, barra filtri per ramo e pulsante Reset
+function animateCameraTo(targetX, targetY, targetZoom, duration = 280) {
+    if (cam.animId) cancelAnimationFrame(cam.animId);
+    const startX = cam.x, startY = cam.y, startZ = cam.zoom;
+    const t0 = performance.now();
+    const step = (now) => {
+        const p = Math.min(1, (now - t0) / duration);
+        const ease = 1 - Math.pow(1 - p, 3);
+        cam.x = startX + (targetX - startX) * ease;
+        cam.y = startY + (targetY - startY) * ease;
+        cam.zoom = startZ + (targetZ - startZ) * ease;
+        applyCamera();
+        if (p < 1) cam.animId = requestAnimationFrame(step);
+        else cam.animId = null;
+    };
+    cam.animId = requestAnimationFrame(step);
+}
+
+function centerOnPoint(wx, wy, targetZoom = null, animate = true) {
+    const vp = document.getElementById('skill-viewport');
+    if (!vp) return;
+    const rect = vp.getBoundingClientRect();
+    const w = rect.width || 680;
+    const h = rect.height || 560;
+    const z = targetZoom !== null ? Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, targetZoom)) : cam.zoom;
+    const tx = w / 2 - wx * z;
+    const ty = h / 2 - wy * z;
+    if (animate) animateCameraTo(tx, ty, z, 300);
+    else {
+        cam.x = tx;
+        cam.y = ty;
+        cam.zoom = z;
+        applyCamera();
+    }
+}
+
+function fitTreeToViewport(animate = true) {
+    const vp = document.getElementById('skill-viewport');
+    if (!vp) return;
+    const rect = vp.getBoundingClientRect();
+    const w = rect.width || 680;
+    const h = rect.height || 560;
+    const z = Math.max(MIN_ZOOM, Math.min(0.65, Math.min(w, h) / 2450));
+    centerOnPoint(TREE_CENTER, TREE_CENTER, z, animate);
+}
+
+function zoomAtClientPoint(clientX, clientY, factor) {
+    const vp = document.getElementById('skill-viewport');
+    if (!vp) return;
+    const rect = vp.getBoundingClientRect();
+    const mx = clientX - rect.left;
+    const my = clientY - rect.top;
+    const nextZoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, cam.zoom * factor));
+    const ratio = nextZoom / cam.zoom;
+    cam.x = mx - (mx - cam.x) * ratio;
+    cam.y = my - (my - cam.y) * ratio;
+    cam.zoom = nextZoom;
+    applyCamera();
+}
+
+function ensureViewportBindings() {
+    if (bindingsReady) return;
+    const vp = document.getElementById('skill-viewport');
+    if (!vp) return;
+    bindingsReady = true;
+
+    // Mouse Pan
+    vp.addEventListener('mousedown', (e) => {
+        if (e.button !== 0) return;
+        if (e.target.closest('.skill-zoom-controls')) return;
+        if (cam.animId) { cancelAnimationFrame(cam.animId); cam.animId = null; }
+        cam.dragging = true;
+        cam.dragMoved = false;
+        cam.startX = e.clientX;
+        cam.startY = e.clientY;
+        cam.origX = cam.x;
+        cam.origY = cam.y;
+        vp.classList.add('dragging');
+    });
+
+    window.addEventListener('mousemove', (e) => {
+        if (!cam.dragging) return;
+        const dx = e.clientX - cam.startX;
+        const dy = e.clientY - cam.startY;
+        if (Math.hypot(dx, dy) > 5) cam.dragMoved = true;
+        cam.x = cam.origX + dx;
+        cam.y = cam.origY + dy;
+        applyCamera();
+    });
+
+    window.addEventListener('mouseup', () => {
+        if (!cam.dragging) return;
+        cam.dragging = false;
+        vp.classList.remove('dragging');
+        setTimeout(() => { cam.dragMoved = false; }, 30);
+    });
+
+    // Mouse Wheel Zoom
+    vp.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const factor = e.deltaY < 0 ? 1.14 : 1 / 1.14;
+        zoomAtClientPoint(e.clientX, e.clientY, factor);
+    }, { passive: false });
+
+    // Touch Pan + Pinch Zoom
+    vp.addEventListener('touchstart', (e) => {
+        if (e.target.closest('.skill-zoom-controls')) return;
+        if (cam.animId) { cancelAnimationFrame(cam.animId); cam.animId = null; }
+        if (e.touches.length === 1) {
+            cam.dragging = true;
+            cam.dragMoved = false;
+            cam.startX = e.touches[0].clientX;
+            cam.startY = e.touches[0].clientY;
+            cam.origX = cam.x;
+            cam.origY = cam.y;
+        } else if (e.touches.length === 2) {
+            cam.dragging = false;
+            cam.pinchDist = Math.hypot(
+                e.touches[0].clientX - e.touches[1].clientX,
+                e.touches[0].clientY - e.touches[1].clientY
+            );
+            cam.pinchZoom = cam.zoom;
+        }
+    }, { passive: true });
+
+    vp.addEventListener('touchmove', (e) => {
+        if (e.touches.length === 1 && cam.dragging) {
+            const dx = e.touches[0].clientX - cam.startX;
+            const dy = e.touches[0].clientY - cam.startY;
+            if (Math.hypot(dx, dy) > 6) cam.dragMoved = true;
+            cam.x = cam.origX + dx;
+            cam.y = cam.origY + dy;
+            applyCamera();
+        } else if (e.touches.length === 2 && cam.pinchDist > 0) {
+            e.preventDefault();
+            const d = Math.hypot(
+                e.touches[0].clientX - e.touches[1].clientX,
+                e.touches[0].clientY - e.touches[1].clientY
+            );
+            const midX = (e.touches[0].clientX + e.touches[1].clientX) / 2;
+            const midY = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+            const factor = (cam.pinchZoom * (d / cam.pinchDist)) / cam.zoom;
+            zoomAtClientPoint(midX, midY, factor);
+        }
+    }, { passive: false });
+
+    vp.addEventListener('touchend', () => {
+        cam.dragging = false;
+        cam.pinchDist = 0;
+        setTimeout(() => { cam.dragMoved = false; }, 40);
+    });
+
+    // Toolbar buttons
+    document.getElementById('btn-skill-zoom-in')?.addEventListener('click', () => {
+        const rect = vp.getBoundingClientRect();
+        zoomAtClientPoint(rect.left + rect.width / 2, rect.top + rect.height / 2, 1.22);
+    });
+    document.getElementById('btn-skill-zoom-out')?.addEventListener('click', () => {
+        const rect = vp.getBoundingClientRect();
+        zoomAtClientPoint(rect.left + rect.width / 2, rect.top + rect.height / 2, 1 / 1.22);
+    });
+    document.getElementById('btn-skill-center')?.addEventListener('click', () => {
+        const z = window.innerWidth <= 760 ? 0.56 : 0.74;
+        centerOnPoint(TREE_CENTER, TREE_CENTER, z, true);
+    });
+    document.getElementById('btn-skill-fit')?.addEventListener('click', () => {
+        fitTreeToViewport(true);
+    });
+
+    // Search bar
+    const searchInput = document.getElementById('skill-search-input');
+    if (searchInput) {
+        searchInput.addEventListener('input', () => {
+            searchQuery = searchInput.value.trim().toLowerCase();
+            renderSkillTreeTab();
+        });
+        searchInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && searchQuery) {
+                const match = SKILL_NODES.find(n => matchesSearch(n, searchQuery));
+                if (match) {
+                    selectedSkillId = match.id;
+                    centerOnPoint(match.x, match.y, Math.max(cam.zoom, 0.82), true);
+                    renderSkillTreeTab();
+                }
+            }
+        });
+    }
+}
+
+function matchesSearch(node, q) {
+    if (!q) return false;
+    return node.name.toLowerCase().includes(q)
+        || node.desc.toLowerCase().includes(q)
+        || node.branch.toLowerCase().includes(q)
+        || (node.tags && node.tags.includes(q));
+}
+
+/* ============================================================================
+ * ANELLI DECORATIVI & ETICHETTE SETTORI (Costruiti una sola volta)
+ * ========================================================================== */
+function buildStaticRingsSvg() {
+    if (ringsBuilt) return;
+    const svg = document.getElementById('skill-rings-svg');
+    if (!svg) return;
+    ringsBuilt = true;
+
+    const ringDefs = [
+        { r: 210,  label: 'ANELLO 1 • FONDAMENTA' },
+        { r: 490,  label: 'ANELLO 2 • SPECIALIZZAZIONE' },
+        { r: 810,  label: 'ANELLO 3 • MAESTRIA' },
+        { r: 1130, label: 'ANELLO 4 • ASCENSIONE' }
+    ];
+
+    let html = `<defs>
+        <radialGradient id="coreHalo" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.22"/>
+            <stop offset="45%" stop-color="#6366f1" stop-opacity="0.06"/>
+            <stop offset="100%" stop-color="#020617" stop-opacity="0"/>
+        </radialGradient>
+    </defs>
+    <circle cx="${TREE_CENTER}" cy="${TREE_CENTER}" r="1220" fill="url(#coreHalo)"/>`;
+
+    for (const rd of ringDefs) {
+        html += `<circle cx="${TREE_CENTER}" cy="${TREE_CENTER}" r="${rd.r}" fill="none" stroke="rgba(148,163,184,0.12)" stroke-width="2" stroke-dasharray="10 10"/>`;
+    }
+
+    // Raggi separatori dei 8 settori (offset +22.5°) + etichette esterne di settore
+    SKILL_SECTORS.forEach((sec) => {
+        const divRad = ((sec.angle + 22.5) * Math.PI) / 180;
+        const x2 = Math.round(TREE_CENTER + Math.cos(divRad) * 1240);
+        const y2 = Math.round(TREE_CENTER + Math.sin(divRad) * 1240);
+        html += `<line x1="${TREE_CENTER}" y1="${TREE_CENTER}" x2="${x2}" y2="${y2}" stroke="rgba(148,163,184,0.09)" stroke-width="1.5" stroke-dasharray="6 8"/>`;
+
+        const lblRad = (sec.angle * Math.PI) / 180;
+        const lx = Math.round(TREE_CENTER + Math.cos(lblRad) * 1235);
+        const ly = Math.round(TREE_CENTER + Math.sin(lblRad) * 1235);
+        html += `<text x="${lx}" y="${ly}" fill="${sec.color}" fill-opacity="0.72" font-size="24" font-weight="900" font-family="Exo 2, sans-serif" text-anchor="middle" dominant-baseline="middle" letter-spacing="2">${sec.name.toUpperCase()}</text>`;
+    });
+
+    svg.innerHTML = html;
+}
+
+/* ============================================================================
+ * VFX ESPLOSIVI SU DOPPIO CLICK / POTENZIAMENTO DIRETTO
+ * ========================================================================== */
+function spawnNodeVfx(node, color, labelText, isError = false) {
+    const layer = document.getElementById('skill-vfx-layer');
+    if (!layer) return;
+
+    if (isError) {
+        const err = document.createElement('div');
+        err.className = 'skill-vfx-float error';
+        err.style.left = `${node.x}px`;
+        err.style.top = `${node.y - 38}px`;
+        err.textContent = labelText;
+        layer.appendChild(err);
+        setTimeout(() => err.remove(), 1100);
+        return;
+    }
+
+    // 1. Onda d'urto radiale
+    const ring = document.createElement('div');
+    ring.className = 'skill-vfx-ring';
+    ring.style.left = `${node.x}px`;
+    ring.style.top = `${node.y}px`;
+    ring.style.setProperty('--vfx-col', color);
+    layer.appendChild(ring);
+    setTimeout(() => ring.remove(), 650);
+
+    // 2. 14 Scintille nel colore del settore
+    for (let i = 0; i < 14; i++) {
+        const sp = document.createElement('span');
+        sp.className = 'skill-vfx-spark';
+        const ang = (Math.PI * 2 * i) / 14 + (Math.random() - 0.5) * 0.28;
+        const dist = 48 + Math.random() * 44;
+        sp.style.left = `${node.x}px`;
+        sp.style.top = `${node.y}px`;
+        sp.style.setProperty('--sx', `${Math.round(Math.cos(ang) * dist)}px`);
+        sp.style.setProperty('--sy', `${Math.round(Math.sin(ang) * dist)}px`);
+        sp.style.setProperty('--vfx-col', color);
+        layer.appendChild(sp);
+        setTimeout(() => sp.remove(), 620);
+    }
+
+    // 3. Testo flottante +valore sopra il nodo
+    const fl = document.createElement('div');
+    fl.className = 'skill-vfx-float';
+    fl.style.left = `${node.x}px`;
+    fl.style.top = `${node.y - 36}px`;
+    fl.style.color = color;
+    fl.textContent = labelText;
+    layer.appendChild(fl);
+    setTimeout(() => fl.remove(), 1050);
+}
+
+function shakeNodeButton(nodeId) {
+    const btn = document.querySelector(`#skill-nodes-layer .skill-node-btn[data-id="${nodeId}"]`);
+    if (!btn) return;
+    btn.classList.remove('skill-shake');
+    void btn.offsetWidth;
+    btn.classList.add('skill-shake');
+    setTimeout(() => btn.classList.remove('skill-shake'), 420);
+}
+
+function tryUpgradeNode(node, steps = 1, fromDoubleClick = false) {
+    const lv = profile.skills[node.id] || 0;
+    const reqOk = isSkillUnlocked(node);
+    const bColor = BRANCH_COLORS[node.branch] || '#38bdf8';
+
+    if (lv >= node.maxLv) {
+        if (fromDoubleClick) spawnNodeVfx(node, '#fbbf24', '★ Livello MAX!', false);
+        return false;
+    }
+    if (!reqOk) {
+        playSfx('error');
+        shakeNodeButton(node.id);
+        spawnNodeVfx(node, '#f87171', '🔒 Sblocca prima il nodo collegato', true);
+        return false;
+    }
+
+    const plan = computeMultiUpgrade(node, lv, profile.tech, steps);
+    if (plan.levels <= 0) {
+        const nextCost = getSkillCost(node, lv);
+        playSfx('error');
+        shakeNodeButton(node.id);
+        spawnNodeVfx(node, '#f87171', `Servono ${nextCost} ⚙️ Ingranaggi`, true);
+        return false;
+    }
+
+    profile.tech -= plan.totalCost;
+    profile.skills[node.id] = lv + plan.levels;
+    invalidateLabCache();
+    playSfx('upgrade');
+    saveProfile();
+    selectedSkillId = node.id;
+
+    // Aggiorna UI senza perdere Pan/Zoom
+    callbacks.renderHub();
+    bumpElement('curr-tech');
+    const popLabel = plan.levels > 1
+        ? `+${plan.levels} Lv • ${node.bonusText(lv + plan.levels)}`
+        : `Lv.${lv + 1} • ${node.bonusText(lv + 1)}`;
+    spawnNodeVfx(node, bColor, popLabel, false);
+    if (!fromDoubleClick) showToast(`${node.name} → Lv.${lv + plan.levels}!`);
+    return true;
+}
+
+/* ============================================================================
+ * RIEPILOGO CUMULATIVO STATISTICHE ATTIVE DEL MEGA-ALBERO
+ * ========================================================================== */
+function buildCumulativeSummaryHtml() {
+    const b = computeLabBonuses(profile.skills);
+    const rows = [
+        b.dmgPct > 0 && ['Danno Globale', `+${Math.round(b.dmgPct)}%`, '#f87171'],
+        b.dmgFlat > 0 && ['Danno Base Piatto', `+${Math.round(b.dmgFlat)}`, '#f87171'],
+        b.baseDmgPct > 0 && ['Danno Base Centrale', `+${Math.round(b.baseDmgPct)}%`, '#f87171'],
+        b.bossDmgPct > 0 && ['Danno vs Boss', `+${Math.round(b.bossDmgPct)}%`, '#fb7185'],
+        b.eliteDmgPct > 0 && ['Danno vs Elite/Tank', `+${Math.round(b.eliteDmgPct)}%`, '#fb7185'],
+        b.armorPen > 0 && ['Perforazione Armatura', `+${Math.round(b.armorPen)}%`, '#fca5a5'],
+        b.execThreshold > 0 && ['Soglia Esecuzione', `<${Math.round(b.execThreshold)}% HP`, '#ef4444'],
+        b.critChance > 0 && ['Probabilità Critico', `+${Math.round(b.critChance * 10) / 10}%`, '#fb923c'],
+        b.critDmg > 0 && ['Danno Critico', `+${Math.round(b.critDmg)}%`, '#fb923c'],
+        b.superCrit > 0 && ['Super-Critico (>100%)', `+${Math.round(b.superCrit)}%`, '#f97316'],
+        b.critBlastPct > 0 && ['Esplosione Critica', `${Math.round(b.critBlastPct)}% AoE`, '#fb923c'],
+        b.ratePct > 0 && ['Velocità d\'Attacco', `+${Math.round(b.ratePct * 10) / 10}%`, '#38bdf8'],
+        b.rangePct > 0 && ['Gittata Globale', `+${Math.round(b.rangePct * 10) / 10}%`, '#38bdf8'],
+        b.multishotChance > 0 && ['Prob. Multishot', `+${Math.round(b.multishotChance)}%`, '#38bdf8'],
+        b.pierceBonus > 0 && ['Perforazione Extra', `+${b.pierceBonus} bersagli`, '#38bdf8'],
+        b.elemDmgPct > 0 && ['Danno Elementale', `+${Math.round(b.elemDmgPct)}%`, '#a855f7'],
+        b.dotPct > 0 && ['Danno Fuoco/Veleno', `+${Math.round(b.dotPct)}%`, '#c084fc'],
+        b.slowPct > 0 && ['Potenza Gelo', `+${Math.round(b.slowPct)}%`, '#67e8f9'],
+        b.aoePct > 0 && ['Raggio AoE & Aure', `+${Math.round(b.aoePct)}%`, '#a855f7'],
+        b.chainExtra > 0 && ['Catene Fulmine Extra', `+${b.chainExtra}`, '#22d3ee'],
+        b.slowVulnPct > 0 && ['Danno su Rallentati', `+${Math.round(b.slowVulnPct)}%`, '#67e8f9'],
+        b.baseHpFlat > 0 && ['HP Max Base', `+${Math.round(b.baseHpFlat)}`, '#34d399'],
+        b.baseHpPct > 0 && ['HP Max Base %', `+${Math.round(b.baseHpPct)}%`, '#34d399'],
+        b.baseShieldFlat > 0 && ['Scudo Max Base', `+${Math.round(b.baseShieldFlat)}`, '#38bdf8'],
+        b.baseRegen > 0 && ['Rigenerazione Base', `+${Math.round(b.baseRegen * 10) / 10} HP/s`, '#34d399'],
+        b.shieldRegen > 0 && ['Rigenerazione Scudo', `+${Math.round(b.shieldRegen)} /s`, '#38bdf8'],
+        b.baseArmorPct > 0 && ['Riduzione Danni Base', `-${Math.min(70, Math.round(b.baseArmorPct))}%`, '#34d399'],
+        b.thornsPct > 0 && ['Riflessione Spine', `${Math.round(b.thornsPct)}%`, '#34d399'],
+        b.waveHealPct > 0 && ['Riparazione Post-Wave', `+${Math.round(b.waveHealPct)}% HP`, '#34d399'],
+        b.secondLife > 0 && ['Protocollo Fenice', `${b.secondLife}× Seconda Vita`, '#fde047'],
+        b.startCoins > 0 && ['Monete Iniziali', `+${Math.round(b.startCoins)} 🪙`, '#fbbf24'],
+        b.killCoinsPct > 0 && ['Monete per Kill', `+${Math.round(b.killCoinsPct)}%`, '#fbbf24'],
+        b.waveCoinsPct > 0 && ['Monete Fine Round', `+${Math.round(b.waveCoinsPct)}%`, '#fbbf24'],
+        b.coinsPerSec > 0 && ['Monete Passive', `+${b.coinsPerSec} 🪙/s`, '#fbbf24'],
+        b.interestPct > 0 && ['Interessi Fine Wave', `+${Math.round(b.interestPct * 10) / 10}%`, '#fbbf24'],
+        b.buildDiscPct > 0 && ['Sconto Costruzione', `-${Math.min(45, Math.round(b.buildDiscPct))}%`, '#fbbf24'],
+        b.upgDiscPct > 0 && ['Sconto Upgrade Tier', `-${Math.min(45, Math.round(b.upgDiscPct))}%`, '#fbbf24'],
+        b.modDiscPct > 0 && ['Sconto Moduli', `-${Math.min(50, Math.round(b.modDiscPct))}%`, '#fbbf24'],
+        b.modPowerPct > 0 && ['Potenza Moduli', `+${Math.round(b.modPowerPct)}%`, '#22d3ee'],
+        b.starBonusPct > 0 && ['Bonus Tier Stelle', `+${Math.round(b.starBonusPct)}%`, '#22d3ee'],
+        b.adjSynergyPct > 0 && ['Sinergia Torri Vicine', `+${Math.round(b.adjSynergyPct * 10) / 10}%/torre`, '#22d3ee'],
+        b.chestLuckPct > 0 && ['Fortuna Casse', `+${Math.round(b.chestLuckPct)}%`, '#e879f9'],
+        b.extraCopies > 0 && ['Copie Bonus Casse', `+${b.extraCopies}`, '#e879f9'],
+        b.gearLootPct > 0 && ['Ingranaggi Post-Partita', `+${Math.round(b.gearLootPct)}%`, '#e879f9'],
+        b.passXpPct > 0 && ['XP Pass Battaglia', `+${Math.round(b.passXpPct)}%`, '#e879f9'],
+        b.doubleRewardPct > 0 && ['Doppia Ricompensa', `${Math.min(85, Math.round(b.doubleRewardPct))}%`, '#e879f9'],
+        b.chargeBonus > 0 && ['Bonus Carica Energia', `+${b.chargeBonus} ⚡`, '#fde047']
+    ].filter(Boolean);
+
+    const masteryCount = Object.keys(b.towerMastery).length;
+    if (masteryCount > 0) {
+        rows.push(['Maestrie Torri Attive', `${masteryCount}/24 torri`, '#22d3ee']);
+    }
+
+    if (rows.length === 0) {
+        return '<div class="lab-cum-empty">Nessun bonus attivo — fai <strong>Doppio Click</strong> sul Nucleo OmniSiege al centro per iniziare!</div>';
+    }
+    return `<div class="lab-cum-grid">${rows.map(([k, v, c]) => `
+        <div class="lab-cum-row">
+            <span class="lab-cum-key">${k}</span>
+            <strong class="lab-cum-val" style="color:${c};">${v}</strong>
+        </div>
+    `).join('')}</div>`;
+}
+
+/* ============================================================================
+ * RENDER PRINCIPALE DEL MEGA-ALBERO (145 NODI)
+ * ========================================================================== */
+export function renderSkillTreeTab() {
+    ensureViewportBindings();
+    buildStaticRingsSvg();
+
+    const nodesLayer = document.getElementById('skill-nodes-layer');
+    const svg = document.getElementById('skill-svg');
+    if (!nodesLayer || !svg) return;
+
+    // Inizializza camera sul Nucleo alla prima apertura del tab
+    const tabEl = document.getElementById('tab-skills');
+    if (!cam.initialized && tabEl && tabEl.classList.contains('active')) {
+        cam.initialized = true;
+        const initZoom = window.innerWidth <= 760 ? 0.54 : 0.72;
+        centerOnPoint(TREE_CENTER, TREE_CENTER, initZoom, false);
+    }
+
+    // Progresso totale
     const totalLv = SKILL_NODES.reduce((acc, n) => acc + (profile.skills[n.id] || 0), 0);
     const maxTotalLv = SKILL_NODES.reduce((acc, n) => acc + n.maxLv, 0);
     const progEl = document.getElementById('skill-total-progress');
-    if (progEl) progEl.textContent = `${totalLv}/${maxTotalLv}`;
+    if (progEl) progEl.textContent = `${totalLv}/${maxTotalLv} • ${SKILL_NODES.length} Nodi`;
 
-    const legendEl = document.querySelector('#tab-skills .skill-legend');
-    if (legendEl) {
-        const branches = ['all', 'Offesa', 'Difesa', 'Economia', 'Elementi', 'Apex'];
-        legendEl.innerHTML = branches.map((br) => {
-            const isAll = br === 'all';
-            const nodesInBr = isAll ? SKILL_NODES : SKILL_NODES.filter(n => n.branch === br);
-            const curBr = nodesInBr.reduce((s, n) => s + (profile.skills[n.id] || 0), 0);
-            const maxBr = nodesInBr.reduce((s, n) => s + n.maxLv, 0);
-            const col = isAll ? '#e2e8f0' : (BRANCH_COLORS[br] || '#38bdf8');
-            const active = activeBranchFilter === br;
-            return `<button type="button" class="skill-branch-chip ${active ? 'active' : ''}" data-branch="${br}" style="--br-col:${col};">
-                <span class="sbr-dot" style="background:${col};"></span>
-                <span>${isAll ? 'Tutti' : br}</span>
-                <span class="sbr-cnt">${curBr}/${maxBr}</span>
-            </button>`;
-        }).join('');
-        legendEl.querySelectorAll('.skill-branch-chip').forEach((b) => {
-            b.addEventListener('click', () => {
-                activeBranchFilter = b.dataset.branch || 'all';
+    // Barra salto rapido agli 8 Settori
+    const secBar = document.getElementById('skill-sector-bar');
+    if (secBar) {
+        const chips = [
+            `<button type="button" class="skill-branch-chip ${activeSectorFilter === 'all' ? 'active' : ''}" data-sector="all" style="--br-col:#e2e8f0;">
+                <span class="sbr-dot" style="background:#e2e8f0;"></span>
+                <span>Tutti (145)</span>
+            </button>`,
+            ...SKILL_SECTORS.map(sec => {
+                const inSec = SKILL_NODES.filter(n => n.sector === sec.id);
+                const cur = inSec.reduce((s, n) => s + (profile.skills[n.id] || 0), 0);
+                const mx = inSec.reduce((s, n) => s + n.maxLv, 0);
+                const active = activeSectorFilter === sec.id;
+                return `<button type="button" class="skill-branch-chip ${active ? 'active' : ''}" data-sector="${sec.id}" style="--br-col:${sec.color};">
+                    <span class="sbr-dot" style="background:${sec.color};"></span>
+                    <span>${sec.name}</span>
+                    <span class="sbr-cnt">${cur}/${mx}</span>
+                </button>`;
+            })
+        ];
+        secBar.innerHTML = chips.join('');
+        secBar.querySelectorAll('.skill-branch-chip').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const secId = btn.dataset.sector || 'all';
+                activeSectorFilter = (activeSectorFilter === secId && secId !== 'all') ? 'all' : secId;
+                if (activeSectorFilter === 'all') {
+                    centerOnPoint(TREE_CENTER, TREE_CENTER, window.innerWidth <= 760 ? 0.52 : 0.68, true);
+                } else {
+                    const sec = SKILL_SECTORS.find(s => s.id === activeSectorFilter);
+                    if (sec) {
+                        const rad = (sec.angle * Math.PI) / 180;
+                        const tx = TREE_CENTER + Math.cos(rad) * 620;
+                        const ty = TREE_CENTER + Math.sin(rad) * 620;
+                        centerOnPoint(tx, ty, window.innerWidth <= 760 ? 0.58 : 0.72, true);
+                    }
+                }
                 renderSkillTreeTab();
             });
         });
     }
 
+    // Pulsante Reset
     const resetBtn = document.getElementById('btn-reset-skills');
     if (resetBtn && !resetConfirmArmed) {
         const spent = computeSpentSkillTech();
         resetBtn.disabled = spent <= 0;
-        resetBtn.innerHTML = spent > 0 ? `${uiIcon('retry')} Reset (+${spent} ${inlineCurrSvg('gear')})` : `${uiIcon('retry')} Reset (0 ${inlineCurrSvg('gear')})`;
+        resetBtn.innerHTML = spent > 0
+            ? `${uiIcon('retry')} Reset (+${spent} ${inlineCurrSvg('gear')})`
+            : `${uiIcon('retry')} Reset (0 ${inlineCurrSvg('gear')})`;
         resetBtn.style.borderColor = '';
         resetBtn.style.color = '';
     }
 
-    // Disegna curve di Bézier SVG colorate per ramo
-    SKILL_NODES.forEach((node) => {
+    // Conteggio risultati ricerca
+    const searchCnt = document.getElementById('skill-search-count');
+    let matchSet = null;
+    if (searchQuery) {
+        matchSet = new Set(SKILL_NODES.filter(n => matchesSearch(n, searchQuery)).map(n => n.id));
+        if (searchCnt) searchCnt.textContent = `${matchSet.size} trovati`;
+    } else if (searchCnt) {
+        searchCnt.textContent = '';
+    }
+
+    // 1. Disegna connessioni SVG curve/radiali luminose
+    const svgParts = [];
+    for (const node of SKILL_NODES) {
         const parents = getSkillParents(node);
         const branchColor = BRANCH_COLORS[node.branch] || '#38bdf8';
-        const dimBranch = activeBranchFilter !== 'all' && node.branch !== activeBranchFilter;
-        parents.forEach((pid) => {
-            const parent = SKILL_NODES.find(n => n.id === pid);
-            if (!parent) return;
+        const dimSec = activeSectorFilter !== 'all' && node.sector !== activeSectorFilter && node.sector !== 'core' && node.sector !== 'bridge';
+        for (const pid of parents) {
+            const parent = SKILL_NODE_MAP[pid];
+            if (!parent) continue;
             const parentLv = profile.skills[parent.id] || 0;
             const myLv = profile.skills[node.id] || 0;
-            const midY = (parent.y + node.y) / 2;
-            const d = `M ${parent.x} ${parent.y} C ${parent.x} ${midY}, ${node.x} ${midY}, ${node.x} ${node.y}`;
-            const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-            path.setAttribute('d', d);
-            path.setAttribute('fill', 'none');
-            path.setAttribute('stroke-linecap', 'round');
+            // Curva quadratica leggera verso il centro per estetica organica PoE
+            const mx = (parent.x + node.x) / 2;
+            const my = (parent.y + node.y) / 2;
+            const d = node.kind === 'bridge'
+                ? `M ${parent.x} ${parent.y} Q ${TREE_CENTER + (mx - TREE_CENTER) * 1.12} ${TREE_CENTER + (my - TREE_CENTER) * 1.12} ${node.x} ${node.y}`
+                : `M ${parent.x} ${parent.y} L ${node.x} ${node.y}`;
             if (myLv > 0 && parentLv > 0) {
-                path.setAttribute('stroke', branchColor);
-                path.setAttribute('stroke-width', '2.2');
-                path.style.filter = `drop-shadow(0 0 3.5px ${branchColor})`;
-                path.setAttribute('stroke-opacity', dimBranch ? '0.2' : '0.96');
+                const op = dimSec ? 0.16 : 0.95;
+                svgParts.push(`<path d="${d}" fill="none" stroke="${branchColor}" stroke-width="5" stroke-linecap="round" stroke-opacity="${op}" class="skill-edge-lit"/>`);
             } else if (parentLv > 0) {
-                path.setAttribute('stroke', branchColor);
-                path.setAttribute('stroke-width', '1.4');
-                path.setAttribute('stroke-opacity', dimBranch ? '0.12' : '0.52');
+                const op = dimSec ? 0.10 : 0.58;
+                svgParts.push(`<path d="${d}" fill="none" stroke="${branchColor}" stroke-width="3" stroke-linecap="round" stroke-opacity="${op}"/>`);
             } else {
-                path.setAttribute('stroke', '#334155');
-                path.setAttribute('stroke-width', '0.8');
-                path.setAttribute('stroke-dasharray', '1.8 1.8');
-                path.setAttribute('stroke-opacity', dimBranch ? '0.15' : '0.62');
+                const op = dimSec ? 0.08 : 0.42;
+                svgParts.push(`<path d="${d}" fill="none" stroke="#334155" stroke-width="2" stroke-dasharray="6 6" stroke-opacity="${op}"/>`);
             }
-            svg.appendChild(path);
-        });
-    });
+        }
+    }
+    svg.innerHTML = svgParts.join('');
 
-    // Disegna nodi con icona SVG custom, indicatore potenziabile e colore del ramo
-    SKILL_NODES.forEach((node) => {
+    // 2. Disegna i 145 nodi interattivi
+    const frag = document.createDocumentFragment();
+    for (const node of SKILL_NODES) {
         const lv = profile.skills[node.id] || 0;
         const reqOk = isSkillUnlocked(node);
         const nextCost = getSkillCost(node, lv);
         const canAfford = reqOk && lv < node.maxLv && profile.tech >= nextCost;
-        const dimBranch = activeBranchFilter !== 'all' && node.branch !== activeBranchFilter;
         const bColor = BRANCH_COLORS[node.branch] || '#38bdf8';
+
+        const isSearchMatch = matchSet ? matchSet.has(node.id) : false;
+        const dimBySearch = matchSet ? !isSearchMatch : false;
+        const dimBySector = activeSectorFilter !== 'all' && node.sector !== activeSectorFilter && node.sector !== 'core' && node.sector !== 'bridge';
+        const isDimmed = dimBySearch || dimBySector;
+
         const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.id = node.id;
         btn.className = 'skill-node-btn'
             + (node.kind ? ' ' + node.kind : '')
             + (lv >= node.maxLv ? ' maxed' : (lv > 0 ? ' unlocked' : ''))
             + (canAfford ? ' can-buy' : '')
             + (selectedSkillId === node.id ? ' selected' : '')
-            + (dimBranch ? ' dimmed' : '');
-        btn.style.left = node.x + '%';
-        btn.style.top = node.y + '%';
+            + (isSearchMatch ? ' search-hit' : '')
+            + (isDimmed ? ' dimmed' : '')
+            + (!reqOk && lv === 0 && !isDimmed ? ' locked' : '');
+        btn.style.left = `${node.x}px`;
+        btn.style.top = `${node.y}px`;
         btn.style.setProperty('--node-color', bColor);
-        if (!reqOk && lv === 0 && !dimBranch) btn.style.opacity = '0.42';
+        btn.title = `${node.name} (${lv}/${node.maxLv}) — Doppio click per potenziare`;
+
         btn.innerHTML = `
             ${canAfford ? '<span class="skill-can-buy-dot">+</span>' : ''}
-            <span class="skill-node-icon">${getSkillSvg(node.id)}</span>
+            <span class="skill-node-icon">${getSkillSvg(node.icon)}</span>
             <span class="skill-node-lv" style="color:${lv >= node.maxLv ? '#fbbf24' : (lv > 0 ? bColor : '#94a3b8')};">${lv}/${node.maxLv}</span>
             <span class="skill-node-label">${node.name}</span>
         `;
-        btn.addEventListener('click', () => {
-            selectedSkillId = node.id;
-            renderSkillTreeTab();
-        });
-        wrap.appendChild(btn);
-    });
 
-    // Pannello dettaglio abilità potenziato (pip livelli + Potenzia +1 e Potenzia MAX)
-    const node = SKILL_NODES.find(n => n.id === selectedSkillId) || SKILL_NODES[0];
+        // Click singolo = seleziona | Doppio click / Doppio tap = Potenzia +1 istantaneo
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (cam.dragMoved) return;
+            const now = Date.now();
+            if (lastTapId === node.id && (now - lastTapTime) < 340) {
+                lastTapId = null;
+                lastTapTime = 0;
+                tryUpgradeNode(node, 1, true);
+                return;
+            }
+            lastTapId = node.id;
+            lastTapTime = now;
+            selectedSkillId = node.id;
+            renderSkillDetailPanel();
+            nodesLayer.querySelectorAll('.skill-node-btn.selected').forEach(el => el.classList.remove('selected'));
+            btn.classList.add('selected');
+        });
+
+        btn.addEventListener('dblclick', (e) => {
+            e.stopPropagation();
+            e.preventDefault();
+            lastTapId = null;
+            lastTapTime = 0;
+            tryUpgradeNode(node, 1, true);
+        });
+
+        frag.appendChild(btn);
+    }
+    nodesLayer.innerHTML = '';
+    nodesLayer.appendChild(frag);
+
+    renderSkillDetailPanel();
+}
+
+/* ============================================================================
+ * PANNELLO DETTAGLIO LATERALE (+1, +5, MAX & RIEPILOGO CUMULATIVO)
+ * ========================================================================== */
+function renderSkillDetailPanel() {
+    const det = document.getElementById('skill-detail-card');
+    if (!det) return;
+
+    const node = SKILL_NODE_MAP[selectedSkillId] || SKILL_NODES[0];
     const lv = profile.skills[node.id] || 0;
     const reqOk = isSkillUnlocked(node);
-    const parents = getSkillParents(node).map(id => SKILL_NODES.find(n => n.id === id)).filter(Boolean);
-    const cost = getSkillCost(node, lv);
-    const canBuy = reqOk && lv < node.maxLv && profile.tech >= cost;
-    const maxAff = reqOk ? computeMaxAffordableUpgrades(node, lv, profile.tech) : { levels: 0, totalCost: 0 };
+    const parents = getSkillParents(node).map(id => SKILL_NODE_MAP[id]).filter(Boolean);
+    const cost1 = getSkillCost(node, lv);
+    const canBuy1 = reqOk && lv < node.maxLv && profile.tech >= cost1;
+    const plan5 = reqOk ? computeMultiUpgrade(node, lv, profile.tech, 5) : { levels: 0, totalCost: 0 };
+    const planMax = reqOk ? computeMultiUpgrade(node, lv, profile.tech, 999) : { levels: 0, totalCost: 0 };
     const bColor = BRANCH_COLORS[node.branch] || '#38bdf8';
+
+    const totalLv = SKILL_NODES.reduce((acc, n) => acc + (profile.skills[n.id] || 0), 0);
+    const maxTotalLv = SKILL_NODES.reduce((acc, n) => acc + n.maxLv, 0);
 
     const reqHtml = (!reqOk && parents.length > 0)
         ? `<div style="margin-top:6px; font-size:12px; color:#f87171;">
@@ -215,18 +764,13 @@ export function renderSkillTreeTab() {
            </div>`
         : '';
 
-    const pipsHtml = `<div class="skill-pips-row">${Array.from({ length: node.maxLv }, (_, idx) => `<span class="skill-pip ${idx < lv ? 'filled' : ''}" style="--pip-col:${lv >= node.maxLv ? '#fbbf24' : bColor};"></span>`).join('')}</div>`;
+    const pipsCount = Math.min(node.maxLv, 15);
+    const pipsHtml = `<div class="skill-pips-row">${Array.from({ length: pipsCount }, (_, idx) => `<span class="skill-pip ${idx < lv ? 'filled' : ''}" style="--pip-col:${lv >= node.maxLv ? '#fbbf24' : bColor};"></span>`).join('')}</div>`;
 
-    const activeBonuses = SKILL_NODES
-        .filter(n => (profile.skills[n.id] || 0) > 0)
-        .map(n => `<span class="lab-bonus-pill" style="border-color:${BRANCH_COLORS[n.branch] || '#38bdf8'};"><strong style="color:${BRANCH_COLORS[n.branch] || '#38bdf8'};">${n.name}:</strong> ${n.bonusText(profile.skills[n.id])}</span>`)
-        .join('');
-
-    const det = document.getElementById('skill-detail-card');
     det.innerHTML = `
         <div style="display:flex; align-items:center; gap:12px;">
-            <div style="width:52px; height:52px; border-radius:15px; background:#0b1120; border:2.5px solid ${bColor}; display:flex; align-items:center; justify-content:center; padding:8px; flex-shrink:0; box-shadow:0 0 16px color-mix(in srgb, ${bColor} 35%, transparent);">
-                ${getSkillSvg(node.id)}
+            <div style="width:54px; height:54px; border-radius:15px; background:#0b1120; border:2.5px solid ${bColor}; display:flex; align-items:center; justify-content:center; padding:8px; flex-shrink:0; box-shadow:0 0 18px color-mix(in srgb, ${bColor} 38%, transparent);">
+                ${getSkillSvg(node.icon)}
             </div>
             <div style="min-width:0;">
                 <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
@@ -236,58 +780,44 @@ export function renderSkillTreeTab() {
                 <div style="font-size:18px; font-weight:900; margin-top:3px;">${node.name}</div>
             </div>
         </div>
-        <div style="font-size:13.5px; color:#cbd5e1; line-height:1.45;">${node.desc}</div>
+        <div style="font-size:13px; color:#cbd5e1; line-height:1.45;">${node.desc}</div>
         ${pipsHtml}
-        <div style="background:#0b1120; border:1px solid var(--border); padding:12px 13px; border-radius:14px; font-size:13.5px; display:flex; flex-direction:column; gap:6px;">
+        <div style="background:#0b1120; border:1px solid var(--border); padding:11px 13px; border-radius:14px; font-size:13px; display:flex; flex-direction:column; gap:6px;">
             <div style="display:flex; justify-content:space-between;">
                 <span style="color:#94a3b8;">Livello attuale</span>
                 <strong style="color:#fbbf24;">${lv} / ${node.maxLv}</strong>
             </div>
-            <div style="display:flex; justify-content:space-between;">
+            <div style="display:flex; justify-content:space-between; gap:8px;">
                 <span style="color:#94a3b8;">Bonus attivo</span>
-                <strong style="color:#34d399;">${node.bonusText(lv)}</strong>
+                <strong style="color:#34d399; text-align:right;">${node.bonusText(lv)}</strong>
             </div>
-            ${lv < node.maxLv ? `<div style="display:flex; justify-content:space-between; font-size:12.5px;"><span style="color:#64748b;">Prossimo livello</span><span style="color:#38bdf8; font-weight:800;">${node.bonusText(lv + 1)}</span></div>` : ''}
+            ${lv < node.maxLv ? `<div style="display:flex; justify-content:space-between; gap:8px; font-size:12px;"><span style="color:#64748b;">Prossimo livello</span><span style="color:#38bdf8; font-weight:800; text-align:right;">${node.bonusText(lv + 1)}</span></div>` : ''}
             ${reqHtml}
         </div>
-        <div style="display:flex; gap:8px;">
-            <button class="btn-primary" id="btn-buy-skill" style="flex:1.4;" ${canBuy ? '' : 'disabled'}>
-                ${lv >= node.maxLv ? '★ LIVELLO MAX' : `Potenzia • ${cost} ${inlineCurrSvg('gear')}`}
+        <div class="skill-buy-actions">
+            <button class="btn-primary" id="btn-buy-skill-1" ${canBuy1 ? '' : 'disabled'}>
+                ${lv >= node.maxLv ? '★ MAX' : `+1 • ${cost1} ${inlineCurrSvg('gear')}`}
             </button>
-            ${maxAff.levels >= 2 ? `<button class="btn-gold" id="btn-buy-skill-max" style="flex:1; white-space:nowrap;">+${maxAff.levels} MAX • ${maxAff.totalCost} ${inlineCurrSvg('gear')}</button>` : ''}
+            ${plan5.levels >= 2 ? `<button class="btn-secondary" id="btn-buy-skill-5">+${plan5.levels} • ${plan5.totalCost} ${inlineCurrSvg('gear')}</button>` : ''}
+            ${planMax.levels >= 2 && planMax.levels !== plan5.levels ? `<button class="btn-gold" id="btn-buy-skill-max">MAX (+${planMax.levels}) • ${planMax.totalCost} ${inlineCurrSvg('gear')}</button>` : ''}
         </div>
         <div class="lab-summary-box">
-            <div class="lab-summary-title">Bonus Totali Attivi del Lab (${totalLv}/${maxTotalLv})</div>
-            <div class="lab-bonus-list">${activeBonuses || '<span style="font-size:11.5px;color:#64748b;">Nessun bonus attivo — investi Ingranaggi per potenziare il Lab!</span>'}</div>
+            <div class="lab-summary-title">Riepilogo Bonus Cumulativi (${totalLv}/${maxTotalLv})</div>
+            ${buildCumulativeSummaryHtml()}
         </div>
     `;
+
     det.querySelectorAll('.btn-jump-req').forEach(b => {
         b.addEventListener('click', () => {
-            selectedSkillId = b.dataset.req;
+            const target = SKILL_NODE_MAP[b.dataset.req];
+            if (!target) return;
+            selectedSkillId = target.id;
+            centerOnPoint(target.x, target.y, Math.max(cam.zoom, 0.78), true);
             renderSkillTreeTab();
         });
     });
-    det.querySelector('#btn-buy-skill').addEventListener('click', () => {
-        if (!canBuy) return;
-        profile.tech -= cost;
-        profile.skills[node.id] = lv + 1;
-        playSfx('upgrade');
-        saveProfile();
-        callbacks.renderHub();
-        bumpElement('curr-tech');
-        showToast(`${node.name} → Lv.${lv + 1}!`);
-    });
-    const maxBtn = det.querySelector('#btn-buy-skill-max');
-    if (maxBtn) {
-        maxBtn.addEventListener('click', () => {
-            if (maxAff.levels < 2 || profile.tech < maxAff.totalCost) return;
-            profile.tech -= maxAff.totalCost;
-            profile.skills[node.id] = lv + maxAff.levels;
-            playSfx('upgrade');
-            saveProfile();
-            callbacks.renderHub();
-            bumpElement('curr-tech');
-            showToast(`${node.name} → Lv.${lv + maxAff.levels} (+${maxAff.levels})!`);
-        });
-    }
+
+    det.querySelector('#btn-buy-skill-1')?.addEventListener('click', () => tryUpgradeNode(node, 1, false));
+    det.querySelector('#btn-buy-skill-5')?.addEventListener('click', () => tryUpgradeNode(node, 5, false));
+    det.querySelector('#btn-buy-skill-max')?.addEventListener('click', () => tryUpgradeNode(node, 999, false));
 }

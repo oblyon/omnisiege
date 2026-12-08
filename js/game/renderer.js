@@ -1,6 +1,6 @@
 /* Rendering Canvas 2D HiDPI, Camera, Proiezioni, Effetti Particellari e Grafica Torri */
 import { TIERS, TOWER_DEFS, MODULES } from '../config/towers.js';
-import { profile, game, canvas, ctx, getSkill } from '../core/state.js';
+import { profile, game, canvas, ctx, getLabBonuses } from '../core/state.js';
 import { getTowerStats, getBaseStats } from './stats.js';
 import { getBiomeCanvas } from './biomes.js';
 import { drawEnemySprite } from '../assets/enemy-sprites.js';
@@ -764,8 +764,10 @@ export function drawGame() {
     // Anteprima piazzamento su hover
     if (game.selectedCard && game.hoverPad && game.hoverPad.unlocked && !game.hoverPad.tower) {
         const def = TOWER_DEFS[game.selectedCard];
-        const previewRange = def.range * (game.hoverPad.bonus === 'rng' ? 1.2 : 1) * (1 + getSkill('towerRange') * 0.04);
-        const canAfford = game.coins >= def.cost;
+        const lab = getLabBonuses();
+        const previewRange = def.range * (game.hoverPad.bonus === 'rng' ? 1.2 : 1) * (1 + lab.rangePct / 100);
+        const buildCost = Math.max(10, Math.round(def.cost * Math.max(0.55, 1 - lab.buildDiscPct / 100)));
+        const canAfford = game.coins >= buildCost;
         ctx.beginPath(); ctx.arc(game.hoverPad.x, game.hoverPad.y, previewRange, 0, Math.PI * 2);
         ctx.fillStyle = canAfford ? 'rgba(52, 211, 153, 0.10)' : 'rgba(248, 113, 113, 0.10)'; ctx.fill();
         ctx.strokeStyle = canAfford ? 'rgba(52, 211, 153, 0.55)' : 'rgba(248, 113, 113, 0.55)'; ctx.stroke();

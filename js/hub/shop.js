@@ -2,7 +2,7 @@
 import { TOWER_DEFS, RARITY_INFO, RARITY_ORDER, MAX_CARD_LEVEL, getCardCopyCost } from '../config/towers.js';
 import { CRATES, SHOP_CONVERSIONS, ENERGY_CHARGE_PACKS, GEM_PACKS, PASS_PREMIUM_PRICE } from '../config/progression.js';
 import { getChestSvg, getTowerSvg, inlineCurrSvg, SVG_ENERGY, uiIcon } from '../assets/svg-icons.js';
-import { profile, isAdmin, callbacks, addEnergy, syncEnergy, ENERGY_OVERFLOW_MAX } from '../core/state.js';
+import { profile, isAdmin, callbacks, addEnergy, syncEnergy, ENERGY_OVERFLOW_MAX, getLabBonuses } from '../core/state.js';
 import { playSfx } from '../core/audio.js';
 import { showToast, bumpElement } from '../core/ui-utils.js';
 import { saveProfile } from '../core/storage.js';
@@ -213,11 +213,20 @@ export function closeCrateInfoModal() {
     document.getElementById('crate-info-modal').classList.remove('open');
 }
 
-function rollRarity(weights) {
-    const r = Math.random() * 100;
-    let acc = 0;
+function rollRarity(weights, luckPct = 0) {
+    const luckMult = 1 + Math.max(0, luckPct) / 100;
+    const boosted = {};
+    let total = 0;
     for (const [key, w] of Object.entries(weights)) {
         if (w <= 0) continue;
+        const m = (key === 'legendary' || key === 'mythic' || key === 'divine') ? luckMult
+            : (key === 'epic' ? 1 + (luckMult - 1) * 0.55 : 1);
+        boosted[key] = w * m;
+        total += boosted[key];
+    }
+    const r = Math.random() * total;
+    let acc = 0;
+    for (const [key, w] of Object.entries(boosted)) {
         acc += w;
         if (r <= acc) return key;
     }
@@ -233,14 +242,15 @@ export function openCrateDirect(crateId, isFreeReward = false, count = 1) {
         profile.keys -= totalKeyCost;
     }
 
+    const lab = getLabBonuses();
     const totalRolls = c.cardsCount * openCount;
     const rewards = [];
     for (let i = 0; i < totalRolls; i++) {
-        const rar = rollRarity(c.weights);
+        const rar = rollRarity(c.weights, lab.chestLuckPct || 0);
         const pool = Object.values(TOWER_DEFS).filter(t => t.rarity === rar);
         const picked = pool[Math.floor(Math.random() * pool.length)];
         const range = c.copyRanges?.[rar] || [1, 2];
-        const copiesGained = randInt(range[0], range[1]);
+        const copiesGained = randInt(range[0], range[1]) + (lab.extraCopies || 0);
 
         const st = profile.cards[picked.id];
         const isNew = !st.owned;
@@ -413,7 +423,9 @@ export function useEnergyCharge() {
     }
     if (st.cur >= ENERGY_OVERFLOW_MAX) return showToast(`Energia già al massimo (${ENERGY_OVERFLOW_MAX})!`);
     profile.energyCharges -= 1;
-    const got = addEnergy(8);
+    const lab = getLabBonuses();
+    const chargeAmt = 8 + (lab.chargeBonus || 0);
+    const got = addEnergy(chargeAmt);
     playSfx('upgrade');
     saveProfile();
     callbacks.renderHub();

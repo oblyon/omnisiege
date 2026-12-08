@@ -186,6 +186,9 @@ export function getEnemyMiniSvg(def) {
 }
 
 export function getSkillSvg(id) {
+    if (typeof id === 'string' && id.startsWith('tower:')) {
+        return getTowerSvg(id.slice(6));
+    }
     const map = {
         baseHp:       '<svg viewBox="0 0 24 24" fill="none"><path d="M12 20s-7-4.5-7-10a4.2 4.2 0 0 1 7-3.1A4.2 4.2 0 0 1 19 10c0 5.5-7 10-7 10z" fill="#38bdf8" fill-opacity="0.25" stroke="#38bdf8" stroke-width="2" stroke-linejoin="round"/></svg>',
         baseDmg:      '<svg viewBox="0 0 24 24" fill="none"><path d="M4 20l6-6m4-8l6 6-8 8-6-6 8-8z" stroke="#f87171" stroke-width="2" stroke-linejoin="round"/><circle cx="15" cy="9" r="2" fill="#fca5a5"/></svg>',
@@ -211,7 +214,25 @@ export function getSkillSvg(id) {
         aegisPulse:   '<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#38bdf8" stroke-width="1.8" stroke-dasharray="3 2"/><circle cx="12" cy="12" r="5" fill="#38bdf8" fill-opacity="0.28" stroke="#7dd3fc" stroke-width="2"/><circle cx="12" cy="12" r="2" fill="#e0f2fe"/></svg>',
         upgradeDisc:  '<svg viewBox="0 0 24 24" fill="none"><path d="M12 4l7 7h-4.5v9h-5v-9H5l7-7z" fill="#fbbf24" fill-opacity="0.25" stroke="#fbbf24" stroke-width="2" stroke-linejoin="round"/></svg>',
         elemSurge:    '<svg viewBox="0 0 24 24" fill="none"><polygon points="12,3 20,8 20,16 12,21 4,16 4,8" fill="#a855f7" fill-opacity="0.25" stroke="#c084fc" stroke-width="2"/><path d="M13 7l-4 5h3l-1 5 4-5h-3l1-5z" fill="#f5d0fe"/></svg>',
-        apexCore:     '<svg viewBox="0 0 24 24" fill="none"><polygon points="12,2 21,12 12,22 3,12" fill="#e879f9" fill-opacity="0.28" stroke="#f0abfc" stroke-width="2.2"/><polygon points="12,7 16,12 12,17 8,12" fill="#fdf4ff"/></svg>'
+        apexCore:     '<svg viewBox="0 0 24 24" fill="none"><polygon points="12,2 21,12 12,22 3,12" fill="#e879f9" fill-opacity="0.28" stroke="#f0abfc" stroke-width="2.2"/><polygon points="12,7 16,12 12,17 8,12" fill="#fdf4ff"/></svg>',
+        // Icone generiche per i 145 nodi del Mega-Albero
+        artillery:    '<svg viewBox="0 0 24 24" fill="none"><path d="M4 20l6-6m4-8l6 6-8 8-6-6 8-8z" fill="#f87171" fill-opacity="0.22" stroke="#f87171" stroke-width="2" stroke-linejoin="round"/><circle cx="15" cy="9" r="2" fill="#fecaca"/></svg>',
+        crit:         '<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="7" stroke="#fb923c" stroke-width="2"/><circle cx="12" cy="12" r="2.5" fill="#fed7aa"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3" stroke="#fb923c" stroke-width="2" stroke-linecap="round"/></svg>',
+        speed:        '<svg viewBox="0 0 24 24" fill="none"><path d="M13 2L4 14h7l-1 8 10-12h-7l0-8z" fill="#38bdf8" fill-opacity="0.28" stroke="#38bdf8" stroke-width="2" stroke-linejoin="round"/></svg>',
+        range:        '<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="2.5" fill="#38bdf8"/><circle cx="12" cy="12" r="6.5" stroke="#38bdf8" stroke-width="1.6" stroke-dasharray="3 2"/><circle cx="12" cy="12" r="10" stroke="#7dd3fc" stroke-width="1.4" opacity="0.65"/></svg>',
+        element:      '<svg viewBox="0 0 24 24" fill="none"><polygon points="12,2 20,7 20,17 12,22 4,17 4,7" fill="#a855f7" fill-opacity="0.22" stroke="#c084fc" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="#e9d5ff"/></svg>',
+        fire:         '<svg viewBox="0 0 24 24" fill="none"><path d="M12 3c3.5 4.2 6.5 6.8 6.5 11.2a6.5 6.5 0 0 1-13 0c0-2.6 1.3-4.6 3.2-6.5 0 2 1.3 2.7 2 2.7-.7-2.6 0-5.2 1.3-7.4z" fill="#fb923c" fill-opacity="0.3" stroke="#fb923c" stroke-width="2" stroke-linejoin="round"/></svg>',
+        frost:        '<svg viewBox="0 0 24 24" fill="none"><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9" stroke="#67e8f9" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="2.5" fill="#cffafe"/></svg>',
+        bolt:         '<svg viewBox="0 0 24 24" fill="none"><path d="M13 3L6 13h5l-1 8 8-10h-5l0-8z" fill="#22d3ee" fill-opacity="0.28" stroke="#22d3ee" stroke-width="2" stroke-linejoin="round"/></svg>',
+        shield:       '<svg viewBox="0 0 24 24" fill="none"><path d="M12 3l7 3v5c0 4.5-3 8-7 9.5C8 19 5 15.5 5 11V6l7-3z" fill="#34d399" fill-opacity="0.22" stroke="#34d399" stroke-width="2" stroke-linejoin="round"/></svg>',
+        heart:        '<svg viewBox="0 0 24 24" fill="none"><path d="M12 20s-7-4.5-7-10a4.2 4.2 0 0 1 7-3.1A4.2 4.2 0 0 1 19 10c0 5.5-7 10-7 10z" fill="#34d399" fill-opacity="0.26" stroke="#34d399" stroke-width="2" stroke-linejoin="round"/></svg>',
+        armor:        '<svg viewBox="0 0 24 24" fill="none"><path d="M12 3l7 3v5c0 4.5-3 8-7 9.5C8 19 5 15.5 5 11V6l7-3z" stroke="#f87171" stroke-width="2"/><path d="M9 7l4 4-3 3 4 4" stroke="#fef08a" stroke-width="2" stroke-linecap="round"/></svg>',
+        boss:         '<svg viewBox="0 0 24 24" fill="none"><path d="M5 17l2-10 5 4 5-4 2 10H5z" fill="#f43f5e" fill-opacity="0.28" stroke="#fb7185" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="14" r="1.8" fill="#fecdd3"/></svg>',
+        coin:         '<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8" fill="#fbbf24" fill-opacity="0.22" stroke="#fbbf24" stroke-width="2"/><path d="M12 8v8M9.5 10.5c0-1 1.1-1.5 2.5-1.5s2.5.6 2.5 1.5-1 1.5-2.5 1.5-2.5.6-2.5 1.5 1.1 1.5 2.5 1.5 2.5-.6 2.5-1.5" stroke="#fde68a" stroke-width="1.6" stroke-linecap="round"/></svg>',
+        wrench:       '<svg viewBox="0 0 24 24" fill="none"><rect x="5" y="5" width="14" height="14" rx="3" fill="#22d3ee" fill-opacity="0.18" stroke="#22d3ee" stroke-width="2"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3" stroke="#a5f3fc" stroke-width="1.8" stroke-linecap="round"/></svg>',
+        gear:         '<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="4.8" stroke="#fbbf24" stroke-width="2.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1" stroke="#fde68a" stroke-width="2" stroke-linecap="round"/></svg>',
+        star:         '<svg viewBox="0 0 24 24" fill="none"><path d="M12 3l2.4 5 5.6.8-4 4 .9 5.5L12 15.6 7.1 18.3l.9-5.5-4-4 5.6-.8L12 3z" fill="#e879f9" fill-opacity="0.28" stroke="#e879f9" stroke-width="1.8" stroke-linejoin="round"/></svg>',
+        apex:         '<svg viewBox="0 0 24 24" fill="none"><polygon points="12,2 21,12 12,22 3,12" fill="#e879f9" fill-opacity="0.3" stroke="#f0abfc" stroke-width="2.2"/><polygon points="12,7 16,12 12,17 8,12" fill="#fdf4ff"/></svg>'
     };
-    return map[id] || map.baseHp;
+    return map[id] || map.apex;
 }

@@ -4,7 +4,7 @@ import { getTowerSvg, SVG_PAUSE, SVG_PLAY, SVG_FAST, SVG_CROWN, SVG_COIN, hudIco
 import { profile, game } from '../core/state.js';
 import { playSfx } from '../core/audio.js';
 import { showToast, haptic } from '../core/ui-utils.js';
-import { getTowerStats, getBaseStats, getUpgradeDiscountMult, getModuleDiscountMult } from './stats.js';
+import { getTowerStats, getBaseStats, getBuildDiscountMult, getUpgradeDiscountMult, getModuleDiscountMult } from './stats.js';
 import { screenToWorld, findClosestPad, spawnShockwave, spawnParticles } from './renderer.js';
 import { notifyTutorialEvent } from './tutorial.js';
 
@@ -137,20 +137,23 @@ export function updateGameHud(forceInspector = false) {
 export function renderGameDeck(rebuild = true) {
     const bar = document.getElementById('game-deck-bar');
     if (rebuild || bar.children.length !== profile.deck.length) {
+        const bDisc = getBuildDiscountMult();
         bar.innerHTML = '';
         profile.deck.forEach((tid, idx) => {
             const def = TOWER_DEFS[tid];
             if (!def) return;
+            const buildCost = Math.max(10, Math.round(def.cost * bDisc));
             const btn = document.createElement('button');
             btn.dataset.tid = tid;
+            btn.dataset.cost = String(buildCost);
             const rarCls = RARITY_INFO[def.rarity]?.cls || 'rarity-common';
             btn.className = `deck-card-btn ${rarCls}`;
-            btn.title = `${def.name} (${def.cost}🪙) — ${def.desc}`;
+            btn.title = `${def.name} (${buildCost}🪙) — ${def.desc}`;
             btn.innerHTML = `
                 <span class="deck-hotkey">${idx + 1}</span>
                 <div class="tower-svg-box" style="width:28px; height:28px;">${getTowerSvg(tid)}</div>
                 <div style="font-size:10.5px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%;">${def.name}</div>
-                <div style="font-size:10.5px; color:#fbbf24; font-weight:800;">${uiIcon('coin', 'hud-coin-ico')} ${def.cost}</div>
+                <div style="font-size:10.5px; color:#fbbf24; font-weight:800;">${uiIcon('coin', 'hud-coin-ico')} ${buildCost}</div>
             `;
             btn.addEventListener('click', () => {
                 game.selectedCard = (game.selectedCard === tid) ? null : tid;
@@ -160,12 +163,14 @@ export function renderGameDeck(rebuild = true) {
             bar.appendChild(btn);
         });
     }
+    const bDisc = getBuildDiscountMult();
     Array.from(bar.children).forEach((btn) => {
         const tid = btn.dataset.tid;
         const def = TOWER_DEFS[tid];
         if (!def) return;
+        const buildCost = Math.max(10, Math.round(def.cost * bDisc));
         btn.classList.toggle('selected', game.selectedCard === tid);
-        btn.classList.toggle('unaffordable', game.coins < def.cost);
+        btn.classList.toggle('unaffordable', game.coins < buildCost);
     });
 }
 
@@ -553,11 +558,12 @@ export function handleArenaClick(clientX, clientY) {
         renderGameDeck(false); renderInspector(true);
     } else if (game.selectedCard) {
         const def = TOWER_DEFS[game.selectedCard];
-        if (game.coins >= def.cost) {
-            game.coins -= def.cost;
+        const buildCost = Math.max(10, Math.round(def.cost * getBuildDiscountMult()));
+        if (game.coins >= buildCost) {
+            game.coins -= buildCost;
             hitPad.tower = {
                 id: def.id, level: 1, cd: 0, angle: 0, recoil: 0, spin: 0, buildAnim: 0.22,
-                module: 'none', spent: def.cost, kills: 0, totalDmg: 0,
+                module: 'none', spent: buildCost, kills: 0, totalDmg: 0,
                 targetMode: (def.id === 'orbital' || def.id === 'sniper' || def.id === 'railgun') ? 'strong' : 'closest'
             };
             game.matchBuilds = (game.matchBuilds || 0) + 1;
@@ -569,7 +575,7 @@ export function handleArenaClick(clientX, clientY) {
             spawnShockwave(hitPad.x, hitPad.y, def.color, 34, 0.25);
             updateGameHud(true);
         } else {
-            showToast(`Servono ${def.cost} 🪙 per piazzare ${def.name}!`);
+            showToast(`Servono ${buildCost} 🪙 per piazzare ${def.name}!`);
         }
     } else {
         showToast('Seleziona prima una torre nella barra in basso!');

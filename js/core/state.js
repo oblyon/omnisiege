@@ -1,5 +1,5 @@
 /* Stato Condiviso Applicazione, Profilo Giocatore (Lv.25, Pass Battaglia, Admin) e Stato Partita */
-import { LOCAL_STORAGE_KEY, ADMIN_EMAILS, SKILL_NODES, BATTLE_PASS_TIERS, PASS_XP_PER_TIER, PASS_SEASON_ID, getLocalDateKey, createDailyMissions, DAILY_MISSION_POOL } from '../config/progression.js';
+import { LOCAL_STORAGE_KEY, ADMIN_EMAILS, SKILL_NODES, BATTLE_PASS_TIERS, PASS_XP_PER_TIER, PASS_SEASON_ID, getLocalDateKey, createDailyMissions, DAILY_MISSION_POOL, computeLabBonuses } from '../config/progression.js';
 import { TOWER_DEFS, MAX_CARD_LEVEL } from '../config/towers.js';
 import { LEVELS } from '../config/levels.js';
 
@@ -268,12 +268,33 @@ export function saveGuestProfile(prof) {
 }
 
 export let profile = loadGuestProfile();
+let cachedLabBonuses = null;
+let cachedLabRef = null;
+
+export function invalidateLabCache() {
+    cachedLabBonuses = null;
+    cachedLabRef = null;
+}
+
 export function setProfile(nextProfile) {
     profile = nextProfile;
+    invalidateLabCache();
 }
 
 export function getSkill(id) {
     return profile.skills[id] || 0;
+}
+
+export function getLabBonuses(prof = profile) {
+    if (prof === profile && cachedLabBonuses && cachedLabRef === profile.skills) {
+        return cachedLabBonuses;
+    }
+    const res = computeLabBonuses(prof?.skills || {});
+    if (prof === profile) {
+        cachedLabBonuses = res;
+        cachedLabRef = profile.skills;
+    }
+    return res;
 }
 
 export function isAdmin() {
@@ -289,7 +310,8 @@ export function getPassTier(prof = profile) {
 export function addPassXp(rawXp) {
     if (!rawXp || rawXp <= 0) return 0;
     if (!profile.battlePass) profile.battlePass = defaultProfile().battlePass;
-    const mult = 1 + getSkill('passBoost') * 0.12;
+    const lab = getLabBonuses(profile);
+    const mult = 1 + (lab.passXpPct || 0) / 100;
     const gained = Math.max(1, Math.round(rawXp * mult));
     const maxXp = BATTLE_PASS_TIERS.length * PASS_XP_PER_TIER;
     profile.battlePass.xp = Math.min(maxXp, (profile.battlePass.xp || 0) + gained);

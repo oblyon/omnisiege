@@ -7,15 +7,15 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <link rel="manifest" href="manifest.webmanifest">
-    <title>OmniSiege v0.9 — Tower Defense 360°</title>
+    <title>OmniSiege v2.1 — Tower Defense 360°</title>
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1120'/%3E%3Cpolygon points='32,8 50,16 50,34 32,56 14,34 14,16' fill='%2338bdf8' stroke='%23e0f2fe' stroke-width='2.5'/%3E%3Ccircle cx='32' cy='30' r='7' fill='%230b1120'/%3E%3C/svg%3E">
         <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/base.css?v=2.0.0">
-    <link rel="stylesheet" href="css/hub.css?v=2.0.0">
-    <link rel="stylesheet" href="css/game.css?v=2.0.0">
-    <link rel="stylesheet" href="css/modals.css?v=2.0.0">
+    <link rel="stylesheet" href="css/base.css?v=2.1.0">
+    <link rel="stylesheet" href="css/hub.css?v=2.1.0">
+    <link rel="stylesheet" href="css/game.css?v=2.1.0">
+    <link rel="stylesheet" href="css/modals.css?v=2.1.0">
 </head>
 <body>
 
@@ -272,25 +272,37 @@
             <div class="shop-row-grid" id="shop-gems-grid"></div>
         </section>
 
-        <!-- TAB 5: ALBERO RICERCA (AMPLIATO: 24 NODI, 5 TIER, 4 RAMI + APEX) -->
+        <!-- TAB 5: MEGA-ALBERO DEL LABORATORIO (145 NODI, 4 ANELLI, 8 SETTORI, PAN & ZOOM) -->
         <section id="tab-skills" class="tab-panel">
             <div class="skill-header-bar">
-                <div style="display:flex; flex-direction:column; gap:5px;">
-                    <div style="font-size:15px; font-weight:900;">Albero Ricerca <span id="skill-total-progress" style="color:#38bdf8;">0/125</span></div>
-                    <div class="skill-legend">
-                        <span class="legend-dot" style="color:#f87171;">● Offesa</span>
-                        <span class="legend-dot" style="color:#38bdf8;">● Difesa</span>
-                        <span class="legend-dot" style="color:#fbbf24;">● Economia</span>
-                        <span class="legend-dot" style="color:#a855f7;">● Elementi</span>
-                        <span class="legend-dot" style="color:#e879f9;">◆ Apex</span>
+                <div class="skill-header-left">
+                    <div class="skill-header-title-row">
+                        <span class="skill-main-title">Mega-Albero Lab</span>
+                        <span id="skill-total-progress" class="skill-prog-pill">0/1060</span>
+                        <span class="skill-hint-pill">⚡ Doppio Click = Potenzia +1</span>
+                    </div>
+                    <div class="skill-search-wrap">
+                        <input type="search" id="skill-search-input" class="skill-search-input" placeholder="Cerca bonus (es. critico, scudo, gelo, droni, monete...)" autocomplete="off">
+                        <span id="skill-search-count" class="skill-search-count"></span>
                     </div>
                 </div>
-                <button class="btn-secondary" id="btn-reset-skills" style="min-height:36px; padding:6px 12px; font-size:12px;" title="Rimborsa il 100% degli Ingranaggi spesi nell'albero"><span class="ui-ico" data-ui-ico="retry"></span> Reset (0 <span class="inline-curr-ico" data-curr-ico="gear"></span>)</button>
+                <button class="btn-secondary" id="btn-reset-skills" style="min-height:40px; padding:6px 14px; font-size:12.5px; white-space:nowrap;" title="Rimborsa il 100% degli Ingranaggi spesi nell'albero"><span class="ui-ico" data-ui-ico="retry"></span> Reset (0 <span class="inline-curr-ico" data-curr-ico="gear"></span>)</button>
             </div>
+            <div class="skill-sector-bar" id="skill-sector-bar" role="group" aria-label="Salta a settore"></div>
             <div class="skill-tree-layout">
-                <div class="skill-canvas-scroll">
-                    <div class="skill-canvas-wrap" id="skill-tree-container">
-                        <svg class="skill-svg" id="skill-svg" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
+                <div class="skill-viewport" id="skill-viewport">
+                    <div class="skill-stage" id="skill-stage">
+                        <svg class="skill-rings-svg" id="skill-rings-svg" viewBox="0 0 2600 2600"></svg>
+                        <svg class="skill-svg" id="skill-svg" viewBox="0 0 2600 2600"></svg>
+                        <div class="skill-nodes-layer" id="skill-nodes-layer"></div>
+                        <div class="skill-vfx-layer" id="skill-vfx-layer"></div>
+                    </div>
+                    <div class="skill-zoom-controls">
+                        <button type="button" class="skill-ctrl-btn" id="btn-skill-zoom-in" title="Zoom Avanti">+</button>
+                        <button type="button" class="skill-ctrl-btn" id="btn-skill-zoom-out" title="Zoom Indietro">−</button>
+                        <span class="skill-zoom-readout" id="skill-zoom-readout">75%</span>
+                        <button type="button" class="skill-ctrl-btn wide" id="btn-skill-center" title="Centra sul Nucleo">🎯 Nucleo</button>
+                        <button type="button" class="skill-ctrl-btn wide" id="btn-skill-fit" title="Adatta intero albero allo schermo">🗺️ Adatta</button>
                     </div>
                 </div>
                 <div class="skill-detail-card" id="skill-detail-card"></div>
@@ -692,8 +704,8 @@
 <div id="hub-toast">Messaggio</div>
 
 <!-- Versione di gioco fissa in basso a destra -->
-<div id="app-ver-badge" class="ver-badge-fixed" aria-label="Versione di gioco">v2.0.0</div>
+<div id="app-ver-badge" class="ver-badge-fixed" aria-label="Versione di gioco">v2.1.0</div>
 
-<script type="module" src="js/main.js?v=2.0.0"></script>
+<script type="module" src="js/main.js?v=2.1.0"></script>
 </body>
 </html>

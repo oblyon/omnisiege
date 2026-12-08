@@ -16,7 +16,7 @@ const SUPPLY_COOLDOWN_MS = 3 * 60 * 1000;
 
 function getEnemyTraitLabel(def) {
     if (!def) return 'Standard';
-    if (def.boss) return 'Boss R.20';
+    if (def.boss) return 'Boss R.30';
     if (def.healAura) return 'Medico Cura';
     if (def.splitInto) return 'Scissione';
     if (def.explodeOnDeath) return 'Esplode';
