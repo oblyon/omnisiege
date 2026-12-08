@@ -372,6 +372,7 @@ export async function initCloudStorage() {
 export async function saveProfile() {
     const now = Date.now();
     profile.accountMeta = {
+        ...(profile.accountMeta || {}),
         displayName: accountState.loggedIn ? accountState.displayName : (profile.accountMeta?.displayName || ''),
         updatedAt: now
     };

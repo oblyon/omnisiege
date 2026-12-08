@@ -153,7 +153,7 @@ function animateCameraTo(targetX, targetY, targetZoom, duration = 280) {
         const ease = 1 - Math.pow(1 - p, 3);
         cam.x = startX + (targetX - startX) * ease;
         cam.y = startY + (targetY - startY) * ease;
-        cam.zoom = startZ + (targetZ - startZ) * ease;
+        cam.zoom = startZ + (targetZoom - startZ) * ease;
         applyCamera();
         if (p < 1) cam.animId = requestAnimationFrame(step);
         else cam.animId = null;
