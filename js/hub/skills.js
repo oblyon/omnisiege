@@ -744,7 +744,19 @@ export function renderSkillTreeTab() {
             lastTapId = node.id;
             lastTapTime = now;
             selectedSkillId = node.id;
-            renderSkillDetailPanel();
+            // Posiziona dinamicamente i controlli zoom sotto l'header su mobile per zero sovrapposizioni
+    const topHudEl = document.getElementById('skill-top-hud');
+    const zoomCtrlEl = document.querySelector('.skill-zoom-controls');
+    if (zoomCtrlEl) {
+        if (window.innerWidth <= 820 && topHudEl) {
+            const th = topHudEl.offsetHeight;
+            if (th > 0) zoomCtrlEl.style.top = `${th + 14}px`;
+        } else {
+            zoomCtrlEl.style.top = '';
+        }
+    }
+
+    renderSkillDetailPanel();
             nodesLayer.querySelectorAll('.skill-node-btn.selected').forEach(el => el.classList.remove('selected'));
             btn.classList.add('selected');
         });
@@ -761,6 +773,18 @@ export function renderSkillTreeTab() {
     }
     nodesLayer.innerHTML = '';
     nodesLayer.appendChild(frag);
+
+    // Posiziona dinamicamente i controlli zoom sotto l'header su mobile per zero sovrapposizioni
+    const topHudEl = document.getElementById('skill-top-hud');
+    const zoomCtrlEl = document.querySelector('.skill-zoom-controls');
+    if (zoomCtrlEl) {
+        if (window.innerWidth <= 820 && topHudEl) {
+            const th = topHudEl.offsetHeight;
+            if (th > 0) zoomCtrlEl.style.top = `${th + 14}px`;
+        } else {
+            zoomCtrlEl.style.top = '';
+        }
+    }
 
     renderSkillDetailPanel();
 }
@@ -872,6 +896,9 @@ function renderSkillDetailPanel() {
 
     const pipsCount = Math.min(node.maxLv, 15);
     const pipsHtml = `<div class="skill-pips-row">${Array.from({ length: pipsCount }, (_, idx) => `<span class="skill-pip ${idx < lv ? 'filled' : ''}" style="--pip-col:${lv >= node.maxLv ? '#fbbf24' : bColor};"></span>`).join('')}</div>`;
+    const fmtBonusHtml = (txt) => String(txt || '')
+        .replaceAll('🪙', uiIcon('coin', 'hud-coin-ico'))
+        .replaceAll('⚡', uiIcon('energy'));
     const nextMode = HUD_MODES[(HUD_MODES.indexOf(hudMode) + 1) % HUD_MODES.length];
 
     det.innerHTML = `
@@ -904,9 +931,9 @@ function renderSkillDetailPanel() {
                     </div>
                     <div style="display:flex; justify-content:space-between; gap:8px;">
                         <span style="color:#94a3b8;">Bonus attivo</span>
-                        <strong style="color:#34d399; text-align:right;">${node.bonusText(lv)}</strong>
+                        <strong style="color:#34d399; text-align:right;">${fmtBonusHtml(node.bonusText(lv))}</strong>
                     </div>
-                    ${lv < node.maxLv ? `<div style="display:flex; justify-content:space-between; gap:8px; font-size:11.5px;"><span style="color:#64748b;">Prossimo livello</span><span style="color:#38bdf8; font-weight:800; text-align:right;">${node.bonusText(lv + 1)}</span></div>` : ''}
+                    ${lv < node.maxLv ? `<div style="display:flex; justify-content:space-between; gap:8px; font-size:11.5px;"><span style="color:#64748b;">Prossimo livello</span><span style="color:#38bdf8; font-weight:800; text-align:right;">${fmtBonusHtml(node.bonusText(lv + 1))}</span></div>` : ''}
                     ${reqHtml}
                 </div>
                 <div class="skill-buy-actions">
@@ -932,7 +959,19 @@ function renderSkillDetailPanel() {
             localStorage.setItem(HUD_MODE_STORAGE_KEY, hudMode);
             localStorage.removeItem(HUD_H_STORAGE_KEY);
         } catch (_) {}
-        renderSkillDetailPanel();
+        // Posiziona dinamicamente i controlli zoom sotto l'header su mobile per zero sovrapposizioni
+    const topHudEl = document.getElementById('skill-top-hud');
+    const zoomCtrlEl = document.querySelector('.skill-zoom-controls');
+    if (zoomCtrlEl) {
+        if (window.innerWidth <= 820 && topHudEl) {
+            const th = topHudEl.offsetHeight;
+            if (th > 0) zoomCtrlEl.style.top = `${th + 14}px`;
+        } else {
+            zoomCtrlEl.style.top = '';
+        }
+    }
+
+    renderSkillDetailPanel();
     });
 
     det.querySelectorAll('.btn-jump-req').forEach(b => {
