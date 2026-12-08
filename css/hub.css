@@ -3838,3 +3838,203 @@
         padding: 6px 8px !important;
     }
 }
+
+/* ============================================================================
+ * v2.6.0 — AVATAR CUSTOMIZER (NO DOUBLE SCROLLBAR) + 3 PROPOSTE ICONE MODAL
+ * ========================================================================== */
+.avatar-cust-box {
+    overflow: hidden !important;
+    display: flex !important;
+    flex-direction: column !important;
+    max-height: 86dvh !important;
+}
+.avatar-cust-box .av-cust-big-avatar {
+    width: 78px !important;
+    height: 78px !important;
+    padding: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+}
+.avatar-cust-box .prof-av-grid-modal,
+.avatar-cust-box .prof-frame-list-modal {
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: 44dvh !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    scrollbar-width: thin;
+    scrollbar-color: #334155 transparent;
+}
+.prof-frame-hex-swatch {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    overflow: visible;
+}
+.prof-frame-hex-swatch svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+.auth-avatar.hex-emblem-host {
+    width: 62px !important;
+    height: 62px !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+}
+
+/* Pulsante temporaneo in Home per aprire il confronto 3 Proposte Icone */
+.home-proposals-pill {
+    order: 1;
+    width: 100%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 7px 12px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, rgba(14, 116, 144, 0.35), rgba(88, 28, 135, 0.38));
+    border: 1.5px solid rgba(56, 189, 248, 0.55);
+    color: #e0f2fe;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform 0.12s ease, border-color 0.15s ease;
+}
+.home-proposals-pill:hover {
+    border-color: #fde047;
+    transform: translateY(-1px);
+}
+
+/* Modale Confronto 3 Proposte Icone Risorse */
+.icon-proposals-box {
+    width: min(96vw, 1140px) !important;
+    max-width: 1140px !important;
+    max-height: 90dvh !important;
+    overflow-y: auto !important;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+.ip-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+@media (max-width: 960px) {
+    .ip-grid { grid-template-columns: 1fr; }
+}
+.ip-card {
+    background: linear-gradient(180deg, #16233d 0%, #0d1629 100%);
+    border: 2px solid #2b416c;
+    border-radius: 16px;
+    padding: 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.ip-card-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+}
+.ip-num-badge {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    background: linear-gradient(180deg, #fde047, #d97706);
+    color: #0b1120;
+    border: 2px solid #0b0f1a;
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+.ip-title {
+    font-size: 14px;
+    font-weight: 900;
+    color: #f8fafc;
+    line-height: 1.2;
+}
+.ip-sub {
+    font-size: 11px;
+    color: #94a3b8;
+    line-height: 1.35;
+    margin-top: 2px;
+}
+.ip-section-lbl {
+    font-size: 10.5px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.45px;
+    color: #7dd3fc;
+}
+.ip-topbar-demo {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 8px;
+    border-radius: 12px;
+    background: linear-gradient(180deg, #172542 0%, #0f1a30 100%);
+    border: 1.5px solid #2c4370;
+}
+.ip-mini-pill {
+    height: 32px;
+    padding: 0 8px 0 6px;
+    border-radius: 9px;
+    background: #0b1120;
+    border: 1.5px solid #334e80;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+.ip-ico-22 {
+    width: 22px;
+    height: 22px;
+    display: inline-flex;
+    flex-shrink: 0;
+}
+.ip-ico-22 svg { width: 100%; height: 100%; display: block; }
+.ip-mini-val {
+    font-family: var(--font-display);
+    font-size: 12px;
+    font-weight: 900;
+    color: #f8fafc;
+}
+.ip-shop-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px;
+}
+.ip-shop-tile {
+    background: rgba(11, 17, 32, 0.85);
+    border: 1.5px solid #24375c;
+    border-radius: 12px;
+    padding: 8px 4px 7px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+}
+.ip-ico-48 {
+    width: 48px;
+    height: 48px;
+    display: inline-flex;
+    filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.5));
+}
+.ip-ico-48 svg { width: 100%; height: 100%; display: block; }
+.ip-shop-lbl {
+    font-size: 9.5px;
+    font-weight: 800;
+    color: #cbd5e1;
+    text-align: center;
+}

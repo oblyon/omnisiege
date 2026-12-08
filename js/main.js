@@ -11,7 +11,8 @@ import {
     resetAccountPassword, updateCommanderName, syncProfileNow,
     applyFirebaseConfigJson, clearCustomFirebaseConfig,
     resetOwnAccount, adminQuickGrant, selectProfileAvatar, selectProfileFrame,
-    openAvatarCustomizerModal, closeAvatarCustomizerModal, switchAvatarCustomizerTab, confirmAvatarCustomization
+    openAvatarCustomizerModal, closeAvatarCustomizerModal, switchAvatarCustomizerTab, confirmAvatarCustomization,
+    openIconProposalsModal, closeIconProposalsModal
 } from './core/storage.js';
 import { switchHubTab, renderHub, updateNavIndicator, initHubSwipe, jumpToShopSection } from './hub/hub.js';
 import { drawHubAmbient } from './hub/ambient.js';
@@ -591,6 +592,8 @@ window.openAvatarCustomizerModal = openAvatarCustomizerModal;
 window.closeAvatarCustomizerModal = closeAvatarCustomizerModal;
 window.switchAvatarCustomizerTab = switchAvatarCustomizerTab;
 window.confirmAvatarCustomization = confirmAvatarCustomization;
+window.openIconProposalsModal = openIconProposalsModal;
+window.closeIconProposalsModal = closeIconProposalsModal;
 window.advanceCrateUnpack = advanceCrateUnpack;
 window.revealAllCrateCards = revealAllCrateCards;
 window.adminQuickGrant = adminQuickGrant;

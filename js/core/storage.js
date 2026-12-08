@@ -7,7 +7,7 @@ import {
     saveGuestProfile, computeCommanderPower, computeCommanderRank, isAdmin, getPassTier, addPassXp, callbacks
 } from './state.js';
 import { playSfx } from './audio.js';
-import { SVG_POWER, uiIcon, getTowerSvg, inlineCurrSvg } from '../assets/svg-icons.js';
+import { SVG_POWER, uiIcon, getTowerSvg, inlineCurrSvg, getHexEmblemFrameSvg, ICON_PROPOSALS } from '../assets/svg-icons.js';
 import { showToast, escapeHtml } from './ui-utils.js';
 
 let firebaseApp = null;
@@ -150,14 +150,19 @@ function applyAvatarToElement(el, towerId, frameId, fallbackLetter) {
     if (!el) return;
     for (const f of PROFILE_FRAMES) el.classList.remove(`frame-${f.id}`);
     const validFrame = PROFILE_FRAMES.find(f => f.id === frameId) ? frameId : 'steel';
-    el.classList.add(`frame-${validFrame}`);
-    if (towerId && TOWER_DEFS[towerId] && profile.cards?.[towerId]?.owned) {
-        el.classList.add('has-tower-avatar');
-        el.innerHTML = getTowerSvg(towerId);
-    } else {
-        el.classList.remove('has-tower-avatar');
-        el.textContent = fallbackLetter;
-    }
+    el.classList.add(`frame-${validFrame}`, 'hex-emblem-host');
+    const hasTower = Boolean(towerId && TOWER_DEFS[towerId] && profile.cards?.[towerId]?.owned);
+    el.classList.toggle('has-tower-avatar', hasTower);
+    const inner = hasTower
+        ? getTowerSvg(towerId)
+        : `<span class="hex-emblem-letter">${escapeHtml(fallbackLetter || 'C')}</span>`;
+    el.innerHTML = `
+        <div class="hex-emblem-shell frame-${validFrame}">
+            ${getHexEmblemFrameSvg(validFrame)}
+            <div class="hex-emblem-avatar">${inner}</div>
+            <div class="hex-emblem-glass" aria-hidden="true"></div>
+        </div>
+    `;
 }
 
 let draftAvatarTower = null;
@@ -259,7 +264,7 @@ function renderAvatarCustomizerModal() {
         const priceTag = (!unlocked && f.unlockType === 'gems') ? `${f.costGems} ${inlineCurrSvg('gem')}` : (unlocked ? (selected ? `${uiIcon('check')} Selezionata` : 'Disponibile') : `${uiIcon('lock')} Bloccata`);
         return `
             <button type="button" class="prof-frame-btn ${selected ? 'selected' : ''} ${unlocked ? '' : 'locked'}" style="--fr-col:${f.color};" onclick="selectProfileFrame('${f.id}')" title="${f.desc}">
-                <span class="prof-frame-swatch frame-${f.id}"></span>
+                <span class="prof-frame-hex-swatch">${getHexEmblemFrameSvg(f.id)}</span>
                 <div style="min-width:0; flex:1;">
                     <div class="prof-frame-name">${f.name}</div>
                     <div class="prof-frame-desc">${f.desc}</div>
@@ -270,23 +275,27 @@ function renderAvatarCustomizerModal() {
     }).join('');
 
     box.innerHTML = `
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-shrink:0;">
             <h2 style="font-size:19px; margin:0; display:flex; align-items:center; gap:6px;">${uiIcon('sparkles')} Personalizza Profilo</h2>
             <button type="button" class="icon-btn" onclick="closeAvatarCustomizerModal()" title="Chiudi">${uiIcon('close')}</button>
         </div>
 
-        <div class="av-cust-preview">
-            <div class="av-cust-big-avatar has-tower-avatar frame-${selFrameDef.id}">
-                ${getTowerSvg(selTowerDef.id)}
+        <div class="av-cust-preview" style="flex-shrink:0;">
+            <div class="av-cust-big-avatar hex-emblem-host">
+                <div class="hex-emblem-shell frame-${selFrameDef.id}">
+                    ${getHexEmblemFrameSvg(selFrameDef.id)}
+                    <div class="hex-emblem-avatar">${getTowerSvg(selTowerDef.id)}</div>
+                    <div class="hex-emblem-glass" aria-hidden="true"></div>
+                </div>
             </div>
             <div>
                 <div style="font-size:15.5px; font-weight:900; color:#f8fafc;">${selTowerDef.name}</div>
                 <div style="font-size:12px; font-weight:800; color:${selFrameDef.color}; margin-top:2px;">Cornice: ${selFrameDef.name}</div>
-                <div style="font-size:11px; color:#94a3b8; margin-top:2px;">Anteprima live del tuo badge Comandante</div>
+                <div style="font-size:11px; color:#94a3b8; margin-top:2px;">Emblema Esagonale Corazzato 2.5D</div>
             </div>
         </div>
 
-        <div class="av-cust-tabs">
+        <div class="av-cust-tabs" style="flex-shrink:0;">
             <button type="button" class="av-cust-tab btn-sm ${customizerActiveTab === 'avatars' ? 'active' : ''}" onclick="switchAvatarCustomizerTab('avatars')">${uiIcon('shield')} Avatar Torrette (${ownedCount}/${towersArr.length})</button>
             <button type="button" class="av-cust-tab btn-sm ${customizerActiveTab === 'frames' ? 'active' : ''}" onclick="switchAvatarCustomizerTab('frames')">${uiIcon('sparkles')} Cornici Profilo (${PROFILE_FRAMES.length})</button>
         </div>
@@ -296,11 +305,69 @@ function renderAvatarCustomizerModal() {
             : `<div class="prof-frame-list-modal">${framesHtml}</div>`
         }
 
-        <div style="display:flex; gap:8px; margin-top:4px;">
+        <div style="display:flex; gap:8px; margin-top:4px; flex-shrink:0;">
             <button type="button" class="btn-secondary btn-md" style="flex:0.7;" onclick="closeAvatarCustomizerModal()">Annulla</button>
             <button type="button" class="btn-primary btn-md" style="flex:1.4;" onclick="confirmAvatarCustomization()">${uiIcon('check')} Conferma & Applica</button>
         </div>
     `;
+}
+
+export function openIconProposalsModal() {
+    const modal = document.getElementById('icon-proposals-modal');
+    const box = document.getElementById('icon-proposals-box');
+    if (!modal || !box) return;
+    const resOrder = [
+        { key: 'gem',    label: 'Diamanti',   sample: '7.495' },
+        { key: 'key',    label: 'Chiavi',     sample: '24' },
+        { key: 'gear',   label: 'Ingranaggi', sample: '1.250' },
+        { key: 'energy', label: 'Energia',    sample: '5/5' },
+        { key: 'coin',   label: 'Monete',     sample: '340' }
+    ];
+    box.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-shrink:0;">
+            <div>
+                <h2 style="font-size:19px; margin:0; display:flex; align-items:center; gap:7px;">${uiIcon('sparkles')} Confronto 3 Proposte Icone Risorse</h2>
+                <div style="font-size:11.5px; color:#94a3b8; margin-top:2px;">Anteprima reale a <strong>22×22px (Top Bar)</strong> e <strong>48×48px (Shop)</strong> — Scegli 1, 2 o 3!</div>
+            </div>
+            <button type="button" class="icon-btn btn-sm" style="width:36px;min-width:36px;padding:0!important;" onclick="closeIconProposalsModal()" title="Chiudi">${uiIcon('close')}</button>
+        </div>
+        <div class="ip-grid">
+            ${ICON_PROPOSALS.map(prop => `
+                <div class="ip-card">
+                    <div class="ip-card-head">
+                        <span class="ip-num-badge">#${prop.id}</span>
+                        <div>
+                            <div class="ip-title">${prop.name}</div>
+                            <div class="ip-sub">${prop.tagline}</div>
+                        </div>
+                    </div>
+                    <div class="ip-section-lbl">Vista Top Bar (22×22px)</div>
+                    <div class="ip-topbar-demo">
+                        ${resOrder.map(r => `
+                            <div class="ip-mini-pill" title="${r.label}">
+                                <span class="ip-ico-22">${prop.icons[r.key]}</span>
+                                <span class="ip-mini-val">${r.sample}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div class="ip-section-lbl">Vista Shop / Dettaglio (48×48px)</div>
+                    <div class="ip-shop-grid">
+                        ${resOrder.map(r => `
+                            <div class="ip-shop-tile">
+                                <span class="ip-ico-48">${prop.icons[r.key]}</span>
+                                <span class="ip-shop-lbl">${r.label}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('')}
+        </div>
+    `;
+    modal.classList.add('open');
+}
+
+export function closeIconProposalsModal() {
+    document.getElementById('icon-proposals-modal')?.classList.remove('open');
 }
 
 export function updateAccountHeaderUI() {

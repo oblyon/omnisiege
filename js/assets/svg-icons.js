@@ -352,3 +352,280 @@ export function getModuleAbilityIconKey(m) {
 export function cleanModuleTitle(label) {
     return String(label || '').replace(/^[^\wÀ-ÿ+]+/u, '').trim() || String(label || '');
 }
+
+/* ============================================================================
+ * PARTE 1 — EMBLEMA ESAGONALE CORAZZATO 2.5D CON 7 CORNICI DISTINTE
+ * ========================================================================== */
+export function getHexEmblemFrameSvg(frameId = 'steel') {
+    const palettes = {
+        steel:      { rim: 'url(#gSteel)',  innerRim: '#CBD5E1', wing: '#64748B', wingHi: '#E2E8F0', well: '#0E172A', accent: '#94A3B8' },
+        orbital:    { rim: 'url(#gBlue)',   innerRim: '#7DD3FC', wing: '#0284C7', wingHi: '#BAE6FD', well: '#0A192F', accent: '#38BDF8' },
+        solar:      { rim: 'url(#gOrange)', innerRim: '#FDE047', wing: '#EA580C', wingHi: '#FED7AA', well: '#1C100B', accent: '#FB923C' },
+        cryo:       { rim: 'url(#gCyan)',   innerRim: '#CFFAFE', wing: '#0891B2', wingHi: '#ECFEFF', well: '#071B26', accent: '#22D3EE' },
+        gold_crown: { rim: 'url(#gGold)',   innerRim: '#FEF08A', wing: '#D97706', wingHi: '#FEF9C3', well: '#1A1308', accent: '#FACC15' },
+        cosmic:     { rim: 'url(#gPurple)', innerRim: '#F5D0FE', wing: '#9333EA', wingHi: '#E9D5FF', well: '#140A24', accent: '#E879F9' },
+        legend:     { rim: 'url(#gGold)',   innerRim: '#FEF08A', wing: '#E11D48', wingHi: '#FDE047', well: '#1B0C14', accent: '#F43F5E' }
+    };
+    const p = palettes[frameId] || palettes.steel;
+
+    let backDeco = '';
+    let frontDeco = '';
+
+    if (frameId === 'steel') {
+        // Piastre metalliche laterali + 6 rivetti lavorati sui vertici
+        frontDeco = `
+            <path d="M12 18l5-3 2 3-5 3zM52 18l-5-3-2 3 5 3zM12 44l5 3 2-3-5-3zM52 44l-5 3-2-3 5-3z" fill="#CBD5E1" stroke="#0B0F1A" stroke-width="1.2"/>
+            <circle cx="32" cy="7.2" r="2" fill="#E2E8F0" stroke="#0B0F1A" stroke-width="1.1"/>
+            <circle cx="53.2" cy="19.2" r="1.9" fill="#E2E8F0" stroke="#0B0F1A" stroke-width="1.1"/>
+            <circle cx="53.2" cy="42.8" r="1.9" fill="#E2E8F0" stroke="#0B0F1A" stroke-width="1.1"/>
+            <circle cx="10.8" cy="19.2" r="1.9" fill="#E2E8F0" stroke="#0B0F1A" stroke-width="1.1"/>
+            <circle cx="10.8" cy="42.8" r="1.9" fill="#E2E8F0" stroke="#0B0F1A" stroke-width="1.1"/>
+            <circle cx="32" cy="54.8" r="1.9" fill="#94A3B8" stroke="#0B0F1A" stroke-width="1.1"/>
+        `;
+    } else if (frameId === 'orbital') {
+        // Archi radar ciano + nodi circuito luminosi
+        backDeco = `
+            <path d="M10 11 A27 27 0 0 1 54 11" fill="none" stroke="#38BDF8" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="6 4"/>
+            <path d="M54 51 A27 27 0 0 1 10 51" fill="none" stroke="#0284C7" stroke-width="2" stroke-linecap="round" stroke-dasharray="5 4"/>
+        `;
+        frontDeco = `
+            <circle cx="32" cy="5.5" r="2.8" fill="#38BDF8" stroke="#0B0F1A" stroke-width="1.4"/>
+            <circle cx="32" cy="5.5" r="1.1" fill="#FFFFFF"/>
+            <circle cx="55.5" cy="19" r="2.5" fill="#22D3EE" stroke="#0B0F1A" stroke-width="1.3"/>
+            <circle cx="8.5" cy="19" r="2.5" fill="#22D3EE" stroke="#0B0F1A" stroke-width="1.3"/>
+            <circle cx="55.5" cy="43" r="2.5" fill="#38BDF8" stroke="#0B0F1A" stroke-width="1.3"/>
+            <circle cx="8.5" cy="43" r="2.5" fill="#38BDF8" stroke="#0B0F1A" stroke-width="1.3"/>
+            <path d="M1 31h7M56 31h7" stroke="#7DD3FC" stroke-width="2.2" stroke-linecap="round"/>
+        `;
+    } else if (frameId === 'cryo') {
+        // Punte di cristallo di ghiaccio affilate ai 6 vertici
+        backDeco = `
+            <polygon points="32,-3 36.5,8 27.5,8" fill="#CFFAFE" stroke="#0B0F1A" stroke-width="1.8" stroke-linejoin="round"/>
+            <polygon points="62,15 52,22 50,14" fill="#67E8F9" stroke="#0B0F1A" stroke-width="1.8" stroke-linejoin="round"/>
+            <polygon points="2,15 12,22 14,14" fill="#67E8F9" stroke="#0B0F1A" stroke-width="1.8" stroke-linejoin="round"/>
+            <polygon points="62,47 50,48 52,40" fill="#22D3EE" stroke="#0B0F1A" stroke-width="1.8" stroke-linejoin="round"/>
+            <polygon points="2,47 14,48 12,40" fill="#22D3EE" stroke="#0B0F1A" stroke-width="1.8" stroke-linejoin="round"/>
+        `;
+        frontDeco = `
+            <polygon points="32,1 34.4,6.8 32,9.5 29.6,6.8" fill="#ECFEFF" stroke="#0B0F1A" stroke-width="1.2"/>
+            <path d="M16 14l4 3M48 14l-4 3" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" opacity="0.85"/>
+        `;
+    } else if (frameId === 'solar') {
+        // Creste angolari dorate/arancio fiammeggianti
+        backDeco = `
+            <polygon points="32,-3 38,8 32,5 26,8" fill="url(#gGold)" stroke="#0B0F1A" stroke-width="1.8" stroke-linejoin="round"/>
+            <polygon points="5,13 15,15 11,24" fill="url(#gOrange)" stroke="#0B0F1A" stroke-width="1.8" stroke-linejoin="round"/>
+            <polygon points="59,13 49,15 53,24" fill="url(#gOrange)" stroke="#0B0F1A" stroke-width="1.8" stroke-linejoin="round"/>
+            <polygon points="4,46 13,40 15,49" fill="url(#gRed)" stroke="#0B0F1A" stroke-width="1.8" stroke-linejoin="round"/>
+            <polygon points="60,46 51,40 49,49" fill="url(#gRed)" stroke="#0B0F1A" stroke-width="1.8" stroke-linejoin="round"/>
+        `;
+        frontDeco = `
+            <polygon points="32,3 35.5,7.5 32,11 28.5,7.5" fill="#FEF08A" stroke="#0B0F1A" stroke-width="1.3"/>
+            <path d="M12 22l-4 9 4 9M52 22l4 9-4 9" stroke="#FDE047" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        `;
+    } else if (frameId === 'gold_crown') {
+        // Ali scolpite laterali + Corona reale a 3 punte sul vertice superiore
+        backDeco = `
+            <path d="M9 22L0 17l3 8-4 6 5 5 5-2z" fill="url(#gGold)" stroke="#0B0F1A" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M55 22l9-5-3 8 4 6-5 5-5-2z" fill="url(#gGold)" stroke="#0B0F1A" stroke-width="1.8" stroke-linejoin="round"/>
+        `;
+        frontDeco = `
+            <path d="M21 9.5L18.5 1.5l7.5 4.2L32 -2.5l6 8.2 7.5-4.2L43 9.5z" fill="url(#gGold)" stroke="#0B0F1A" stroke-width="1.8" stroke-linejoin="round"/>
+            <circle cx="32" cy="5.8" r="2.2" fill="#F43F5E" stroke="#0B0F1A" stroke-width="1.1"/>
+            <circle cx="24.5" cy="6.8" r="1.4" fill="#38BDF8" stroke="#0B0F1A" stroke-width="0.9"/>
+            <circle cx="39.5" cy="6.8" r="1.4" fill="#38BDF8" stroke="#0B0F1A" stroke-width="0.9"/>
+        `;
+    } else if (frameId === 'cosmic') {
+        // Anello energetico cosmico rotante + 4 gemme incastonate
+        backDeco = `
+            <circle class="hex-cosmic-ring" cx="32" cy="31" r="30.5" fill="none" stroke="#E879F9" stroke-width="2.2" stroke-dasharray="10 5 3 5" opacity="0.92"/>
+            <circle cx="32" cy="31" r="28" fill="none" stroke="#22D3EE" stroke-width="1.2" opacity="0.65"/>
+        `;
+        frontDeco = `
+            <polygon points="32,1 36,6 32,11 28,6" fill="#22D3EE" stroke="#0B0F1A" stroke-width="1.5"/>
+            <polygon points="55,19 59,23 55,27 51,23" fill="#E879F9" stroke="#0B0F1A" stroke-width="1.4"/>
+            <polygon points="9,19 13,23 9,27 5,23" fill="#E879F9" stroke="#0B0F1A" stroke-width="1.4"/>
+            <polygon points="55,39 59,43 55,47 51,43" fill="#38BDF8" stroke="#0B0F1A" stroke-width="1.4"/>
+            <polygon points="9,39 13,43 9,47 5,43" fill="#38BDF8" stroke="#0B0F1A" stroke-width="1.4"/>
+        `;
+    } else if (frameId === 'legend') {
+        // Leggenda OmniSiege: doppie ali cremisi-oro + corona stellare radiante
+        backDeco = `
+            <circle class="hex-cosmic-ring" cx="32" cy="31" r="30.5" fill="none" stroke="#FDE047" stroke-width="2" stroke-dasharray="8 6" opacity="0.88"/>
+            <path d="M9 20L-2 13l4 10-5 8 6 7 6-3z" fill="url(#gRed)" stroke="#0B0F1A" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M55 20l11-7-4 10 5 8-6 7-6-3z" fill="url(#gRed)" stroke="#0B0F1A" stroke-width="1.8" stroke-linejoin="round"/>
+        `;
+        frontDeco = `
+            <polygon points="32,-4 35.2,3.5 43,4.2 37,9 39,13 32,9.5 25,13 27,9 21,4.2 28.8,3.5" fill="url(#gGold)" stroke="#0B0F1A" stroke-width="1.7" stroke-linejoin="round"/>
+            <circle cx="32" cy="5.5" r="2.1" fill="#FFFFFF"/>
+            <circle cx="9.5" cy="31" r="2.2" fill="#FDE047" stroke="#0B0F1A" stroke-width="1.2"/>
+            <circle cx="54.5" cy="31" r="2.2" fill="#FDE047" stroke="#0B0F1A" stroke-width="1.2"/>
+        `;
+    }
+
+    return `
+        <svg class="hex-frame-svg" viewBox="0 0 64 64" fill="none" overflow="visible" aria-hidden="true">
+            ${backDeco}
+            <!-- Alette metalliche corazzate sx/dx -->
+            <polygon points="8,23 1.5,27 1.5,35 8,39" fill="${p.wing}" stroke="#0B0F1A" stroke-width="2" stroke-linejoin="round"/>
+            <polygon points="56,23 62.5,27 62.5,35 56,39" fill="${p.wing}" stroke="#0B0F1A" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M3.5 28.5L7 26.5M60.5 28.5L57 26.5" stroke="${p.wingHi}" stroke-width="1.4" stroke-linecap="round"/>
+            <!-- Estrusione 3D inferiore (#0B0F1A) -->
+            <polygon points="32,8 56,21 56,48.5 32,61.5 8,48.5 8,21" fill="#0B0F1A" stroke="#0B0F1A" stroke-width="2.4" stroke-linejoin="round"/>
+            <!-- Scocca esagonale esterna smussata 2.5D -->
+            <polygon points="32,4 56,17.5 56,44.5 32,58 8,44.5 8,17.5" fill="${p.rim}" stroke="#0B0F1A" stroke-width="2.4" stroke-linejoin="round"/>
+            <!-- Riflesso metallico bordo superiore -->
+            <path d="M10.5 18.8L32 6.8L53.5 18.8" stroke="#FFFFFF" stroke-opacity="0.62" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <!-- Cavità esagonale interna incassata -->
+            <polygon points="32,9.5 51,20 51,42 32,52.5 13,42 13,20" fill="${p.well}" stroke="${p.innerRim}" stroke-width="1.6" stroke-linejoin="round"/>
+            ${frontDeco}
+        </svg>
+    `;
+}
+
+/* ============================================================================
+ * PARTE 2 — 3 PROPOSTE COMPLETE DI ICONE "DA GIOCO" (viewBox 0 0 48 48)
+ * Zero <linearGradient id="..."> duplicati: usa solo #global-svg-defs + facce 3D!
+ * ========================================================================== */
+export const ICON_PROPOSALS = [
+    {
+        id: 1,
+        name: 'Proposta 1 — Arcade Pop / Brawl',
+        tagline: 'Forme massicce e bombate, contorni spessi #0B0F1A, estrusione 3D netta e scintille luminose.',
+        icons: {
+            gem: `<svg viewBox="0 0 48 48" fill="none">
+                <polygon points="13,9 35,9 44,21 24,45 4,21" fill="#0B0F1A"/>
+                <polygon points="13,6 35,6 44,18 24,43 4,18" fill="url(#gCyan)" stroke="#0B0F1A" stroke-width="3.2" stroke-linejoin="round"/>
+                <polygon points="14,7.5 34,7.5 30,18 18,18" fill="#ECFEFF"/>
+                <polygon points="5.5,18 14,7.5 18,18" fill="#38BDF8"/>
+                <polygon points="34,7.5 42.5,18 30,18" fill="#7DD3FC"/>
+                <polygon points="18,18 30,18 24,41" fill="#0284C7"/>
+                <polygon points="5.5,18 18,18 24,41" fill="#1D4ED8" opacity="0.88"/>
+                <polygon points="30,18 42.5,18 24,41" fill="#22D3EE" opacity="0.72"/>
+                <path d="M6.5 18h35" stroke="#FFFFFF" stroke-width="2" opacity="0.9"/>
+                <path d="M37 5l2 4.5 4.5 2-4.5 2-2 4.5-2-4.5-4.5-2 4.5-2 2-4.5z" fill="#FFFFFF" stroke="#0B0F1A" stroke-width="1.2"/>
+            </svg>`,
+            key: `<svg viewBox="0 0 48 48" fill="none">
+                <path d="M16 14a11.5 11.5 0 1 0 9.6 17.8H30v4.8a2.2 2.2 0 0 0 2.2 2.2h3.4a2.2 2.2 0 0 0 2.2-2.2v-4.8h1.8v6.2a2.2 2.2 0 0 0 2.2 2.2h3a2.2 2.2 0 0 0 2.2-2.2V21.8a2.2 2.2 0 0 0-2.2-2.2H25.6A11.5 11.5 0 0 0 16 14z" fill="#0B0F1A" transform="translate(0 3)"/>
+                <circle cx="15.5" cy="24" r="11.5" fill="url(#gGold)" stroke="#0B0F1A" stroke-width="3.2"/>
+                <path d="M25.5 18.5h17.5a3 3 0 0 1 3 3v5a3 3 0 0 1-3 3h-1.8v7.5a2.2 2.2 0 0 1-2.2 2.2h-2.8a2.2 2.2 0 0 1-2.2-2.2v-7.5h-3.2v5a2.2 2.2 0 0 1-2.2 2.2h-2.4a2.2 2.2 0 0 1-2.2-2.2v-5H25.5z" fill="url(#gGold)" stroke="#0B0F1A" stroke-width="3.2" stroke-linejoin="round"/>
+                <circle cx="15.5" cy="24" r="6.4" fill="#B45309" stroke="#0B0F1A" stroke-width="2"/>
+                <polygon points="15.5,19.4 19.6,24 15.5,28.6 11.4,24" fill="#22D3EE" stroke="#0B0F1A" stroke-width="1.6"/>
+                <path d="M9.5 17.5a8.5 8.5 0 0 1 9-2.8M27.5 21.8h14.5" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" opacity="0.9"/>
+            </svg>`,
+            gear: `<svg viewBox="0 0 48 48" fill="none">
+                <g transform="translate(0 3)" fill="#0B0F1A"><path d="M19.5 4h9l1.6 5.2c1.2.4 2.4.9 3.5 1.6l4.8-2.5 6.3 6.3-2.5 4.8c.7 1.1 1.2 2.3 1.6 3.5L49 24.5v9l-5.2 1.6c-.4 1.2-.9 2.4-1.6 3.5l2.5 4.8-6.3 6.3-4.8-2.5c-1.1.7-2.3 1.2-3.5 1.6L28.5 54h-9l-1.6-5.2c-1.2-.4-2.4-.9-3.5-1.6l-4.8 2.5-6.3-6.3 2.5-4.8c-.7-1.1-1.2-2.3-1.6-3.5L-1 33.5v-9l5.2-1.6c.4-1.2.9-2.4 1.6-3.5L3.3 14.6l6.3-6.3 4.8 2.5c1.1-.7 2.3-1.2 3.5-1.6L19.5 4z" transform="scale(0.84) translate(4.5 0)"/></g>
+                <path d="M20 3.8h8l1.5 4.9c1.2.4 2.3.8 3.3 1.5l4.6-2.3 5.7 5.7-2.3 4.6c.7 1 1.1 2.1 1.5 3.3l4.9 1.5v8l-4.9 1.5c-.4 1.2-.8 2.3-1.5 3.3l2.3 4.6-5.7 5.7-4.6-2.3c-1 .7-2.1 1.1-3.3 1.5L28 44.2h-8l-1.5-4.9c-1.2-.4-2.3-.8-3.3-1.5l-4.6 2.3-5.7-5.7 2.3-4.6c-.7-1-1.1-2.1-1.5-3.3L3.8 28v-8l4.9-1.5c.4-1.2.8-2.3 1.5-3.3l-2.3-4.6 5.7-5.7 4.6 2.3c1-.7 2.1-1.1 3.3-1.5L20 3.8z" transform="translate(0 -1.5) scale(0.97)" fill="url(#gBlue)" stroke="#0B0F1A" stroke-width="3.2" stroke-linejoin="round"/>
+                <circle cx="23.5" cy="22.5" r="11.8" fill="#0C4A6E" stroke="#BAE6FD" stroke-width="2"/>
+                <circle cx="23.5" cy="22.5" r="8.4" fill="url(#gBlue)" stroke="#0B0F1A" stroke-width="2.2"/>
+                <circle cx="23.5" cy="22.5" r="4.6" fill="url(#gGold)" stroke="#0B0F1A" stroke-width="2"/>
+                <path d="M14.5 14a12.5 12.5 0 0 1 16-1.8" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" opacity="0.9"/>
+            </svg>`,
+            energy: `<svg viewBox="0 0 48 48" fill="none">
+                <path d="M28.5 5.5L8.5 28h12.2l-2.8 17.5L40 21.8H27.4L28.5 5.5z" fill="#0B0F1A" transform="translate(0 2.5)"/>
+                <path d="M29 3.5L8 27h12.5l-3 17.5L40.5 20.5H27.6L29 3.5z" fill="url(#gGreen)" stroke="#0B0F1A" stroke-width="3.2" stroke-linejoin="round"/>
+                <path d="M26.8 10L14.8 23.8h8.5l-1.8 10.8 12.2-12.4h-8.5L26.8 10z" fill="#FEF08A"/>
+                <path d="M26.5 8.5L17 19.5" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/>
+                <circle cx="37.5" cy="11.5" r="2.2" fill="#ECFCCB"/>
+            </svg>`,
+            coin: `<svg viewBox="0 0 48 48" fill="none">
+                <circle cx="24" cy="27" r="19" fill="#0B0F1A"/>
+                <circle cx="24" cy="25.5" r="19" fill="#B45309" stroke="#0B0F1A" stroke-width="3.2"/>
+                <circle cx="24" cy="22.5" r="19" fill="url(#gGold)" stroke="#0B0F1A" stroke-width="3.2"/>
+                <circle cx="24" cy="22.5" r="13.8" fill="#F59E0B" stroke="#92400E" stroke-width="2.2"/>
+                <circle cx="24" cy="22.5" r="11.4" fill="url(#gGold)"/>
+                <polygon points="24,12.5 27.1,18.8 34,19.8 29,24.6 30.2,31.5 24,28.2 17.8,31.5 19,24.6 14,19.8 20.9,18.8" fill="#FFFBEB" stroke="#92400E" stroke-width="1.8" stroke-linejoin="round"/>
+                <path d="M11 15.5a14.5 14.5 0 0 1 10.5-6.8" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" opacity="0.92"/>
+            </svg>`
+        }
+    },
+    {
+        id: 2,
+        name: 'Proposta 2 — Sci-Fi Reliquia / Cristallo',
+        tagline: 'Taglio laser affilato, nuclei al plasma interni, chiave magnetica tech e ingranaggio industriale a doppia ghiera.',
+        icons: {
+            gem: `<svg viewBox="0 0 48 48" fill="none">
+                <polygon points="24,3 41,16 37,35 24,45 11,35 7,16" fill="url(#gCyan)" stroke="#0B0F1A" stroke-width="3" stroke-linejoin="round"/>
+                <polygon points="24,3 41,16 24,22 7,16" fill="#ECFEFF" opacity="0.92"/>
+                <polygon points="7,16 24,22 24,45 11,35" fill="#0284C7"/>
+                <polygon points="41,16 24,22 24,45 37,35" fill="#2563EB"/>
+                <polygon points="24,13 32,22 24,34 16,22" fill="#FFFFFF" stroke="#0B0F1A" stroke-width="1.8" stroke-linejoin="round"/>
+                <polygon points="24,17 28,22 24,29 20,22" fill="#22D3EE"/>
+                <path d="M12 11l4 3M36 11l-4 3" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+            </svg>`,
+            key: `<svg viewBox="0 0 48 48" fill="none">
+                <polygon points="14,10 24,15.5 24,32.5 14,38 4,32.5 4,15.5" fill="url(#gSteel)" stroke="#0B0F1A" stroke-width="3" stroke-linejoin="round"/>
+                <polygon points="14,14.5 20,18 20,30 14,33.5 8,30 8,18" fill="#0F172A" stroke="#38BDF8" stroke-width="1.6"/>
+                <polygon points="14,18.5 17.5,24 14,29.5 10.5,24" fill="#22D3EE"/>
+                <path d="M23 19.5h17l4.5 4.5-4.5 4.5h-3v6h-4.5v-6h-3v4h-4v-4H23z" fill="url(#gGold)" stroke="#0B0F1A" stroke-width="3" stroke-linejoin="round"/>
+                <rect x="25.5" y="22.4" width="13.5" height="3.2" rx="1.2" fill="#FEF08A"/>
+                <rect x="33" y="29" width="3" height="4" rx="0.8" fill="#22D3EE"/>
+            </svg>`,
+            gear: `<svg viewBox="0 0 48 48" fill="none">
+                <path d="M20.5 3.5h7l1.2 4.4 4.4 1.8 3.9-2.3 5 5-2.3 3.9 1.8 4.4 4.4 1.2v7l-4.4 1.2-1.8 4.4 2.3 3.9-5 5-3.9-2.3-4.4 1.8-1.2 4.4h-7l-1.2-4.4-4.4-1.8-3.9 2.3-5-5 2.3-3.9-1.8-4.4-4.4-1.2v-7l4.4-1.2 1.8-4.4-2.3-3.9 5-5 3.9 2.3 4.4-1.8 1.2-4.4z" transform="translate(-0.5 -0.5) scale(0.98)" fill="url(#gSteel)" stroke="#0B0F1A" stroke-width="2.8" stroke-linejoin="round"/>
+                <circle cx="24" cy="24" r="14.5" fill="#1E293B" stroke="#0B0F1A" stroke-width="2.4"/>
+                <circle cx="24" cy="24" r="11.5" fill="url(#gBlue)" stroke="#7DD3FC" stroke-width="1.6"/>
+                <circle cx="24" cy="24" r="6.8" fill="#0B1120" stroke="#0B0F1A" stroke-width="2"/>
+                <circle cx="24" cy="24" r="3.6" fill="#22D3EE"/>
+                <circle cx="24" cy="11.2" r="1.6" fill="#F8FAFC" stroke="#0B0F1A" stroke-width="1"/>
+                <circle cx="24" cy="36.8" r="1.6" fill="#F8FAFC" stroke="#0B0F1A" stroke-width="1"/>
+                <circle cx="11.2" cy="24" r="1.6" fill="#F8FAFC" stroke="#0B0F1A" stroke-width="1"/>
+                <circle cx="36.8" cy="24" r="1.6" fill="#F8FAFC" stroke="#0B0F1A" stroke-width="1"/>
+            </svg>`,
+            energy: `<svg viewBox="0 0 48 48" fill="none">
+                <circle cx="24" cy="24" r="18.5" fill="#0B1120" stroke="#0B0F1A" stroke-width="3.2"/>
+                <circle cx="24" cy="24" r="15.5" fill="none" stroke="#22D3EE" stroke-width="2.2" stroke-dasharray="14 6"/>
+                <path d="M27.5 6L12 26h10.2l-2.5 16L36 21.5H25.8L27.5 6z" fill="url(#gGreen)" stroke="#0B0F1A" stroke-width="2.8" stroke-linejoin="round"/>
+                <path d="M25.8 12.5L17.2 23.8h6.4l-1.5 9.2 8.8-10.2h-6.4l1.3-10.3z" fill="#ECFCCB"/>
+            </svg>`,
+            coin: `<svg viewBox="0 0 48 48" fill="none">
+                <polygon points="15.5,4.5 32.5,4.5 43.5,15.5 43.5,32.5 32.5,43.5 15.5,43.5 4.5,32.5 4.5,15.5" fill="url(#gGold)" stroke="#0B0F1A" stroke-width="3.2" stroke-linejoin="round"/>
+                <polygon points="17.5,9.5 30.5,9.5 38.5,17.5 38.5,30.5 30.5,38.5 17.5,38.5 9.5,30.5 9.5,17.5" fill="#1E293B" stroke="#FEF08A" stroke-width="1.8"/>
+                <polygon points="24,13 33,24 24,35 15,24" fill="url(#gGold)" stroke="#0B0F1A" stroke-width="2" stroke-linejoin="round"/>
+                <polygon points="24,18 28.5,24 24,30 19.5,24" fill="#FFFBEB"/>
+                <path d="M16 7.5h16" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.85"/>
+            </svg>`
+        }
+    },
+    {
+        id: 3,
+        name: 'Proposta 3 — Emblema Coniato / Heavy Gold & Enamel',
+        tagline: 'Rilievo metallico e smalto ad altissimo contrasto: silhouette pulitissima anche a 22px nella Top Bar.',
+        icons: {
+            gem: `<svg viewBox="0 0 48 48" fill="none">
+                <polygon points="24,4 42,18 35,42 13,42 6,18" fill="url(#gGold)" stroke="#0B0F1A" stroke-width="3.2" stroke-linejoin="round"/>
+                <polygon points="24,8.5 37.5,19 32,38 16,38 10.5,19" fill="#0369A1" stroke="#0B0F1A" stroke-width="2.2" stroke-linejoin="round"/>
+                <polygon points="24,8.5 37.5,19 24,23 10.5,19" fill="#38BDF8"/>
+                <polygon points="24,12 31.5,19 24,33 16.5,19" fill="#BAE6FD"/>
+                <polygon points="24,12 31.5,19 24,21.5" fill="#FFFFFF"/>
+                <path d="M11 17.5L24 7.5L37 17.5" stroke="#FEF9C3" stroke-width="1.8" stroke-linecap="round" opacity="0.9"/>
+            </svg>`,
+            key: `<svg viewBox="0 0 48 48" fill="none">
+                <circle cx="15" cy="24" r="11.5" fill="url(#gGold)" stroke="#0B0F1A" stroke-width="3.2"/>
+                <circle cx="15" cy="24" r="7.2" fill="#1D4ED8" stroke="#0B0F1A" stroke-width="2"/>
+                <circle cx="15" cy="24" r="3" fill="#FEF08A"/>
+                <path d="M25.5 19.5h18a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-3v7.5h-4.5v-7.5h-3.5v5.2h-4.2v-5.2h-2.8z" fill="url(#gGold)" stroke="#0B0F1A" stroke-width="3.2" stroke-linejoin="round"/>
+                <path d="M26.5 22.5h16" stroke="#FFFBEB" stroke-width="2.2" stroke-linecap="round"/>
+            </svg>`,
+            gear: `<svg viewBox="0 0 48 48" fill="none">
+                <path d="M19 4h10l2 6.2 5.8-3.4 5 8.6-5.6 3.6c.4 1.6.4 3.4 0 5l5.6 3.6-5 8.6-5.8-3.4-2 6.2H19l-2-6.2-5.8 3.4-5-8.6 5.6-3.6c-.4-1.6-.4-3.4 0-5L6.2 15.4l5-8.6 5.8 3.4L19 4z" transform="translate(0 2.5)" fill="url(#gBlue)" stroke="#0B0F1A" stroke-width="3.2" stroke-linejoin="round"/>
+                <circle cx="24" cy="24" r="11.2" fill="#0F172A" stroke="#FEF08A" stroke-width="2.4"/>
+                <circle cx="24" cy="24" r="6.2" fill="url(#gGold)" stroke="#0B0F1A" stroke-width="2.2"/>
+                <circle cx="24" cy="24" r="2.4" fill="#FFFBEB"/>
+            </svg>`,
+            energy: `<svg viewBox="0 0 48 48" fill="none">
+                <polygon points="24,3.5 41.5,13.5 41.5,34.5 24,44.5 6.5,34.5 6.5,13.5" fill="url(#gGold)" stroke="#0B0F1A" stroke-width="3.2" stroke-linejoin="round"/>
+                <polygon points="24,7.8 37.8,15.8 37.8,32.2 24,40.2 10.2,32.2 10.2,15.8" fill="#14532D" stroke="#0B0F1A" stroke-width="2"/>
+                <path d="M27.2 10.5L15 26h8.2l-2 11.5L33.5 22h-8.2l1.9-11.5z" fill="#BEF264" stroke="#0B0F1A" stroke-width="2.2" stroke-linejoin="round"/>
+                <path d="M25.5 14L19 23.5h5.2" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>`,
+            coin: `<svg viewBox="0 0 48 48" fill="none">
+                <circle cx="24" cy="24" r="20" fill="url(#gGold)" stroke="#0B0F1A" stroke-width="3.4"/>
+                <circle cx="24" cy="24" r="15.2" fill="#92400E" stroke="#FEF08A" stroke-width="2"/>
+                <circle cx="24" cy="24" r="12.5" fill="url(#gOrange)"/>
+                <path d="M24 13l3.6 7.4 8.1 1.1-5.9 5.6 1.4 8L24 31.3l-7.2 3.8 1.4-8-5.9-5.6 8.1-1.1L24 13z" fill="#FEF08A" stroke="#0B0F1A" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M12 14.5a15.5 15.5 0 0 1 11-5.8" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" opacity="0.9"/>
+            </svg>`
+        }
+    }
+];

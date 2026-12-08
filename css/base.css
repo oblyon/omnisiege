@@ -1164,3 +1164,117 @@ body {
     font-size: 16px !important;
     border-radius: 16px !important;
 }
+
+/* ============================================================================
+ * v2.6.0 — EMBLEMA ESAGONALE CORAZZATO 2.5D (TOP BAR 42x42 & MODALE AVATAR)
+ * ========================================================================== */
+.cmdr-badge {
+    overflow: visible !important;
+    padding-left: 4px !important;
+}
+.cmdr-badge .cmdr-crest-wrap {
+    width: 42px !important;
+    height: 42px !important;
+    margin: -4px 2px -4px -2px;
+    overflow: visible;
+}
+.cmdr-badge .cmdr-crest.hex-emblem-host {
+    width: 42px !important;
+    height: 42px !important;
+    clip-path: none !important;
+    border: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+    padding: 0 !important;
+}
+.cmdr-badge .cmdr-rank {
+    bottom: -4px;
+    z-index: 5;
+    padding: 0 5px;
+    font-size: 8.5px;
+    border: 1.5px solid #0B0F1A;
+    box-shadow: 0 2px 0 #0B0F1A, 0 3px 6px rgba(0, 0, 0, 0.55);
+}
+.cmdr-badge .sync-dot {
+    top: 0;
+    right: -1px;
+    z-index: 6;
+}
+@media (max-width: 600px) {
+    .cmdr-badge .cmdr-crest-wrap,
+    .cmdr-badge .cmdr-crest.hex-emblem-host {
+        width: 36px !important;
+        height: 36px !important;
+    }
+    .cmdr-badge .cmdr-crest-wrap {
+        margin: -3px 1px -3px -2px;
+    }
+}
+
+.hex-emblem-host {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+}
+.hex-emblem-shell {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.58));
+}
+.hex-frame-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 2;
+    pointer-events: none;
+    overflow: visible;
+}
+.hex-emblem-avatar {
+    position: relative;
+    z-index: 3;
+    width: 56%;
+    height: 56%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    clip-path: polygon(50% 2%, 96% 25%, 96% 75%, 50% 98%, 4% 75%, 4% 25%);
+}
+.hex-emblem-avatar svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+.hex-emblem-letter {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: 15px;
+    color: #FFFFFF;
+    text-shadow: 0 1.5px 2px #0B0F1A;
+}
+.hex-emblem-glass {
+    position: absolute;
+    inset: 14%;
+    z-index: 4;
+    pointer-events: none;
+    clip-path: polygon(50% 0%, 96% 24%, 96% 76%, 50% 100%, 4% 76%, 4% 24%);
+    background: linear-gradient(132deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.08) 42%, transparent 45%);
+}
+.hex-cosmic-ring {
+    transform-origin: 32px 31px;
+    animation: hexCosmicSpin 9s linear infinite;
+}
+@keyframes hexCosmicSpin {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+}
