@@ -484,147 +484,249 @@ export function getHexEmblemFrameSvg(frameId = 'steel') {
 }
 
 /* ============================================================================
- * PARTE 2 — 3 PROPOSTE COMPLETE DI ICONE "DA GIOCO" (viewBox 0 0 48 48)
- * Zero <linearGradient id="..."> duplicati: usa solo #global-svg-defs + facce 3D!
+ * PARTE 2 — 3 PROPOSTE RICCHE STILE VIDEOGIOCO MOBILE (viewBox 0 0 64 64)
+ * Prospettiva 3/4, inclinazioni dinamiche, sfaccettature glossy, 0 gradienti duplicati!
  * ========================================================================== */
 export const ICON_PROPOSALS = [
     {
         id: 1,
-        name: 'Proposta 1 — Arcade Pop / Brawl',
-        tagline: 'Forme massicce e bombate, contorni spessi #0B0F1A, estrusione 3D netta e scintille luminose.',
+        name: 'Proposta 1 — Supercell / Clash Glossy 3D',
+        tagline: 'Gemma esagonale lucida, chiave d\'oro inclinata -38°, pila di monete 3/4, ingranaggio estruso 3D e fulmine cartoon.',
         icons: {
-            gem: `<svg viewBox="0 0 48 48" fill="none">
-                <polygon points="13,9 35,9 44,21 24,45 4,21" fill="#0B0F1A"/>
-                <polygon points="13,6 35,6 44,18 24,43 4,18" fill="url(#gCyan)" stroke="#0B0F1A" stroke-width="3.2" stroke-linejoin="round"/>
-                <polygon points="14,7.5 34,7.5 30,18 18,18" fill="#ECFEFF"/>
-                <polygon points="5.5,18 14,7.5 18,18" fill="#38BDF8"/>
-                <polygon points="34,7.5 42.5,18 30,18" fill="#7DD3FC"/>
-                <polygon points="18,18 30,18 24,41" fill="#0284C7"/>
-                <polygon points="5.5,18 18,18 24,41" fill="#1D4ED8" opacity="0.88"/>
-                <polygon points="30,18 42.5,18 24,41" fill="#22D3EE" opacity="0.72"/>
-                <path d="M6.5 18h35" stroke="#FFFFFF" stroke-width="2" opacity="0.9"/>
-                <path d="M37 5l2 4.5 4.5 2-4.5 2-2 4.5-2-4.5-4.5-2 4.5-2 2-4.5z" fill="#FFFFFF" stroke="#0B0F1A" stroke-width="1.2"/>
+            gem: `<svg viewBox="0 0 64 64" fill="none">
+                <g transform="rotate(-7 32 32)">
+                    <!-- Ombra 3D inferiore -->
+                    <polygon points="32,7 54,19 52,47 32,60 12,47 10,19" fill="#0B0F1A"/>
+                    <!-- Corpo cristallo principale -->
+                    <polygon points="32,4 54,16 52,44 32,57 12,44 10,16" fill="#0284C7" stroke="#0B0F1A" stroke-width="3.6" stroke-linejoin="round"/>
+                    <!-- Facce laterali illuminate/ombreggiate -->
+                    <polygon points="32,6 52,17 42,24 32,14" fill="#E0F2FE"/>
+                    <polygon points="32,6 12,17 22,24 32,14" fill="#7DD3FC"/>
+                    <polygon points="12,17 22,24 22,40 13,43" fill="#0369A1"/>
+                    <polygon points="52,17 42,24 42,40 51,43" fill="#38BDF8"/>
+                    <polygon points="13,43 22,40 32,48 32,55" fill="#1E3A8A"/>
+                    <polygon points="51,43 42,40 32,48 32,55" fill="#0284C7"/>
+                    <!-- Tavola centrale glossy -->
+                    <polygon points="32,14 42,24 42,40 32,48 22,40 22,24" fill="url(#gCyan)" stroke="#BAE6FD" stroke-width="1.4" stroke-linejoin="round"/>
+                    <!-- Riflesso candy diagonale -->
+                    <path d="M23 23l11-8 5 4-16 14z" fill="#FFFFFF" opacity="0.72"/>
+                    <ellipse cx="22" cy="18" rx="4.5" ry="2.2" transform="rotate(-32 22 18)" fill="#FFFFFF"/>
+                    <!-- Scintille -->
+                    <path d="M51 7l1.8 4.4 4.4 1.8-4.4 1.8-1.8 4.4-1.8-4.4-4.4-1.8 4.4-1.8L51 7z" fill="#FFFFFF" stroke="#0B0F1A" stroke-width="1.2"/>
+                    <circle cx="14" cy="50" r="2.2" fill="#BAE6FD"/>
+                </g>
             </svg>`,
-            key: `<svg viewBox="0 0 48 48" fill="none">
-                <path d="M16 14a11.5 11.5 0 1 0 9.6 17.8H30v4.8a2.2 2.2 0 0 0 2.2 2.2h3.4a2.2 2.2 0 0 0 2.2-2.2v-4.8h1.8v6.2a2.2 2.2 0 0 0 2.2 2.2h3a2.2 2.2 0 0 0 2.2-2.2V21.8a2.2 2.2 0 0 0-2.2-2.2H25.6A11.5 11.5 0 0 0 16 14z" fill="#0B0F1A" transform="translate(0 3)"/>
-                <circle cx="15.5" cy="24" r="11.5" fill="url(#gGold)" stroke="#0B0F1A" stroke-width="3.2"/>
-                <path d="M25.5 18.5h17.5a3 3 0 0 1 3 3v5a3 3 0 0 1-3 3h-1.8v7.5a2.2 2.2 0 0 1-2.2 2.2h-2.8a2.2 2.2 0 0 1-2.2-2.2v-7.5h-3.2v5a2.2 2.2 0 0 1-2.2 2.2h-2.4a2.2 2.2 0 0 1-2.2-2.2v-5H25.5z" fill="url(#gGold)" stroke="#0B0F1A" stroke-width="3.2" stroke-linejoin="round"/>
-                <circle cx="15.5" cy="24" r="6.4" fill="#B45309" stroke="#0B0F1A" stroke-width="2"/>
-                <polygon points="15.5,19.4 19.6,24 15.5,28.6 11.4,24" fill="#22D3EE" stroke="#0B0F1A" stroke-width="1.6"/>
-                <path d="M9.5 17.5a8.5 8.5 0 0 1 9-2.8M27.5 21.8h14.5" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" opacity="0.9"/>
+            key: `<svg viewBox="0 0 64 64" fill="none">
+                <g transform="rotate(-36 32 32)">
+                    <!-- Estrusione 3D scura sotto -->
+                    <g transform="translate(0 4)" fill="#0B0F1A">
+                        <circle cx="19" cy="31" r="14.5"/>
+                        <rect x="30" y="25" width="30" height="12" rx="4"/>
+                        <rect x="43" y="34" width="6.5" height="11" rx="2"/>
+                        <rect x="52" y="34" width="6.5" height="14" rx="2"/>
+                    </g>
+                    <!-- Ombra metallo inferiore (oro scuro) -->
+                    <circle cx="19" cy="33" r="14.5" fill="#B45309" stroke="#0B0F1A" stroke-width="3.6"/>
+                    <path d="M31 27h26a4 4 0 0 1 4 4v4a4 4 0 0 1-4 4h-1.5v10a2.5 2.5 0 0 1-2.5 2.5h-3a2.5 2.5 0 0 1-2.5-2.5V39h-3v7a2.5 2.5 0 0 1-2.5 2.5h-2.5a2.5 2.5 0 0 1-2.5-2.5v-7H31z" fill="#B45309" stroke="#0B0F1A" stroke-width="3.6" stroke-linejoin="round"/>
+                    <!-- Corpo chiave oro lucido -->
+                    <circle cx="19" cy="30" r="14.2" fill="url(#gGold)" stroke="#0B0F1A" stroke-width="3.4"/>
+                    <path d="M30.5 24.5h26a3.5 3.5 0 0 1 3.5 3.5v4a3.5 3.5 0 0 1-3.5 3.5H55v9a2.2 2.2 0 0 1-2.2 2.2h-2.6a2.2 2.2 0 0 1-2.2-2.2v-9h-3.5v6.5a2.2 2.2 0 0 1-2.2 2.2h-2.4a2.2 2.2 0 0 1-2.2-2.2v-6.5h-7.2z" fill="url(#gGold)" stroke="#0B0F1A" stroke-width="3.4" stroke-linejoin="round"/>
+                    <!-- Gemma rubino incastonata nella testa -->
+                    <circle cx="19" cy="30" r="7.5" fill="#78350F" stroke="#0B0F1A" stroke-width="2.2"/>
+                    <polygon points="19,24.2 24.5,30 19,35.8 13.5,30" fill="url(#gRed)" stroke="#0B0F1A" stroke-width="1.6"/>
+                    <polygon points="19,24.8 23.4,30 19,29.5" fill="#FECACA"/>
+                    <!-- Riflessi glossy bianchi -->
+                    <path d="M10.5 23.5a11 11 0 0 1 11.5-4.8" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+                    <path d="M33 27.6h21" stroke="#FFFBEB" stroke-width="2.6" stroke-linecap="round" opacity="0.9"/>
+                </g>
             </svg>`,
-            gear: `<svg viewBox="0 0 48 48" fill="none">
-                <g transform="translate(0 3)" fill="#0B0F1A"><path d="M19.5 4h9l1.6 5.2c1.2.4 2.4.9 3.5 1.6l4.8-2.5 6.3 6.3-2.5 4.8c.7 1.1 1.2 2.3 1.6 3.5L49 24.5v9l-5.2 1.6c-.4 1.2-.9 2.4-1.6 3.5l2.5 4.8-6.3 6.3-4.8-2.5c-1.1.7-2.3 1.2-3.5 1.6L28.5 54h-9l-1.6-5.2c-1.2-.4-2.4-.9-3.5-1.6l-4.8 2.5-6.3-6.3 2.5-4.8c-.7-1.1-1.2-2.3-1.6-3.5L-1 33.5v-9l5.2-1.6c.4-1.2.9-2.4 1.6-3.5L3.3 14.6l6.3-6.3 4.8 2.5c1.1-.7 2.3-1.2 3.5-1.6L19.5 4z" transform="scale(0.84) translate(4.5 0)"/></g>
-                <path d="M20 3.8h8l1.5 4.9c1.2.4 2.3.8 3.3 1.5l4.6-2.3 5.7 5.7-2.3 4.6c.7 1 1.1 2.1 1.5 3.3l4.9 1.5v8l-4.9 1.5c-.4 1.2-.8 2.3-1.5 3.3l2.3 4.6-5.7 5.7-4.6-2.3c-1 .7-2.1 1.1-3.3 1.5L28 44.2h-8l-1.5-4.9c-1.2-.4-2.3-.8-3.3-1.5l-4.6 2.3-5.7-5.7 2.3-4.6c-.7-1-1.1-2.1-1.5-3.3L3.8 28v-8l4.9-1.5c.4-1.2.8-2.3 1.5-3.3l-2.3-4.6 5.7-5.7 4.6 2.3c1-.7 2.1-1.1 3.3-1.5L20 3.8z" transform="translate(0 -1.5) scale(0.97)" fill="url(#gBlue)" stroke="#0B0F1A" stroke-width="3.2" stroke-linejoin="round"/>
-                <circle cx="23.5" cy="22.5" r="11.8" fill="#0C4A6E" stroke="#BAE6FD" stroke-width="2"/>
-                <circle cx="23.5" cy="22.5" r="8.4" fill="url(#gBlue)" stroke="#0B0F1A" stroke-width="2.2"/>
-                <circle cx="23.5" cy="22.5" r="4.6" fill="url(#gGold)" stroke="#0B0F1A" stroke-width="2"/>
-                <path d="M14.5 14a12.5 12.5 0 0 1 16-1.8" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" opacity="0.9"/>
+            gear: `<svg viewBox="0 0 64 64" fill="none">
+                <!-- Estrusione 3D inferiore -->
+                <g transform="translate(0 4.5)">
+                    <path d="M26 5h12l2.2 6.8c1.7.5 3.3 1.2 4.8 2.1l6.4-3.3 8.4 8.4-3.3 6.4c.9 1.5 1.6 3.1 2.1 4.8L65 32.4v12l-6.8 2.2c-.5 1.7-1.2 3.3-2.1 4.8l3.3 6.4-8.4 8.4-6.4-3.3c-1.5.9-3.1 1.6-4.8 2.1L38 71.8H26l-2.2-6.8c-1.7-.5-3.3-1.2-4.8-2.1l-6.4 3.3-8.4-8.4 3.3-6.4c-.9-1.5-1.6-3.1-2.1-4.8L-1.4 44.4v-12l6.8-2.2c.5-1.7 1.2-3.3 2.1-4.8l-3.3-6.4 8.4-8.4 6.4 3.3c1.5-.9 3.1-1.6 4.8-2.1L26 5z" transform="scale(0.84) translate(5.5 -2)" fill="#0B0F1A"/>
+                </g>
+                <!-- Lato 3D blu scuro -->
+                <g transform="translate(0 3)">
+                    <path d="M26 5h12l2.2 6.8c1.7.5 3.3 1.2 4.8 2.1l6.4-3.3 8.4 8.4-3.3 6.4c.9 1.5 1.6 3.1 2.1 4.8L65 32.4v12l-6.8 2.2c-.5 1.7-1.2 3.3-2.1 4.8l3.3 6.4-8.4 8.4-6.4-3.3c-1.5.9-3.1 1.6-4.8 2.1L38 71.8H26l-2.2-6.8c-1.7-.5-3.3-1.2-4.8-2.1l-6.4 3.3-8.4-8.4 3.3-6.4c-.9-1.5-1.6-3.1-2.1-4.8L-1.4 44.4v-12l6.8-2.2c.5-1.7 1.2-3.3 2.1-4.8l-3.3-6.4 8.4-8.4 6.4 3.3c1.5-.9 3.1-1.6 4.8-2.1L26 5z" transform="scale(0.84) translate(5.5 -2)" fill="#0C4A6E" stroke="#0B0F1A" stroke-width="3.8" stroke-linejoin="round"/>
+                </g>
+                <!-- Faccia superiore ingranaggio -->
+                <path d="M26 5h12l2.2 6.8c1.7.5 3.3 1.2 4.8 2.1l6.4-3.3 8.4 8.4-3.3 6.4c.9 1.5 1.6 3.1 2.1 4.8L65 32.4v12l-6.8 2.2c-.5 1.7-1.2 3.3-2.1 4.8l3.3 6.4-8.4 8.4-6.4-3.3c-1.5.9-3.1 1.6-4.8 2.1L38 71.8H26l-2.2-6.8c-1.7-.5-3.3-1.2-4.8-2.1l-6.4 3.3-8.4-8.4 3.3-6.4c-.9-1.5-1.6-3.1-2.1-4.8L-1.4 44.4v-12l6.8-2.2c.5-1.7 1.2-3.3 2.1-4.8l-3.3-6.4 8.4-8.4 6.4 3.3c1.5-.9 3.1-1.6 4.8-2.1L26 5z" transform="scale(0.84) translate(5.5 -2)" fill="url(#gBlue)" stroke="#0B0F1A" stroke-width="3.6" stroke-linejoin="round"/>
+                <!-- Anello interno + bullone oro -->
+                <circle cx="31.5" cy="30.5" r="15.5" fill="#075985" stroke="#BAE6FD" stroke-width="2.2"/>
+                <circle cx="31.5" cy="30.5" r="11" fill="url(#gSteel)" stroke="#0B0F1A" stroke-width="2.6"/>
+                <polygon points="31.5,22.5 38.5,26.5 38.5,34.5 31.5,38.5 24.5,34.5 24.5,26.5" fill="url(#gGold)" stroke="#0B0F1A" stroke-width="2.4" stroke-linejoin="round"/>
+                <circle cx="31.5" cy="30.5" r="3" fill="#FFFBEB"/>
+                <path d="M18 19a18 18 0 0 1 22-3" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.88"/>
             </svg>`,
-            energy: `<svg viewBox="0 0 48 48" fill="none">
-                <path d="M28.5 5.5L8.5 28h12.2l-2.8 17.5L40 21.8H27.4L28.5 5.5z" fill="#0B0F1A" transform="translate(0 2.5)"/>
-                <path d="M29 3.5L8 27h12.5l-3 17.5L40.5 20.5H27.6L29 3.5z" fill="url(#gGreen)" stroke="#0B0F1A" stroke-width="3.2" stroke-linejoin="round"/>
-                <path d="M26.8 10L14.8 23.8h8.5l-1.8 10.8 12.2-12.4h-8.5L26.8 10z" fill="#FEF08A"/>
-                <path d="M26.5 8.5L17 19.5" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/>
-                <circle cx="37.5" cy="11.5" r="2.2" fill="#ECFCCB"/>
+            energy: `<svg viewBox="0 0 64 64" fill="none">
+                <!-- Alone luminoso cartoon -->
+                <circle cx="32" cy="32" r="24" fill="#84CC16" opacity="0.18"/>
+                <!-- Estrusione 3D scura -->
+                <path d="M39 7L12 36h16l-5 24 30-31H37L39 7z" fill="#0B0F1A" transform="translate(0 3)"/>
+                <!-- Fulmine bombato cartoon -->
+                <path d="M38.5 5.5C39 4 41.2 4.5 41 6.2L37.8 25h14.2c1.8 0 2.8 2.1 1.6 3.5L25.5 58.2c-1.2 1.3-3.4.3-3-1.4L26.2 37H12.5c-1.8 0-2.8-2.1-1.6-3.5L38.5 5.5z" fill="url(#gGreen)" stroke="#0B0F1A" stroke-width="3.8" stroke-linejoin="round"/>
+                <!-- Nucleo giallo-lime super saturo -->
+                <path d="M36.5 13L18.5 32.5h12.2l-3 15.8 18-19.3H33.5L36.5 13z" fill="#FDE047"/>
+                <!-- Riflesso bianco lucido -->
+                <path d="M35 12L22 27.5" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round"/>
+                <!-- Scintille elettriche -->
+                <path d="M51 12l2 4 4 2-4 2-2 4-2-4-4-2 4-2 2-4z" fill="#FEF08A" stroke="#0B0F1A" stroke-width="1.2"/>
+                <circle cx="14" cy="48" r="2.6" fill="#BEF264" stroke="#0B0F1A" stroke-width="1.2"/>
             </svg>`,
-            coin: `<svg viewBox="0 0 48 48" fill="none">
-                <circle cx="24" cy="27" r="19" fill="#0B0F1A"/>
-                <circle cx="24" cy="25.5" r="19" fill="#B45309" stroke="#0B0F1A" stroke-width="3.2"/>
-                <circle cx="24" cy="22.5" r="19" fill="url(#gGold)" stroke="#0B0F1A" stroke-width="3.2"/>
-                <circle cx="24" cy="22.5" r="13.8" fill="#F59E0B" stroke="#92400E" stroke-width="2.2"/>
-                <circle cx="24" cy="22.5" r="11.4" fill="url(#gGold)"/>
-                <polygon points="24,12.5 27.1,18.8 34,19.8 29,24.6 30.2,31.5 24,28.2 17.8,31.5 19,24.6 14,19.8 20.9,18.8" fill="#FFFBEB" stroke="#92400E" stroke-width="1.8" stroke-linejoin="round"/>
-                <path d="M11 15.5a14.5 14.5 0 0 1 10.5-6.8" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" opacity="0.92"/>
+            coin: `<svg viewBox="0 0 64 64" fill="none">
+                <!-- Moneta inferiore (pila 3/4) -->
+                <ellipse cx="34" cy="46" rx="23" ry="13" fill="#0B0F1A"/>
+                <ellipse cx="34" cy="43" rx="22" ry="12" fill="#92400E" stroke="#0B0F1A" stroke-width="3.4"/>
+                <ellipse cx="34" cy="39" rx="22" ry="12" fill="url(#gGold)" stroke="#0B0F1A" stroke-width="3.2"/>
+                <!-- Moneta superiore inclinata 3/4 -->
+                <ellipse cx="29" cy="30" rx="22" ry="14" fill="#B45309" stroke="#0B0F1A" stroke-width="3.6"/>
+                <ellipse cx="29" cy="24.5" rx="22" ry="14" fill="url(#gGold)" stroke="#0B0F1A" stroke-width="3.6"/>
+                <ellipse cx="29" cy="24.5" rx="16.2" ry="9.8" fill="#F59E0B" stroke="#92400E" stroke-width="2.2"/>
+                <!-- Stella in rilievo schiacciata in prospettiva -->
+                <polygon points="29,16.5 32.2,21.5 39,22.2 34,25.5 35.5,30.5 29,28 22.5,30.5 24,25.5 19,22.2 25.8,21.5" fill="#FFFBEB" stroke="#92400E" stroke-width="1.8" stroke-linejoin="round"/>
+                <!-- Fascio riflesso diagonale glossy -->
+                <path d="M14 19.5c3.5-3.5 9-5.5 15-5.5" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+                <path d="M49 9l1.8 4 4 1.8-4 1.8-1.8 4-1.8-4-4-1.8 4-1.8L49 9z" fill="#FFFFFF" stroke="#0B0F1A" stroke-width="1.1"/>
             </svg>`
         }
     },
     {
         id: 2,
-        name: 'Proposta 2 — Sci-Fi Reliquia / Cristallo',
-        tagline: 'Taglio laser affilato, nuclei al plasma interni, chiave magnetica tech e ingranaggio industriale a doppia ghiera.',
+        name: 'Proposta 2 — Brawl / Toy-Pop Isometric 3D',
+        tagline: 'Cluster di cristalli viola/ciano, chiave grassoccia da forziere, ingranaggio turbo bicolore, ampolla energia e moneta Brawl.',
         icons: {
-            gem: `<svg viewBox="0 0 48 48" fill="none">
-                <polygon points="24,3 41,16 37,35 24,45 11,35 7,16" fill="url(#gCyan)" stroke="#0B0F1A" stroke-width="3" stroke-linejoin="round"/>
-                <polygon points="24,3 41,16 24,22 7,16" fill="#ECFEFF" opacity="0.92"/>
-                <polygon points="7,16 24,22 24,45 11,35" fill="#0284C7"/>
-                <polygon points="41,16 24,22 24,45 37,35" fill="#2563EB"/>
-                <polygon points="24,13 32,22 24,34 16,22" fill="#FFFFFF" stroke="#0B0F1A" stroke-width="1.8" stroke-linejoin="round"/>
-                <polygon points="24,17 28,22 24,29 20,22" fill="#22D3EE"/>
-                <path d="M12 11l4 3M36 11l-4 3" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+            gem: `<svg viewBox="0 0 64 64" fill="none">
+                <!-- Cristallo sx -->
+                <polygon points="15,24 25,30 22,52 9,46 7,32" fill="url(#gPurple)" stroke="#0B0F1A" stroke-width="3.2" stroke-linejoin="round"/>
+                <!-- Cristallo dx -->
+                <polygon points="49,22 57,31 54,48 41,52 40,30" fill="url(#gBlue)" stroke="#0B0F1A" stroke-width="3.2" stroke-linejoin="round"/>
+                <!-- Cristallo centrale massiccio -->
+                <polygon points="32,5 48,18 44,50 32,59 20,50 16,18" fill="url(#gPurple)" stroke="#0B0F1A" stroke-width="3.6" stroke-linejoin="round"/>
+                <polygon points="32,7 46,19 32,26 18,19" fill="#F5D0FE"/>
+                <polygon points="18,19 32,26 32,57 21,49" fill="#7E22CE"/>
+                <polygon points="46,19 32,26 32,57 43,49" fill="#C084FC"/>
+                <polygon points="32,16 39,24 32,42 25,24" fill="#E879F9" stroke="#FDF4FF" stroke-width="1.3"/>
+                <ellipse cx="26" cy="18" rx="4.2" ry="2" transform="rotate(-35 26 18)" fill="#FFFFFF"/>
+                <path d="M51 8l1.6 3.8 3.8 1.6-3.8 1.6-1.6 3.8-1.6-3.8-3.8-1.6 3.8-1.6L51 8z" fill="#FFFFFF" stroke="#0B0F1A" stroke-width="1.2"/>
             </svg>`,
-            key: `<svg viewBox="0 0 48 48" fill="none">
-                <polygon points="14,10 24,15.5 24,32.5 14,38 4,32.5 4,15.5" fill="url(#gSteel)" stroke="#0B0F1A" stroke-width="3" stroke-linejoin="round"/>
-                <polygon points="14,14.5 20,18 20,30 14,33.5 8,30 8,18" fill="#0F172A" stroke="#38BDF8" stroke-width="1.6"/>
-                <polygon points="14,18.5 17.5,24 14,29.5 10.5,24" fill="#22D3EE"/>
-                <path d="M23 19.5h17l4.5 4.5-4.5 4.5h-3v6h-4.5v-6h-3v4h-4v-4H23z" fill="url(#gGold)" stroke="#0B0F1A" stroke-width="3" stroke-linejoin="round"/>
-                <rect x="25.5" y="22.4" width="13.5" height="3.2" rx="1.2" fill="#FEF08A"/>
-                <rect x="33" y="29" width="3" height="4" rx="0.8" fill="#22D3EE"/>
+            key: `<svg viewBox="0 0 64 64" fill="none">
+                <g transform="rotate(-34 32 32)">
+                    <!-- Testa a stella grassoccia Brawl -->
+                    <polygon points="18,13 23,21 32,22 25.5,29 27,38 18,33.5 9,38 10.5,29 4,22 13,21" transform="translate(0 3.5)" fill="#0B0F1A"/>
+                    <path d="M27 25.5h29a4.5 4.5 0 0 1 4.5 4.5v4a4.5 4.5 0 0 1-4.5 4.5h-2v8.5a3 3 0 0 1-3 3h-4a3 3 0 0 1-3-3v-8.5h-3v6a3 3 0 0 1-3 3h-3a3 3 0 0 1-3-3v-6h-5z" transform="translate(0 3)" fill="#0B0F1A"/>
+                    <path d="M27 24h29a4.5 4.5 0 0 1 4.5 4.5v4a4.5 4.5 0 0 1-4.5 4.5h-2v8.5a3 3 0 0 1-3 3h-4a3 3 0 0 1-3-3V37h-3v6a3 3 0 0 1-3 3h-3a3 3 0 0 1-3-3v-6h-5z" fill="url(#gOrange)" stroke="#0B0F1A" stroke-width="3.6" stroke-linejoin="round"/>
+                    <polygon points="18,11 23.2,20 33,21.5 26,28.5 27.6,38.5 18,33.8 8.4,38.5 10,28.5 3,21.5 12.8,20" fill="url(#gGold)" stroke="#0B0F1A" stroke-width="3.6" stroke-linejoin="round"/>
+                    <circle cx="18" cy="26.5" r="5" fill="#0B1120" stroke="#FEF08A" stroke-width="2"/>
+                    <circle cx="18" cy="26.5" r="2.2" fill="#22D3EE"/>
+                    <path d="M31 27.5h23" stroke="#FEF08A" stroke-width="2.8" stroke-linecap="round"/>
+                </g>
             </svg>`,
-            gear: `<svg viewBox="0 0 48 48" fill="none">
-                <path d="M20.5 3.5h7l1.2 4.4 4.4 1.8 3.9-2.3 5 5-2.3 3.9 1.8 4.4 4.4 1.2v7l-4.4 1.2-1.8 4.4 2.3 3.9-5 5-3.9-2.3-4.4 1.8-1.2 4.4h-7l-1.2-4.4-4.4-1.8-3.9 2.3-5-5 2.3-3.9-1.8-4.4-4.4-1.2v-7l4.4-1.2 1.8-4.4-2.3-3.9 5-5 3.9 2.3 4.4-1.8 1.2-4.4z" transform="translate(-0.5 -0.5) scale(0.98)" fill="url(#gSteel)" stroke="#0B0F1A" stroke-width="2.8" stroke-linejoin="round"/>
-                <circle cx="24" cy="24" r="14.5" fill="#1E293B" stroke="#0B0F1A" stroke-width="2.4"/>
-                <circle cx="24" cy="24" r="11.5" fill="url(#gBlue)" stroke="#7DD3FC" stroke-width="1.6"/>
-                <circle cx="24" cy="24" r="6.8" fill="#0B1120" stroke="#0B0F1A" stroke-width="2"/>
-                <circle cx="24" cy="24" r="3.6" fill="#22D3EE"/>
-                <circle cx="24" cy="11.2" r="1.6" fill="#F8FAFC" stroke="#0B0F1A" stroke-width="1"/>
-                <circle cx="24" cy="36.8" r="1.6" fill="#F8FAFC" stroke="#0B0F1A" stroke-width="1"/>
-                <circle cx="11.2" cy="24" r="1.6" fill="#F8FAFC" stroke="#0B0F1A" stroke-width="1"/>
-                <circle cx="36.8" cy="24" r="1.6" fill="#F8FAFC" stroke="#0B0F1A" stroke-width="1"/>
+            gear: `<svg viewBox="0 0 64 64" fill="none">
+                <!-- Turbo ingranaggio bicolore arancio + acciaio 3D -->
+                <g transform="translate(0 3.5)" fill="#0B0F1A">
+                    <path d="M25 6h14l2.5 7.5 7-4 7 7-4 7L59 26v14l-7.5 2.5 4 7-7 7-7-4L39 60H25l-2.5-7.5-7 4-7-7 4-7L5 40V26l7.5-2.5-4-7 7-7 7 4L25 6z" transform="scale(0.88) translate(4 1)"/>
+                </g>
+                <path d="M25 6h14l2.5 7.5 7-4 7 7-4 7L59 26v14l-7.5 2.5 4 7-7 7-7-4L39 60H25l-2.5-7.5-7 4-7-7 4-7L5 40V26l7.5-2.5-4-7 7-7 7 4L25 6z" transform="scale(0.88) translate(4 -1)" fill="url(#gOrange)" stroke="#0B0F1A" stroke-width="3.8" stroke-linejoin="round"/>
+                <circle cx="32" cy="31" r="16" fill="url(#gSteel)" stroke="#0B0F1A" stroke-width="3.2"/>
+                <circle cx="32" cy="31" r="9.5" fill="#0F172A" stroke="#0B0F1A" stroke-width="2.4"/>
+                <circle cx="32" cy="31" r="5.5" fill="url(#gCyan)"/>
+                <circle cx="29.5" cy="28.5" r="1.8" fill="#FFFFFF"/>
+                <path d="M19 20a16 16 0 0 1 19-4" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" opacity="0.9"/>
             </svg>`,
-            energy: `<svg viewBox="0 0 48 48" fill="none">
-                <circle cx="24" cy="24" r="18.5" fill="#0B1120" stroke="#0B0F1A" stroke-width="3.2"/>
-                <circle cx="24" cy="24" r="15.5" fill="none" stroke="#22D3EE" stroke-width="2.2" stroke-dasharray="14 6"/>
-                <path d="M27.5 6L12 26h10.2l-2.5 16L36 21.5H25.8L27.5 6z" fill="url(#gGreen)" stroke="#0B0F1A" stroke-width="2.8" stroke-linejoin="round"/>
-                <path d="M25.8 12.5L17.2 23.8h6.4l-1.5 9.2 8.8-10.2h-6.4l1.3-10.3z" fill="#ECFCCB"/>
+            energy: `<svg viewBox="0 0 64 64" fill="none">
+                <!-- Ampolla / Batteria Energia da videogioco mobile -->
+                <rect x="18" y="13" width="28" height="44" rx="11" fill="#0B0F1A" transform="translate(0 3)"/>
+                <rect x="23" y="5" width="18" height="9" rx="3.5" fill="url(#gSteel)" stroke="#0B0F1A" stroke-width="3.4"/>
+                <rect x="17" y="13" width="30" height="44" rx="11" fill="#14532D" stroke="#0B0F1A" stroke-width="3.6"/>
+                <!-- Liquido neon verde interno -->
+                <rect x="20.5" y="21" width="23" height="32.5" rx="7.5" fill="url(#gGreen)"/>
+                <ellipse cx="32" cy="21" rx="11.5" ry="3.2" fill="#ECFCCB"/>
+                <!-- Fulmine lucido al centro -->
+                <path d="M35.5 20L24 35h7.2l-2 13 11.8-15.5h-7.2L35.5 20z" fill="#FEF08A" stroke="#0B0F1A" stroke-width="2.2" stroke-linejoin="round"/>
+                <!-- Riflesso vetro laterale -->
+                <path d="M22 19v24" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" opacity="0.72"/>
+                <circle cx="22" cy="48" r="1.8" fill="#FFFFFF" opacity="0.75"/>
             </svg>`,
-            coin: `<svg viewBox="0 0 48 48" fill="none">
-                <polygon points="15.5,4.5 32.5,4.5 43.5,15.5 43.5,32.5 32.5,43.5 15.5,43.5 4.5,32.5 4.5,15.5" fill="url(#gGold)" stroke="#0B0F1A" stroke-width="3.2" stroke-linejoin="round"/>
-                <polygon points="17.5,9.5 30.5,9.5 38.5,17.5 38.5,30.5 30.5,38.5 17.5,38.5 9.5,30.5 9.5,17.5" fill="#1E293B" stroke="#FEF08A" stroke-width="1.8"/>
-                <polygon points="24,13 33,24 24,35 15,24" fill="url(#gGold)" stroke="#0B0F1A" stroke-width="2" stroke-linejoin="round"/>
-                <polygon points="24,18 28.5,24 24,30 19.5,24" fill="#FFFBEB"/>
-                <path d="M16 7.5h16" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.85"/>
+            coin: `<svg viewBox="0 0 64 64" fill="none">
+                <g transform="rotate(-8 32 32)">
+                    <!-- Spessore 3D -->
+                    <circle cx="32" cy="36" r="24" fill="#0B0F1A"/>
+                    <circle cx="32" cy="34.5" r="23.5" fill="#B45309" stroke="#0B0F1A" stroke-width="3.6"/>
+                    <!-- Faccia moneta -->
+                    <circle cx="32" cy="30" r="23.5" fill="url(#gGold)" stroke="#0B0F1A" stroke-width="3.6"/>
+                    <circle cx="32" cy="30" r="17.5" fill="#D97706" stroke="#FEF08A" stroke-width="2.2"/>
+                    <!-- Fascia lucida diagonale -->
+                    <path d="M18 19l11-6 14 28-11 6z" fill="#FEF08A" opacity="0.32"/>
+                    <!-- Corona / Scudo coniato -->
+                    <path d="M20 24l5.5 5L32 19.5l6.5 9.5 5.5-5-2.5 14.5H22.5L20 24z" fill="#FFFBEB" stroke="#92400E" stroke-width="2.2" stroke-linejoin="round"/>
+                    <path d="M15 21a19 19 0 0 1 13-9" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round"/>
+                </g>
             </svg>`
         }
     },
     {
         id: 3,
-        name: 'Proposta 3 — Emblema Coniato / Heavy Gold & Enamel',
-        tagline: 'Rilievo metallico e smalto ad altissimo contrasto: silhouette pulitissima anche a 22px nella Top Bar.',
+        name: 'Proposta 3 — Rush Royale / Fantasy-SciFi 3D',
+        tagline: 'Gemma zaffiro taglio reale, chiave alata arcana -40°, ingranaggio ottone/cobalto, sfera fulmine e moneta reale 3/4.',
         icons: {
-            gem: `<svg viewBox="0 0 48 48" fill="none">
-                <polygon points="24,4 42,18 35,42 13,42 6,18" fill="url(#gGold)" stroke="#0B0F1A" stroke-width="3.2" stroke-linejoin="round"/>
-                <polygon points="24,8.5 37.5,19 32,38 16,38 10.5,19" fill="#0369A1" stroke="#0B0F1A" stroke-width="2.2" stroke-linejoin="round"/>
-                <polygon points="24,8.5 37.5,19 24,23 10.5,19" fill="#38BDF8"/>
-                <polygon points="24,12 31.5,19 24,33 16.5,19" fill="#BAE6FD"/>
-                <polygon points="24,12 31.5,19 24,21.5" fill="#FFFFFF"/>
-                <path d="M11 17.5L24 7.5L37 17.5" stroke="#FEF9C3" stroke-width="1.8" stroke-linecap="round" opacity="0.9"/>
+            gem: `<svg viewBox="0 0 64 64" fill="none">
+                <!-- Gemma zaffiro taglio goccia/ottagono reale -->
+                <polygon points="32,5 53,22 46,52 32,60 18,52 11,22" fill="#0B0F1A" transform="translate(0 2.5)"/>
+                <polygon points="32,4 53,21 46,50 32,59 18,50 11,21" fill="url(#gBlue)" stroke="#0B0F1A" stroke-width="3.6" stroke-linejoin="round"/>
+                <polygon points="32,6 50,21 32,27 14,21" fill="#E0F2FE"/>
+                <polygon points="14,21 32,27 24,48 19,49" fill="#1D4ED8"/>
+                <polygon points="50,21 32,27 40,48 45,49" fill="#38BDF8"/>
+                <polygon points="32,27 40,48 32,57 24,48" fill="#0284C7"/>
+                <polygon points="32,14 42,23 32,44 22,23" fill="url(#gCyan)" stroke="#FFFFFF" stroke-width="1.4" stroke-linejoin="round"/>
+                <ellipse cx="26" cy="18" rx="4.5" ry="2.2" transform="rotate(-28 26 18)" fill="#FFFFFF"/>
+                <path d="M14 11l1.8 4 4 1.8-4 1.8-1.8 4-1.8-4-4-1.8 4-1.8L14 11z" fill="#FFFFFF" stroke="#0B0F1A" stroke-width="1.1"/>
             </svg>`,
-            key: `<svg viewBox="0 0 48 48" fill="none">
-                <circle cx="15" cy="24" r="11.5" fill="url(#gGold)" stroke="#0B0F1A" stroke-width="3.2"/>
-                <circle cx="15" cy="24" r="7.2" fill="#1D4ED8" stroke="#0B0F1A" stroke-width="2"/>
-                <circle cx="15" cy="24" r="3" fill="#FEF08A"/>
-                <path d="M25.5 19.5h18a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-3v7.5h-4.5v-7.5h-3.5v5.2h-4.2v-5.2h-2.8z" fill="url(#gGold)" stroke="#0B0F1A" stroke-width="3.2" stroke-linejoin="round"/>
-                <path d="M26.5 22.5h16" stroke="#FFFBEB" stroke-width="2.2" stroke-linecap="round"/>
+            key: `<svg viewBox="0 0 64 64" fill="none">
+                <g transform="rotate(-40 32 32)">
+                    <!-- Chiave alata reale -->
+                    <path d="M17 14c-6 0-12 5-12 13s6 13 12 13c4 0 8-2 10-5h28l5-5-5-5h-4v-6h-5v6h-4v-4h-5v4H27c-2-3-6-5-10-5z" transform="translate(0 4)" fill="#0B0F1A"/>
+                    <!-- Alette sulla testa -->
+                    <path d="M9 17L2 10l4 11-4 7 7 3zM27 17l5-7-2 10z" fill="url(#gGold)" stroke="#0B0F1A" stroke-width="2.6" stroke-linejoin="round"/>
+                    <path d="M27 26.5h29l4.5 4.5-4.5 4.5h-2.5v9h-5v-9h-3.5v6.5h-4.5v-6.5H27z" fill="url(#gGold)" stroke="#0B0F1A" stroke-width="3.4" stroke-linejoin="round"/>
+                    <polygon points="18,16 29,23 29,39 18,46 7,39 7,23" fill="url(#gGold)" stroke="#0B0F1A" stroke-width="3.4" stroke-linejoin="round"/>
+                    <polygon points="18,22 24,26 24,36 18,40 12,36 12,26" fill="#0F172A" stroke="#FEF08A" stroke-width="1.6"/>
+                    <polygon points="18,25 21.5,31 18,37 14.5,31" fill="#22D3EE"/>
+                    <path d="M29.5 29.5h23" stroke="#FFFBEB" stroke-width="2.4" stroke-linecap="round"/>
+                </g>
             </svg>`,
-            gear: `<svg viewBox="0 0 48 48" fill="none">
-                <path d="M19 4h10l2 6.2 5.8-3.4 5 8.6-5.6 3.6c.4 1.6.4 3.4 0 5l5.6 3.6-5 8.6-5.8-3.4-2 6.2H19l-2-6.2-5.8 3.4-5-8.6 5.6-3.6c-.4-1.6-.4-3.4 0-5L6.2 15.4l5-8.6 5.8 3.4L19 4z" transform="translate(0 2.5)" fill="url(#gBlue)" stroke="#0B0F1A" stroke-width="3.2" stroke-linejoin="round"/>
-                <circle cx="24" cy="24" r="11.2" fill="#0F172A" stroke="#FEF08A" stroke-width="2.4"/>
-                <circle cx="24" cy="24" r="6.2" fill="url(#gGold)" stroke="#0B0F1A" stroke-width="2.2"/>
-                <circle cx="24" cy="24" r="2.4" fill="#FFFBEB"/>
+            gear: `<svg viewBox="0 0 64 64" fill="none">
+                <!-- Ingranaggio pesante ottone + cobalto -->
+                <g transform="translate(0 3.5)" fill="#0B0F1A">
+                    <path d="M26 4h12l2.5 8 7.5-4.2 6.5 11.2-7.2 4.8c.5 2 .5 4.4 0 6.4l7.2 4.8-6.5 11.2-7.5-4.2-2.5 8H26l-2.5-8-7.5 4.2-6.5-11.2 7.2-4.8c-.5-2-.5-4.4 0-6.4L9.5 19l6.5-11.2 7.5 4.2L26 4z" transform="scale(0.92) translate(2.5 2)"/>
+                </g>
+                <path d="M26 4h12l2.5 8 7.5-4.2 6.5 11.2-7.2 4.8c.5 2 .5 4.4 0 6.4l7.2 4.8-6.5 11.2-7.5-4.2-2.5 8H26l-2.5-8-7.5 4.2-6.5-11.2 7.2-4.8c-.5-2-.5-4.4 0-6.4L9.5 19l6.5-11.2 7.5 4.2L26 4z" transform="scale(0.92) translate(2.5 0)" fill="url(#gGold)" stroke="#0B0F1A" stroke-width="3.6" stroke-linejoin="round"/>
+                <circle cx="32" cy="31" r="16.5" fill="#1E3A8A" stroke="#0B0F1A" stroke-width="3"/>
+                <circle cx="32" cy="31" r="13" fill="url(#gBlue)" stroke="#BAE6FD" stroke-width="1.8"/>
+                <circle cx="32" cy="31" r="7" fill="#0B1120" stroke="#0B0F1A" stroke-width="2.4"/>
+                <circle cx="32" cy="31" r="3.6" fill="#FEF08A"/>
+                <circle cx="32" cy="18.5" r="2" fill="#FEF08A" stroke="#0B0F1A" stroke-width="1.2"/>
+                <circle cx="32" cy="43.5" r="2" fill="#FEF08A" stroke="#0B0F1A" stroke-width="1.2"/>
+                <circle cx="19.5" cy="31" r="2" fill="#FEF08A" stroke="#0B0F1A" stroke-width="1.2"/>
+                <circle cx="44.5" cy="31" r="2" fill="#FEF08A" stroke="#0B0F1A" stroke-width="1.2"/>
             </svg>`,
-            energy: `<svg viewBox="0 0 48 48" fill="none">
-                <polygon points="24,3.5 41.5,13.5 41.5,34.5 24,44.5 6.5,34.5 6.5,13.5" fill="url(#gGold)" stroke="#0B0F1A" stroke-width="3.2" stroke-linejoin="round"/>
-                <polygon points="24,7.8 37.8,15.8 37.8,32.2 24,40.2 10.2,32.2 10.2,15.8" fill="#14532D" stroke="#0B0F1A" stroke-width="2"/>
-                <path d="M27.2 10.5L15 26h8.2l-2 11.5L33.5 22h-8.2l1.9-11.5z" fill="#BEF264" stroke="#0B0F1A" stroke-width="2.2" stroke-linejoin="round"/>
-                <path d="M25.5 14L19 23.5h5.2" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/>
+            energy: `<svg viewBox="0 0 64 64" fill="none">
+                <!-- Sfera energia elettrica + fulmine dorato sporgente -->
+                <circle cx="32" cy="34" r="21" fill="#0B0F1A"/>
+                <circle cx="32" cy="32" r="21" fill="url(#gBlue)" stroke="#0B0F1A" stroke-width="3.6"/>
+                <circle cx="32" cy="32" r="16" fill="#0C4A6E" stroke="#7DD3FC" stroke-width="1.8"/>
+                <path d="M18 23a17 17 0 0 1 13-7" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" opacity="0.85"/>
+                <path d="M37 4L16 33h13.5l-4 27L49 27.5H35.5L37 4z" fill="url(#gGold)" stroke="#0B0F1A" stroke-width="3.4" stroke-linejoin="round"/>
+                <path d="M35.2 12L23 29.8h9.5l-2.4 16.5L43 30.2h-9.5L35.2 12z" fill="#FFFBEB"/>
             </svg>`,
-            coin: `<svg viewBox="0 0 48 48" fill="none">
-                <circle cx="24" cy="24" r="20" fill="url(#gGold)" stroke="#0B0F1A" stroke-width="3.4"/>
-                <circle cx="24" cy="24" r="15.2" fill="#92400E" stroke="#FEF08A" stroke-width="2"/>
-                <circle cx="24" cy="24" r="12.5" fill="url(#gOrange)"/>
-                <path d="M24 13l3.6 7.4 8.1 1.1-5.9 5.6 1.4 8L24 31.3l-7.2 3.8 1.4-8-5.9-5.6 8.1-1.1L24 13z" fill="#FEF08A" stroke="#0B0F1A" stroke-width="2" stroke-linejoin="round"/>
-                <path d="M12 14.5a15.5 15.5 0 0 1 11-5.8" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" opacity="0.9"/>
+            coin: `<svg viewBox="0 0 64 64" fill="none">
+                <!-- Moneta reale 3/4 con bordo doppio e fulmine inciso -->
+                <ellipse cx="32" cy="37" rx="24" ry="20" fill="#0B0F1A"/>
+                <ellipse cx="32" cy="35" rx="23.5" ry="19.5" fill="#92400E" stroke="#0B0F1A" stroke-width="3.6"/>
+                <ellipse cx="32" cy="29.5" rx="23.5" ry="19.5" fill="url(#gGold)" stroke="#0B0F1A" stroke-width="3.6"/>
+                <ellipse cx="32" cy="29.5" rx="18" ry="14.5" fill="#B45309" stroke="#FEF08A" stroke-width="2"/>
+                <ellipse cx="32" cy="29.5" rx="15" ry="12" fill="url(#gOrange)"/>
+                <polygon points="32,19 36.2,26 44,27 38,32 39.5,39.5 32,35.8 24.5,39.5 26,32 20,27 27.8,26" fill="#FEF08A" stroke="#78350F" stroke-width="1.8" stroke-linejoin="round"/>
+                <path d="M15 22a19 15 0 0 1 14-8" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
             </svg>`
         }
     }
