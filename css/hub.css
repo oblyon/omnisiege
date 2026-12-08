@@ -1802,11 +1802,12 @@
     top: calc(100% + 5px);
     left: 50%;
     transform: translateX(-50%);
-    white-space: nowrap;
-    max-width: 118px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    font-size: 10px;
+    white-space: normal;
+    width: max-content;
+    max-width: 112px;
+    line-height: 1.15;
+    text-align: center;
+    font-size: 9.5px;
     font-weight: 800;
     color: #e2e8f0;
     background: rgba(9, 14, 28, 0.92);
@@ -1816,7 +1817,7 @@
     border: 1px solid rgba(44, 62, 102, 0.72);
 }
 
-/* HUD Destro Fisso Dentro l'Albero (Ridimensionabile con Mouse/Touch & Mode Toggle) */
+/* HUD Destro Fisso Dentro l'Albero (Altezza iniziale compatta 360px, espandibile fino al footer) */
 .skill-detail-card.skill-hud-right {
     position: absolute;
     top: 12px;
@@ -1824,10 +1825,10 @@
     z-index: 20;
     width: 344px;
     max-width: calc(100% - 24px);
-    height: min(620px, calc(100% - 24px));
+    height: 360px;
     max-height: calc(100% - 24px);
-    min-height: 170px;
-    background: linear-gradient(180deg, rgba(22, 34, 61, 0.94) 0%, rgba(11, 18, 34, 0.96) 100%);
+    min-height: 240px;
+    background: linear-gradient(180deg, rgba(22, 34, 61, 0.95) 0%, rgba(11, 18, 34, 0.97) 100%);
     border: 1.5px solid rgba(71, 95, 145, 0.85);
     border-radius: 18px;
     padding: 0;
@@ -1840,8 +1841,8 @@
 }
 
 .skill-detail-card.skill-hud-right.resizing { transition: none; }
-.skill-detail-card.skill-hud-right.mode-compact { height: min(330px, calc(100% - 24px)); }
-.skill-detail-card.skill-hud-right.mode-standard { height: min(560px, calc(100% - 24px)); }
+.skill-detail-card.skill-hud-right.mode-compact { height: min(260px, calc(100% - 24px)); }
+.skill-detail-card.skill-hud-right.mode-standard { height: min(380px, calc(100% - 24px)); }
 .skill-detail-card.skill-hud-right.mode-extended { height: calc(100% - 24px); }
 .skill-detail-card.skill-hud-right.mode-minimized {
     height: auto !important;
@@ -1983,26 +1984,41 @@
 }
 
 @media (max-width: 820px) {
-    .skill-top-hud { right: 12px; top: 8px; left: 8px; }
+    .skill-top-hud { right: 8px; top: 8px; left: 8px; gap: 5px; }
+    .skill-top-row { padding: 6px 8px; gap: 5px; }
     .skill-hint-pill { display: none; }
+    .skill-sector-bar {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scrollbar-width: none;
+        padding-bottom: 2px;
+    }
+    .skill-sector-bar::-webkit-scrollbar { display: none; }
     .skill-detail-card.skill-hud-right {
-        top: auto;
-        bottom: 54px;
+        position: fixed;
+        top: auto !important;
+        left: 8px;
         right: 8px;
-        width: min(320px, calc(100% - 16px));
-        height: min(290px, 46%);
+        bottom: calc(78px + var(--safe-bottom));
+        width: auto;
+        max-width: none;
+        height: auto;
+        min-height: 0;
+        max-height: 42dvh;
+        z-index: 30;
     }
-    .skill-detail-card.skill-hud-right.mode-extended {
-        height: min(440px, 72%);
-    }
+    .skill-detail-card.skill-hud-right.mode-compact { max-height: 30dvh; }
+    .skill-detail-card.skill-hud-right.mode-standard { max-height: 42dvh; }
+    .skill-detail-card.skill-hud-right.mode-extended { max-height: 62dvh; }
     .skill-zoom-controls {
         left: 8px;
-        bottom: 8px;
+        bottom: auto;
+        top: 108px;
         gap: 4px;
         padding: 4px 6px;
     }
-    .skill-ctrl-btn { min-width: 30px; height: 30px; font-size: 13px; }
-    .skill-ctrl-btn.wide { font-size: 10.5px; padding: 0 7px; }
+    .skill-ctrl-btn { min-width: 36px; height: 36px; font-size: 14px; }
+    .skill-ctrl-btn.wide { font-size: 11px; padding: 0 8px; }
 }
 
 /* --- PASS BATTAGLIA (20 LIVELLI • TRACCIA GRATUITA + PREMIUM) --- */
@@ -3603,4 +3619,183 @@
     color: #94a3b8;
     font-weight: 600;
     margin-top: 2px;
+}
+
+
+/* ============================================================================
+ * v2.4.0 — FIX CRITICI MOBILE (390px), GRIGLIE BILANCIATE, STOP TRONCAMENTI & UX
+ * ========================================================================== */
+
+/* 1. Home Battle Dock & Zone Controls */
+.battle-dock { align-items: center !important; }
+.zone-nav-btn { min-width: 98px; justify-content: center; }
+.play-energy-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    background: rgba(11, 15, 26, 0.88);
+    color: #a3e635;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-weight: 900;
+    margin-left: 4px;
+    border: 1px solid rgba(163, 230, 53, 0.45);
+}
+
+/* 2. Mazzo & Card: 2 righe pulite per nome torre (addio 'Lancia...'), carte IN MAZZO luminose */
+.card-clash-name {
+    font-size: 12px !important;
+    line-height: 1.15 !important;
+    white-space: normal !important;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    min-height: 2.3em;
+    text-align: center;
+}
+
+.card-sub-tags {
+    min-height: 22px;
+    flex-wrap: nowrap !important;
+    overflow: hidden;
+}
+
+.coll-card.in-deck-locked {
+    opacity: 1 !important;
+    filter: none !important;
+    border-style: solid !important;
+    box-shadow: 0 0 0 1.5px rgba(56, 189, 248, 0.55), 0 6px 18px rgba(0, 0, 0, 0.35) !important;
+}
+
+/* 3. Dettaglio Torre: 2 colonne per Moduli (zero troncamenti) & celle uniformi 48px */
+.cd-stat-tile { min-height: 48px; box-sizing: border-box; }
+.cd-modules-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px;
+}
+
+/* 4. Shop: griglie bilanciate senza card orfane & altezze bottoni 36/44px uniformi */
+.shop-row-grid.shop-cols-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+}
+.shop-row-grid.shop-cols-4 {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+}
+.crate-info-pill {
+    width: 36px !important;
+    height: 36px !important;
+    min-width: 36px !important;
+    padding: 0 !important;
+}
+.shop-qty-btn {
+    min-width: 42px;
+    min-height: 36px !important;
+}
+.pass-info-btn {
+    width: 36px !important;
+    height: 36px !important;
+    min-width: 36px !important;
+    padding: 0 !important;
+}
+
+/* 5. Pass Battaglia: nomi torre completi su 2 righe */
+.pass-rw-tower-name {
+    white-space: normal !important;
+    line-height: 1.15;
+    font-size: 10.5px;
+    text-align: center;
+}
+
+/* 6. Avatar & Cornici Modal: scrollbar scura sottile, zero overflow orizzontale, swatch distinti */
+.prof-av-grid-modal,
+.prof-frame-list-modal {
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    padding: 8px !important;
+    scrollbar-width: thin;
+    scrollbar-color: #334155 #0b1120;
+}
+.prof-av-grid-modal::-webkit-scrollbar,
+.prof-frame-list-modal::-webkit-scrollbar,
+.modal-box::-webkit-scrollbar {
+    width: 6px;
+}
+.prof-av-grid-modal::-webkit-scrollbar-track,
+.prof-frame-list-modal::-webkit-scrollbar-track,
+.modal-box::-webkit-scrollbar-track {
+    background: #0b1120;
+    border-radius: 999px;
+}
+.prof-av-grid-modal::-webkit-scrollbar-thumb,
+.prof-frame-list-modal::-webkit-scrollbar-thumb,
+.modal-box::-webkit-scrollbar-thumb {
+    background: #334155;
+    border-radius: 999px;
+}
+.prof-av-btn:hover { transform: scale(1.04) !important; }
+
+/* Swatch distintivi per le 7 cornici */
+.prof-frame-swatch.frame-steel      { background: linear-gradient(135deg, #475569, #1e293b); }
+.prof-frame-swatch.frame-orbital    { background: radial-gradient(circle, #0284c7 30%, #0f172a 75%); border-style: dashed !important; }
+.prof-frame-swatch.frame-solar      { background: radial-gradient(circle, #f97316 25%, #7c2d12 80%); }
+.prof-frame-swatch.frame-cryo       { background: linear-gradient(135deg, #67e8f9, #0e7490); }
+.prof-frame-swatch.frame-gold_crown { background: linear-gradient(135deg, #fde047, #b45309); }
+.prof-frame-swatch.frame-cosmic     { background: linear-gradient(135deg, #e879f9, #22d3ee); }
+.prof-frame-swatch.frame-legend     { background: linear-gradient(135deg, #fde047, #f43f5e); }
+
+/* 7. MOBILE <= 768px: Stop Blowout Orizzontale su Pass, Mazzo, Negozio, Avatar & Touch Target >= 36px */
+@media (max-width: 768px) {
+    .hub-content { padding: 10px 10px calc(14px + var(--safe-bottom)) !important; max-width: 100vw !important; }
+    .collection-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 8px !important;
+    }
+    .deck-preview-slots {
+        grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+        gap: 4px !important;
+        width: 100% !important;
+    }
+    .crates-grid,
+    .shop-row-grid,
+    .shop-row-grid.shop-cols-3,
+    .shop-row-grid.shop-cols-4 {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 8px !important;
+    }
+    .pass-track-scroll {
+        overflow-x: hidden !important;
+        width: 100% !important;
+    }
+    .pass-track-header.pass-3col,
+    .pass-tier-row.pass-3col {
+        grid-template-columns: 42px repeat(3, minmax(0, 1fr)) !important;
+        min-width: 0 !important;
+        width: 100% !important;
+        gap: 4px !important;
+    }
+    .pass-cell {
+        min-width: 0 !important;
+        padding: 6px 4px !important;
+    }
+    .bounty-claim-btn {
+        min-height: 36px !important;
+        padding: 5px 10px !important;
+    }
+    .cd-modules-tiles {
+        grid-template-columns: 1fr !important;
+    }
+}
+
+@media (max-width: 480px) {
+    .prof-av-grid-modal {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    }
+    .crates-grid {
+        grid-template-columns: 1fr !important;
+    }
 }

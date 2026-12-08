@@ -7,15 +7,15 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <link rel="manifest" href="manifest.webmanifest">
-    <title>OmniSiege v2.3 — Tower Defense 360°</title>
+    <title>OmniSiege v2.4 — Tower Defense 360°</title>
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1120'/%3E%3Cpolygon points='32,8 50,16 50,34 32,56 14,34 14,16' fill='%2338bdf8' stroke='%23e0f2fe' stroke-width='2.5'/%3E%3Ccircle cx='32' cy='30' r='7' fill='%230b1120'/%3E%3C/svg%3E">
         <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/base.css?v=2.3.1">
-    <link rel="stylesheet" href="css/hub.css?v=2.3.1">
-    <link rel="stylesheet" href="css/game.css?v=2.3.1">
-    <link rel="stylesheet" href="css/modals.css?v=2.3.1">
+    <link rel="stylesheet" href="css/base.css?v=2.4.0">
+    <link rel="stylesheet" href="css/hub.css?v=2.4.0">
+    <link rel="stylesheet" href="css/game.css?v=2.4.0">
+    <link rel="stylesheet" href="css/modals.css?v=2.4.0">
 </head>
 <body>
 
@@ -194,13 +194,13 @@
                             <div style="font-size:12px; color:#94a3b8; margin-top:2px;">Guadagna XP vincendo partite, superando ondate e completando Ordini Tattici!</div>
                         </div>
                         <div class="pass-hero-actions">
-                            <button type="button" class="btn-secondary" id="btn-pass-claim-all" style="min-height:38px; padding:7px 14px; font-size:12.5px;">Tutto Riscattato</button>
-                            <button type="button" class="btn-gold" id="btn-pass-premium" style="min-height:38px; padding:7px 14px; font-size:12.5px;"><span class="ui-ico" data-ui-ico="lock"></span> Pass Premium • €4,99</button>
+                            <button type="button" class="btn-secondary btn-md" id="btn-pass-claim-all">Tutto Riscattato</button>
+                            <button type="button" id="btn-pass-premium" style="display:none;" aria-hidden="true"></button>
                         </div>
                     </div>
                     <div class="pass-progress-meta">
-                        <strong id="pass-cur-tier" style="color:#fbbf24;">Livello 0 / 20</strong>
-                        <span id="pass-xp-text" style="color:#cbd5e1;">0 / 100 XP al Lv.1</span>
+                        <strong id="pass-cur-tier" style="color:#fbbf24;">Livello 0 / 30</strong>
+                        <span id="pass-xp-text" style="color:#cbd5e1;">0 / 150 XP al Lv.1</span>
                     </div>
                     <div class="pass-xp-bar"><div class="pass-xp-fill" id="pass-xp-fill"></div></div>
                 </div>
@@ -212,7 +212,7 @@
                         <span>LIV.</span>
                         <span>TRACCIA GRATUITA</span>
                         <span style="color:#fbbf24;"><span class="ui-ico" data-ui-ico="crown"></span> PREMIUM</span>
-                        <span style="color:#67e8f9;">💎 PREMIUM PLUS</span>
+                        <span style="color:#67e8f9;"><span class="inline-curr-ico" data-curr-ico="gem"></span> PLUS</span>
                     </div>
                     <div class="pass-tiers-list" id="pass-tiers-list"></div>
                 </div>
@@ -256,51 +256,43 @@
             <div class="collection-grid" id="collection-grid"></div>
         </section>
 
-        <!-- TAB 4: NEGOZIO ORGANIZZATO IN 6 SEZIONI TEMATICHE -->
+        <!-- TAB 4: NEGOZIO ORGANIZZATO IN SEZIONI TEMATICHE BILANCIATE (ZERO DUPLICATI, ZERO ORFANI) -->
         <section id="tab-shop" class="tab-panel">
             <!-- 1. PASS BATTAGLIA -->
             <div class="shop-section-block" id="shop-sec-pass">
                 <div class="shop-section-title">
-                    <span>👑 Pass Battaglia — Stagione 1</span>
-                    <button type="button" class="btn-gold shop-pass-go-btn" onclick="switchHubTab('pass')">👑 Apri Pass Battaglia →</button>
+                    <span><span class="ui-ico" data-ui-ico="crown"></span> Pass Battaglia — Stagione 1</span>
+                    <button type="button" class="btn-gold btn-md shop-pass-go-btn" onclick="switchHubTab('pass')"><span class="ui-ico" data-ui-ico="crown"></span> Apri Pass Battaglia →</button>
                 </div>
                 <div class="pass-compact-stack" id="shop-pass-banner"></div>
             </div>
 
             <!-- 2. CASSE & FORZIERI -->
             <div class="shop-section-block" id="shop-sec-crates">
-                <div class="shop-section-title">🎁 Casse & Forzieri Torri (7 Rarità)</div>
+                <div class="shop-section-title"><span class="ui-ico" data-ui-ico="gift"></span> Casse & Forzieri Torri (7 Rarità)</div>
                 <div class="crates-grid" id="crates-grid"></div>
             </div>
 
-            <!-- 3. CARICHE & PACCHETTI ENERGIA -->
+            <!-- 3. CARICHE & PACCHETTI ENERGIA (GRIGLIA 3 COL BILANCIATA: 6 CARD = 2 RIGHE PIENE) -->
             <div class="shop-section-block" id="shop-sec-energy">
-                <div class="shop-section-title">⚡ Cariche & Pacchetti Energia</div>
+                <div class="shop-section-title"><span class="ui-ico" data-ui-ico="energy"></span> Cariche & Pacchetti Energia</div>
                 <div id="shop-energy-charges-grid" style="display:flex; flex-direction:column; gap:10px;"></div>
             </div>
 
-            <!-- 4. PACCHETTI INGRANAGGI -->
+            <!-- 4. PACCHETTI INGRANAGGI (GRIGLIA 3 COL BILANCIATA + SELETTORE x1/x5/x10) -->
             <div class="shop-section-block" id="shop-sec-gears">
                 <div class="shop-section-title">
                     <span><span class="inline-curr-ico" data-curr-ico="gear"></span> Pacchetti Ingranaggi</span>
-                </div>
-                <div class="shop-row-grid" id="shop-gears-grid"></div>
-            </div>
-
-            <!-- 5. PACCHETTI GEMME & CHIAVI -->
-            <div class="shop-section-block" id="shop-sec-gems-keys">
-                <div class="shop-section-title" id="shop-gems-title"><span class="inline-curr-ico" data-curr-ico="gem"></span> Pacchetti Gemme & Chiavi</div>
-                <div class="shop-row-grid" id="shop-gems-grid"></div>
-                <div class="shop-row-grid" id="shop-keys-grid" style="margin-top:10px;"></div>
-            </div>
-
-            <!-- 6. CONVERTITORE RISORSE -->
-            <div class="shop-section-block" id="shop-sec-converter">
-                <div class="shop-section-title">
-                    <span>🔄 Convertitore Risorse</span>
                     <div class="shop-qty-bar" id="shop-qty-bar" role="group" aria-label="Moltiplicatore acquisto"></div>
                 </div>
-                <div class="shop-row-grid" id="shop-conversions-grid"></div>
+                <div class="shop-row-grid shop-cols-3" id="shop-gears-grid"></div>
+            </div>
+
+            <!-- 5. PACCHETTI GEMME (4 COL) & CHIAVI (3 COL) -->
+            <div class="shop-section-block" id="shop-sec-gems-keys">
+                <div class="shop-section-title" id="shop-gems-title"><span class="inline-curr-ico" data-curr-ico="gem"></span> Pacchetti Gemme & Chiavi</div>
+                <div class="shop-row-grid shop-cols-4" id="shop-gems-grid"></div>
+                <div class="shop-row-grid shop-cols-3" id="shop-keys-grid" style="margin-top:10px;"></div>
             </div>
         </section>
 
@@ -408,7 +400,7 @@
     <div class="game-topbar">
         <div class="topbar-group">
             <button class="hud-btn" id="btn-menu" title="Menu e Impostazioni"><span class="ui-ico" data-ui-ico="home"></span> Menu</button>
-            <div class="hp-bar-wrap">
+            <div class="hp-bar-wrap" style="display:none;" aria-hidden="true">
                 <span style="font-size:12px; font-weight:800; white-space:nowrap;"><span class="ui-ico" data-ui-ico="heart"></span> <span id="ui-hp">180/180</span></span>
                 <div class="hp-track"><div class="hp-fill" id="ui-hp-fill"></div></div>
             </div>
@@ -600,10 +592,13 @@
 
 <!-- ==================== MODALE INFO CASSA ==================== -->
 <div class="modal-overlay" id="crate-info-modal">
-    <div class="modal-box">
-        <h2 id="crate-info-title" style="font-size:18px;">Probabilità Cassa</h2>
-        <div id="crate-info-body" style="display:flex; flex-direction:column; gap:10px; font-size:13px;"></div>
-        <button class="btn-secondary" onclick="closeCrateInfoModal()">Chiudi</button>
+    <div class="modal-box" style="max-height:78dvh;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <h2 id="crate-info-title" style="font-size:17.5px; margin:0;">Probabilità Cassa</h2>
+            <button type="button" class="icon-btn btn-sm" style="width:36px;min-width:36px;padding:0!important;" onclick="closeCrateInfoModal()" title="Chiudi">✕</button>
+        </div>
+        <div id="crate-info-body" style="display:flex; flex-direction:column; gap:8px; font-size:12.5px;"></div>
+        <button class="btn-secondary btn-md" onclick="closeCrateInfoModal()">Chiudi</button>
     </div>
 </div>
 
@@ -751,8 +746,8 @@
 <div id="hub-toast">Messaggio</div>
 
 <!-- Versione di gioco fissa in basso a destra -->
-<div id="app-ver-badge" class="ver-badge-fixed" aria-label="Versione di gioco">v2.3.1</div>
+<div id="app-ver-badge" class="ver-badge-fixed" aria-label="Versione di gioco">v2.4.0</div>
 
-<script type="module" src="js/main.js?v=2.3.1"></script>
+<script type="module" src="js/main.js?v=2.4.0"></script>
 </body>
 </html>

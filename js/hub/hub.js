@@ -78,6 +78,9 @@ export function switchHubTab(tabName) {
         }
     }
 
+    const verBadge = document.getElementById('app-ver-badge');
+    if (verBadge) verBadge.classList.toggle('ver-hidden', tabName !== 'home');
+
     applyHubThemeVars();
     updateNavIndicator();
 }

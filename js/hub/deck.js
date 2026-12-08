@@ -235,12 +235,13 @@ export function openCardDetailModal(towerId, previewStar = 1) {
         return ` <span class="cd-stat-delta">+${diff}${suffix}</span>`;
     };
 
+    const coinIco = uiIcon('coin', 'hud-coin-ico');
     const statRows = [];
-    statRows.push({ ico: 'coin', lbl: 'Costo', val: `${def.cost} 🪙`, delta: '' });
+    statRows.push({ ico: 'coin', lbl: 'Costo', val: `${def.cost} ${coinIco}`, delta: '' });
     if (def.id === 'generator') {
         const curV = Math.round(def.income * cardMult * tierInfo.dmgMult);
         const nxtV = Math.round(def.income * nextMult * tierInfo.dmgMult);
-        statRows.push({ ico: 'coin', lbl: 'Resa / Ciclo', val: `${curV} 🪙`, delta: deltaHtml(curV, nxtV, ' 🪙') });
+        statRows.push({ ico: 'coin', lbl: 'Resa / Ciclo', val: `${curV} ${coinIco}`, delta: deltaHtml(curV, nxtV) });
     } else if (def.id === 'beacon') {
         const curD = Math.round(def.buffDmg * cardMult * (1 + (starLv - 1) * 0.25) * 100);
         const nxtD = Math.round(def.buffDmg * nextMult * (1 + (starLv - 1) * 0.25) * 100);
@@ -300,7 +301,7 @@ export function openCardDetailModal(towerId, previewStar = 1) {
                     <h2 style="font-size:20px; margin-top:4px;">${def.name} ${st.owned ? `<span style="color:#fbbf24; font-size:13.5px;">Lv.${st.level}/${MAX_CARD_LEVEL}</span>` : ''}</h2>
                 </div>
             </div>
-            <button type="button" class="icon-btn" onclick="closeCardDetailModal()" title="Chiudi">✕</button>
+            <button type="button" class="icon-btn btn-sm" style="width:36px;min-width:36px;padding:0!important;" onclick="closeCardDetailModal()" title="Chiudi">✕</button>
         </div>
 
         <p style="font-size:12.5px; color:#cbd5e1; line-height:1.42; margin:0;">${def.desc}</p>
@@ -341,7 +342,7 @@ export function openCardDetailModal(towerId, previewStar = 1) {
                         <div class="cd-mod-tile" style="--mod-col:${m.color};">
                             <div class="cd-mod-tile-head">
                                 <span class="cd-mod-tile-ico">${getAbilitySvg(icoKey)}</span>
-                                <span class="cd-mod-cost">${m.cost} 🪙</span>
+                                <span class="cd-mod-cost">${m.cost} ${coinIco}</span>
                             </div>
                             <div class="cd-mod-tile-title" style="color:${m.color};">${cleanTitle}</div>
                             <div class="cd-mod-tile-desc">${m.desc}</div>
@@ -362,13 +363,13 @@ export function openCardDetailModal(towerId, previewStar = 1) {
 
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
                 ${inDeck
-                    ? `<button type="button" class="btn-danger" id="cd-btn-remove" style="flex:1; min-height:44px;">Rimuovi dal Mazzo</button>`
-                    : `<button type="button" class="btn-accent" id="cd-btn-equip" style="flex:1; min-height:44px;">${profile.deck.length < 6 ? 'Aggiungi al Mazzo' : 'Sostituisci nel Mazzo'}</button>`
+                    ? `<button type="button" class="btn-danger btn-md" id="cd-btn-remove" style="flex:1;">Rimuovi dal Mazzo</button>`
+                    : `<button type="button" class="btn-accent btn-md" id="cd-btn-equip" style="flex:1;">${profile.deck.length < 6 ? 'Aggiungi al Mazzo' : 'Sostituisci nel Mazzo'}</button>`
                 }
-                <button type="button" class="${isMax ? 'btn-gold' : 'btn-primary'}" id="cd-btn-upg" style="flex:1.1; min-height:44px;" ${canUpg ? '' : 'disabled'}>
-                    ${isMax ? '★ LIVELLO MAX 25' : `Potenzia • ${upgTech} ${inlineCurrSvg('gear')}`}
+                <button type="button" class="${isMax ? 'btn-gold' : 'btn-primary'} btn-md" id="cd-btn-upg" style="flex:1.1;" ${canUpg ? '' : 'disabled'}>
+                    ${isMax ? '★ LIVELLO MAX 25' : `Potenzia • ${upgTech}${inlineCurrSvg('gear')}`}
                 </button>
-                ${maxCardAff.levels >= 2 ? `<button type="button" class="btn-gold" id="cd-btn-upg-max" style="flex:0.95; min-height:44px; white-space:nowrap;">+${maxCardAff.levels} MAX • ${maxCardAff.totalTech} ${inlineCurrSvg('gear')}</button>` : ''}
+                ${maxCardAff.levels >= 2 ? `<button type="button" class="btn-gold btn-md" id="cd-btn-upg-max" style="flex:0.95; white-space:nowrap;">+${maxCardAff.levels} MAX • ${maxCardAff.totalTech}${inlineCurrSvg('gear')}</button>` : ''}
             </div>
         ` : `
             <div style="background:rgba(245,158,11,0.12); border:1px solid rgba(251,191,36,0.4); border-radius:12px; padding:11px; text-align:center; font-size:12.5px; font-weight:800; color:#fbbf24;">

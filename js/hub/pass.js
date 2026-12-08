@@ -52,7 +52,7 @@ function renderRewardIcon(rw) {
     if (rw.type === 'card') {
         const def = TOWER_DEFS[rw.towerId];
         const col = def ? RARITY_INFO[def.rarity].color : '#38bdf8';
-        return `<div class="pass-rw-ico tower" style="border-color:${col};">${getTowerSvg(rw.towerId)}</div><div class="pass-rw-val">+${rw.amount} ${def ? def.name.split(' ')[0] : ''}</div>`;
+        return `<div class="pass-rw-ico tower" style="border-color:${col};">${getTowerSvg(rw.towerId)}</div><div class="pass-rw-val pass-rw-tower-name">+${rw.amount} ${def ? def.name : ''}</div>`;
     }
     return '';
 }
@@ -216,34 +216,34 @@ export function openPassInfoModal(tierType = 'prem') {
     const pSum = summarizeTrack('prem');
     const plusSum = summarizeTrack('plus');
     const active = isPlus ? bp.premiumPlus : bp.premium;
-    const stdPrice = isPlus ? `${PASS_PLUS_PRICE} / 1.200 Gemme` : `${PASS_PREMIUM_PRICE} / 500 Gemme`;
+    const stdPrice = isPlus ? '9,99 € / 1.200 Gemme' : '4,99 € / 500 Gemme';
 
     const items = isPlus ? [
-        ['👑', 'Include TUTTO il Pass Premium', 'Sblocca immediatamente sia la traccia Premium che la traccia Plus.'],
-        ['💎', `+${plusSum.gems} Diamanti Extra`, `Oltre ai +${pSum.gems} Diamanti della traccia Premium!`],
-        ['⚡', `+${plusSum.charges} Cariche Energia`, 'Consumabili per ricaricare +8 Energia quando vuoi.'],
-        ['🎁', `${plusSum.crates} Casse Alte (${plusSum.mythicPlusCrates} Mitiche/Celesti)`, 'Massima probabilità di sbloccare Torri Mitiche e Celesti.'],
-        ['🏰', 'Carte Esclusive Stagione 1', 'Hangar Droni, Nucleo Nova, Guglia Celeste e Crono-Obelisco.'],
-        ['✨', 'Cornice Profilo Esclusiva', 'Sblocca la cornice "Aura Cosmica Iridescente" nel Profilo!']
+        [uiIcon('crown'), 'Include TUTTO il Pass Premium', 'Sblocca immediatamente sia la traccia Premium che la traccia Plus.'],
+        [inlineCurrSvg('gem'), `+${plusSum.gems} Diamanti Extra`, `Oltre ai +${pSum.gems} Diamanti della traccia Premium!`],
+        [uiIcon('energy'), `+${plusSum.charges} Cariche Energia`, 'Consumabili per ricaricare +8 Energia quando vuoi.'],
+        [uiIcon('gift'), `${plusSum.crates} Casse Alte (${plusSum.mythicPlusCrates} Mitiche/Celesti)`, 'Massima probabilità di sbloccare Torri Mitiche e Celesti.'],
+        [uiIcon('shield'), 'Carte Esclusive Stagione 1', 'Hangar Droni, Nucleo Nova, Guglia Celeste e Crono-Obelisco.'],
+        [uiIcon('trophy'), 'Cornice Profilo Esclusiva', 'Sblocca la cornice "Aura Cosmica" nel Profilo!']
     ] : [
-        ['💎', `+${pSum.gems} Diamanti Totali`, 'Riscattabili avanzando nei 30 livelli della Stagione 1.'],
-        ['⚙️', `+${pSum.tech} Ingranaggi Lab`, 'Perfetti per potenziare carte e il Mega-Albero da 145 nodi.'],
-        ['🎁', `${pSum.crates} Casse + ${pSum.keys} Chiavi`, `Incluse ${pSum.mythicPlusCrates} Casse Mitiche ad alta rarità.`],
-        ['🏰', `+${pSum.cards} Copie Torri Epiche & Leggendarie`, 'Accelera il level-up fino a Lv.25 del tuo Mazzo.'],
-        ['⚡', 'Bonus Passivo +15% XP Pass', 'Avanza più velocemente nel Pass a fine partita.'],
-        ['👑', 'Cornice Profilo Esclusiva', 'Sblocca la cornice "Corona Dorata" nel Profilo!']
+        [inlineCurrSvg('gem'), `+${pSum.gems} Diamanti Totali`, 'Riscattabili avanzando nei 30 livelli della Stagione 1.'],
+        [inlineCurrSvg('gear'), `+${pSum.tech} Ingranaggi Lab`, 'Perfetti per potenziare carte e il Mega-Albero da 145 nodi.'],
+        [uiIcon('gift'), `${pSum.crates} Casse + ${pSum.keys} Chiavi`, `Incluse ${pSum.mythicPlusCrates} Casse Mitiche ad alta rarità.`],
+        [uiIcon('shield'), `+${pSum.cards} Copie Torri Epiche & Leggendarie`, 'Accelera il level-up fino a Lv.25 del tuo Mazzo.'],
+        [uiIcon('energy'), 'Bonus Passivo +15% XP Pass', 'Avanza più velocemente nel Pass a fine partita.'],
+        [uiIcon('crown'), 'Cornice Profilo Esclusiva', 'Sblocca la cornice "Corona Dorata" nel Profilo!']
     ];
 
     box.innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
             <div style="display:flex; align-items:center; gap:8px;">
-                <span style="font-size:22px;">${isPlus ? '💎' : '👑'}</span>
+                <span style="display:inline-flex;width:24px;height:24px;">${isPlus ? inlineCurrSvg('gem') : uiIcon('crown')}</span>
                 <div>
-                    <h2 style="font-size:19px; color:${isPlus ? '#67e8f9' : '#fde047'}; margin:0;">${isPlus ? 'Pass Premium Plus' : 'Pass Premium'}</h2>
+                    <h2 style="font-size:18.5px; color:${isPlus ? '#67e8f9' : '#fde047'}; margin:0;">${isPlus ? 'Pass Premium Plus' : 'Pass Premium'}</h2>
                     <div style="font-size:11.5px; color:#94a3b8;">${PASS_SEASON_NAME}</div>
                 </div>
             </div>
-            <button type="button" class="icon-btn" onclick="closePassInfoModal()" title="Chiudi">✕</button>
+            <button type="button" class="icon-btn btn-sm" style="width:36px;min-width:36px;padding:0!important;" onclick="closePassInfoModal()" title="Chiudi">✕</button>
         </div>
         <div class="pass-info-list">
             ${items.map(([ico, title, sub]) => `
@@ -258,10 +258,10 @@ export function openPassInfoModal(tierType = 'prem') {
         </div>
         <div class="pass-info-foot">
             <div style="font-size:11.5px; color:#94a3b8;">
-                ${admin ? `👑 Account Admin: <strong style="color:#34d399;">GRATIS (0 €)</strong> • Costo standard: ${stdPrice}` : `Costo standard: <strong style="color:#fde047;">${stdPrice}</strong>`}
+                ${admin ? `${uiIcon('crown')} Account Admin: <strong style="color:#34d399;">GRATIS</strong> • Standard: ${stdPrice}` : `Costo standard: <strong style="color:#fde047;">${stdPrice}</strong>`}
             </div>
-            <button type="button" class="${active ? 'btn-secondary' : (admin ? 'btn-primary' : (isPlus ? 'btn-accent' : 'btn-gold'))}" style="width:100%; min-height:44px;" ${active ? 'disabled' : `onclick="closePassInfoModal(); ${isPlus ? 'activatePremiumPlusPass()' : 'activatePremiumPass()'}"`}>
-                ${active ? '✓ GIÀ ATTIVO' : (admin ? `👑 ATTIVA GRATIS (${isPlus ? 'PLUS' : 'PREMIUM'})` : `🔒 Sblocca • ${isPlus ? PASS_PLUS_PRICE : PASS_PREMIUM_PRICE}`)}
+            <button type="button" class="${active ? 'btn-secondary' : (admin ? 'btn-primary' : (isPlus ? 'btn-accent' : 'btn-gold'))} btn-md" style="width:100%;" ${active ? 'disabled' : `onclick="closePassInfoModal(); ${isPlus ? 'activatePremiumPlusPass()' : 'activatePremiumPass()'}"`}>
+                ${active ? '✓ GIÀ ATTIVO' : (admin ? `${uiIcon('crown')} ATTIVA GRATIS` : `${uiIcon('lock')} Sblocca • ${isPlus ? '9,99 €' : '4,99 €'}`)}
             </button>
         </div>
     `;
@@ -272,16 +272,16 @@ export function closePassInfoModal() {
     document.getElementById('pass-info-modal')?.classList.remove('open');
 }
 
-/* Riquadri Compatti a Riga Singola (Nome | ⓘ Info | Costo / GRATIS Admin) condivisi tra Pass e Negozio */
+/* Riquadri Compatti a Riga Singola (Nome | ⓘ Info 36px | Costo 36px) condivisi tra Pass e Negozio */
 export function renderCompactPassBoxesHtml() {
     const bp = profile.battlePass || {};
     const admin = isAdmin();
     const renderRow = (type) => {
         const isPlus = type === 'plus';
         const active = isPlus ? bp.premiumPlus : bp.premium;
-        const name = isPlus ? '💎 Pass Premium Plus' : '👑 Pass Premium';
-        const stdRef = isPlus ? `Costo standard: ${PASS_PLUS_PRICE} / 1.200 Gemme` : `Costo standard: ${PASS_PREMIUM_PRICE} / 500 Gemme`;
-        const priceLbl = isPlus ? PASS_PLUS_PRICE : PASS_PREMIUM_PRICE;
+        const name = isPlus ? `${inlineCurrSvg('gem')} Pass Premium Plus` : `${uiIcon('crown')} Pass Premium`;
+        const stdRef = isPlus ? 'Standard: 9,99 € / 1.200 Gemme' : 'Standard: 4,99 € / 500 Gemme';
+        const priceLbl = isPlus ? '9,99 €' : '4,99 €';
         const actFn = isPlus ? 'activatePremiumPlusPass()' : 'activatePremiumPass()';
         return `
             <div class="pass-compact-row ${isPlus ? 'plus' : 'prem'}">
@@ -289,9 +289,9 @@ export function renderCompactPassBoxesHtml() {
                     <strong style="color:${isPlus ? '#67e8f9' : '#fde047'};">${name}</strong>
                     ${admin ? `<span class="pass-std-ref">${stdRef}</span>` : ''}
                 </div>
-                <button type="button" class="pass-info-btn" onclick="openPassInfoModal('${type}')" title="Scopri tutte le ricompense incluse" aria-label="Dettagli ${name}">i</button>
-                <button type="button" class="pass-compact-cta ${active ? 'btn-secondary' : (admin ? 'btn-primary' : (isPlus ? 'btn-accent' : 'btn-gold'))}" ${active ? 'disabled' : `onclick="${actFn}"`}>
-                    ${active ? '✓ ATTIVO' : (admin ? 'GRATIS (0)' : `🔒 ${priceLbl}`)}
+                <button type="button" class="pass-info-btn btn-sm" onclick="openPassInfoModal('${type}')" title="Scopri tutte le ricompense incluse" aria-label="Dettagli ${isPlus ? 'Pass Premium Plus' : 'Pass Premium'}">i</button>
+                <button type="button" class="pass-compact-cta btn-sm ${active ? 'btn-secondary' : (admin ? 'btn-primary' : (isPlus ? 'btn-accent' : 'btn-gold'))}" ${active ? 'disabled' : `onclick="${actFn}"`}>
+                    ${active ? '✓ ATTIVO' : (admin ? 'GRATIS' : `${uiIcon('lock')} ${priceLbl}`)}
                 </button>
             </div>
         `;

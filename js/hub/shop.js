@@ -8,7 +8,7 @@
  */
 import { TOWER_DEFS, RARITY_INFO, RARITY_ORDER, MAX_CARD_LEVEL, getCardCopyCost } from '../config/towers.js';
 import { CRATES, SHOP_CONVERSIONS, ENERGY_CHARGE_PACKS, GEM_PACKS } from '../config/progression.js';
-import { getChestSvg, getTowerSvg, inlineCurrSvg, SVG_ENERGY } from '../assets/svg-icons.js';
+import { getChestSvg, getTowerSvg, inlineCurrSvg, SVG_ENERGY, uiIcon } from '../assets/svg-icons.js';
 import { profile, isAdmin, callbacks, addEnergy, syncEnergy, ENERGY_OVERFLOW_MAX, getLabBonuses } from '../core/state.js';
 import { playSfx } from '../core/audio.js';
 import { showToast, bumpElement, flyRewardToCounter } from '../core/ui-utils.js';
@@ -46,8 +46,8 @@ function renderShopCardItem(item, mult = 1) {
                 </div>
                 <div style="font-size:11.5px; color:#94a3b8; margin-top:2px;">${item.sub}${mult > 1 ? ` (x${mult})` : ''}</div>
             </div>
-            <button class="btn-secondary" ${profile.gems >= totCost ? '' : 'disabled'} onclick="buyShopItem('${item.curr}', ${totAmt}, ${totCost}, this)">
-                Compra${mult > 1 ? ` x${mult}` : ''} • ${totCost} ${inlineCurrSvg('gem')}
+            <button class="btn-secondary btn-md" ${profile.gems >= totCost ? '' : 'disabled'} onclick="buyShopItem('${item.curr}', ${totAmt}, ${totCost}, this)">
+                Compra${mult > 1 ? ` x${mult}` : ''} • ${totCost}${inlineCurrSvg('gem')}
             </button>
         </div>
     `;
@@ -73,7 +73,7 @@ export function renderShopTab() {
             const card = document.createElement('div');
             card.className = `crate-card tier-${c.id}`;
             card.innerHTML = `
-                <button class="crate-info-pill" onclick="showCrateInfo('${c.id}')" title="Probabilità, Copie e Torri" aria-label="Probabilità ${c.name}">i</button>
+                <button class="crate-info-pill btn-sm" onclick="showCrateInfo('${c.id}')" title="Probabilità, Copie e Torri" aria-label="Probabilità ${c.name}">i</button>
                 <div class="crate-stage">
                     <div class="crate-aura" style="background:${c.aura};"></div>
                     <div class="crate-svg-art">${getChestSvg(c.id, false)}</div>
@@ -86,15 +86,15 @@ export function renderShopTab() {
                     ${RARITY_ORDER.filter(r => (c.weights[r] || 0) > 0).map(r => `<span style="color:${RARITY_INFO[r].color};">${RARITY_INFO[r].short} ${c.weights[r]}%</span>`).join('')}
                 </div>
                 <div class="crate-btn-stack">
-                    <button class="btn-primary" ${canBuy1 ? '' : 'disabled'} onclick="openCrate('${c.id}', 1)">
-                        Apri x1 (${c.cardsCount}) • ${c.costKeys} ${inlineCurrSvg('key')}
+                    <button class="btn-primary btn-md" ${canBuy1 ? '' : 'disabled'} onclick="openCrate('${c.id}', 1)">
+                        Apri x1 (${c.cardsCount}) • ${c.costKeys}${inlineCurrSvg('key')}
                     </button>
                     <div class="crate-multi-row">
-                        <button type="button" class="crate-multi-btn" ${canBuy5 ? '' : 'disabled'} onclick="openCrate('${c.id}', 5)">
-                            x5 • ${c.costKeys * 5} ${inlineCurrSvg('key')}
+                        <button type="button" class="crate-multi-btn btn-md" ${canBuy5 ? '' : 'disabled'} onclick="openCrate('${c.id}', 5)">
+                            x5 • ${c.costKeys * 5}${inlineCurrSvg('key')}
                         </button>
-                        <button type="button" class="crate-multi-btn" ${canBuy10 ? '' : 'disabled'} onclick="openCrate('${c.id}', 10)">
-                            x10 • ${c.costKeys * 10} ${inlineCurrSvg('key')}
+                        <button type="button" class="crate-multi-btn btn-md" ${canBuy10 ? '' : 'disabled'} onclick="openCrate('${c.id}', 10)">
+                            x10 • ${c.costKeys * 10}${inlineCurrSvg('key')}
                         </button>
                     </div>
                 </div>
@@ -118,8 +118,8 @@ export function renderShopTab() {
                         <div style="font-size:11px; color:#94a3b8;">Usa una Carica per ricaricare istantaneamente +${chargeAmt} Energia (anche oltre il max)</div>
                     </div>
                 </div>
-                <button type="button" class="btn-primary" style="min-height:42px; padding:6px 16px; white-space:nowrap;" ${ownedCharges > 0 ? '' : 'disabled'} onclick="useEnergyCharge(this)">
-                    ⚡ Usa Carica (+${chargeAmt})
+                <button type="button" class="btn-primary btn-md" style="white-space:nowrap;" ${ownedCharges > 0 ? '' : 'disabled'} onclick="useEnergyCharge(this)">
+                    ${uiIcon('energy')} Usa Carica (+${chargeAmt})
                 </button>
             </div>
         `;
@@ -135,21 +135,27 @@ export function renderShopTab() {
                         </div>
                         <div style="font-size:11.5px; color:#94a3b8; margin-top:3px;">${pk.sub}</div>
                     </div>
-                    <button class="btn-secondary" ${hasEnough ? '' : 'disabled'} onclick="buyEnergyCharge('${pk.id}', this)">
-                        Compra • ${pk.cost} ${inlineCurrSvg(pk.curr === 'tech' ? 'gear' : 'gem')}
+                    <button class="btn-secondary btn-md" ${hasEnough ? '' : 'disabled'} onclick="buyEnergyCharge('${pk.id}', this)">
+                        Compra • ${pk.cost}${inlineCurrSvg(pk.curr === 'tech' ? 'gear' : 'gem')}
                     </button>
                 </div>
             `;
         }).join('');
-        chargeEl.innerHTML = `${headerHtml}<div class="shop-row-grid">${energyDirect}${cardsHtml}</div>`;
+        chargeEl.innerHTML = `${headerHtml}<div class="shop-row-grid shop-cols-3">${energyDirect}${cardsHtml}</div>`;
     }
 
-    // 4. PACCHETTI INGRANAGGI
+    // 4. PACCHETTI INGRANAGGI (con selettore multiplo x1 / x5 / x10)
+    const qtyBar = document.getElementById('shop-qty-bar');
+    if (qtyBar) {
+        qtyBar.innerHTML = [1, 5, 10].map(q => `
+            <button type="button" class="shop-qty-btn btn-sm ${shopBuyQty === q ? 'active' : ''}" onclick="setShopQty(${q})">x${q}</button>
+        `).join('');
+    }
     const gearsGrid = document.getElementById('shop-gears-grid');
     if (gearsGrid) {
         gearsGrid.innerHTML = SHOP_CONVERSIONS
             .filter(it => it.curr === 'tech')
-            .map(it => renderShopCardItem(it, 1))
+            .map(it => renderShopCardItem(it, shopBuyQty))
             .join('');
     }
 
@@ -157,7 +163,7 @@ export function renderShopTab() {
     const gemsTitle = document.getElementById('shop-gems-title');
     if (gemsTitle) {
         gemsTitle.innerHTML = admin
-            ? `${inlineCurrSvg('gem')} Pacchetti Gemme & Chiavi <span class="badge" style="background:rgba(251,191,36,0.2);color:#fde047;margin-left:6px;">👑 ADMIN GRATIS</span>`
+            ? `${inlineCurrSvg('gem')} Pacchetti Gemme & Chiavi <span class="badge" style="background:rgba(251,191,36,0.2);color:#fde047;margin-left:6px;">${uiIcon('crown')} ADMIN GRATIS</span>`
             : `${inlineCurrSvg('gem')} Pacchetti Gemme & Chiavi`;
     }
     const gemsGrid = document.getElementById('shop-gems-grid');
@@ -169,12 +175,12 @@ export function renderShopTab() {
                         <span style="font-weight:800; font-size:14px; white-space:nowrap;">${pk.name}</span>
                         ${pk.badge ? `<span class="badge" style="background:rgba(251,191,36,0.2); color:#fbbf24;">${pk.badge}</span>` : ''}
                     </div>
-                    <div style="font-size:17px; font-weight:900; color:#38bdf8; margin-top:4px;">+${pk.amount} ${inlineCurrSvg('gem')}</div>
+                    <div style="font-size:17px; font-weight:900; color:#38bdf8; margin-top:4px;">+${pk.amount}${inlineCurrSvg('gem')}</div>
                     <div style="font-size:11px; color:#94a3b8; margin-top:2px;">${pk.sub}${admin ? ` • Standard: ${pk.priceLabel}` : ''}</div>
                 </div>
                 ${admin
-                    ? `<button class="btn-primary" onclick="claimFreeGems(${pk.amount}, this)">👑 GRATIS (+${pk.amount} ${inlineCurrSvg('gem')})</button>`
-                    : `<button class="btn-gold" onclick="purchaseGemPack('${pk.id}')">🔒 Acquista • ${pk.priceLabel}</button>`
+                    ? `<button class="btn-primary btn-md" onclick="claimFreeGems(${pk.amount}, this)">${uiIcon('crown')} GRATIS (+${pk.amount}${inlineCurrSvg('gem')})</button>`
+                    : `<button class="btn-gold btn-md" onclick="purchaseGemPack('${pk.id}')">${uiIcon('lock')} Acquista • ${pk.priceLabel}</button>`
                 }
             </div>
         `).join('');
@@ -183,22 +189,7 @@ export function renderShopTab() {
     if (keysGrid) {
         keysGrid.innerHTML = SHOP_CONVERSIONS
             .filter(it => it.curr === 'keys')
-            .map(it => renderShopCardItem(it, 1))
-            .join('');
-    }
-
-    // 6. CONVERTITORE RISORSE (con selettore multiplo x1 / x5 / x10)
-    const qtyBar = document.getElementById('shop-qty-bar');
-    if (qtyBar) {
-        qtyBar.innerHTML = [1, 5, 10].map(q => `
-            <button type="button" class="shop-qty-btn ${shopBuyQty === q ? 'active' : ''}" onclick="setShopQty(${q})">x${q}</button>
-        `).join('');
-    }
-    const convEl = document.getElementById('shop-conversions-grid');
-    if (convEl) {
-        convEl.innerHTML = SHOP_CONVERSIONS
-            .filter(it => it.curr !== 'energy')
-            .map(item => renderShopCardItem(item, shopBuyQty))
+            .map(it => renderShopCardItem(it, shopBuyQty))
             .join('');
     }
 }
@@ -322,7 +313,7 @@ function renderSummaryGrid() {
     if (actWrap) {
         const canReopen = !isFreeReward && profile.keys >= totalKeyCost;
         actWrap.innerHTML = `
-            ${canReopen ? `<button type="button" class="btn-gold btn-md" onclick="openCrate('${c.id}', ${openCount})">Riapri ×${openCount} (${totalKeyCost} ${inlineCurrSvg('key')})</button>` : ''}
+            ${canReopen ? `<button type="button" class="btn-gold btn-md" onclick="openCrate('${c.id}', ${openCount})">Riapri ×${openCount} (${totalKeyCost}${inlineCurrSvg('key')})</button>` : ''}
             <button type="button" class="btn-primary btn-md" onclick="closeCrateModal()">Ottimo!</button>
         `;
     }
@@ -393,7 +384,7 @@ function renderUnpackCardStep() {
 
     if (actWrap) {
         actWrap.innerHTML = `
-            <button type="button" class="btn-secondary btn-md" onclick="revealAllCrateCards()">⚡ Rivela Tutte</button>
+            <button type="button" class="btn-secondary btn-md" onclick="revealAllCrateCards()">${uiIcon('fast')} Rivela Tutte</button>
             <button type="button" class="btn-primary btn-md" onclick="advanceCrateUnpack()">${remaining > 0 ? `Prossima (${remaining}) →` : 'Riepilogo Finale →'}</button>
         `;
     }

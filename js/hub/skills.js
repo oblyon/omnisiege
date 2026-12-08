@@ -161,15 +161,31 @@ function animateCameraTo(targetX, targetY, targetZoom, duration = 280) {
     cam.animId = requestAnimationFrame(step);
 }
 
-function centerOnPoint(wx, wy, targetZoom = null, animate = true) {
+function getSafeViewportRect() {
     const vp = document.getElementById('skill-viewport');
-    if (!vp) return;
-    const rect = vp.getBoundingClientRect();
-    const w = rect.width || 680;
-    const h = rect.height || 560;
+    const rect = vp ? vp.getBoundingClientRect() : { width: 800, height: 600 };
+    const w = rect.width || 800;
+    const h = rect.height || 600;
+    const topHud = document.getElementById('skill-top-hud');
+    const topPad = topHud ? Math.min(180, topHud.getBoundingClientRect().height + 16) : 96;
+    const isDesktop = window.innerWidth > 820;
+    const rightPad = isDesktop ? 368 : 12;
+    const bottomPad = isDesktop ? 64 : Math.min(260, Math.round(h * 0.44));
+    const safeW = Math.max(220, w - rightPad - 12);
+    const safeH = Math.max(200, h - topPad - bottomPad);
+    return {
+        cx: 12 + safeW / 2,
+        cy: topPad + safeH / 2,
+        safeW,
+        safeH
+    };
+}
+
+function centerOnPoint(wx, wy, targetZoom = null, animate = true) {
+    const safe = getSafeViewportRect();
     const z = targetZoom !== null ? Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, targetZoom)) : cam.zoom;
-    const tx = w / 2 - wx * z;
-    const ty = h / 2 - wy * z;
+    const tx = safe.cx - wx * z;
+    const ty = safe.cy - wy * z;
     if (animate) animateCameraTo(tx, ty, z, 300);
     else {
         cam.x = tx;
@@ -180,12 +196,8 @@ function centerOnPoint(wx, wy, targetZoom = null, animate = true) {
 }
 
 function fitTreeToViewport(animate = true) {
-    const vp = document.getElementById('skill-viewport');
-    if (!vp) return;
-    const rect = vp.getBoundingClientRect();
-    const w = rect.width || 680;
-    const h = rect.height || 560;
-    const z = Math.max(MIN_ZOOM, Math.min(0.65, Math.min(w, h) / 2450));
+    const safe = getSafeViewportRect();
+    const z = Math.max(0.24, Math.min(0.62, Math.min(safe.safeW, safe.safeH) / 2520));
     centerOnPoint(TREE_CENTER, TREE_CENTER, z, animate);
 }
 
@@ -628,14 +640,14 @@ export function renderSkillTreeTab() {
         });
     }
 
-    // Pulsante Reset
+    // Pulsante Reset (senza spazio extra prima di ')')
     const resetBtn = document.getElementById('btn-reset-skills');
     if (resetBtn && !resetConfirmArmed) {
         const spent = computeSpentSkillTech();
         resetBtn.disabled = spent <= 0;
         resetBtn.innerHTML = spent > 0
-            ? `${uiIcon('retry')} Reset (+${spent} ${inlineCurrSvg('gear')})`
-            : `${uiIcon('retry')} Reset (0 ${inlineCurrSvg('gear')})`;
+            ? `${uiIcon('retry')} Reset (+${spent}${inlineCurrSvg('gear')})`
+            : `${uiIcon('retry')} Reset (0${inlineCurrSvg('gear')})`;
         resetBtn.style.borderColor = '';
         resetBtn.style.color = '';
     }

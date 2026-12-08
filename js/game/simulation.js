@@ -120,6 +120,7 @@ export function startGame(zoneId) {
 
     document.getElementById('hub-screen').style.display = 'none';
     document.getElementById('game-screen').style.display = 'flex';
+    document.getElementById('app-ver-badge')?.classList.add('ver-hidden');
     document.getElementById('pause-modal').classList.remove('open');
     document.getElementById('end-modal').classList.remove('open');
     document.getElementById('btn-next-wave').style.display = 'none';
@@ -1467,6 +1468,7 @@ export function exitToHub() {
     stopBiomeMusic();
     document.getElementById('game-screen').style.display = 'none';
     document.getElementById('hub-screen').style.display = 'flex';
+    document.getElementById('app-ver-badge')?.classList.toggle('ver-hidden', document.getElementById('tab-home')?.classList.contains('active') === false);
     callbacks.renderHub();
 }
 
