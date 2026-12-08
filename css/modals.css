@@ -820,10 +820,21 @@
     100% { opacity: 0; transform: scale(1.45); }
 }
 
+.crate-fx-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+}
+
 .crate-open-hero {
+    position: relative;
+    z-index: 3;
     cursor: pointer;
     user-select: none;
-    height: 178px;
+    height: 186px;
     transition: height 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .crate-open-hero .crate-hero-svg {
@@ -1127,6 +1138,88 @@
 @keyframes cardShimmerSweep {
     0%   { transform: translateX(-110%); }
     50%, 100% { transform: translateX(110%); }
+}
+
+/* Idle vivo (respirazione + tilt) + Escalation 3 colpi stile Brawl Stars */
+.crate-open-hero.phase-idle .crate-hero-svg {
+    animation: chestAliveIdle 1.25s ease-in-out infinite;
+}
+@keyframes chestAliveIdle {
+    0%, 100% { transform: translateY(0) scale(1, 1) rotate(-1.5deg); }
+    45%      { transform: translateY(-7px) scale(1.04, 0.97) rotate(1.5deg); }
+    70%      { transform: translateY(1px) scale(1.03, 0.96) rotate(-1deg); }
+}
+
+.crate-open-hero.hit-lvl-1 .crate-hero-svg {
+    animation: chestChargeLvl1 0.55s ease-in-out infinite;
+}
+.crate-open-hero.hit-lvl-1 .chest-seam-glow {
+    opacity: 0.78 !important;
+    filter: drop-shadow(0 0 12px var(--crate-rar-color, #fde047));
+}
+.crate-open-hero.hit-lvl-1 .chest-lid-group {
+    transform: translateY(-4px) rotate(-3deg);
+    transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes chestChargeLvl1 {
+    0%, 100% { transform: scale(1.09) rotate(-4deg); }
+    50%      { transform: scale(1.13, 1.05) rotate(4deg); }
+}
+
+.crate-open-hero.hit-lvl-2 .crate-hero-svg {
+    animation: chestChargeLvl2 0.32s ease-in-out infinite;
+}
+.crate-open-hero.hit-lvl-2 .chest-seam-glow {
+    opacity: 1 !important;
+    filter: drop-shadow(0 0 22px var(--crate-rar-color, #fde047));
+}
+.crate-open-hero.hit-lvl-2 .chest-lid-group {
+    transform: translateY(-10px) rotate(-7deg);
+    transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes chestChargeLvl2 {
+    0%, 100% { transform: scale(1.17, 1.08) rotate(-6.5deg); }
+    50%      { transform: scale(1.22, 1.02) rotate(6.5deg); }
+}
+
+/* Barra 3 colpi interattivi sotto il forziere */
+.crate-hit-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 0 10px;
+    cursor: pointer;
+    user-select: none;
+}
+.crate-hit-pips {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    justify-content: center;
+}
+.crate-hit-pip {
+    width: 44px;
+    height: 10px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.9);
+    border: 1.5px solid #334155;
+    transition: background 0.2s ease, transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+}
+.crate-hit-pip.filled {
+    background: linear-gradient(90deg, #fde047, var(--crate-rar-color, #f97316));
+    border-color: #ffffff;
+    transform: scale(1.1);
+    box-shadow: 0 0 14px var(--crate-rar-color, #fde047);
+}
+
+/* Fluttuazione continua della carta rivelata */
+.unpack-card-scene.floating {
+    animation: cardFloatIdle 2.2s ease-in-out infinite;
+}
+@keyframes cardFloatIdle {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-7px); }
 }
 
 .unpack-tap-hint {

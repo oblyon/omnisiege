@@ -268,6 +268,279 @@ function rollRarity(weights, luckPct = 0) {
 let unpackState = null;
 let unpackTimers = [];
 
+/* ============================================================================
+ * LIVE 60FPS CANVAS VFX ENGINE PER SPACCHETTAMENTO CASSE (GOD-RAYS, EMBERS,
+ * PARTICELLE FISICHE CON SCIE, STELLE ROTANTI, CORIANDOLI, SHOCKWAVE & FULMINI)
+ * ========================================================================== */
+const crateFx = {
+    rafId: null,
+    active: false,
+    color: '#fbbf24',
+    intensity: 1,
+    angle: 0,
+    particles: [],
+    embers: [],
+    rings: [],
+    bolts: [],
+    lastTs: 0
+};
+
+function stopCrateFxLoop() {
+    crateFx.active = false;
+    if (crateFx.rafId) {
+        cancelAnimationFrame(crateFx.rafId);
+        crateFx.rafId = null;
+    }
+    crateFx.particles = [];
+    crateFx.embers = [];
+    crateFx.rings = [];
+    crateFx.bolts = [];
+}
+
+function getCrateFxOrigin(canvas) {
+    const hero = document.getElementById('crate-open-hero');
+    const box = document.getElementById('crate-modal-box');
+    if (hero && box) {
+        const hr = hero.getBoundingClientRect();
+        const br = box.getBoundingClientRect();
+        if (br.width > 0 && br.height > 0) {
+            return {
+                x: (hr.left - br.left) + hr.width * 0.5,
+                y: (hr.top - br.top) + hr.height * 0.54
+            };
+        }
+    }
+    return { x: canvas.clientWidth * 0.5, y: Math.min(130, canvas.clientHeight * 0.3) };
+}
+
+function emitCrateShockwave(color, maxR = 190, lineWidth = 4) {
+    const canvas = document.getElementById('crate-fx-canvas');
+    if (!canvas) return;
+    const o = getCrateFxOrigin(canvas);
+    crateFx.rings.push({ x: o.x, y: o.y, r: 16, maxR, color, lw: lineWidth, life: 1 });
+}
+
+function emitCrateLightning(color, count = 4) {
+    const canvas = document.getElementById('crate-fx-canvas');
+    if (!canvas) return;
+    const o = getCrateFxOrigin(canvas);
+    for (let i = 0; i < count; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const len = 75 + Math.random() * 115;
+        const pts = [{ x: o.x, y: o.y }];
+        const segs = 5;
+        for (let s = 1; s <= segs; s++) {
+            const t = s / segs;
+            const jitter = (s === segs ? 0 : (Math.random() - 0.5) * 28);
+            pts.push({
+                x: o.x + Math.cos(ang) * len * t - Math.sin(ang) * jitter,
+                y: o.y + Math.sin(ang) * len * t + Math.cos(ang) * jitter
+            });
+        }
+        crateFx.bolts.push({ pts, color, life: 1 });
+    }
+}
+
+function emitCrateBurst(count, palette, speedScale = 1, originYOffset = 0) {
+    const canvas = document.getElementById('crate-fx-canvas');
+    if (!canvas) return;
+    const o = getCrateFxOrigin(canvas);
+    for (let i = 0; i < count; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = (110 + Math.random() * 290) * speedScale;
+        const r = Math.random();
+        const kind = r < 0.36 ? 'star' : (r < 0.64 ? 'confetti' : 'spark');
+        crateFx.particles.push({
+            x: o.x + (Math.random() - 0.5) * 24,
+            y: o.y + originYOffset + (Math.random() - 0.5) * 16,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 70 * speedScale,
+            size: kind === 'star' ? (5 + Math.random() * 6) : (3 + Math.random() * 4.5),
+            rot: Math.random() * Math.PI * 2,
+            vrot: (Math.random() - 0.5) * 11,
+            color: palette[i % palette.length],
+            kind,
+            life: 1,
+            decay: 0.65 + Math.random() * 0.75
+        });
+    }
+}
+
+function drawFourPointStar(ctx, x, y, r, rot) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rot);
+    ctx.beginPath();
+    for (let i = 0; i < 8; i++) {
+        const rad = i % 2 === 0 ? r : r * 0.32;
+        const a = (i * Math.PI) / 4;
+        if (i === 0) ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
+        else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+}
+
+function startCrateFxLoop(color = '#fbbf24') {
+    crateFx.color = color;
+    crateFx.intensity = 1;
+    if (crateFx.active) return;
+    crateFx.active = true;
+    crateFx.lastTs = performance.now();
+
+    const step = (ts) => {
+        if (!crateFx.active) return;
+        const dt = Math.min(0.05, Math.max(0.004, (ts - crateFx.lastTs) / 1000));
+        crateFx.lastTs = ts;
+
+        const canvas = document.getElementById('crate-fx-canvas');
+        const box = document.getElementById('crate-modal-box');
+        if (!canvas || !box || !document.getElementById('crate-modal')?.classList.contains('open')) {
+            stopCrateFxLoop();
+            return;
+        }
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        const w = box.clientWidth || 520;
+        const h = box.clientHeight || 420;
+        if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+            canvas.width = Math.round(w * dpr);
+            canvas.height = Math.round(h * dpr);
+        }
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+
+        const origin = getCrateFxOrigin(canvas);
+        crateFx.angle += dt * (0.42 * crateFx.intensity);
+
+        // 1. Volumetric Rotating God-Rays
+        const rayCount = 14;
+        const maxRad = Math.max(w, h) * 0.85;
+        ctx.save();
+        ctx.translate(origin.x, origin.y);
+        ctx.rotate(crateFx.angle);
+        ctx.globalCompositeOperation = 'lighter';
+        for (let i = 0; i < rayCount; i++) {
+            const a0 = (i / rayCount) * Math.PI * 2;
+            const spread = 0.085 + (i % 2) * 0.04;
+            const grad = ctx.createRadialGradient(0, 0, 12, 0, 0, maxRad);
+            grad.addColorStop(0, crateFx.color);
+            grad.addColorStop(0.45, crateFx.color + '44');
+            grad.addColorStop(1, 'transparent');
+            ctx.globalAlpha = 0.14 * Math.min(2.2, crateFx.intensity);
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.arc(0, 0, maxRad, a0, a0 + spread);
+            ctx.closePath();
+            ctx.fill();
+        }
+        ctx.restore();
+
+        // 2. Continuous Rising Magic Embers (sempre vivi!)
+        if (crateFx.embers.length < 34 && Math.random() < 0.65) {
+            crateFx.embers.push({
+                x: Math.random() * w,
+                y: h + 8,
+                vx: (Math.random() - 0.5) * 24,
+                vy: -(34 + Math.random() * 58),
+                r: 1.5 + Math.random() * 2.8,
+                color: Math.random() < 0.55 ? crateFx.color : '#fde047',
+                life: 1,
+                decay: 0.25 + Math.random() * 0.3
+            });
+        }
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        for (let i = crateFx.embers.length - 1; i >= 0; i--) {
+            const e = crateFx.embers[i];
+            e.x += e.vx * dt + Math.sin(ts * 0.003 + i) * 0.35;
+            e.y += e.vy * dt;
+            e.life -= e.decay * dt;
+            if (e.life <= 0 || e.y < -12) { crateFx.embers.splice(i, 1); continue; }
+            ctx.globalAlpha = e.life * 0.72;
+            ctx.fillStyle = e.color;
+            ctx.beginPath();
+            ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        ctx.restore();
+
+        // 3. Expanding Neon Shockwave Rings
+        for (let i = crateFx.rings.length - 1; i >= 0; i--) {
+            const rg = crateFx.rings[i];
+            rg.r += (rg.maxR - rg.r) * Math.min(1, dt * 8.5);
+            rg.life -= dt * 1.9;
+            if (rg.life <= 0) { crateFx.rings.splice(i, 1); continue; }
+            ctx.save();
+            ctx.globalAlpha = rg.life * 0.88;
+            ctx.strokeStyle = rg.color;
+            ctx.lineWidth = Math.max(1, rg.lw * rg.life);
+            ctx.beginPath();
+            ctx.arc(rg.x, rg.y, rg.r, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        // 4. Crackling Lightning Arcs
+        for (let i = crateFx.bolts.length - 1; i >= 0; i--) {
+            const b = crateFx.bolts[i];
+            b.life -= dt * 3.8;
+            if (b.life <= 0) { crateFx.bolts.splice(i, 1); continue; }
+            ctx.save();
+            ctx.globalCompositeOperation = 'lighter';
+            ctx.globalAlpha = b.life;
+            ctx.strokeStyle = b.color;
+            ctx.lineWidth = 3.2;
+            ctx.beginPath();
+            b.pts.forEach((pt, idx) => idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y));
+            ctx.stroke();
+            ctx.strokeStyle = '#FFFFFF';
+            ctx.lineWidth = 1.4;
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        // 5. Physics Burst Particles (sparks with trails, spinning stars, tumbling confetti)
+        for (let i = crateFx.particles.length - 1; i >= 0; i--) {
+            const p = crateFx.particles[i];
+            const px = p.x, py = p.y;
+            p.vy += 320 * dt;
+            p.vx *= (1 - dt * 1.1);
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+            p.rot += p.vrot * dt;
+            p.life -= p.decay * dt;
+            if (p.life <= 0) { crateFx.particles.splice(i, 1); continue; }
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, p.life);
+            ctx.fillStyle = p.color;
+            if (p.kind === 'star') {
+                ctx.globalCompositeOperation = 'lighter';
+                drawFourPointStar(ctx, p.x, p.y, p.size * (0.5 + p.life * 0.6), p.rot);
+            } else if (p.kind === 'confetti') {
+                ctx.translate(p.x, p.y);
+                ctx.rotate(p.rot);
+                ctx.fillRect(-p.size, -p.size * 0.45, p.size * 2, p.size * 0.9);
+            } else {
+                ctx.globalCompositeOperation = 'lighter';
+                ctx.strokeStyle = p.color;
+                ctx.lineWidth = Math.max(1.5, p.size * 0.65);
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(px, py);
+                ctx.lineTo(p.x, p.y);
+                ctx.stroke();
+            }
+            ctx.restore();
+        }
+
+        crateFx.rafId = requestAnimationFrame(step);
+    };
+    crateFx.rafId = requestAnimationFrame(step);
+}
+
 function clearUnpackTimers() {
     unpackTimers.forEach(t => clearTimeout(t));
     unpackTimers = [];
@@ -285,6 +558,7 @@ function triggerCrateFlash(color = null) {
     const fl = document.getElementById('crate-flash-overlay');
     const modal = document.getElementById('crate-modal');
     if (color && modal) modal.style.setProperty('--crate-rar-color', color);
+    if (color) crateFx.color = color;
     if (!fl) return;
     fl.classList.remove('flash-go');
     void fl.offsetWidth;
@@ -307,18 +581,30 @@ function updateCrateBadge(remaining, isHighRar = false) {
 }
 
 function spawnCrateParticles(count, palette) {
-    const pWrap = document.getElementById('crate-particles');
-    if (!pWrap) return;
-    pWrap.innerHTML = Array.from({ length: count }, (_, i) => {
-        const ang = (i / count) * Math.PI * 2 + (Math.random() - 0.5) * 0.28;
-        const dist = 76 + Math.random() * 105;
-        const px = Math.round(Math.cos(ang) * dist);
-        const py = Math.round(Math.sin(ang) * dist * 0.86);
-        const delay = (Math.random() * 0.14).toFixed(2);
-        const col = palette[i % palette.length];
-        const kind = i % 3 === 0 ? 'p-star' : (i % 5 === 0 ? 'p-confetti' : '');
-        return `<span class="crate-particle ${kind}" style="--px:${px}px;--py:${py}px;--p-col:${col};animation-delay:${delay}s;"></span>`;
-    }).join('');
+    emitCrateBurst(count, palette, 1.0);
+}
+
+function renderHitPromptUi() {
+    if (!unpackState) return;
+    const hits = unpackState.hits || 0;
+    const labels = [
+        'Tocca il forziere! (1/3)',
+        'Ancora un colpo! (2/3)',
+        'COLPO FINALE — SPACCA! (3/3)'
+    ];
+    const body = document.getElementById('crate-modal-body');
+    if (body) {
+        body.innerHTML = `
+            <div class="crate-hit-wrap" onclick="advanceCrateUnpack()">
+                <div class="crate-hit-pips">
+                    <span class="crate-hit-pip ${hits >= 1 ? 'filled' : ''}"></span>
+                    <span class="crate-hit-pip ${hits >= 2 ? 'filled' : ''}"></span>
+                    <span class="crate-hit-pip ${hits >= 3 ? 'filled' : ''}"></span>
+                </div>
+                <div class="unpack-charge-msg">${uiIcon('energy')} ${labels[Math.min(2, hits)]}</div>
+            </div>
+        `;
+    }
 }
 
 function renderSummaryGrid() {
@@ -328,9 +614,10 @@ function renderSummaryGrid() {
     const actWrap = document.getElementById('crate-modal-actions');
     const heroWrap = document.getElementById('crate-open-hero');
     if (heroWrap) {
-        heroWrap.classList.remove('phase-drop', 'phase-charge', 'phase-hit', 'unpack-cards-mode');
+        heroWrap.classList.remove('phase-drop', 'phase-idle', 'phase-charge', 'phase-hit', 'hit-lvl-1', 'hit-lvl-2', 'unpack-cards-mode');
         heroWrap.classList.add('phase-explode', 'unpack-summary-mode');
     }
+    crateFx.intensity = 0.85;
     updateCrateBadge(0, false);
     if (body) {
         body.innerHTML = `
@@ -405,7 +692,7 @@ function renderUnpackCardStep() {
                 <div class="unpack-counter-pill">
                     Carta <strong>${idx + 1} / ${rewards.length}</strong>${remaining > 0 ? ` • ${remaining} rimanent${remaining === 1 ? 'e' : 'i'}` : ' • Ultima carta!'}
                 </div>
-                <div class="unpack-card-scene">
+                <div class="unpack-card-scene floating">
                     <div class="unpack-card-aura" style="--card-rar:${rInfo.color};"></div>
                     <div class="unpack-card-3d ${isHighRar ? 'high-rar' : ''} ${rInfo.cls}" id="unpack-card-3d" style="--card-rar:${rInfo.color};">
                         <div class="unpack-card-face unpack-card-back">
@@ -442,15 +729,26 @@ function renderUnpackCardStep() {
                 unpackState.flipped = true;
                 cardEl.classList.add('flipped');
                 if (isUltraRar) {
+                    crateFx.color = rInfo.color;
+                    crateFx.intensity = 2.0;
                     triggerCrateFlash(rInfo.color);
                     triggerCrateShake(true);
-                    spawnCrateParticles(28, [rInfo.color, '#ffffff', '#fde047']);
+                    emitCrateShockwave(rInfo.color, 230, 5);
+                    emitCrateLightning(rInfo.color, 6);
+                    emitCrateBurst(55, [rInfo.color, '#ffffff', '#fde047'], 1.15, 105);
                     playSfx('victory');
                 } else if (isHighRar) {
+                    crateFx.color = rInfo.color;
+                    crateFx.intensity = 1.45;
                     triggerCrateShake(false);
-                    spawnCrateParticles(18, [rInfo.color, '#ffffff', c.aura || '#fde047']);
+                    emitCrateShockwave(rInfo.color, 180, 3.5);
+                    emitCrateLightning(rInfo.color, 3);
+                    emitCrateBurst(32, [rInfo.color, '#ffffff', c.aura || '#fde047'], 0.95, 105);
                     playSfx('upgrade');
                 } else {
+                    crateFx.color = rInfo.color;
+                    crateFx.intensity = 1.0;
+                    emitCrateBurst(16, [rInfo.color, '#ffffff'], 0.75, 105);
                     playSfx('pop');
                 }
             }
@@ -470,29 +768,55 @@ function triggerCrateExplosion() {
     if (!unpackState || unpackState.phase === 'explode' || unpackState.phase === 'cards' || unpackState.phase === 'summary') return;
     clearUnpackTimers();
     unpackState.phase = 'explode';
+    unpackState.hits = 3;
     const { crate: c, topColor, isHighTop } = unpackState;
     const heroWrap = document.getElementById('crate-open-hero');
     if (heroWrap) {
-        heroWrap.classList.remove('phase-drop', 'phase-charge', 'phase-hit');
+        heroWrap.classList.remove('phase-drop', 'phase-idle', 'phase-charge', 'phase-hit', 'hit-lvl-1', 'hit-lvl-2');
         heroWrap.querySelectorAll('.crate-burst-ring').forEach(ring => ring.replaceWith(ring.cloneNode(true)));
         heroWrap.classList.add('phase-explode');
     }
+    crateFx.color = topColor;
+    crateFx.intensity = 2.4;
     triggerCrateFlash(topColor);
     triggerCrateShake(true);
+    emitCrateShockwave(topColor, 260, 6);
+    emitCrateShockwave('#FFFFFF', 190, 3.5);
+    emitCrateLightning(topColor, isHighTop ? 7 : 4);
+    emitCrateBurst(92, [topColor, c.aura || '#fbbf24', '#ffffff', '#fde047', '#38bdf8'], 1.25);
     playSfx(isHighTop ? 'upgrade' : 'chest');
-    spawnCrateParticles(42, [topColor, c.aura || '#fbbf24', '#ffffff', '#fde047']);
 
     unpackTimers.push(setTimeout(() => {
         if (!unpackState || unpackState.phase === 'summary') return;
         unpackState.phase = 'cards';
         renderUnpackCardStep();
-    }, 520));
+    }, 560));
 }
 
 export function advanceCrateUnpack() {
     if (!unpackState) return;
     if (unpackState.phase === 'drop' || unpackState.phase === 'charge') {
-        triggerCrateExplosion();
+        unpackState.hits = (unpackState.hits || 0) + 1;
+        const { crate: c, topColor } = unpackState;
+        const heroWrap = document.getElementById('crate-open-hero');
+        if (unpackState.hits >= 3) {
+            triggerCrateExplosion();
+            return;
+        }
+        // Colpo 1 o 2: squash violento, fulmini, scintille fisiche e carica crescente!
+        unpackState.phase = 'charge';
+        if (heroWrap) {
+            heroWrap.classList.remove('phase-drop', 'phase-idle', 'phase-hit', 'hit-lvl-1', 'hit-lvl-2');
+            void heroWrap.offsetWidth;
+            heroWrap.classList.add('phase-hit', `hit-lvl-${unpackState.hits}`);
+        }
+        crateFx.intensity = 1.2 + unpackState.hits * 0.45;
+        triggerCrateShake(unpackState.hits === 2);
+        emitCrateShockwave(topColor, 120 + unpackState.hits * 35, 3);
+        emitCrateLightning(topColor, unpackState.hits * 2);
+        emitCrateBurst(24 + unpackState.hits * 12, [topColor, c.aura || '#fde047', '#ffffff'], 0.85 + unpackState.hits * 0.15);
+        playSfx(unpackState.hits === 2 ? 'upgrade' : 'pop');
+        renderHitPromptUi();
         return;
     }
     if (unpackState.phase === 'explode') {
@@ -507,10 +831,16 @@ export function advanceCrateUnpack() {
         unpackState.flipped = true;
         cardEl.classList.add('flipped');
         const rw = unpackState.rewards[unpackState.idx];
+        const rCol = rw ? RARITY_INFO[rw.def.rarity].color : '#38bdf8';
         const isHigh = rw && ['epic', 'legendary', 'mythic', 'divine'].includes(rw.def.rarity);
         if (isHigh) {
-            triggerCrateFlash(RARITY_INFO[rw.def.rarity].color);
+            triggerCrateFlash(rCol);
             triggerCrateShake(true);
+            emitCrateShockwave(rCol, 220, 4.5);
+            emitCrateLightning(rCol, 5);
+            emitCrateBurst(46, [rCol, '#ffffff', '#fde047'], 1.1, 105);
+        } else {
+            emitCrateBurst(18, [rCol, '#ffffff'], 0.8, 105);
         }
         playSfx(isHigh ? 'upgrade' : 'pop');
         return;
@@ -597,7 +927,7 @@ export function openCrateDirect(crateId, isFreeReward = false, count = 1) {
 
     const heroWrap = document.getElementById('crate-open-hero');
     if (heroWrap) {
-        heroWrap.classList.remove('phase-drop', 'phase-charge', 'phase-hit', 'phase-explode', 'unpack-cards-mode', 'unpack-summary-mode');
+        heroWrap.classList.remove('phase-drop', 'phase-idle', 'phase-charge', 'phase-hit', 'hit-lvl-1', 'hit-lvl-2', 'phase-explode', 'unpack-cards-mode', 'unpack-summary-mode');
         heroWrap.style.setProperty('--crate-aura', topColor);
         heroWrap.style.setProperty('--crate-rar-color', topColor);
         heroWrap.querySelectorAll('.crate-burst-ring').forEach(ring => ring.replaceWith(ring.cloneNode(true)));
@@ -609,7 +939,7 @@ export function openCrateDirect(crateId, isFreeReward = false, count = 1) {
     void heroSvg.offsetWidth;
     heroSvg.style.animation = '';
 
-    // FASE 1 (0.0s – 0.45s): Caduta pesante dall'alto + Squash & Screen Shake
+    // FASE 1: Caduta pesante + 60fps Canvas VFX Engine vivo + 3 Colpi Interattivi stile Brawl Stars
     if (heroWrap) heroWrap.classList.add('phase-drop');
     updateCrateBadge(rewards.length, isHighTop);
     const pWrap = document.getElementById('crate-particles');
@@ -623,41 +953,37 @@ export function openCrateDirect(crateId, isFreeReward = false, count = 1) {
         rewards,
         topColor,
         isHighTop,
+        hits: 0,
         idx: 0,
         flipped: false,
         phase: 'drop'
     };
 
-    document.getElementById('crate-modal-body').innerHTML = `
-        <div class="unpack-charge-msg">${uiIcon('energy')} Tocca il forziere per spaccarlo!</div>
-    `;
+    renderHitPromptUi();
     document.getElementById('crate-modal-actions').innerHTML = `
         <button type="button" class="btn-secondary btn-md" onclick="revealAllCrateCards()">${uiIcon('fast')} Rivela Tutte</button>
+        <button type="button" class="btn-primary btn-md" onclick="advanceCrateUnpack()">${uiIcon('energy')} Colpisci Forziere!</button>
     `;
 
-    // Impatto a terra a 240ms + passaggio a carica energetica a 440ms
+    crateModal.classList.add('open');
+    startCrateFxLoop(topColor);
+
+    // Impatto a terra a 240ms + passaggio a idle vivo a 460ms
     unpackTimers.push(setTimeout(() => {
         if (!unpackState || unpackState.phase !== 'drop') return;
         triggerCrateShake(false);
-        spawnCrateParticles(12, [topColor, '#ffffff', '#fde047']);
+        emitCrateShockwave(topColor, 145, 3);
+        emitCrateBurst(22, [topColor, '#ffffff', '#fde047'], 0.8);
     }, 240));
 
     unpackTimers.push(setTimeout(() => {
         if (!unpackState || unpackState.phase !== 'drop') return;
         unpackState.phase = 'charge';
-        if (heroWrap) {
+        if (heroWrap && unpackState.hits === 0) {
             heroWrap.classList.remove('phase-drop');
-            heroWrap.classList.add('phase-charge');
+            heroWrap.classList.add('phase-idle');
         }
-    }, 450));
-
-    // FASE 2 (auto-detonazione a 950ms se l'utente non ha già toccato la cassa)
-    unpackTimers.push(setTimeout(() => {
-        if (!unpackState || (unpackState.phase !== 'drop' && unpackState.phase !== 'charge')) return;
-        triggerCrateExplosion();
-    }, 980));
-
-    crateModal.classList.add('open');
+    }, 460));
 }
 
 export function openCrate(crateId, count = 1) {
@@ -666,6 +992,7 @@ export function openCrate(crateId, count = 1) {
 
 export function closeCrateModal() {
     clearUnpackTimers();
+    stopCrateFxLoop();
     unpackState = null;
     document.getElementById('crate-modal').classList.remove('open');
 }
