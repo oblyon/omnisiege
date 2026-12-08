@@ -222,7 +222,7 @@ export function renderHomeTab() {
     }
 
     document.getElementById('btn-home-play-label').textContent = 'GIOCA';
-    document.getElementById('btn-home-play-sub').innerHTML = `Zona ${lv.id} • 20 Round • -1 <span class="inline-curr-ico">${SVG_ENERGY}</span>`;
+    document.getElementById('btn-home-play-sub').innerHTML = `Zona ${lv.id} • ${lv.waves} Round • -1 <span class="inline-curr-ico">${SVG_ENERGY}</span>`;
     updateEnergyUI();
     cachedPreviewGradKey = '';
 }
