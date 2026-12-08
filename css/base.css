@@ -1166,49 +1166,50 @@ body {
 }
 
 /* ============================================================================
- * v2.6.0 — EMBLEMA ESAGONALE CORAZZATO 2.5D (TOP BAR 42x42 & MODALE AVATAR)
+ * v2.9.1 — AVATAR PROFILO PULITO QUADRATO ARROTONDATO (ZERO ESAGONO)
  * ========================================================================== */
 .cmdr-badge {
     overflow: visible !important;
-    padding-left: 4px !important;
+    padding-left: 5px !important;
 }
 .cmdr-badge .cmdr-crest-wrap {
-    width: 42px !important;
-    height: 42px !important;
-    margin: -4px 2px -4px -2px;
+    width: 32px !important;
+    height: 32px !important;
+    margin: 0 !important;
     overflow: visible;
 }
-.cmdr-badge .cmdr-crest.hex-emblem-host {
-    width: 42px !important;
-    height: 42px !important;
+.cmdr-crest {
+    width: 32px !important;
+    height: 32px !important;
     clip-path: none !important;
-    border: none !important;
-    background: transparent !important;
-    box-shadow: none !important;
-    overflow: visible !important;
-    padding: 0 !important;
+    border-radius: 9px !important;
+    background: linear-gradient(180deg, #1e293b 0%, #0b1120 100%);
+    padding: 3px;
+    box-sizing: border-box;
+    border: 2px solid #64748b;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 2px 5px rgba(0, 0, 0, 0.45);
 }
+.cmdr-crest svg { width: 100%; height: 100%; display: block; }
 .cmdr-badge .cmdr-rank {
-    bottom: -4px;
+    bottom: -5px;
     z-index: 5;
-    padding: 0 5px;
-    font-size: 8.5px;
+    padding: 0 4px;
+    font-size: 8px;
     border: 1.5px solid #0B0F1A;
     box-shadow: 0 2px 0 #0B0F1A, 0 3px 6px rgba(0, 0, 0, 0.55);
 }
 .cmdr-badge .sync-dot {
-    top: 0;
-    right: -1px;
+    top: -2px;
+    right: -2px;
     z-index: 6;
 }
 @media (max-width: 600px) {
     .cmdr-badge .cmdr-crest-wrap,
-    .cmdr-badge .cmdr-crest.hex-emblem-host {
-        width: 36px !important;
-        height: 36px !important;
-    }
-    .cmdr-badge .cmdr-crest-wrap {
-        margin: -3px 1px -3px -2px;
+    .cmdr-crest {
+        width: 26px !important;
+        height: 26px !important;
+        border-radius: 7px !important;
+        padding: 2px !important;
     }
 }
 

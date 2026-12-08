@@ -651,6 +651,7 @@ function renderSummaryGrid() {
     }
     if (actWrap) {
         const canReopen = !isFreeReward && profile.keys >= totalKeyCost;
+        actWrap.style.display = 'flex';
         actWrap.innerHTML = `
             ${canReopen ? `<button type="button" class="btn-gold btn-md" onclick="openCrate('${c.id}', ${openCount})">Riapri ×${openCount} (${totalKeyCost}${inlineCurrSvg('key')})</button>` : ''}
             <button type="button" class="btn-primary btn-md" onclick="closeCrateModal()">Ottimo!</button>
@@ -718,11 +719,12 @@ function renderUnpackCardStep() {
                         </div>
                     </div>
                 </div>
-                <div class="unpack-tap-hint">${remaining > 0 ? 'Tocca la carta per la prossima →' : 'Tocca per il riepilogo finale →'}</div>
+                <div class="unpack-tap-hint">Avanzamento automatico • Tocca per rivelare tutte</div>
             </div>
         `;
         unpackState.flipped = false;
-        const flipDelay = isUltraRar ? 620 : (isHighRar ? 420 : 240);
+        const flipDelay = isUltraRar ? 520 : (isHighRar ? 360 : 220);
+        const holdDuration = isUltraRar ? 1650 : (isHighRar ? 1350 : 1050);
         const flipTimer = setTimeout(() => {
             const cardEl = document.getElementById('unpack-card-3d');
             if (cardEl && unpackState && unpackState.idx === idx && !unpackState.flipped) {
@@ -751,16 +753,25 @@ function renderUnpackCardStep() {
                     emitCrateBurst(16, [rInfo.color, '#ffffff'], 0.75, 105);
                     playSfx('pop');
                 }
+                // Timer automatico verso la carta successiva (o riepilogo finale)
+                unpackTimers.push(setTimeout(() => {
+                    if (!unpackState || unpackState.phase !== 'cards' || unpackState.idx !== idx) return;
+                    unpackState.idx++;
+                    if (unpackState.idx >= unpackState.rewards.length) {
+                        unpackState.phase = 'summary';
+                        renderSummaryGrid();
+                    } else {
+                        renderUnpackCardStep();
+                    }
+                }, holdDuration));
             }
         }, flipDelay);
         unpackTimers.push(flipTimer);
     }
 
     if (actWrap) {
-        actWrap.innerHTML = `
-            <button type="button" class="btn-secondary btn-md" onclick="revealAllCrateCards()">${uiIcon('fast')} Rivela Tutte</button>
-            <button type="button" class="btn-primary btn-md" onclick="advanceCrateUnpack()">${remaining > 0 ? `Prossima (${remaining}) →` : 'Riepilogo Finale →'}</button>
-        `;
+        actWrap.style.display = 'none';
+        actWrap.innerHTML = '';
     }
 }
 
@@ -819,38 +830,10 @@ export function advanceCrateUnpack() {
         renderHitPromptUi();
         return;
     }
-    if (unpackState.phase === 'explode') {
-        clearUnpackTimers();
-        unpackState.phase = 'cards';
-        renderUnpackCardStep();
+    if (unpackState.phase === 'explode' || unpackState.phase === 'cards') {
+        // Click durante le carte = passa subito a Rivela Tutte (riepilogo finale)
+        revealAllCrateCards();
         return;
-    }
-    if (unpackState.phase !== 'cards') return;
-    const cardEl = document.getElementById('unpack-card-3d');
-    if (cardEl && !unpackState.flipped) {
-        unpackState.flipped = true;
-        cardEl.classList.add('flipped');
-        const rw = unpackState.rewards[unpackState.idx];
-        const rCol = rw ? RARITY_INFO[rw.def.rarity].color : '#38bdf8';
-        const isHigh = rw && ['epic', 'legendary', 'mythic', 'divine'].includes(rw.def.rarity);
-        if (isHigh) {
-            triggerCrateFlash(rCol);
-            triggerCrateShake(true);
-            emitCrateShockwave(rCol, 220, 4.5);
-            emitCrateLightning(rCol, 5);
-            emitCrateBurst(46, [rCol, '#ffffff', '#fde047'], 1.1, 105);
-        } else {
-            emitCrateBurst(18, [rCol, '#ffffff'], 0.8, 105);
-        }
-        playSfx(isHigh ? 'upgrade' : 'pop');
-        return;
-    }
-    unpackState.idx++;
-    if (unpackState.idx >= unpackState.rewards.length) {
-        unpackState.phase = 'summary';
-        renderSummaryGrid();
-    } else {
-        renderUnpackCardStep();
     }
 }
 
@@ -960,10 +943,11 @@ export function openCrateDirect(crateId, isFreeReward = false, count = 1) {
     };
 
     renderHitPromptUi();
-    document.getElementById('crate-modal-actions').innerHTML = `
-        <button type="button" class="btn-secondary btn-md" onclick="revealAllCrateCards()">${uiIcon('fast')} Rivela Tutte</button>
-        <button type="button" class="btn-primary btn-md" onclick="advanceCrateUnpack()">${uiIcon('energy')} Colpisci Forziere!</button>
-    `;
+    const actWrap = document.getElementById('crate-modal-actions');
+    if (actWrap) {
+        actWrap.style.display = 'none';
+        actWrap.innerHTML = '';
+    }
 
     crateModal.classList.add('open');
     startCrateFxLoop(topColor);

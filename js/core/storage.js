@@ -149,20 +149,16 @@ export function isProfileFrameUnlocked(frameDef) {
 function applyAvatarToElement(el, towerId, frameId, fallbackLetter) {
     if (!el) return;
     for (const f of PROFILE_FRAMES) el.classList.remove(`frame-${f.id}`);
+    el.classList.remove('hex-emblem-host');
     const validFrame = PROFILE_FRAMES.find(f => f.id === frameId) ? frameId : 'steel';
-    el.classList.add(`frame-${validFrame}`, 'hex-emblem-host');
+    el.classList.add(`frame-${validFrame}`);
     const hasTower = Boolean(towerId && TOWER_DEFS[towerId] && profile.cards?.[towerId]?.owned);
     el.classList.toggle('has-tower-avatar', hasTower);
-    const inner = hasTower
-        ? getTowerSvg(towerId)
-        : `<span class="hex-emblem-letter">${escapeHtml(fallbackLetter || 'C')}</span>`;
-    el.innerHTML = `
-        <div class="hex-emblem-shell frame-${validFrame}">
-            ${getHexEmblemFrameSvg(validFrame)}
-            <div class="hex-emblem-avatar">${inner}</div>
-            <div class="hex-emblem-glass" aria-hidden="true"></div>
-        </div>
-    `;
+    if (hasTower) {
+        el.innerHTML = getTowerSvg(towerId);
+    } else {
+        el.textContent = fallbackLetter || 'C';
+    }
 }
 
 let draftAvatarTower = null;
@@ -264,7 +260,7 @@ function renderAvatarCustomizerModal() {
         const priceTag = (!unlocked && f.unlockType === 'gems') ? `${f.costGems} ${inlineCurrSvg('gem')}` : (unlocked ? (selected ? `${uiIcon('check')} Selezionata` : 'Disponibile') : `${uiIcon('lock')} Bloccata`);
         return `
             <button type="button" class="prof-frame-btn ${selected ? 'selected' : ''} ${unlocked ? '' : 'locked'}" style="--fr-col:${f.color};" onclick="selectProfileFrame('${f.id}')" title="${f.desc}">
-                <span class="prof-frame-hex-swatch">${getHexEmblemFrameSvg(f.id)}</span>
+                <span class="prof-frame-swatch frame-${f.id}"></span>
                 <div style="min-width:0; flex:1;">
                     <div class="prof-frame-name">${f.name}</div>
                     <div class="prof-frame-desc">${f.desc}</div>
@@ -281,17 +277,13 @@ function renderAvatarCustomizerModal() {
         </div>
 
         <div class="av-cust-preview" style="flex-shrink:0;">
-            <div class="av-cust-big-avatar hex-emblem-host">
-                <div class="hex-emblem-shell frame-${selFrameDef.id}">
-                    ${getHexEmblemFrameSvg(selFrameDef.id)}
-                    <div class="hex-emblem-avatar">${getTowerSvg(selTowerDef.id)}</div>
-                    <div class="hex-emblem-glass" aria-hidden="true"></div>
-                </div>
+            <div class="av-cust-big-avatar has-tower-avatar frame-${selFrameDef.id}">
+                ${getTowerSvg(selTowerDef.id)}
             </div>
             <div>
                 <div style="font-size:15.5px; font-weight:900; color:#f8fafc;">${selTowerDef.name}</div>
                 <div style="font-size:12px; font-weight:800; color:${selFrameDef.color}; margin-top:2px;">Cornice: ${selFrameDef.name}</div>
-                <div style="font-size:11px; color:#94a3b8; margin-top:2px;">Emblema Esagonale Corazzato 2.5D</div>
+                <div style="font-size:11px; color:#94a3b8; margin-top:2px;">Anteprima live del tuo badge Comandante</div>
             </div>
         </div>
 
@@ -858,6 +850,8 @@ export function renderAuthModal() {
 
     const isCloud = accountState.mode === 'firebase';
     dbBanner.innerHTML = isCloud ? `${uiIcon('cloud')} Firebase Auth & Cloud Firestore attivi` : `${uiIcon('save')} Salvataggio: DB Locale Multi-Utente`;
+    const cloudConfigBox = document.getElementById('auth-cloud-config-box');
+    if (cloudConfigBox) cloudConfigBox.style.display = (accountState.loggedIn && isAdmin()) ? 'flex' : 'none';
 
     if (accountState.loggedIn) {
         const admin = isAdmin();
