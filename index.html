@@ -7,15 +7,15 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <link rel="manifest" href="manifest.webmanifest">
-    <title>OmniSiege v2.7 — Tower Defense 360°</title>
+    <title>OmniSiege v2.8 — Tower Defense 360°</title>
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1120'/%3E%3Cpolygon points='32,8 50,16 50,34 32,56 14,34 14,16' fill='%2338bdf8' stroke='%23e0f2fe' stroke-width='2.5'/%3E%3Ccircle cx='32' cy='30' r='7' fill='%230b1120'/%3E%3C/svg%3E">
         <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/base.css?v=2.7.1">
-    <link rel="stylesheet" href="css/hub.css?v=2.7.1">
-    <link rel="stylesheet" href="css/game.css?v=2.7.1">
-    <link rel="stylesheet" href="css/modals.css?v=2.7.1">
+    <link rel="stylesheet" href="css/base.css?v=2.8.0">
+    <link rel="stylesheet" href="css/hub.css?v=2.8.0">
+    <link rel="stylesheet" href="css/game.css?v=2.8.0">
+    <link rel="stylesheet" href="css/modals.css?v=2.8.0">
 </head>
 <body>
 
@@ -587,15 +587,18 @@
     </div>
 </div>
 
-<!-- ==================== MODALE APERTURA CASSA ANIMATA ==================== -->
+<!-- ==================== MODALE APERTURA CASSA ANIMATA (CLASH / BRAWL 4-FASE) ==================== -->
 <div class="modal-overlay" id="crate-modal">
-    <div class="modal-box" style="max-width:540px; text-align:center;">
-        <h2 id="crate-modal-title" style="font-size:20px;">Cassa Aperta!</h2>
-        <div class="crate-open-hero" id="crate-open-hero">
+    <div class="modal-box crate-modal-box" id="crate-modal-box" style="max-width:560px; text-align:center;">
+        <div class="crate-flash-overlay" id="crate-flash-overlay" aria-hidden="true"></div>
+        <h2 id="crate-modal-title" style="font-size:21px;">Cassa Aperta!</h2>
+        <div class="crate-open-hero" id="crate-open-hero" onclick="advanceCrateUnpack()" title="Tocca per aprire / avanzare">
             <div class="crate-rays"></div>
             <div class="crate-light-beam"></div>
             <div class="crate-burst-ring"></div>
+            <div class="crate-burst-ring ring-2"></div>
             <div class="crate-hero-svg" id="crate-hero-svg"></div>
+            <span class="crate-count-badge" id="crate-count-badge" style="display:none;">0</span>
             <div class="crate-particles" id="crate-particles"></div>
         </div>
         <div id="crate-modal-body"></div>
@@ -767,8 +770,8 @@
 <div id="hub-toast">Messaggio</div>
 
 <!-- Versione di gioco fissa in basso a destra -->
-<div id="app-ver-badge" class="ver-badge-fixed" aria-label="Versione di gioco">v2.7.1</div>
+<div id="app-ver-badge" class="ver-badge-fixed" aria-label="Versione di gioco">v2.8.0</div>
 
-<script type="module" src="js/main.js?v=2.7.1"></script>
+<script type="module" src="js/main.js?v=2.8.0"></script>
 </body>
 </html>

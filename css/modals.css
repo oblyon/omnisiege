@@ -773,70 +773,234 @@
 
 
 /* ============================================================================
- * v2.3.0 — SPACCHETTAMENTO CASSE MULTI-FASE (CARICA -> ESPLOSIONE -> FLIP 3D)
+ * v2.8.0 — SPACCHETTAMENTO CASSE SUPERCELL / CLASH 4-FASE (60FPS GPU)
  * ========================================================================== */
+.crate-modal-box {
+    position: relative;
+    overflow: hidden !important;
+    background: radial-gradient(ellipse 90% 65% at 50% 22%, color-mix(in srgb, var(--crate-rar-color, #38bdf8) 18%, #162340), #090f1f 76%) !important;
+    border: 2.5px solid color-mix(in srgb, var(--crate-rar-color, #38bdf8) 62%, #2c4270) !important;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.78), 0 0 42px color-mix(in srgb, var(--crate-rar-color, #38bdf8) 28%, transparent) !important;
+}
+.crate-modal-box.shake-soft {
+    animation: crateModalShakeSoft 0.34s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+.crate-modal-box.shake-heavy {
+    animation: crateModalShakeHeavy 0.48s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+@keyframes crateModalShakeSoft {
+    0%, 100% { transform: translate3d(0, 0, 0); }
+    20% { transform: translate3d(-4px, 3px, 0) rotate(-0.5deg); }
+    45% { transform: translate3d(4px, -3px, 0) rotate(0.5deg); }
+    70% { transform: translate3d(-2px, 2px, 0); }
+}
+@keyframes crateModalShakeHeavy {
+    0%, 100% { transform: translate3d(0, 0, 0); }
+    15% { transform: translate3d(-8px, 6px, 0) rotate(-1.2deg); }
+    32% { transform: translate3d(8px, -6px, 0) rotate(1.2deg); }
+    50% { transform: translate3d(-6px, 4px, 0) rotate(-0.8deg); }
+    70% { transform: translate3d(5px, -3px, 0) rotate(0.6deg); }
+    85% { transform: translate3d(-2px, 2px, 0); }
+}
+
+.crate-flash-overlay {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 40;
+    opacity: 0;
+    background: radial-gradient(circle at 50% 34%, #FFFFFF 0%, color-mix(in srgb, var(--crate-rar-color, #fde047) 72%, #FFFFFF) 42%, transparent 82%);
+}
+.crate-flash-overlay.flash-go {
+    animation: crateFlashBang 0.56s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes crateFlashBang {
+    0%   { opacity: 0; transform: scale(0.6); }
+    16%  { opacity: 0.95; transform: scale(1.12); }
+    100% { opacity: 0; transform: scale(1.45); }
+}
+
+.crate-open-hero {
+    cursor: pointer;
+    user-select: none;
+    height: 178px;
+    transition: height 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.crate-open-hero .crate-hero-svg {
+    width: 172px;
+    height: 146px;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.crate-open-hero .crate-burst-ring.ring-2 {
+    width: 196px;
+    height: 196px;
+    border-width: 2px;
+    border-color: #FFFFFF;
+    opacity: 0;
+}
+.crate-open-hero.phase-explode .crate-burst-ring {
+    animation: crateBurstRing 0.68s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.crate-open-hero.phase-explode .crate-burst-ring.ring-2 {
+    animation: crateBurstRing 0.88s cubic-bezier(0.22, 1, 0.36, 1) 0.08s forwards;
+}
+
+/* Badge contatore carte rimanenti stile Clash Royale */
+.crate-count-badge {
+    position: absolute;
+    right: calc(50% - 82px);
+    bottom: 14px;
+    z-index: 8;
+    min-width: 34px;
+    height: 34px;
+    padding: 0 8px;
+    border-radius: 11px;
+    background: linear-gradient(180deg, #F43F5E 0%, #BE123C 100%);
+    border: 2.5px solid #0B0F1A;
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.35), 0 4px 0 #0B0F1A, 0 0 18px color-mix(in srgb, var(--crate-rar-color, #fb7185) 65%, transparent);
+    color: #FFFFFF;
+    font-family: var(--font-display);
+    font-size: 16px;
+    font-weight: 900;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+}
+.crate-count-badge.high-rar-pulse {
+    background: linear-gradient(180deg, #FDE047 0%, #EA580C 100%);
+    color: #0B0F1A;
+    animation: crateBadgeGlow 0.7s ease-in-out infinite alternate;
+}
+.crate-count-badge.pop {
+    animation: crateBadgePop 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes crateBadgePop {
+    0%   { transform: scale(0.6); }
+    60%  { transform: scale(1.32) rotate(-8deg); }
+    100% { transform: scale(1) rotate(0deg); }
+}
+@keyframes crateBadgeGlow {
+    from { transform: scale(1); filter: brightness(1); }
+    to   { transform: scale(1.12); filter: brightness(1.22); }
+}
+
+/* FASE 1: Drop-in pesante + Squash & Stretch + Carica Energetica */
+.crate-open-hero.phase-drop .crate-hero-svg {
+    animation: chestDropSlam 0.46s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes chestDropSlam {
+    0%   { transform: translate3d(0, -135px, 0) scale(0.68, 1.24); opacity: 0; }
+    52%  { transform: translate3d(0, 8px, 0) scale(1.26, 0.76); opacity: 1; }
+    74%  { transform: translate3d(0, -12px, 0) scale(0.94, 1.10); }
+    100% { transform: translate3d(0, 0, 0) scale(1, 1); opacity: 1; }
+}
+
 .crate-open-hero.phase-charge .crate-hero-svg {
-    animation: chestElasticCharge 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    animation: chestElasticCharge 0.62s cubic-bezier(0.34, 1.56, 0.64, 1) infinite;
 }
-
 .crate-open-hero.phase-charge .chest-seam-glow {
-    opacity: 0.95 !important;
-    filter: drop-shadow(0 0 12px var(--crate-rar-color, #fde047));
+    opacity: 1 !important;
+    filter: drop-shadow(0 0 16px var(--crate-rar-color, #fde047));
+}
+.crate-open-hero.phase-hit .crate-hero-svg {
+    animation: chestHitSquash 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes chestHitSquash {
+    0%   { transform: scale(1, 1); }
+    35%  { transform: scale(1.28, 0.78) rotate(-5deg); }
+    70%  { transform: scale(0.94, 1.14) rotate(4deg); }
+    100% { transform: scale(1.06, 1.06) rotate(0deg); }
 }
 
+/* FASE 2: Esplosione Coperchio + Rimbalzo Base */
 .crate-open-hero.phase-explode .crate-hero-svg {
     animation: chestSquashBounce 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
-
 .crate-open-hero.phase-explode .chest-lid-group {
     transform-box: fill-box;
     transform-origin: center center;
-    animation: chestLidPopOff 0.58s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    animation: chestLidPopOff 0.56s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
+/* FASE 3 & 4: Cassa aperta compatta in alto */
+.crate-open-hero.unpack-cards-mode {
+    height: 108px;
+}
+.crate-open-hero.unpack-cards-mode .crate-hero-svg {
+    transform: scale(0.68);
+}
+.crate-open-hero.unpack-cards-mode .crate-count-badge {
+    right: calc(50% - 62px);
+    bottom: 6px;
+}
 .crate-open-hero.unpack-summary-mode {
-    height: 112px;
-    transition: height 0.25s ease;
+    height: 98px;
 }
 .crate-open-hero.unpack-summary-mode .crate-hero-svg {
-    transform: scale(0.74);
+    transform: scale(0.64);
+}
+.crate-open-hero.unpack-summary-mode .crate-count-badge {
+    display: none !important;
 }
 
 @keyframes chestElasticCharge {
-    0%   { transform: scale(0.42) translateY(30px) rotate(0deg); opacity: 0.2; }
-    30%  { transform: scale(1.12) translateY(-4px) rotate(-4deg); opacity: 1; }
-    50%  { transform: scale(1.06) rotate(5deg); }
-    68%  { transform: scale(1.14) rotate(-6deg); }
-    85%  { transform: scale(1.16) rotate(6deg); }
-    100% { transform: scale(1.18) rotate(0deg); }
+    0%   { transform: scale(1.04) rotate(-3deg); }
+    25%  { transform: scale(1.12, 0.94) rotate(5deg); }
+    50%  { transform: scale(1.16, 1.04) rotate(-6deg); }
+    75%  { transform: scale(1.18, 0.96) rotate(6deg); }
+    100% { transform: scale(1.04) rotate(-3deg); }
 }
 
 @keyframes chestSquashBounce {
-    0%   { transform: scale(1.22, 0.84); }
-    40%  { transform: scale(0.92, 1.12); }
-    72%  { transform: scale(1.04, 0.96); }
-    100% { transform: scale(1, 1); }
+    0%   { transform: scale(1.30, 0.74); }
+    38%  { transform: scale(0.88, 1.16) translateY(-10px); }
+    68%  { transform: scale(1.06, 0.94) translateY(2px); }
+    100% { transform: scale(1, 1) translateY(0); }
 }
 
 @keyframes chestLidPopOff {
     0%   { transform: translateY(0) rotate(0deg); opacity: 1; }
-    100% { transform: translateY(-96px) rotate(18deg); opacity: 0; }
+    30%  { transform: translateY(-42px) rotate(12deg); opacity: 1; }
+    100% { transform: translateY(-120px) translateX(28px) rotate(34deg); opacity: 0; }
+}
+
+/* Particelle esplosive miste: sfere luminose + stelle 4 punte + coriandoli */
+.crate-particle.p-star {
+    width: 12px;
+    height: 12px;
+    margin: -6px 0 0 -6px;
+    border-radius: 0;
+    clip-path: polygon(50% 0%, 64% 36%, 100% 50%, 64% 64%, 50% 100%, 36% 64%, 0% 50%, 36% 36%);
+}
+.crate-particle.p-confetti {
+    width: 10px;
+    height: 6px;
+    margin: -3px 0 0 -5px;
+    border-radius: 2px;
 }
 
 .unpack-charge-msg {
-    font-size: 13.5px;
-    font-weight: 800;
+    font-size: 14px;
+    font-weight: 900;
     color: #fde047;
-    padding: 18px 0;
+    padding: 12px 0 16px;
     letter-spacing: 0.4px;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
+    animation: unpackPromptPulse 0.9s ease-in-out infinite alternate;
+}
+@keyframes unpackPromptPulse {
+    from { transform: scale(0.98); opacity: 0.85; }
+    to   { transform: scale(1.04); opacity: 1; }
 }
 
 .crate-unpack-stage {
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 10px;
-    padding: 4px 0 8px;
+    padding: 2px 0 8px;
     cursor: pointer;
     user-select: none;
 }
@@ -846,33 +1010,56 @@
     font-weight: 800;
     color: #cbd5e1;
     background: rgba(11, 17, 32, 0.88);
-    border: 1px solid rgba(71, 95, 145, 0.65);
+    border: 1.5px solid rgba(71, 95, 145, 0.72);
     padding: 4px 12px;
     border-radius: 999px;
 }
 
 .unpack-card-scene {
-    perspective: 900px;
-    width: 210px;
-    height: 256px;
+    position: relative;
+    perspective: 1000px;
+    width: 218px;
+    height: 266px;
+}
+.unpack-card-aura {
+    position: absolute;
+    inset: -26px;
+    border-radius: 50%;
+    background: radial-gradient(circle, color-mix(in srgb, var(--card-rar, #38bdf8) 55%, transparent) 0%, transparent 68%);
+    pointer-events: none;
+    z-index: 0;
+    animation: unpackAuraPulse 1.4s ease-in-out infinite alternate;
+}
+@keyframes unpackAuraPulse {
+    from { transform: scale(0.92); opacity: 0.65; }
+    to   { transform: scale(1.12); opacity: 1; }
 }
 
 .unpack-card-3d {
     position: relative;
+    z-index: 2;
     width: 100%;
     height: 100%;
     transform-style: preserve-3d;
-    transition: transform 0.56s cubic-bezier(0.22, 1, 0.36, 1);
-    animation: unpackCardArcIn 0.34s cubic-bezier(0.34, 1.56, 0.64, 1);
+    transition: transform 0.58s cubic-bezier(0.22, 1, 0.36, 1);
+    animation: unpackCardArcIn 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
-
+.unpack-card-3d.high-rar:not(.flipped) {
+    animation: unpackCardArcIn 0.42s cubic-bezier(0.34, 1.56, 0.64, 1), highRarSuspense 0.34s ease-in-out 0.42s 2;
+}
 .unpack-card-3d.flipped {
     transform: rotateY(180deg);
 }
 
 @keyframes unpackCardArcIn {
-    0%   { transform: translateY(-48px) scale(0.55) rotate(-8deg); opacity: 0; }
-    100% { transform: translateY(0) scale(1) rotate(0deg); opacity: 1; }
+    0%   { transform: translate3d(0, -110px, 0) scale(0.34) rotate(-14deg); opacity: 0; }
+    65%  { transform: translate3d(0, 6px, 0) scale(1.06) rotate(3deg); opacity: 1; }
+    100% { transform: translate3d(0, 0, 0) scale(1) rotate(0deg); opacity: 1; }
+}
+@keyframes highRarSuspense {
+    0%, 100% { transform: scale(1) rotate(0deg); }
+    25% { transform: scale(1.06) rotate(-4deg); }
+    75% { transform: scale(1.08) rotate(4deg); }
 }
 
 .unpack-card-face {
@@ -881,8 +1068,8 @@
     border-radius: 18px;
     backface-visibility: hidden;
     -webkit-backface-visibility: hidden;
-    border: 2.5px solid var(--card-rar, #38bdf8);
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55), 0 0 24px color-mix(in srgb, var(--card-rar, #38bdf8) 48%, transparent);
+    border: 3px solid var(--card-rar, #38bdf8);
+    box-shadow: 0 16px 34px rgba(0, 0, 0, 0.62), 0 0 28px color-mix(in srgb, var(--card-rar, #38bdf8) 52%, transparent);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -893,21 +1080,27 @@
 }
 
 .unpack-card-back {
-    background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--card-rar, #38bdf8) 32%, #16223d), #0b1120 82%);
+    background: radial-gradient(circle at 50% 38%, color-mix(in srgb, var(--card-rar, #38bdf8) 38%, #16223d), #090f1f 84%);
 }
 
 .unpack-back-crest {
-    font-size: 46px;
-    color: var(--card-rar, #38bdf8);
-    text-shadow: 0 0 22px var(--card-rar, #38bdf8);
-    animation: cardReadyBounce 1.2s ease-in-out infinite;
+    width: 66px;
+    height: 66px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    filter: drop-shadow(0 0 20px var(--card-rar, #38bdf8));
+    animation: cardReadyBounce 1.1s ease-in-out infinite;
 }
+.unpack-back-crest svg { width: 100%; height: 100%; }
 
 .unpack-back-rar {
-    font-size: 13px;
+    font-family: var(--font-display);
+    font-size: 15px;
     font-weight: 900;
     text-transform: uppercase;
-    letter-spacing: 1px;
+    letter-spacing: 1.2px;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.75);
 }
 
 .unpack-back-hint {
@@ -918,16 +1111,16 @@
 
 .unpack-card-front {
     transform: rotateY(180deg);
-    background: linear-gradient(180deg, #1b2a4a 0%, #0d1528 100%);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--card-rar, #38bdf8) 16%, #1c2c4f) 0%, #0b1326 100%);
 }
 
 .unpack-card-3d.high-rar .unpack-card-front::after {
     content: '';
     position: absolute;
     inset: -40%;
-    background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, 0.28) 50%, transparent 62%);
-    transform: translateX(-100%);
-    animation: cardShimmerSweep 2.2s ease-in-out infinite;
+    background: linear-gradient(115deg, transparent 36%, rgba(255, 255, 255, 0.36) 50%, transparent 64%);
+    transform: translateX(-110%);
+    animation: cardShimmerSweep 1.9s ease-in-out infinite;
     pointer-events: none;
 }
 

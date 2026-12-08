@@ -1,5 +1,5 @@
 /* Service Worker network-first con fallback cache per gioco offline in modalità Locale */
-const CACHE_NAME = 'omnisiege-v2.7.1';
+const CACHE_NAME = 'omnisiege-v2.8.0';
 const CORE_ASSETS = [
     './',
     './index.html',
