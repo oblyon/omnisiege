@@ -3,7 +3,7 @@ import {
     TIERS, TOWER_DEFS, RARITY_INFO, MAX_CARD_LEVEL,
     getCardCopyCost, getCardGearCost, getCardStatMult, getTowerModules
 } from '../config/towers.js';
-import { getTowerSvg, inlineCurrSvg, uiIcon } from '../assets/svg-icons.js';
+import { getTowerSvg, inlineCurrSvg, uiIcon, getAbilitySvg } from '../assets/svg-icons.js';
 import { profile, uiState, deckDrag, callbacks } from '../core/state.js';
 import { playSfx } from '../core/audio.js';
 import { showToast } from '../core/ui-utils.js';
@@ -185,6 +185,25 @@ function getOrderedTowerIds() {
     return arr.map(t => t.id);
 }
 
+function getModuleAbilityIconKey(m) {
+    const lbl = `${m.label || ''} ${m.desc || ''} ${m.effect || ''}`.toLowerCase();
+    if (lbl.includes('singolar') || lbl.includes('buco') || lbl.includes('nova') || lbl.includes('gravit')) return 'singularity';
+    if (lbl.includes('rifraz') || lbl.includes('sdoppia') || lbl.includes('arc_split') || lbl.includes('prisma')) return 'refraction';
+    if (lbl.includes('gelo') || lbl.includes('crio') || lbl.includes('rallent') || lbl.includes('fragil')) return 'frost';
+    if (lbl.includes('elett') || lbl.includes('caten') || lbl.includes('tesla') || lbl.includes('volt') || lbl.includes('bobina')) return 'electro';
+    if (lbl.includes('fuoco') || lbl.includes('napalm') || lbl.includes('bruciat') || lbl.includes('pirolisi') || lbl.includes('fusione')) return 'fire';
+    if (lbl.includes('acido') || lbl.includes('tossic') || lbl.includes('corros') || lbl.includes('virulen')) return 'toxic';
+    if (lbl.includes('crit') || lbl.includes('iperfoco')) return 'crit';
+    if (lbl.includes('esplos') || lbl.includes('grappolo') || lbl.includes('termob') || lbl.includes('area')) return 'aoe';
+    if (lbl.includes('veloc') || lbl.includes('canna') || lbl.includes('caricat') || lbl.includes('cadenza')) return 'rate';
+    if (lbl.includes('gittata') || lbl.includes('ottica') || lbl.includes('raggio') || lbl.includes('aura')) return 'range';
+    if (lbl.includes('armat') || lbl.includes('perfor')) return 'armor';
+    if (lbl.includes('droni') || lbl.includes('sciame')) return 'drone';
+    if (lbl.includes('soldat') || lbl.includes('corazz') || lbl.includes('lame')) return 'barracks';
+    if (lbl.includes('monet') || lbl.includes('rendit') || lbl.includes('eco')) return 'coin';
+    return 'damage';
+}
+
 export function openCardDetailModal(towerId, previewStar = 1) {
     const def = TOWER_DEFS[towerId];
     const st = profile.cards[towerId];
@@ -217,53 +236,53 @@ export function openCardDetailModal(towerId, previewStar = 1) {
     };
 
     const statRows = [];
-    statRows.push({ lbl: 'Costo Piazzamento', val: `${def.cost} 🪙`, delta: '' });
+    statRows.push({ ico: 'coin', lbl: 'Costo', val: `${def.cost} 🪙`, delta: '' });
     if (def.id === 'generator') {
         const curV = Math.round(def.income * cardMult * tierInfo.dmgMult);
         const nxtV = Math.round(def.income * nextMult * tierInfo.dmgMult);
-        statRows.push({ lbl: 'Resa / Ciclo', val: `${curV} 🪙`, delta: deltaHtml(curV, nxtV, ' 🪙') });
+        statRows.push({ ico: 'coin', lbl: 'Resa / Ciclo', val: `${curV} 🪙`, delta: deltaHtml(curV, nxtV, ' 🪙') });
     } else if (def.id === 'beacon') {
         const curD = Math.round(def.buffDmg * cardMult * (1 + (starLv - 1) * 0.25) * 100);
         const nxtD = Math.round(def.buffDmg * nextMult * (1 + (starLv - 1) * 0.25) * 100);
         const curR = Math.round(def.buffRate * cardMult * (1 + (starLv - 1) * 0.22) * 100);
         const nxtR = Math.round(def.buffRate * nextMult * (1 + (starLv - 1) * 0.22) * 100);
-        statRows.push({ lbl: 'Aura Danno', val: `+${curD}%`, delta: deltaHtml(curD, nxtD, '%') });
-        statRows.push({ lbl: 'Aura Cadenza', val: `+${curR}%`, delta: deltaHtml(curR, nxtR, '%') });
+        statRows.push({ ico: 'support', lbl: 'Aura Danno', val: `+${curD}%`, delta: deltaHtml(curD, nxtD, '%') });
+        statRows.push({ ico: 'rate', lbl: 'Aura Cadenza', val: `+${curR}%`, delta: deltaHtml(curR, nxtR, '%') });
     } else {
         const curD = Math.round(def.dmg * cardMult * tierInfo.dmgMult);
         const nxtD = Math.round(def.dmg * nextMult * tierInfo.dmgMult);
-        statRows.push({ lbl: 'Danno Base', val: `${curD}`, delta: deltaHtml(curD, nxtD) });
-        statRows.push({ lbl: 'Cadenza', val: `${(def.rate * tierInfo.rateMult).toFixed(2)}/s`, delta: '' });
+        statRows.push({ ico: 'damage', lbl: 'Danno', val: `${curD}`, delta: deltaHtml(curD, nxtD) });
+        statRows.push({ ico: 'rate', lbl: 'Cadenza', val: `${(def.rate * tierInfo.rateMult).toFixed(2)}/s`, delta: '' });
     }
-    statRows.push({ lbl: 'Gittata', val: `${Math.round(def.range * tierInfo.rngMult)} px`, delta: '' });
-    if (def.crit > 0) statRows.push({ lbl: 'Critico Base', val: `${Math.round(def.crit * 100)}%`, delta: '' });
-    if (def.armorPen > 0) statRows.push({ lbl: 'Perf. Armatura', val: `${Math.round(def.armorPen * 100)}%`, delta: '' });
-    if (def.slow) statRows.push({ lbl: 'Rallentamento', val: `-${Math.round(def.slow * 100)}% (${def.slowDur}s)`, delta: '' });
-    if (def.splash) statRows.push({ lbl: 'Raggio AoE', val: `${def.splash} px`, delta: '' });
-    if (def.chain) statRows.push({ lbl: 'Catene Fulmine', val: `${def.chain} bersagli`, delta: '' });
+    statRows.push({ ico: 'range', lbl: 'Gittata', val: `${Math.round(def.range * tierInfo.rngMult)} px`, delta: '' });
+    if (def.crit > 0) statRows.push({ ico: 'crit', lbl: 'Critico', val: `${Math.round(def.crit * 100)}%`, delta: '' });
+    if (def.armorPen > 0) statRows.push({ ico: 'armor', lbl: 'Perf. Arm.', val: `${Math.round(def.armorPen * 100)}%`, delta: '' });
+    if (def.slow) statRows.push({ ico: 'frost', lbl: 'Gelo', val: `-${Math.round(def.slow * 100)}%`, delta: '' });
+    if (def.splash) statRows.push({ ico: 'aoe', lbl: 'Raggio AoE', val: `${def.splash} px`, delta: '' });
+    if (def.chain) statRows.push({ ico: 'electro', lbl: 'Catene', val: `${def.chain} bers.`, delta: '' });
     if (def.burnDps) {
         const cB = Math.round(def.burnDps * cardMult * tierInfo.dmgMult);
         const nB = Math.round(def.burnDps * nextMult * tierInfo.dmgMult);
-        statRows.push({ lbl: 'Fuoco DoT', val: `${cB}/s`, delta: deltaHtml(cB, nB, '/s') });
+        statRows.push({ ico: 'fire', lbl: 'Fuoco DoT', val: `${cB}/s`, delta: deltaHtml(cB, nB, '/s') });
     }
     if (def.acidDps) {
         const cA = Math.round(def.acidDps * cardMult * tierInfo.dmgMult);
         const nA = Math.round(def.acidDps * nextMult * tierInfo.dmgMult);
-        statRows.push({ lbl: 'Acido DoT', val: `${cA}/s`, delta: deltaHtml(cA, nA, '/s') });
+        statRows.push({ ico: 'toxic', lbl: 'Acido DoT', val: `${cA}/s`, delta: deltaHtml(cA, nA, '/s') });
     }
     if (def.soldierHp) {
         const cH = Math.round(def.soldierHp * cardMult * tierInfo.dmgMult);
         const nH = Math.round(def.soldierHp * nextMult * tierInfo.dmgMult);
-        statRows.push({ lbl: 'HP Soldati', val: `${cH}`, delta: deltaHtml(cH, nH) });
+        statRows.push({ ico: 'barracks', lbl: 'HP Soldati', val: `${cH}`, delta: deltaHtml(cH, nH) });
     }
-    if (def.droneCount) statRows.push({ lbl: 'Droni Attivi', val: `${def.droneCount} unità`, delta: '' });
+    if (def.droneCount) statRows.push({ ico: 'drone', lbl: 'Droni', val: `${def.droneCount} unità`, delta: '' });
 
     const box = document.getElementById('card-detail-box');
     box.innerHTML = `
         <div class="cd-nav-strip">
-            <button type="button" class="cd-nav-btn" id="cd-btn-prev" title="Torre Precedente">← ${TOWER_DEFS[prevId].name}</button>
+            <button type="button" class="cd-nav-btn btn-sm" id="cd-btn-prev" title="Torre Precedente">← ${TOWER_DEFS[prevId].name}</button>
             <span class="cd-nav-pos">${curIdx + 1} / ${orderedIds.length}</span>
-            <button type="button" class="cd-nav-btn" id="cd-btn-next" title="Torre Successiva">${TOWER_DEFS[nextId].name} →</button>
+            <button type="button" class="cd-nav-btn btn-sm" id="cd-btn-next" title="Torre Successiva">${TOWER_DEFS[nextId].name} →</button>
         </div>
 
         <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
@@ -284,11 +303,11 @@ export function openCardDetailModal(towerId, previewStar = 1) {
             <button type="button" class="icon-btn" onclick="closeCardDetailModal()" title="Chiudi">✕</button>
         </div>
 
-        <p style="font-size:12.5px; color:#cbd5e1; line-height:1.45; margin:0;">${def.desc}</p>
+        <p style="font-size:12.5px; color:#cbd5e1; line-height:1.42; margin:0;">${def.desc}</p>
 
         <div class="star-evo-box">
             <div class="star-evo-head">
-                <span>Anteprima Evoluzione Star Tier</span>
+                <span>Anteprima Evoluzione Tier</span>
                 <span style="color:${tierInfo.color};">${tierInfo.stars} ${tierInfo.name}</span>
             </div>
             <div class="star-evo-bar">
@@ -298,25 +317,37 @@ export function openCardDetailModal(towerId, previewStar = 1) {
                     </button>
                 `).join('')}
             </div>
-            <div class="star-evo-desc">${STAR_EVO_DESCS[starLv - 1]}</div>
         </div>
 
-        <div class="insp-stat-grid">
-            ${statRows.map(r => `<div class="insp-stat-box"><span>${r.lbl}</span><strong>${r.val}${r.delta}</strong></div>`).join('')}
+        <div class="cd-stats-tiles">
+            ${statRows.map(r => `
+                <div class="cd-stat-tile">
+                    <span class="cd-tile-ico">${getAbilitySvg(r.ico)}</span>
+                    <div class="cd-tile-info">
+                        <span class="cd-tile-lbl">${r.lbl}</span>
+                        <strong class="cd-tile-val">${r.val}${r.delta}</strong>
+                    </div>
+                </div>
+            `).join('')}
         </div>
 
         <div class="cd-modules-box">
-            <div class="cd-modules-head">Moduli Personalizzati (${mods.length} disponibili in partita)</div>
-            <div class="cd-modules-list">
-                ${mods.map(m => `
-                    <div class="cd-mod-chip" style="border-left-color:${m.color};">
-                        <div class="cd-mod-top">
-                            <strong style="color:${m.color};">${m.label}</strong>
-                            <span class="cd-mod-cost">${m.cost} 🪙</span>
+            <div class="cd-modules-head">Moduli & Potenziamenti (${mods.length})</div>
+            <div class="cd-modules-tiles">
+                ${mods.map(m => {
+                    const icoKey = getModuleAbilityIconKey(m);
+                    const cleanTitle = String(m.label || '').replace(/^[^\wÀ-ÿ]+/u, '').trim() || m.label;
+                    return `
+                        <div class="cd-mod-tile" style="--mod-col:${m.color};">
+                            <div class="cd-mod-tile-head">
+                                <span class="cd-mod-tile-ico">${getAbilitySvg(icoKey)}</span>
+                                <span class="cd-mod-cost">${m.cost} 🪙</span>
+                            </div>
+                            <div class="cd-mod-tile-title" style="color:${m.color};">${cleanTitle}</div>
+                            <div class="cd-mod-tile-desc">${m.desc}</div>
                         </div>
-                        <div class="cd-mod-desc">${m.desc}</div>
-                    </div>
-                `).join('')}
+                    `;
+                }).join('')}
             </div>
         </div>
 

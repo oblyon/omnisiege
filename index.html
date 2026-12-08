@@ -7,15 +7,15 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <link rel="manifest" href="manifest.webmanifest">
-    <title>OmniSiege v2.2.1 — Tower Defense 360°</title>
+    <title>OmniSiege v2.3 — Tower Defense 360°</title>
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1120'/%3E%3Cpolygon points='32,8 50,16 50,34 32,56 14,34 14,16' fill='%2338bdf8' stroke='%23e0f2fe' stroke-width='2.5'/%3E%3Ccircle cx='32' cy='30' r='7' fill='%230b1120'/%3E%3C/svg%3E">
         <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/base.css?v=2.2.1">
-    <link rel="stylesheet" href="css/hub.css?v=2.2.1">
-    <link rel="stylesheet" href="css/game.css?v=2.2.1">
-    <link rel="stylesheet" href="css/modals.css?v=2.2.1">
+    <link rel="stylesheet" href="css/base.css?v=2.3.0">
+    <link rel="stylesheet" href="css/hub.css?v=2.3.0">
+    <link rel="stylesheet" href="css/game.css?v=2.3.0">
+    <link rel="stylesheet" href="css/modals.css?v=2.3.0">
 </head>
 <body>
 
@@ -158,14 +158,21 @@
                             <span class="energy-val" id="home-energy-val">5/5</span>
                             <span class="energy-timer" id="home-energy-timer">CARICA</span>
                         </div>
-                        <button type="button" class="play-cta" id="btn-home-play">
+                        <button type="button" class="play-cta play-cta-hero btn-lg" id="btn-home-play">
                             <span class="play-cta-main">
-                                <svg class="play-cta-ico" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-                                    <polygon points="16,2 28,9 28,23 16,30 4,23 4,9" fill="#0B1120" stroke="#FDE047" stroke-width="2.2" stroke-linejoin="round"/>
-                                    <circle cx="16" cy="16" r="10" fill="#0284C7" fill-opacity="0.35" stroke="#38BDF8" stroke-width="1.6" stroke-dasharray="4 2.5"/>
-                                    <path d="M12.5 9.8v12.4a1 1 0 0 0 1.5.85l10.2-6.2a1 1 0 0 0 0-1.7L14 8.95a1 1 0 0 0-1.5.85z" fill="#FEF08A" stroke="#070B16" stroke-width="1.8" stroke-linejoin="round"/>
-                                    <path d="M14.2 12.2l5.8 3.8-5.8 3.8v-7.6z" fill="#FFFFFF" opacity="0.75"/>
-                                    <path d="M16 1v3M16 28v3M1 16h3M28 16h3" stroke="#FEF08A" stroke-width="2" stroke-linecap="round"/>
+                                <svg class="play-cta-ico" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+                                    <defs>
+                                        <linearGradient id="gPlayCore" x1="6" y1="4" x2="30" y2="32" gradientUnits="userSpaceOnUse">
+                                            <stop offset="0%" stop-color="#FEF08A"/>
+                                            <stop offset="50%" stop-color="#FACC15"/>
+                                            <stop offset="100%" stop-color="#EA580C"/>
+                                        </linearGradient>
+                                    </defs>
+                                    <path d="M2 18l5-6v12l-5-6zM34 18l-5-6v12l5-6z" fill="#38BDF8" stroke="#0B0F1A" stroke-width="1.8" stroke-linejoin="round"/>
+                                    <polygon points="18,3 30,10 30,26 18,33 6,26 6,10" fill="#0B1120" stroke="#FDE047" stroke-width="2.2" stroke-linejoin="round"/>
+                                    <circle cx="18" cy="18" r="10.2" fill="#0284C7" fill-opacity="0.32" stroke="#38BDF8" stroke-width="1.6" stroke-dasharray="4 2.5"/>
+                                    <path d="M14.2 11.4v13.2a1 1 0 0 0 1.55.84l10.6-6.6a1 1 0 0 0 0-1.68l-10.6-6.6a1 1 0 0 0-1.55.84z" fill="url(#gPlayCore)" stroke="#0B0F1A" stroke-width="1.8" stroke-linejoin="round"/>
+                                    <path d="M16 14l6 4-6 4v-8z" fill="#FFFFFF" opacity="0.72"/>
                                 </svg>
                                 <span id="btn-home-play-label">GIOCA</span>
                             </span>
@@ -732,6 +739,11 @@
     <div class="modal-box" style="max-width:460px;" id="pass-info-box"></div>
 </div>
 
+<!-- ==================== MODALE DEDICATA AVATAR TORRETTE & CORNICI ==================== -->
+<div class="modal-overlay" id="avatar-customizer-modal" style="z-index: 1200;">
+    <div class="modal-box" style="max-width:460px;" id="avatar-customizer-box"></div>
+</div>
+
 <!-- Ghost Flottante Drag & Drop Mazzo -->
 <div id="deck-drag-ghost"></div>
 
@@ -739,8 +751,8 @@
 <div id="hub-toast">Messaggio</div>
 
 <!-- Versione di gioco fissa in basso a destra -->
-<div id="app-ver-badge" class="ver-badge-fixed" aria-label="Versione di gioco">v2.2.1</div>
+<div id="app-ver-badge" class="ver-badge-fixed" aria-label="Versione di gioco">v2.3.0</div>
 
-<script type="module" src="js/main.js?v=2.2.1"></script>
+<script type="module" src="js/main.js?v=2.3.0"></script>
 </body>
 </html>

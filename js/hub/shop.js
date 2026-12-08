@@ -274,6 +274,162 @@ function rollRarity(weights, luckPct = 0) {
     return 'rare';
 }
 
+let unpackState = null;
+let unpackTimers = [];
+
+function clearUnpackTimers() {
+    unpackTimers.forEach(t => clearTimeout(t));
+    unpackTimers = [];
+}
+
+function renderSummaryGrid() {
+    if (!unpackState) return;
+    const { crate: c, openCount, totalKeyCost, isFreeReward, rewards } = unpackState;
+    const body = document.getElementById('crate-modal-body');
+    const actWrap = document.getElementById('crate-modal-actions');
+    const heroWrap = document.getElementById('crate-open-hero');
+    if (heroWrap) heroWrap.classList.add('unpack-summary-mode');
+    if (body) {
+        body.innerHTML = `
+            <div class="crate-reveal-grid">
+                ${rewards.map((rw, idx) => {
+                    const rInfo = RARITY_INFO[rw.def.rarity];
+                    const isMax = rw.level >= MAX_CARD_LEVEL;
+                    const need = getCardCopyCost(rw.level);
+                    const pct = isMax ? 100 : Math.min(100, (rw.totalCopies / Math.max(1, need)) * 100);
+                    return `
+                        <div class="crate-reveal-card ${rw.isNew ? 'is-new' : ''} ${rInfo.cls}" style="--card-rar:${rInfo.color}; animation-delay:${(0.04 * Math.min(idx, 10)).toFixed(2)}s;">
+                            ${rw.isNew
+                                ? '<span class="reveal-new-ribbon">✨ NUOVA!</span>'
+                                : `<span class="reveal-lv-pill">Lv.${rw.level}${isMax ? ' MAX' : ''}</span>`}
+                            <div class="reveal-turret-stage">
+                                <div class="reveal-turret-glow" style="background:${rInfo.color};"></div>
+                                <div class="reveal-turret-ico">${getTowerSvg(rw.def.id)}</div>
+                            </div>
+                            <div class="reveal-turret-name">${rw.def.name}</div>
+                            <div class="reveal-turret-rar" style="color:${rInfo.color};">${rInfo.label}</div>
+                            <div class="reveal-copies-badge ${rw.isNew ? 'new' : ''}">+${rw.gained} ${rw.gained === 1 ? 'Copia' : 'Copie'}</div>
+                            <div class="reveal-copy-bar">
+                                <div class="reveal-copy-fill ${!isMax && rw.totalCopies >= need ? 'ready' : ''}" style="width:${pct}%;"></div>
+                            </div>
+                            <div class="reveal-copy-sub">${isMax ? '★ MAX Lv.25' : `${rw.totalCopies}/${need} copie`}</div>
+                        </div>
+                    `;
+                }).join('')}
+            </div>
+        `;
+    }
+    if (actWrap) {
+        const canReopen = !isFreeReward && profile.keys >= totalKeyCost;
+        actWrap.innerHTML = `
+            ${canReopen ? `<button type="button" class="btn-gold btn-md" onclick="openCrate('${c.id}', ${openCount})">Riapri ×${openCount} (${totalKeyCost} ${inlineCurrSvg('key')})</button>` : ''}
+            <button type="button" class="btn-primary btn-md" onclick="closeCrateModal()">Ottimo!</button>
+        `;
+    }
+}
+
+function renderUnpackCardStep() {
+    if (!unpackState) return;
+    const { rewards, idx } = unpackState;
+    if (idx >= rewards.length) {
+        renderSummaryGrid();
+        return;
+    }
+    const rw = rewards[idx];
+    const rInfo = RARITY_INFO[rw.def.rarity];
+    const isMax = rw.level >= MAX_CARD_LEVEL;
+    const need = getCardCopyCost(rw.level);
+    const pct = isMax ? 100 : Math.min(100, (rw.totalCopies / Math.max(1, need)) * 100);
+    const remaining = rewards.length - idx - 1;
+    const isHighRar = ['epic', 'legendary', 'mythic', 'divine'].includes(rw.def.rarity);
+
+    const body = document.getElementById('crate-modal-body');
+    const actWrap = document.getElementById('crate-modal-actions');
+    if (body) {
+        body.innerHTML = `
+            <div class="crate-unpack-stage" onclick="advanceCrateUnpack()">
+                <div class="unpack-counter-pill">
+                    Carta <strong>${idx + 1} / ${rewards.length}</strong>${remaining > 0 ? ` • ${remaining} rimanent${remaining === 1 ? 'e' : 'i'}` : ' • Ultima carta!'}
+                </div>
+                <div class="unpack-card-scene">
+                    <div class="unpack-card-3d ${isHighRar ? 'high-rar' : ''} ${rInfo.cls}" id="unpack-card-3d" style="--card-rar:${rInfo.color};">
+                        <div class="unpack-card-face unpack-card-back">
+                            <div class="unpack-back-crest">✦</div>
+                            <div class="unpack-back-rar" style="color:${rInfo.color};">${rInfo.label}</div>
+                            <div class="unpack-back-hint">Tocca per rivelare</div>
+                        </div>
+                        <div class="unpack-card-face unpack-card-front ${rw.isNew ? 'is-new' : ''}">
+                            ${rw.isNew
+                                ? '<span class="reveal-new-ribbon">✨ NUOVA!</span>'
+                                : `<span class="reveal-lv-pill">Lv.${rw.level}${isMax ? ' MAX' : ''}</span>`}
+                            <div class="reveal-turret-stage" style="width:82px;height:82px;">
+                                <div class="reveal-turret-glow" style="background:${rInfo.color};"></div>
+                                <div class="reveal-turret-ico">${getTowerSvg(rw.def.id)}</div>
+                            </div>
+                            <div class="reveal-turret-name" style="font-size:17px;">${rw.def.name}</div>
+                            <div class="reveal-turret-rar" style="color:${rInfo.color}; font-size:11.5px;">${rInfo.label}</div>
+                            <div class="reveal-copies-badge ${rw.isNew ? 'new' : ''}" style="font-size:13px; padding:4px 12px;">+${rw.gained} ${rw.gained === 1 ? 'Copia' : 'Copie'}</div>
+                            <div class="reveal-copy-bar" style="height:7px;">
+                                <div class="reveal-copy-fill ${!isMax && rw.totalCopies >= need ? 'ready' : ''}" style="width:${pct}%;"></div>
+                            </div>
+                            <div class="reveal-copy-sub">${isMax ? '★ MAX Lv.25' : `${rw.totalCopies}/${need} copie`}</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="unpack-tap-hint">${remaining > 0 ? 'Tocca la carta per la prossima →' : 'Tocca per il riepilogo finale →'}</div>
+            </div>
+        `;
+        unpackState.flipped = false;
+        const flipTimer = setTimeout(() => {
+            const cardEl = document.getElementById('unpack-card-3d');
+            if (cardEl && unpackState && unpackState.idx === idx && !unpackState.flipped) {
+                unpackState.flipped = true;
+                cardEl.classList.add('flipped');
+                playSfx(isHighRar ? 'upgrade' : 'pop');
+            }
+        }, 280);
+        unpackTimers.push(flipTimer);
+    }
+
+    if (actWrap) {
+        actWrap.innerHTML = `
+            <button type="button" class="btn-secondary btn-md" onclick="revealAllCrateCards()">⚡ Rivela Tutte</button>
+            <button type="button" class="btn-primary btn-md" onclick="advanceCrateUnpack()">${remaining > 0 ? `Prossima (${remaining}) →` : 'Riepilogo Finale →'}</button>
+        `;
+    }
+}
+
+export function advanceCrateUnpack() {
+    if (!unpackState) return;
+    if (unpackState.phase !== 'cards') {
+        clearUnpackTimers();
+        unpackState.phase = 'cards';
+        renderUnpackCardStep();
+        return;
+    }
+    const cardEl = document.getElementById('unpack-card-3d');
+    if (cardEl && !unpackState.flipped) {
+        unpackState.flipped = true;
+        cardEl.classList.add('flipped');
+        playSfx('pop');
+        return;
+    }
+    unpackState.idx++;
+    if (unpackState.idx >= unpackState.rewards.length) {
+        unpackState.phase = 'summary';
+        renderSummaryGrid();
+    } else {
+        renderUnpackCardStep();
+    }
+}
+
+export function revealAllCrateCards() {
+    if (!unpackState) return;
+    clearUnpackTimers();
+    unpackState.phase = 'summary';
+    renderSummaryGrid();
+}
+
 export function openCrateDirect(crateId, isFreeReward = false, count = 1) {
     const c = CRATES.find(x => x.id === crateId) || CRATES[0];
     const openCount = Math.max(1, Math.min(10, Number(count) || 1));
@@ -283,6 +439,7 @@ export function openCrateDirect(crateId, isFreeReward = false, count = 1) {
         profile.keys -= totalKeyCost;
     }
 
+    clearUnpackTimers();
     const lab = getLabBonuses();
     const totalRolls = c.cardsCount * openCount;
     const rewards = [];
@@ -312,9 +469,12 @@ export function openCrateDirect(crateId, isFreeReward = false, count = 1) {
         });
     }
 
+    // Ordine drammatico nello spacchettamento: rarità più alte per ultime!
     rewards.sort((a, b) => {
-        if (a.isNew !== b.isNew) return a.isNew ? -1 : 1;
-        return (RARITY_INFO[b.def.rarity]?.rank || 0) - (RARITY_INFO[a.def.rarity]?.rank || 0);
+        const ra = RARITY_INFO[a.def.rarity]?.rank || 0;
+        const rb = RARITY_INFO[b.def.rarity]?.rank || 0;
+        if (ra !== rb) return ra - rb;
+        return a.isNew === b.isNew ? 0 : (a.isNew ? 1 : -1);
     });
 
     playSfx('chest');
@@ -323,7 +483,7 @@ export function openCrateDirect(crateId, isFreeReward = false, count = 1) {
 
     const crateModal = document.getElementById('crate-modal');
     crateModal.classList.remove('crate-modal-skip');
-    document.getElementById('crate-modal-title').textContent = openCount > 1 ? `${c.name} ×${openCount} Aperte!` : `${c.name} Aperta!`;
+    document.getElementById('crate-modal-title').textContent = openCount > 1 ? `${c.name} ×${openCount}` : c.name;
 
     let topRar = 'common';
     for (const r of rewards) {
@@ -335,76 +495,72 @@ export function openCrateDirect(crateId, isFreeReward = false, count = 1) {
 
     const heroWrap = document.getElementById('crate-open-hero');
     if (heroWrap) {
+        heroWrap.classList.remove('phase-charge', 'phase-explode', 'unpack-summary-mode');
         heroWrap.style.setProperty('--crate-aura', topColor);
         heroWrap.style.setProperty('--crate-rar-color', topColor);
         const oldRing = heroWrap.querySelector('.crate-burst-ring');
-        if (oldRing) {
-            const freshRing = oldRing.cloneNode(true);
-            oldRing.replaceWith(freshRing);
-        }
+        if (oldRing) oldRing.replaceWith(oldRing.cloneNode(true));
     }
+
     const heroSvg = document.getElementById('crate-hero-svg');
     heroSvg.style.animation = 'none';
     heroSvg.innerHTML = getChestSvg(c.id, false);
     void heroSvg.offsetWidth;
-    heroSvg.style.animation = 'chestOpenShake 0.78s cubic-bezier(0.22, 1, 0.36, 1)';
-    setTimeout(() => {
-        heroSvg.innerHTML = getChestSvg(c.id, true);
-    }, 360);
 
-    const stepDelay = openCount > 1 ? 0.07 : 0.13;
-    document.getElementById('crate-modal-body').innerHTML = `
-        <div class="crate-reveal-grid">
-            ${rewards.map((rw, idx) => {
-                const rInfo = RARITY_INFO[rw.def.rarity];
-                const isMax = rw.level >= MAX_CARD_LEVEL;
-                const need = getCardCopyCost(rw.level);
-                const pct = isMax ? 100 : Math.min(100, (rw.totalCopies / Math.max(1, need)) * 100);
-                return `
-                    <div class="crate-reveal-card ${rw.isNew ? 'is-new' : ''} ${rInfo.cls}" style="--card-rar:${rInfo.color}; animation-delay:${(0.28 + Math.min(idx, 12) * stepDelay).toFixed(2)}s;">
-                        ${rw.isNew
-                            ? '<span class="reveal-new-ribbon">✨ NUOVA!</span>'
-                            : `<span class="reveal-lv-pill">Lv.${rw.level}${isMax ? ' MAX' : ''}</span>`}
-                        <div class="reveal-turret-stage">
-                            <div class="reveal-turret-glow" style="background:${rInfo.color};"></div>
-                            <div class="reveal-turret-ico">${getTowerSvg(rw.def.id)}</div>
-                        </div>
-                        <div class="reveal-turret-name">${rw.def.name}</div>
-                        <div class="reveal-turret-rar" style="color:${rInfo.color};">${rInfo.label}</div>
-                        <div class="reveal-copies-badge ${rw.isNew ? 'new' : ''}">+${rw.gained} ${rw.gained === 1 ? 'Copia' : 'Copie'}</div>
-                        <div class="reveal-copy-bar">
-                            <div class="reveal-copy-fill ${!isMax && rw.totalCopies >= need ? 'ready' : ''}" style="width:${pct}%;"></div>
-                        </div>
-                        <div class="reveal-copy-sub">${isMax ? '★ MAX Lv.25' : `${rw.totalCopies}/${need} copie`}</div>
-                    </div>
-                `;
-            }).join('')}
-        </div>
-    `;
+    // FASE 1 (0.0s – 0.65s): Ingresso elastico & carica energetica
+    if (heroWrap) heroWrap.classList.add('phase-charge');
 
     const pWrap = document.getElementById('crate-particles');
-    if (pWrap) {
-        const palette = [topColor, c.aura || '#fbbf24', '#ffffff', '#fde047'];
-        pWrap.innerHTML = Array.from({ length: 28 }, (_, i) => {
-            const ang = (i / 28) * Math.PI * 2 + (Math.random() - 0.5) * 0.25;
-            const dist = 76 + Math.random() * 68;
-            const px = Math.round(Math.cos(ang) * dist);
-            const py = Math.round(Math.sin(ang) * dist * 0.78);
-            const delay = (0.14 + Math.random() * 0.24).toFixed(2);
-            const col = palette[i % palette.length];
-            return `<span class="crate-particle" style="--px:${px}px;--py:${py}px;--p-col:${col};animation-delay:${delay}s;"></span>`;
-        }).join('');
-    }
+    if (pWrap) pWrap.innerHTML = '';
 
-    const actWrap = document.getElementById('crate-modal-actions');
-    if (actWrap) {
-        const canReopen = !isFreeReward && profile.keys >= totalKeyCost;
-        actWrap.innerHTML = `
-            <button type="button" class="btn-secondary" onclick="skipCrateAnim()" style="flex:0.7;">⏩ Salta</button>
-            ${canReopen ? `<button type="button" class="btn-gold" onclick="openCrate('${c.id}', ${openCount})">Riapri ×${openCount} (${totalKeyCost} ${inlineCurrSvg('key')})</button>` : ''}
-            <button type="button" class="btn-primary" onclick="closeCrateModal()">Ottimo!</button>
-        `;
-    }
+    unpackState = {
+        crate: c,
+        openCount,
+        totalKeyCost,
+        isFreeReward,
+        rewards,
+        idx: 0,
+        flipped: false,
+        phase: 'charge'
+    };
+
+    document.getElementById('crate-modal-body').innerHTML = `
+        <div class="unpack-charge-msg">⚡ Caricamento nucleo forziere...</div>
+    `;
+    document.getElementById('crate-modal-actions').innerHTML = `
+        <button type="button" class="btn-secondary btn-md" onclick="revealAllCrateCards()">⚡ Rivela Tutte</button>
+    `;
+
+    // FASE 2 (0.65s): Esplosione coperchio + shockwave + 34 particelle + squash & stretch
+    unpackTimers.push(setTimeout(() => {
+        if (!unpackState || unpackState.phase !== 'charge') return;
+        unpackState.phase = 'explode';
+        if (heroWrap) {
+            heroWrap.classList.remove('phase-charge');
+            heroWrap.classList.add('phase-explode');
+        }
+        playSfx('upgrade');
+        if (pWrap) {
+            const palette = [topColor, c.aura || '#fbbf24', '#ffffff', '#fde047'];
+            pWrap.innerHTML = Array.from({ length: 34 }, (_, i) => {
+                const ang = (i / 34) * Math.PI * 2 + (Math.random() - 0.5) * 0.25;
+                const dist = 78 + Math.random() * 82;
+                const px = Math.round(Math.cos(ang) * dist);
+                const py = Math.round(Math.sin(ang) * dist * 0.82);
+                const delay = (Math.random() * 0.16).toFixed(2);
+                const col = palette[i % palette.length];
+                return `<span class="crate-particle" style="--px:${px}px;--py:${py}px;--p-col:${col};animation-delay:${delay}s;"></span>`;
+            }).join('');
+        }
+    }, 650));
+
+    // FASE 3 (1.15s): Spacchettamento sequenziale carta per carta con Flip 3D
+    unpackTimers.push(setTimeout(() => {
+        if (!unpackState || unpackState.phase === 'summary') return;
+        unpackState.phase = 'cards';
+        renderUnpackCardStep();
+    }, 1150));
+
     crateModal.classList.add('open');
 }
 
@@ -413,6 +569,8 @@ export function openCrate(crateId, count = 1) {
 }
 
 export function closeCrateModal() {
+    clearUnpackTimers();
+    unpackState = null;
     document.getElementById('crate-modal').classList.remove('open');
 }
 

@@ -160,17 +160,35 @@ function applyAvatarToElement(el, towerId, frameId, fallbackLetter) {
     }
 }
 
+let draftAvatarTower = null;
+let draftAvatarFrame = null;
+let customizerActiveTab = 'avatars';
+
+export function openAvatarCustomizerModal(tab = 'avatars') {
+    draftAvatarTower = profile.accountMeta?.avatarTowerId || 'cannon';
+    draftAvatarFrame = profile.accountMeta?.avatarFrameId || 'steel';
+    customizerActiveTab = tab === 'frames' ? 'frames' : 'avatars';
+    renderAvatarCustomizerModal();
+    document.getElementById('avatar-customizer-modal')?.classList.add('open');
+}
+
+export function closeAvatarCustomizerModal() {
+    document.getElementById('avatar-customizer-modal')?.classList.remove('open');
+}
+
+export function switchAvatarCustomizerTab(tab) {
+    customizerActiveTab = tab === 'frames' ? 'frames' : 'avatars';
+    playSfx('pop');
+    renderAvatarCustomizerModal();
+}
+
 export function selectProfileAvatar(towerId) {
     if (!TOWER_DEFS[towerId] || !profile.cards?.[towerId]?.owned) {
-        return showToast('🔒 Sblocca questa torretta nell\'Arsenale per usarla come Avatar!');
+        return showToast(`🔒 Sblocca ${TOWER_DEFS[towerId]?.name || 'questa torre'} per usare questo avatar!`);
     }
-    if (!profile.accountMeta) profile.accountMeta = {};
-    profile.accountMeta.avatarTowerId = towerId;
+    draftAvatarTower = towerId;
     playSfx('pop');
-    saveProfile();
-    updateAccountHeaderUI();
-    renderAuthModal();
-    showToast(`Avatar aggiornato: ${TOWER_DEFS[towerId].name}!`);
+    renderAvatarCustomizerModal();
 }
 
 export function selectProfileFrame(frameId) {
@@ -183,22 +201,106 @@ export function selectProfileFrame(frameId) {
             if (!profile.accountMeta) profile.accountMeta = {};
             if (!Array.isArray(profile.accountMeta.ownedFrames)) profile.accountMeta.ownedFrames = ['steel'];
             profile.accountMeta.ownedFrames.push(f.id);
-            profile.accountMeta.avatarFrameId = f.id;
+            draftAvatarFrame = f.id;
             playSfx('upgrade');
             saveProfile();
             callbacks.renderHub();
-            renderAuthModal();
-            return showToast(`✨ Cornice "${f.name}" sbloccata e applicata!`);
+            renderAvatarCustomizerModal();
+            return showToast(`✨ Cornice "${f.name}" sbloccata!`);
         }
         return showToast(`🔒 ${f.desc}`);
     }
-    if (!profile.accountMeta) profile.accountMeta = {};
-    profile.accountMeta.avatarFrameId = f.id;
+    draftAvatarFrame = f.id;
     playSfx('pop');
+    renderAvatarCustomizerModal();
+}
+
+export function confirmAvatarCustomization() {
+    if (!profile.accountMeta) profile.accountMeta = {};
+    if (draftAvatarTower && TOWER_DEFS[draftAvatarTower] && profile.cards?.[draftAvatarTower]?.owned) {
+        profile.accountMeta.avatarTowerId = draftAvatarTower;
+    }
+    if (draftAvatarFrame && PROFILE_FRAMES.some(f => f.id === draftAvatarFrame)) {
+        profile.accountMeta.avatarFrameId = draftAvatarFrame;
+    }
+    playSfx('upgrade');
     saveProfile();
     updateAccountHeaderUI();
     renderAuthModal();
-    showToast(`Cornice applicata: ${f.name}!`);
+    closeAvatarCustomizerModal();
+    const tName = TOWER_DEFS[profile.accountMeta.avatarTowerId]?.name || 'Avatar';
+    const fName = PROFILE_FRAMES.find(f => f.id === profile.accountMeta.avatarFrameId)?.name || 'Cornice';
+    showToast(`✨ Stile applicato: ${tName} • ${fName}!`);
+}
+
+function renderAvatarCustomizerModal() {
+    const box = document.getElementById('avatar-customizer-box');
+    if (!box) return;
+    const towersArr = Object.values(TOWER_DEFS);
+    const ownedCount = towersArr.filter(t => profile.cards?.[t.id]?.owned).length;
+    const selTowerDef = TOWER_DEFS[draftAvatarTower] || TOWER_DEFS.cannon;
+    const selFrameDef = PROFILE_FRAMES.find(f => f.id === draftAvatarFrame) || PROFILE_FRAMES[0];
+
+    const avatarsHtml = towersArr.map(t => {
+        const owned = Boolean(profile.cards?.[t.id]?.owned);
+        const selected = draftAvatarTower === t.id;
+        return `
+            <button type="button" class="prof-av-btn ${selected ? 'selected' : ''} ${owned ? '' : 'locked'}" onclick="selectProfileAvatar('${t.id}')" title="${owned ? t.name : `${t.name} — Sblocca la torre per usare questo avatar`}">
+                <span class="prof-av-svg">${getTowerSvg(t.id)}</span>
+                <span class="prof-av-lbl">${t.name}</span>
+                ${owned ? '' : '<span class="prof-av-lock">🔒</span>'}
+            </button>
+        `;
+    }).join('');
+
+    const framesHtml = PROFILE_FRAMES.map(f => {
+        const unlocked = isProfileFrameUnlocked(f);
+        const selected = draftAvatarFrame === f.id;
+        const priceTag = (!unlocked && f.unlockType === 'gems') ? `${f.costGems} ${inlineCurrSvg('gem')}` : (unlocked ? (selected ? '✓ Selezionata' : 'Disponibile') : '🔒 Bloccata');
+        return `
+            <button type="button" class="prof-frame-btn ${selected ? 'selected' : ''} ${unlocked ? '' : 'locked'}" style="--fr-col:${f.color};" onclick="selectProfileFrame('${f.id}')" title="${f.desc}">
+                <span class="prof-frame-swatch frame-${f.id}"></span>
+                <div style="min-width:0; flex:1;">
+                    <div class="prof-frame-name">${f.name}</div>
+                    <div class="prof-frame-desc">${f.desc}</div>
+                </div>
+                <span class="prof-frame-state">${priceTag}</span>
+            </button>
+        `;
+    }).join('');
+
+    box.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+            <h2 style="font-size:19px; margin:0;">🎨 Personalizza Profilo</h2>
+            <button type="button" class="icon-btn" onclick="closeAvatarCustomizerModal()" title="Chiudi">✕</button>
+        </div>
+
+        <div class="av-cust-preview">
+            <div class="av-cust-big-avatar has-tower-avatar frame-${selFrameDef.id}">
+                ${getTowerSvg(selTowerDef.id)}
+            </div>
+            <div>
+                <div style="font-size:15.5px; font-weight:900; color:#f8fafc;">${selTowerDef.name}</div>
+                <div style="font-size:12px; font-weight:800; color:${selFrameDef.color}; margin-top:2px;">Cornice: ${selFrameDef.name}</div>
+                <div style="font-size:11px; color:#94a3b8; margin-top:2px;">Anteprima live del tuo badge Comandante</div>
+            </div>
+        </div>
+
+        <div class="av-cust-tabs">
+            <button type="button" class="av-cust-tab btn-sm ${customizerActiveTab === 'avatars' ? 'active' : ''}" onclick="switchAvatarCustomizerTab('avatars')">🏰 Avatar Torrette (${ownedCount}/${towersArr.length})</button>
+            <button type="button" class="av-cust-tab btn-sm ${customizerActiveTab === 'frames' ? 'active' : ''}" onclick="switchAvatarCustomizerTab('frames')">✨ Cornici Profilo (${PROFILE_FRAMES.length})</button>
+        </div>
+
+        ${customizerActiveTab === 'avatars'
+            ? `<div class="prof-av-grid-modal">${avatarsHtml}</div>`
+            : `<div class="prof-frame-list-modal">${framesHtml}</div>`
+        }
+
+        <div style="display:flex; gap:8px; margin-top:4px;">
+            <button type="button" class="btn-secondary btn-md" style="flex:0.7;" onclick="closeAvatarCustomizerModal()">Annulla</button>
+            <button type="button" class="btn-primary btn-md" style="flex:1.4;" onclick="confirmAvatarCustomization()">✓ Conferma & Applica</button>
+        </div>
+    `;
 }
 
 export function updateAccountHeaderUI() {
@@ -759,43 +861,24 @@ export function renderAuthModal() {
             `;
         }
 
-        // Sezione Personalizzazione Avatar Torrette & Cornici Profilo
+        // Riquadro Profilo compatto con pulsante dedicato "Cambia Avatar & Cornice" (niente griglie sempre aperte!)
         const custBox = document.getElementById('auth-customizer-box');
         if (custBox) {
-            const towersArr = Object.values(TOWER_DEFS);
-            const avatarsHtml = towersArr.map(t => {
-                const owned = Boolean(profile.cards?.[t.id]?.owned);
-                const selected = curAvTower === t.id;
-                return `
-                    <button type="button" class="prof-av-btn ${selected ? 'selected' : ''} ${owned ? '' : 'locked'}" onclick="selectProfileAvatar('${t.id}')" title="${owned ? t.name : `${t.name} — Sblocca la torre per usare questo avatar`}">
-                        <span class="prof-av-svg">${getTowerSvg(t.id)}</span>
-                        ${owned ? '' : '<span class="prof-av-lock">🔒</span>'}
-                    </button>
-                `;
-            }).join('');
-            const framesHtml = PROFILE_FRAMES.map(f => {
-                const unlocked = isProfileFrameUnlocked(f);
-                const selected = curAvFrame === f.id;
-                const priceTag = (!unlocked && f.unlockType === 'gems') ? `${f.costGems} ${inlineCurrSvg('gem')}` : (unlocked ? (selected ? '✓ Attiva' : 'Usa') : '🔒');
-                return `
-                    <button type="button" class="prof-frame-btn ${selected ? 'selected' : ''} ${unlocked ? '' : 'locked'}" style="--fr-col:${f.color};" onclick="selectProfileFrame('${f.id}')" title="${f.desc}">
-                        <span class="prof-frame-swatch frame-${f.id}"></span>
-                        <span class="prof-frame-name">${f.name}</span>
-                        <span class="prof-frame-state">${priceTag}</span>
-                    </button>
-                `;
-            }).join('');
+            const curFrameObj = PROFILE_FRAMES.find(f => f.id === curAvFrame) || PROFILE_FRAMES[0];
+            const curTowerObj = TOWER_DEFS[curAvTower] || TOWER_DEFS.cannon;
             custBox.innerHTML = `
-                <div class="prof-cust-head">
-                    <strong>🎨 Avatar Torrette & Cornici Profilo</strong>
-                    <span style="font-size:10.5px; color:#94a3b8;">Anteprima live in alto</span>
+                <div class="prof-compact-trigger">
+                    <div style="min-width:0;">
+                        <div style="font-size:12.5px; font-weight:900; color:#f8fafc;">Stile Profilo: ${curTowerObj.name}</div>
+                        <div style="font-size:11px; color:${curFrameObj.color}; font-weight:700;">Cornice: ${curFrameObj.name}</div>
+                    </div>
+                    <button type="button" class="btn-secondary btn-sm" onclick="openAvatarCustomizerModal('avatars')">🎨 Cambia Avatar</button>
                 </div>
-                <div class="prof-cust-sub">Avatar Torretta (${ownedCount}/${totalTowers} sbloccate)</div>
-                <div class="prof-av-grid">${avatarsHtml}</div>
-                <div class="prof-cust-sub" style="margin-top:6px;">Cornice Profilo (7 disponibili)</div>
-                <div class="prof-frame-grid">${framesHtml}</div>
             `;
         }
+        avatarEl.style.cursor = 'pointer';
+        avatarEl.title = 'Clicca per cambiare Avatar e Cornice';
+        avatarEl.onclick = () => openAvatarCustomizerModal('avatars');
 
         const adminPanel = document.getElementById('auth-admin-panel');
         if (adminPanel) adminPanel.style.display = admin ? 'flex' : 'none';

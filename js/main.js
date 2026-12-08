@@ -10,7 +10,8 @@ import {
     loginAccount, registerAccount, logoutAccount,
     resetAccountPassword, updateCommanderName, syncProfileNow,
     applyFirebaseConfigJson, clearCustomFirebaseConfig,
-    resetOwnAccount, adminQuickGrant, selectProfileAvatar, selectProfileFrame
+    resetOwnAccount, adminQuickGrant, selectProfileAvatar, selectProfileFrame,
+    openAvatarCustomizerModal, closeAvatarCustomizerModal, switchAvatarCustomizerTab, confirmAvatarCustomization
 } from './core/storage.js';
 import { switchHubTab, renderHub, updateNavIndicator, initHubSwipe, jumpToShopSection } from './hub/hub.js';
 import { drawHubAmbient } from './hub/ambient.js';
@@ -24,7 +25,7 @@ import {
 import {
     showCrateInfo, openCrate, closeCrateModal, closeCrateInfoModal,
     claimFreeGems, purchaseGemPack, buyShopItem, setShopQty, skipCrateAnim,
-    buyEnergyCharge, useEnergyCharge
+    buyEnergyCharge, useEnergyCharge, advanceCrateUnpack, revealAllCrateCards
 } from './hub/shop.js';
 import { resetSkillTree } from './hub/skills.js';
 import { resizeCanvas, screenToWorld, findClosestPad, drawGame } from './game/renderer.js';
@@ -168,6 +169,7 @@ document.getElementById('crate-modal').addEventListener('click', (e) => { if (e.
 document.getElementById('crate-info-modal').addEventListener('click', (e) => { if (e.target.id === 'crate-info-modal') closeCrateInfoModal(); });
 document.getElementById('card-detail-modal').addEventListener('click', (e) => { if (e.target.id === 'card-detail-modal') closeCardDetailModal(); });
 document.getElementById('pass-info-modal')?.addEventListener('click', (e) => { if (e.target.id === 'pass-info-modal') closePassInfoModal(); });
+document.getElementById('avatar-customizer-modal')?.addEventListener('click', (e) => { if (e.target.id === 'avatar-customizer-modal') closeAvatarCustomizerModal(); });
 document.getElementById('btn-cancel-swap').onclick = () => {
     clearDeckSwapMode();
     renderDeckTab();
@@ -578,6 +580,12 @@ window.closePassInfoModal = closePassInfoModal;
 window.switchHubTab = switchHubTab;
 window.selectProfileAvatar = selectProfileAvatar;
 window.selectProfileFrame = selectProfileFrame;
+window.openAvatarCustomizerModal = openAvatarCustomizerModal;
+window.closeAvatarCustomizerModal = closeAvatarCustomizerModal;
+window.switchAvatarCustomizerTab = switchAvatarCustomizerTab;
+window.confirmAvatarCustomization = confirmAvatarCustomization;
+window.advanceCrateUnpack = advanceCrateUnpack;
+window.revealAllCrateCards = revealAllCrateCards;
 window.adminQuickGrant = adminQuickGrant;
 
 /* --- MAIN LOOP & AVVIO --- */

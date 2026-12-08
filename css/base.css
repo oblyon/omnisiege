@@ -1049,3 +1049,28 @@ body {
     font-family: var(--font-display);
     letter-spacing: 0.4px;
 }
+
+
+/* ============================================================================
+ * v2.3.0 — 3 CLASSI STANDARD DI BOTTONI (btn-sm 36px, btn-md 44px, btn-lg 54px)
+ * ========================================================================== */
+.btn-sm {
+    min-height: 36px !important;
+    padding: 5px 12px !important;
+    font-size: 12px !important;
+    border-radius: 10px !important;
+}
+
+.btn-md {
+    min-height: 44px !important;
+    padding: 8px 16px !important;
+    font-size: 13.5px !important;
+    border-radius: 12px !important;
+}
+
+.btn-lg {
+    min-height: 54px !important;
+    padding: 10px 22px !important;
+    font-size: 16px !important;
+    border-radius: 16px !important;
+}

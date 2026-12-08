@@ -882,28 +882,30 @@ function renderSkillDetailPanel() {
         </div>
 
         <div class="skill-hud-body">
-            <div style="font-size:12.5px; color:#cbd5e1; line-height:1.45;">${node.desc}</div>
-            ${pipsHtml}
-            <div style="background:#0b1120; border:1px solid var(--border); padding:10px 12px; border-radius:13px; font-size:12.5px; display:flex; flex-direction:column; gap:5px;">
-                <div style="display:flex; justify-content:space-between;">
-                    <span style="color:#94a3b8;">Livello attuale</span>
-                    <strong style="color:#fbbf24;">${lv} / ${node.maxLv}</strong>
+            <div class="skill-hud-node-section">
+                <div style="font-size:12.5px; color:#cbd5e1; line-height:1.42;">${node.desc}</div>
+                ${pipsHtml}
+                <div style="background:#0b1120; border:1px solid var(--border); padding:9px 11px; border-radius:12px; font-size:12.5px; display:flex; flex-direction:column; gap:4px;">
+                    <div style="display:flex; justify-content:space-between;">
+                        <span style="color:#94a3b8;">Livello attuale</span>
+                        <strong style="color:#fbbf24;">${lv} / ${node.maxLv}</strong>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; gap:8px;">
+                        <span style="color:#94a3b8;">Bonus attivo</span>
+                        <strong style="color:#34d399; text-align:right;">${node.bonusText(lv)}</strong>
+                    </div>
+                    ${lv < node.maxLv ? `<div style="display:flex; justify-content:space-between; gap:8px; font-size:11.5px;"><span style="color:#64748b;">Prossimo livello</span><span style="color:#38bdf8; font-weight:800; text-align:right;">${node.bonusText(lv + 1)}</span></div>` : ''}
+                    ${reqHtml}
                 </div>
-                <div style="display:flex; justify-content:space-between; gap:8px;">
-                    <span style="color:#94a3b8;">Bonus attivo</span>
-                    <strong style="color:#34d399; text-align:right;">${node.bonusText(lv)}</strong>
+                <div class="skill-buy-actions">
+                    <button class="btn-primary btn-md" id="btn-buy-skill-1" ${canBuy1 ? '' : 'disabled'}>
+                        ${lv >= node.maxLv ? '★ MAX' : `+1 • ${cost1} ${inlineCurrSvg('gear')}`}
+                    </button>
+                    ${plan5.levels >= 2 ? `<button class="btn-secondary btn-md" id="btn-buy-skill-5">+${plan5.levels} • ${plan5.totalCost} ${inlineCurrSvg('gear')}</button>` : ''}
+                    ${planMax.levels >= 2 && planMax.levels !== plan5.levels ? `<button class="btn-gold btn-md" id="btn-buy-skill-max">MAX (+${planMax.levels}) • ${planMax.totalCost} ${inlineCurrSvg('gear')}</button>` : ''}
                 </div>
-                ${lv < node.maxLv ? `<div style="display:flex; justify-content:space-between; gap:8px; font-size:11.5px;"><span style="color:#64748b;">Prossimo livello</span><span style="color:#38bdf8; font-weight:800; text-align:right;">${node.bonusText(lv + 1)}</span></div>` : ''}
-                ${reqHtml}
             </div>
-            <div class="skill-buy-actions">
-                <button class="btn-primary" id="btn-buy-skill-1" ${canBuy1 ? '' : 'disabled'}>
-                    ${lv >= node.maxLv ? '★ MAX' : `+1 • ${cost1} ${inlineCurrSvg('gear')}`}
-                </button>
-                ${plan5.levels >= 2 ? `<button class="btn-secondary" id="btn-buy-skill-5">+${plan5.levels} • ${plan5.totalCost} ${inlineCurrSvg('gear')}</button>` : ''}
-                ${planMax.levels >= 2 && planMax.levels !== plan5.levels ? `<button class="btn-gold" id="btn-buy-skill-max">MAX (+${planMax.levels}) • ${planMax.totalCost} ${inlineCurrSvg('gear')}</button>` : ''}
-            </div>
-            <div class="lab-summary-box">
+            <div class="lab-summary-box lab-summary-flex">
                 <div class="lab-summary-title">Riepilogo Bonus Totali (${totalLv}/${maxTotalLv})</div>
                 ${buildCumulativeSummaryHtml()}
             </div>
