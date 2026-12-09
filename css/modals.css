@@ -469,6 +469,46 @@
     box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.22);
 }
 
+.auth-pass-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+.auth-pass-wrap .auth-input {
+    padding-right: 42px;
+}
+.auth-pass-toggle {
+    position: absolute;
+    right: 4px;
+    width: 34px;
+    height: 34px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: #94a3b8;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: color 0.15s ease, background 0.15s ease;
+}
+.auth-pass-toggle:hover {
+    color: #e2e8f0;
+    background: rgba(148, 163, 184, 0.14);
+}
+.auth-pass-toggle.is-visible {
+    color: #38bdf8;
+    background: rgba(56, 189, 248, 0.14);
+}
+.auth-pass-toggle svg {
+    width: 18px;
+    height: 18px;
+    display: block;
+}
+.auth-pass-toggle .eye-closed { display: none; }
+.auth-pass-toggle.is-visible .eye-open { display: none; }
+.auth-pass-toggle.is-visible .eye-closed { display: block; }
+
 .auth-textarea {
     min-height: 88px;
     font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;

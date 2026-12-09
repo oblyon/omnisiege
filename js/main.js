@@ -498,6 +498,17 @@ document.getElementById('auth-register-form').addEventListener('submit', async (
     btn.disabled = false;
 });
 document.getElementById('btn-auth-reset').onclick = () => resetAccountPassword(document.getElementById('auth-login-email').value);
+document.querySelectorAll('.auth-pass-toggle[data-pass-target]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+        const input = document.getElementById(btn.dataset.passTarget);
+        if (!input) return;
+        const show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        btn.classList.toggle('is-visible', show);
+        btn.setAttribute('aria-pressed', show ? 'true' : 'false');
+        btn.setAttribute('aria-label', show ? 'Nascondi password' : 'Mostra password');
+    });
+});
 document.getElementById('btn-auth-save-name').onclick = () => updateCommanderName(document.getElementById('auth-edit-name').value);
 document.getElementById('btn-auth-sync').onclick = syncProfileNow;
 document.getElementById('btn-auth-logout').onclick = logoutAccount;

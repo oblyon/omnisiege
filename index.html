@@ -12,10 +12,10 @@
         <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/base.css?v=3.0.2">
-    <link rel="stylesheet" href="css/hub.css?v=3.0.2">
-    <link rel="stylesheet" href="css/game.css?v=3.0.2">
-    <link rel="stylesheet" href="css/modals.css?v=3.0.2">
+    <link rel="stylesheet" href="css/base.css?v=3.0.3">
+    <link rel="stylesheet" href="css/hub.css?v=3.0.3">
+    <link rel="stylesheet" href="css/game.css?v=3.0.3">
+    <link rel="stylesheet" href="css/modals.css?v=3.0.3">
 </head>
 <body>
 
@@ -646,7 +646,13 @@
                 </div>
                 <div class="auth-field">
                     <label class="auth-label" for="auth-login-pass">Password</label>
-                    <input class="auth-input" type="password" id="auth-login-pass" placeholder="••••••••" autocomplete="current-password" required>
+                    <div class="auth-pass-wrap">
+                        <input class="auth-input" type="password" id="auth-login-pass" placeholder="••••••••" autocomplete="current-password" required>
+                        <button type="button" class="auth-pass-toggle" data-pass-target="auth-login-pass" aria-label="Mostra password" aria-pressed="false" title="Mostra/nascondi password">
+                            <svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+                            <svg class="eye-closed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 10.6a2.5 2.5 0 0 0 3.4 3.4"/><path d="M9.9 5.2A10.7 10.7 0 0 1 12 5c6.5 0 10 7 10 7a17.6 17.6 0 0 1-3.3 4.3"/><path d="M6.6 6.6A17.4 17.4 0 0 0 2 12s3.5 7 10 7a10.4 10.4 0 0 0 4.8-1.2"/></svg>
+                        </button>
+                    </div>
                 </div>
                 <button type="submit" class="btn-primary btn-md" id="btn-auth-login">Accedi al Profilo</button>
                 <button type="button" class="link-btn" id="btn-auth-reset">Password dimenticata?</button>
@@ -663,11 +669,23 @@
                 </div>
                 <div class="auth-field">
                     <label class="auth-label" for="auth-reg-pass">Password (min. 6 caratteri)</label>
-                    <input class="auth-input" type="password" id="auth-reg-pass" placeholder="Almeno 6 caratteri" minlength="6" autocomplete="new-password" required>
+                    <div class="auth-pass-wrap">
+                        <input class="auth-input" type="password" id="auth-reg-pass" placeholder="Almeno 6 caratteri" minlength="6" autocomplete="new-password" required>
+                        <button type="button" class="auth-pass-toggle" data-pass-target="auth-reg-pass" aria-label="Mostra password" aria-pressed="false" title="Mostra/nascondi password">
+                            <svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+                            <svg class="eye-closed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 10.6a2.5 2.5 0 0 0 3.4 3.4"/><path d="M9.9 5.2A10.7 10.7 0 0 1 12 5c6.5 0 10 7 10 7a17.6 17.6 0 0 1-3.3 4.3"/><path d="M6.6 6.6A17.4 17.4 0 0 0 2 12s3.5 7 10 7a10.4 10.4 0 0 0 4.8-1.2"/></svg>
+                        </button>
+                    </div>
                 </div>
                 <div class="auth-field">
                     <label class="auth-label" for="auth-reg-pass2">Conferma Password</label>
-                    <input class="auth-input" type="password" id="auth-reg-pass2" placeholder="Ripeti la password" minlength="6" autocomplete="new-password" required>
+                    <div class="auth-pass-wrap">
+                        <input class="auth-input" type="password" id="auth-reg-pass2" placeholder="Ripeti la password" minlength="6" autocomplete="new-password" required>
+                        <button type="button" class="auth-pass-toggle" data-pass-target="auth-reg-pass2" aria-label="Mostra conferma password" aria-pressed="false" title="Mostra/nascondi password">
+                            <svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+                            <svg class="eye-closed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 10.6a2.5 2.5 0 0 0 3.4 3.4"/><path d="M9.9 5.2A10.7 10.7 0 0 1 12 5c6.5 0 10 7 10 7a17.6 17.6 0 0 1-3.3 4.3"/><path d="M6.6 6.6A17.4 17.4 0 0 0 2 12s3.5 7 10 7a10.4 10.4 0 0 0 4.8-1.2"/></svg>
+                        </button>
+                    </div>
                 </div>
                 <label class="auth-check-row">
                     <input type="checkbox" id="auth-reg-import" checked>
@@ -772,8 +790,8 @@
 <div id="hub-toast">Messaggio</div>
 
 <!-- Versione di gioco fissa in basso a destra -->
-<div id="app-ver-badge" class="ver-badge-fixed" aria-label="Versione di gioco">v3.0.2</div>
+<div id="app-ver-badge" class="ver-badge-fixed" aria-label="Versione di gioco">v3.0.3</div>
 
-<script type="module" src="js/main.js?v=3.0.2"></script>
+<script type="module" src="js/main.js?v=3.0.3"></script>
 </body>
 </html>
