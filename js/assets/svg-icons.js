@@ -59,50 +59,65 @@ export function getTowerSvg(id, starTier = 1) {
     const base = (stroke) => {
         const rim = tierStroke || stroke;
         const aura = lv >= 5
-            ? `<circle cx="24" cy="24" r="22.8" fill="#e879f9" fill-opacity="0.16" stroke="#f0abfc" stroke-width="1.3" stroke-dasharray="4 2.5"/><circle cx="24" cy="24" r="19.5" fill="none" stroke="#fde047" stroke-opacity="0.55" stroke-width="0.9"/>`
+            ? `<circle cx="24" cy="23" r="22.8" fill="#e879f9" fill-opacity="0.16" stroke="#f0abfc" stroke-width="1.3" stroke-dasharray="4 2.5"/><circle cx="24" cy="23" r="19.5" fill="none" stroke="#fde047" stroke-opacity="0.55" stroke-width="0.9"/>`
             : (lv === 4
-                ? `<circle cx="24" cy="24" r="22.2" fill="#38bdf8" fill-opacity="0.14" stroke="#7dd3fc" stroke-width="1.1" stroke-dasharray="5 3"/>`
-                : (lv === 3 ? `<circle cx="24" cy="24" r="21.5" fill="#fbbf24" fill-opacity="0.10"/>` : ''));
+                ? `<circle cx="24" cy="23" r="22.2" fill="#38bdf8" fill-opacity="0.14" stroke="#7dd3fc" stroke-width="1.1" stroke-dasharray="5 3"/>`
+                : (lv === 3 ? `<circle cx="24" cy="23" r="21.5" fill="#fbbf24" fill-opacity="0.10"/>` : ''));
         const sidePods = lv >= 3
-            ? `<rect x="1.8" y="18.5" width="4.4" height="11" rx="2" fill="${rim}" stroke="#091122" stroke-width="1.2"/><rect x="41.8" y="18.5" width="4.4" height="11" rx="2" fill="${rim}" stroke="#091122" stroke-width="1.2"/>`
+            ? `<rect x="1.8" y="19.5" width="4.4" height="11" rx="2" fill="#070c18"/><rect x="41.8" y="19.5" width="4.4" height="11" rx="2" fill="#070c18"/><rect x="1.8" y="16.8" width="4.4" height="10.5" rx="2" fill="${rim}" stroke="#091122" stroke-width="1.2"/><rect x="41.8" y="16.8" width="4.4" height="10.5" rx="2" fill="${rim}" stroke="#091122" stroke-width="1.2"/>`
             : '';
         const brackets = lv >= 2
-            ? `<path d="M9 14L14 9M39 14L34 9M9 34L14 39M39 34L34 39" stroke="${rim}" stroke-width="2" stroke-linecap="round"/>`
+            ? `<path d="M9 12.5L14 7.5M39 12.5L34 7.5M9 31.5L14 36.5M39 31.5L34 36.5" stroke="${rim}" stroke-width="2" stroke-linecap="round"/>`
             : '';
-        return `${aura}${sidePods}<polygon points="15,4 33,4 44,15 44,33 33,44 15,44 4,33 4,15" fill="#091122"/><polygon points="15.5,5.5 32.5,5.5 42.5,15.5 42.5,32.5 32.5,42.5 15.5,42.5 5.5,32.5 5.5,15.5" fill="#243554" stroke="${rim}" stroke-width="${lv >= 4 ? 2.8 : 2.4}"/><polygon points="17.5,9.5 30.5,9.5 38.5,17.5 38.5,30.5 30.5,38.5 17.5,38.5 9.5,30.5 9.5,17.5" fill="#101a30" stroke="#94a3b8" stroke-opacity="0.28" stroke-width="1"/>${brackets}<circle cx="13" cy="13" r="1.4" fill="${lv >= 2 ? rim : '#94a3b8'}" opacity="0.8"/><circle cx="35" cy="13" r="1.4" fill="${lv >= 2 ? rim : '#94a3b8'}" opacity="0.8"/><circle cx="13" cy="35" r="1.4" fill="${lv >= 2 ? rim : '#94a3b8'}" opacity="0.8"/><circle cx="35" cy="35" r="1.4" fill="${lv >= 2 ? rim : '#94a3b8'}" opacity="0.8"/>`;
+        return `${aura}${sidePods}
+            <ellipse cx="24.5" cy="43.2" rx="19.5" ry="4.4" fill="#020617" opacity="0.62"/>
+            <polygon points="15,8 33,8 44,19 44,36 33,46 15,46 4,36 4,19" fill="#070c18" stroke="#04070f" stroke-width="1.4"/>
+            <polygon points="15.5,39.5 32.5,39.5 42.5,30 42.5,35.2 32.5,44.8 15.5,44.8 5.5,35.2 5.5,30" fill="#101a32"/>
+            <polygon points="15.5,3.8 32.5,3.8 42.5,13.8 42.5,30.2 32.5,40.2 15.5,40.2 5.5,30.2 5.5,13.8" fill="#233454" stroke="${rim}" stroke-width="${lv >= 4 ? 2.8 : 2.3}" stroke-linejoin="round"/>
+            <path d="M7.5 14.5L16 6h16l8.5 8.5" stroke="#ffffff" stroke-opacity="0.26" stroke-width="1.4" stroke-linecap="round"/>
+            <polygon points="17.5,7.8 30.5,7.8 38.5,15.8 38.5,28.2 30.5,36.2 17.5,36.2 9.5,28.2 9.5,15.8" fill="#0d1629" stroke="#94a3b8" stroke-opacity="0.26" stroke-width="1"/>
+            <circle cx="24" cy="24" r="11.2" fill="#060b16"/>
+            <circle cx="24" cy="22" r="11.2" fill="#16233d" stroke="#334155" stroke-width="1.2"/>
+            ${brackets}
+            <circle cx="13" cy="11.5" r="1.4" fill="${lv >= 2 ? rim : '#94a3b8'}" opacity="0.82"/>
+            <circle cx="35" cy="11.5" r="1.4" fill="${lv >= 2 ? rim : '#94a3b8'}" opacity="0.82"/>
+            <circle cx="13" cy="32.5" r="1.4" fill="${lv >= 2 ? rim : '#94a3b8'}" opacity="0.82"/>
+            <circle cx="35" cy="32.5" r="1.4" fill="${lv >= 2 ? rim : '#94a3b8'}" opacity="0.82"/>`;
     };
     const evoTop = lv === 5
         ? `<polygon points="24,1.2 26.2,5 24,8.2 21.8,5" fill="#fde047" stroke="#091122" stroke-width="0.9"/><circle cx="7.5" cy="9.5" r="2.2" fill="#22d3ee" stroke="#fff" stroke-width="0.8"/><circle cx="40.5" cy="9.5" r="2.2" fill="#e879f9" stroke="#fff" stroke-width="0.8"/><circle cx="24" cy="45.2" r="2.2" fill="#fde047" stroke="#fff" stroke-width="0.8"/>`
         : (lv === 4
             ? `<polygon points="24,1.8 26,4.8 24,7.4 22,4.8" fill="#7dd3fc"/><polygon points="24,40.6 26,43.2 24,46.2 22,43.2" fill="#7dd3fc"/>`
             : '');
-    const icons = {
-        cannon: `<svg viewBox="0 0 48 48" fill="none">${base('#60a5fa')}<rect x="21" y="18" width="20" height="12" rx="2.5" fill="#1d4ed8"/><rect x="22" y="20.5" width="18" height="7" rx="1.5" fill="#60a5fa"/><rect x="37" y="18.5" width="4" height="11" rx="1" fill="#bfdbfe"/><circle cx="21" cy="24" r="9.5" fill="#2563eb" stroke="#93c5fd" stroke-width="1.8"/><circle cx="20" cy="23" r="3.2" fill="#dbeafe"/>${evoTop}</svg>`,
-        gatling: `<svg viewBox="0 0 48 48" fill="none">${base('#fbbf24')}<rect x="21" y="14" width="20" height="6" rx="1.8" fill="#92400e"/><rect x="21" y="28" width="20" height="6" rx="1.8" fill="#92400e"/><rect x="22" y="15.5" width="19" height="3" rx="1" fill="#fbbf24"/><rect x="22" y="29.5" width="19" height="3" rx="1" fill="#fbbf24"/><rect x="34" y="14" width="3" height="20" fill="#64748b"/><rect x="13" y="15" width="15" height="18" rx="4" fill="#d97706" stroke="#fde68a" stroke-width="1.6"/><rect x="17" y="19" width="6" height="10" rx="1.5" fill="#fef3c7"/>${evoTop}</svg>`,
-        frost: `<svg viewBox="0 0 48 48" fill="none">${base('#38bdf8')}<polygon points="24,9 36,16 36,32 24,39 12,32 12,16" fill="#0284c7" stroke="#7dd3fc" stroke-width="1.8"/><polygon points="24,13 33,24 24,35 15,24" fill="#38bdf8"/><polygon points="24,17 29,24 24,31 19,24" fill="#e0f2fe"/>${evoTop}</svg>`,
-        generator: `<svg viewBox="0 0 48 48" fill="none">${base('#34d399')}<circle cx="24" cy="24" r="12" stroke="#34d399" stroke-opacity="0.28" stroke-width="3"/><circle cx="24" cy="24" r="12" stroke="#34d399" stroke-width="3" stroke-dasharray="52 24" stroke-linecap="round"/><circle cx="24" cy="24" r="7.5" fill="#059669" stroke="#a7f3d0" stroke-width="1.6"/><path d="M25 17l-5 8h4l-1 6 5-8h-4l1-6z" fill="#ecfdf5"/>${evoTop}</svg>`,
-        pulse: `<svg viewBox="0 0 48 48" fill="none">${base('#10b981')}<circle cx="24" cy="24" r="13" stroke="#10b981" stroke-width="2" stroke-dasharray="6 3"/><circle cx="24" cy="24" r="8.5" fill="#065f46" stroke="#34d399" stroke-width="2"/><circle cx="24" cy="24" r="4" fill="#a7f3d0"/>${evoTop}</svg>`,
-        ballista: `<svg viewBox="0 0 48 48" fill="none">${base('#34d399')}<path d="M16 11 Q26 24 16 37" stroke="#10b981" stroke-width="3.2" stroke-linecap="round"/><line x1="16" y1="12" x2="12" y2="24" stroke="#a7f3d0" stroke-width="1.4"/><line x1="16" y1="36" x2="12" y2="24" stroke="#a7f3d0" stroke-width="1.4"/><rect x="11" y="21.5" width="28" height="5" rx="2" fill="#059669" stroke="#6ee7b7" stroke-width="1.4"/><polygon points="42,24 35,19.5 35,28.5" fill="#ecfdf5"/>${evoTop}</svg>`,
-        sniper: `<svg viewBox="0 0 48 48" fill="none">${base('#93c5fd')}<rect x="17" y="21" width="26" height="6" rx="2" fill="#1d4ed8"/><rect x="18" y="22.5" width="24" height="3" rx="1" fill="#93c5fd"/><circle cx="19" cy="24" r="8" fill="#1d4ed8" stroke="#dbeafe" stroke-width="1.8"/><circle cx="31" cy="17" r="3.2" fill="#0f172a" stroke="#fbbf24" stroke-width="1.6"/>${evoTop}</svg>`,
-        flamethrower: `<svg viewBox="0 0 48 48" fill="none">${base('#fb923c')}<rect x="12" y="16" width="15" height="16" rx="4" fill="#9a3412" stroke="#fdba74" stroke-width="1.8"/><path d="M26 19.5h11l4 4.5-4 4.5H26z" fill="#f97316"/><path d="M33 19c4 2 6 4 6 5s-2 3-6 5c1-2 1-4 0-5 1-1 1-3 0-5z" fill="#fef08a"/>${evoTop}</svg>`,
-        barracks: `<svg viewBox="0 0 48 48" fill="none">${base('#a78bfa')}<rect x="13" y="13" width="22" height="22" rx="3.5" fill="#5b21b6" stroke="#c4b5fd" stroke-width="1.8"/><rect x="12" y="12" width="6" height="5" rx="1" fill="#a78bfa"/><rect x="30" y="12" width="6" height="5" rx="1" fill="#a78bfa"/><rect x="12" y="31" width="6" height="5" rx="1" fill="#a78bfa"/><rect x="30" y="31" width="6" height="5" rx="1" fill="#a78bfa"/><path d="M24 16l6 2.8v4.8c0 3.8-2.6 6.4-6 8-3.4-1.6-6-4.2-6-8v-4.8L24 16z" fill="#f5f3ff"/>${evoTop}</svg>`,
-        mortar: `<svg viewBox="0 0 48 48" fill="none">${base('#fb923c')}<circle cx="22" cy="26" r="11" fill="#7c2d12" stroke="#fdba74" stroke-width="1.8"/><rect x="18" y="13" width="16" height="14" rx="4" transform="rotate(-24 24 24)" fill="#ea580c"/><rect x="20" y="15" width="12" height="10" rx="3" transform="rotate(-24 24 24)" fill="#fb923c"/><circle cx="29" cy="18" r="4.8" fill="#1c1917" stroke="#fed7aa" stroke-width="1.5"/>${evoTop}</svg>`,
-        toxic: `<svg viewBox="0 0 48 48" fill="none">${base('#84cc16')}<rect x="26" y="20" width="14" height="8" rx="2" fill="#4d7c0f"/><rect x="28" y="22" width="11" height="4" rx="1" fill="#a3e635"/><circle cx="22" cy="24" r="10.5" fill="#365314" stroke="#bef264" stroke-width="1.8"/><circle cx="19" cy="21" r="3" fill="#a3e635"/><circle cx="25" cy="22" r="2.2" fill="#a3e635"/><circle cx="22" cy="28" r="2.6" fill="#ecfccb"/>${evoTop}</svg>`,
-        inferno: `<svg viewBox="0 0 48 48" fill="none">${base('#f87171')}<polygon points="24,11 35,17.5 35,30.5 24,37 13,30.5 13,17.5" fill="#991b1b" stroke="#fca5a5" stroke-width="1.6"/><path d="M24 13c4.5 5 8.5 8.5 8.5 14a8.5 8.5 0 0 1-17 0c0-3.5 1.8-6 4.2-8.5 0 2.5 1.5 3.4 2.4 3.4-.8-3.4 0-6.5 1.9-8.9z" fill="#ef4444" stroke="#fca5a5" stroke-width="1.4"/><circle cx="24" cy="28" r="3.8" fill="#fef08a"/>${evoTop}</svg>`,
-        tesla: `<svg viewBox="0 0 48 48" fill="none">${base('#22d3ee')}<circle cx="24" cy="24" r="12" stroke="#0891b2" stroke-width="2.6"/><circle cx="24" cy="24" r="8.2" stroke="#22d3ee" stroke-width="2"/><circle cx="24" cy="24" r="5.2" fill="#cffafe"/><path d="M24 9l1.8 4.2M24 39l-1.8-4.2M9 24l4.2-1.8M39 24l-4.2 1.8" stroke="#67e8f9" stroke-width="1.8" stroke-linecap="round"/>${evoTop}</svg>`,
-        emp: `<svg viewBox="0 0 48 48" fill="none">${base('#38bdf8')}<circle cx="24" cy="24" r="12" stroke="#38bdf8" stroke-width="2" stroke-dasharray="5 3"/><circle cx="24" cy="24" r="7.5" fill="#0369a1" stroke="#bae6fd" stroke-width="1.8"/><path d="M25 17.5l-5 6.5h4l-1 6.5 5-6.5h-4l1-6.5z" fill="#fde047"/>${evoTop}</svg>`,
-        missile: `<svg viewBox="0 0 48 48" fill="none">${base('#fb7185')}<rect x="13" y="13" width="22" height="9" rx="4.5" fill="#be123c" stroke="#fda4af" stroke-width="1.6"/><rect x="13" y="26" width="22" height="9" rx="4.5" fill="#be123c" stroke="#fda4af" stroke-width="1.6"/><circle cx="31" cy="17.5" r="2.3" fill="#fef08a"/><circle cx="31" cy="30.5" r="2.3" fill="#fef08a"/>${evoTop}</svg>`,
-        cryobeam: `<svg viewBox="0 0 48 48" fill="none">${base('#67e8f9')}<path d="M24 10v28M12 17l24 14M36 17L12 31" stroke="#67e8f9" stroke-width="2.4" stroke-linecap="round"/><circle cx="24" cy="24" r="6.5" fill="#0891b2" stroke="#ecfeff" stroke-width="1.8"/><circle cx="24" cy="24" r="2.5" fill="#ecfeff"/>${evoTop}</svg>`,
-        beacon: `<svg viewBox="0 0 48 48" fill="none">${base('#f59e0b')}<circle cx="24" cy="24" r="12.5" stroke="#fbbf24" stroke-width="1.8" stroke-dasharray="4 3"/><path d="M18 14a11 11 0 0 1 0 20" stroke="#f59e0b" stroke-width="3.4" stroke-linecap="round"/><line x1="24" y1="24" x2="35" y2="24" stroke="#fef3c7" stroke-width="2.2" stroke-linecap="round"/><circle cx="24" cy="24" r="4.5" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5"/>${evoTop}</svg>`,
-        prism: `<svg viewBox="0 0 48 48" fill="none">${base('#e879f9')}<polygon points="24,9 38,24 24,39 10,24" fill="#a21caf" stroke="#f5d0fe" stroke-width="1.8"/><polygon points="24,14 33,24 24,34 15,24" fill="#e879f9"/><polygon points="24,18 29,24 24,30 19,24" fill="#fdf4ff"/>${evoTop}</svg>`,
-        railgun: `<svg viewBox="0 0 48 48" fill="none">${base('#38bdf8')}<rect x="13" y="15.5" width="28" height="4.8" rx="2" fill="#0284c7" stroke="#bae6fd" stroke-width="1.2"/><rect x="13" y="27.7" width="28" height="4.8" rx="2" fill="#0284c7" stroke="#bae6fd" stroke-width="1.2"/><rect x="16" y="22.4" width="24" height="3.2" rx="1.5" fill="#e0f2fe"/><circle cx="17" cy="24" r="5.2" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.4"/>${evoTop}</svg>`,
-        orbital: `<svg viewBox="0 0 48 48" fill="none">${base('#f43f5e')}<circle cx="24" cy="24" r="12" fill="#881337" stroke="#f43f5e" stroke-width="2.2"/><path d="M16 16l16 16M32 16L16 32" stroke="#fda4af" stroke-width="1.5"/><rect x="23" y="21" width="17" height="6" rx="2" fill="#fb7185"/><circle cx="24" cy="24" r="5.2" fill="#fff1f2" stroke="#f43f5e" stroke-width="1.6"/>${evoTop}</svg>`,
-        drone_bay: `<svg viewBox="0 0 48 48" fill="none">${base('#f43f5e')}<rect x="14" y="14" width="20" height="20" rx="5" fill="#881337" stroke="#fb7185" stroke-width="1.8"/><polygon points="15,15 21,18 18,22" fill="#fde047"/><polygon points="33,33 27,30 30,26" fill="#fde047"/><circle cx="24" cy="24" r="5.5" fill="#f43f5e" stroke="#fff1f2" stroke-width="1.5"/><circle cx="24" cy="24" r="2.2" fill="#fef08a"/>${evoTop}</svg>`,
-        nova_core: `<svg viewBox="0 0 48 48" fill="none">${base('#fb7185')}<polygon points="24,8 28,18 39,18 30,25 33,36 24,30 15,36 18,25 9,18 20,18" fill="#be123c" stroke="#fda4af" stroke-width="1.5"/><circle cx="24" cy="24" r="6.5" fill="#f97316" stroke="#fef08a" stroke-width="1.8"/><circle cx="24" cy="24" r="3" fill="#fffbeb"/>${evoTop}</svg>`,
-        celestial_spire: `<svg viewBox="0 0 48 48" fill="none">${base('#22d3ee')}<circle cx="24" cy="24" r="12.5" stroke="#a78bfa" stroke-width="1.8" stroke-dasharray="4 2"/><polygon points="24,7 34,24 24,41 14,24" fill="#0891b2" stroke="#a5f3fc" stroke-width="1.8"/><polygon points="24,13 30,24 24,35 18,24" fill="#22d3ee"/><circle cx="24" cy="24" r="4" fill="#ffffff"/>${evoTop}</svg>`,
-        chronos: `<svg viewBox="0 0 48 48" fill="none">${base('#67e8f9')}<circle cx="24" cy="24" r="12.5" fill="#083344" stroke="#22d3ee" stroke-width="2.2"/><circle cx="24" cy="24" r="8.5" stroke="#fde047" stroke-width="1.4" stroke-dasharray="3 2"/><path d="M24 16v8l6 3.5" stroke="#ecfeff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="24" r="2.6" fill="#fde047"/>${evoTop}</svg>`
+    const wrap25D = (stroke, headSvg) => `<svg viewBox="0 0 48 48" fill="none">${base(stroke)}<g transform="translate(0 1.4)" opacity="0.48" style="filter:brightness(0.14)">${headSvg}</g><g transform="translate(0 -2.2)">${headSvg}</g>${evoTop}</svg>`;
+    const heads = {
+        cannon: ['#60a5fa', `<rect x="21" y="18" width="20" height="12" rx="2.5" fill="#1d4ed8"/><rect x="22" y="20.5" width="18" height="7" rx="1.5" fill="#60a5fa"/><rect x="37" y="18.5" width="4" height="11" rx="1" fill="#bfdbfe"/><circle cx="21" cy="24" r="9.5" fill="#2563eb" stroke="#93c5fd" stroke-width="1.8"/><circle cx="20" cy="23" r="3.2" fill="#dbeafe"/>`],
+        gatling: ['#fbbf24', `<rect x="21" y="14" width="20" height="6" rx="1.8" fill="#92400e"/><rect x="21" y="28" width="20" height="6" rx="1.8" fill="#92400e"/><rect x="22" y="15.5" width="19" height="3" rx="1" fill="#fbbf24"/><rect x="22" y="29.5" width="19" height="3" rx="1" fill="#fbbf24"/><rect x="34" y="14" width="3" height="20" fill="#64748b"/><rect x="13" y="15" width="15" height="18" rx="4" fill="#d97706" stroke="#fde68a" stroke-width="1.6"/><rect x="17" y="19" width="6" height="10" rx="1.5" fill="#fef3c7"/>`],
+        frost: ['#38bdf8', `<polygon points="24,9 36,16 36,32 24,39 12,32 12,16" fill="#0284c7" stroke="#7dd3fc" stroke-width="1.8"/><polygon points="24,13 33,24 24,35 15,24" fill="#38bdf8"/><polygon points="24,17 29,24 24,31 19,24" fill="#e0f2fe"/>`],
+        generator: ['#34d399', `<circle cx="24" cy="24" r="12" stroke="#34d399" stroke-opacity="0.28" stroke-width="3"/><circle cx="24" cy="24" r="12" stroke="#34d399" stroke-width="3" stroke-dasharray="52 24" stroke-linecap="round"/><circle cx="24" cy="24" r="7.5" fill="#059669" stroke="#a7f3d0" stroke-width="1.6"/><path d="M25 17l-5 8h4l-1 6 5-8h-4l1-6z" fill="#ecfdf5"/>`],
+        pulse: ['#10b981', `<circle cx="24" cy="24" r="13" stroke="#10b981" stroke-width="2" stroke-dasharray="6 3"/><circle cx="24" cy="24" r="8.5" fill="#065f46" stroke="#34d399" stroke-width="2"/><circle cx="24" cy="24" r="4" fill="#a7f3d0"/>`],
+        ballista: ['#34d399', `<path d="M16 11 Q26 24 16 37" stroke="#10b981" stroke-width="3.2" stroke-linecap="round"/><line x1="16" y1="12" x2="12" y2="24" stroke="#a7f3d0" stroke-width="1.4"/><line x1="16" y1="36" x2="12" y2="24" stroke="#a7f3d0" stroke-width="1.4"/><rect x="11" y="21.5" width="28" height="5" rx="2" fill="#059669" stroke="#6ee7b7" stroke-width="1.4"/><polygon points="42,24 35,19.5 35,28.5" fill="#ecfdf5"/>`],
+        sniper: ['#93c5fd', `<rect x="17" y="21" width="26" height="6" rx="2" fill="#1d4ed8"/><rect x="18" y="22.5" width="24" height="3" rx="1" fill="#93c5fd"/><circle cx="19" cy="24" r="8" fill="#1d4ed8" stroke="#dbeafe" stroke-width="1.8"/><circle cx="31" cy="17" r="3.2" fill="#0f172a" stroke="#fbbf24" stroke-width="1.6"/>`],
+        flamethrower: ['#fb923c', `<rect x="12" y="16" width="15" height="16" rx="4" fill="#9a3412" stroke="#fdba74" stroke-width="1.8"/><path d="M26 19.5h11l4 4.5-4 4.5H26z" fill="#f97316"/><path d="M33 19c4 2 6 4 6 5s-2 3-6 5c1-2 1-4 0-5 1-1 1-3 0-5z" fill="#fef08a"/>`],
+        barracks: ['#a78bfa', `<rect x="13" y="13" width="22" height="22" rx="3.5" fill="#5b21b6" stroke="#c4b5fd" stroke-width="1.8"/><rect x="12" y="12" width="6" height="5" rx="1" fill="#a78bfa"/><rect x="30" y="12" width="6" height="5" rx="1" fill="#a78bfa"/><rect x="12" y="31" width="6" height="5" rx="1" fill="#a78bfa"/><rect x="30" y="31" width="6" height="5" rx="1" fill="#a78bfa"/><path d="M24 16l6 2.8v4.8c0 3.8-2.6 6.4-6 8-3.4-1.6-6-4.2-6-8v-4.8L24 16z" fill="#f5f3ff"/>`],
+        mortar: ['#fb923c', `<circle cx="22" cy="26" r="11" fill="#7c2d12" stroke="#fdba74" stroke-width="1.8"/><rect x="18" y="13" width="16" height="14" rx="4" transform="rotate(-24 24 24)" fill="#ea580c"/><rect x="20" y="15" width="12" height="10" rx="3" transform="rotate(-24 24 24)" fill="#fb923c"/><circle cx="29" cy="18" r="4.8" fill="#1c1917" stroke="#fed7aa" stroke-width="1.5"/>`],
+        toxic: ['#84cc16', `<rect x="26" y="20" width="14" height="8" rx="2" fill="#4d7c0f"/><rect x="28" y="22" width="11" height="4" rx="1" fill="#a3e635"/><circle cx="22" cy="24" r="10.5" fill="#365314" stroke="#bef264" stroke-width="1.8"/><circle cx="19" cy="21" r="3" fill="#a3e635"/><circle cx="25" cy="22" r="2.2" fill="#a3e635"/><circle cx="22" cy="28" r="2.6" fill="#ecfccb"/>`],
+        inferno: ['#f87171', `<polygon points="24,11 35,17.5 35,30.5 24,37 13,30.5 13,17.5" fill="#991b1b" stroke="#fca5a5" stroke-width="1.6"/><path d="M24 13c4.5 5 8.5 8.5 8.5 14a8.5 8.5 0 0 1-17 0c0-3.5 1.8-6 4.2-8.5 0 2.5 1.5 3.4 2.4 3.4-.8-3.4 0-6.5 1.9-8.9z" fill="#ef4444" stroke="#fca5a5" stroke-width="1.4"/><circle cx="24" cy="28" r="3.8" fill="#fef08a"/>`],
+        tesla: ['#22d3ee', `<circle cx="24" cy="24" r="12" stroke="#0891b2" stroke-width="2.6"/><circle cx="24" cy="24" r="8.2" stroke="#22d3ee" stroke-width="2"/><circle cx="24" cy="24" r="5.2" fill="#cffafe"/><path d="M24 9l1.8 4.2M24 39l-1.8-4.2M9 24l4.2-1.8M39 24l-4.2 1.8" stroke="#67e8f9" stroke-width="1.8" stroke-linecap="round"/>`],
+        emp: ['#38bdf8', `<circle cx="24" cy="24" r="12" stroke="#38bdf8" stroke-width="2" stroke-dasharray="5 3"/><circle cx="24" cy="24" r="7.5" fill="#0369a1" stroke="#bae6fd" stroke-width="1.8"/><path d="M25 17.5l-5 6.5h4l-1 6.5 5-6.5h-4l1-6.5z" fill="#fde047"/>`],
+        missile: ['#fb7185', `<rect x="13" y="13" width="22" height="9" rx="4.5" fill="#be123c" stroke="#fda4af" stroke-width="1.6"/><rect x="13" y="26" width="22" height="9" rx="4.5" fill="#be123c" stroke="#fda4af" stroke-width="1.6"/><circle cx="31" cy="17.5" r="2.3" fill="#fef08a"/><circle cx="31" cy="30.5" r="2.3" fill="#fef08a"/>`],
+        cryobeam: ['#67e8f9', `<path d="M24 10v28M12 17l24 14M36 17L12 31" stroke="#67e8f9" stroke-width="2.4" stroke-linecap="round"/><circle cx="24" cy="24" r="6.5" fill="#0891b2" stroke="#ecfeff" stroke-width="1.8"/><circle cx="24" cy="24" r="2.5" fill="#ecfeff"/>`],
+        beacon: ['#f59e0b', `<circle cx="24" cy="24" r="12.5" stroke="#fbbf24" stroke-width="1.8" stroke-dasharray="4 3"/><path d="M18 14a11 11 0 0 1 0 20" stroke="#f59e0b" stroke-width="3.4" stroke-linecap="round"/><line x1="24" y1="24" x2="35" y2="24" stroke="#fef3c7" stroke-width="2.2" stroke-linecap="round"/><circle cx="24" cy="24" r="4.5" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5"/>`],
+        prism: ['#e879f9', `<polygon points="24,9 38,24 24,39 10,24" fill="#a21caf" stroke="#f5d0fe" stroke-width="1.8"/><polygon points="24,14 33,24 24,34 15,24" fill="#e879f9"/><polygon points="24,18 29,24 24,30 19,24" fill="#fdf4ff"/>`],
+        railgun: ['#38bdf8', `<rect x="13" y="15.5" width="28" height="4.8" rx="2" fill="#0284c7" stroke="#bae6fd" stroke-width="1.2"/><rect x="13" y="27.7" width="28" height="4.8" rx="2" fill="#0284c7" stroke="#bae6fd" stroke-width="1.2"/><rect x="16" y="22.4" width="24" height="3.2" rx="1.5" fill="#e0f2fe"/><circle cx="17" cy="24" r="5.2" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.4"/>`],
+        orbital: ['#f43f5e', `<circle cx="24" cy="24" r="12" fill="#881337" stroke="#f43f5e" stroke-width="2.2"/><path d="M16 16l16 16M32 16L16 32" stroke="#fda4af" stroke-width="1.5"/><rect x="23" y="21" width="17" height="6" rx="2" fill="#fb7185"/><circle cx="24" cy="24" r="5.2" fill="#fff1f2" stroke="#f43f5e" stroke-width="1.6"/>`],
+        drone_bay: ['#f43f5e', `<rect x="14" y="14" width="20" height="20" rx="5" fill="#881337" stroke="#fb7185" stroke-width="1.8"/><polygon points="15,15 21,18 18,22" fill="#fde047"/><polygon points="33,33 27,30 30,26" fill="#fde047"/><circle cx="24" cy="24" r="5.5" fill="#f43f5e" stroke="#fff1f2" stroke-width="1.5"/><circle cx="24" cy="24" r="2.2" fill="#fef08a"/>`],
+        nova_core: ['#fb7185', `<polygon points="24,8 28,18 39,18 30,25 33,36 24,30 15,36 18,25 9,18 20,18" fill="#be123c" stroke="#fda4af" stroke-width="1.5"/><circle cx="24" cy="24" r="6.5" fill="#f97316" stroke="#fef08a" stroke-width="1.8"/><circle cx="24" cy="24" r="3" fill="#fffbeb"/>`],
+        celestial_spire: ['#22d3ee', `<circle cx="24" cy="24" r="12.5" stroke="#a78bfa" stroke-width="1.8" stroke-dasharray="4 2"/><polygon points="24,7 34,24 24,41 14,24" fill="#0891b2" stroke="#a5f3fc" stroke-width="1.8"/><polygon points="24,13 30,24 24,35 18,24" fill="#22d3ee"/><circle cx="24" cy="24" r="4" fill="#ffffff"/>`],
+        chronos: ['#67e8f9', `<circle cx="24" cy="24" r="12.5" fill="#083344" stroke="#22d3ee" stroke-width="2.2"/><circle cx="24" cy="24" r="8.5" stroke="#fde047" stroke-width="1.4" stroke-dasharray="3 2"/><path d="M24 16v8l6 3.5" stroke="#ecfeff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="24" r="2.6" fill="#fde047"/>`]
     };
-    return icons[id] || icons.cannon;
+    const pair = heads[id] || heads.cannon;
+    return wrap25D(pair[0], pair[1]);
 }
 
 /* Gradienti globali (definiti in <svg id="global-svg-defs"> nel body): gGold gBlue gCyan gRed gGreen gPurple gSteel gOrange
@@ -312,28 +327,120 @@ export function inlineCurrSvg(kind) {
     return `<span class="inline-curr-ico">${svg}</span>`;
 }
 
+/* Icone SVG 2.5D Medievali per Ricognizione Nemici & Dossier Nemico (viewBox 0 0 48 48) */
 export function getEnemyMiniSvg(def) {
     if (!def) return '';
     const c = def.color || '#ef4444';
     const sh = def.shieldRatio
-        ? `<circle cx="14" cy="14" r="12.5" fill="#67e8f9" fill-opacity="0.1" stroke="#67e8f9" stroke-width="1.4" stroke-dasharray="3 2" opacity="0.9"/>`
+        ? `<circle cx="24" cy="23" r="21.5" fill="#67e8f9" fill-opacity="0.10" stroke="#67e8f9" stroke-width="1.8" stroke-dasharray="5 3" opacity="0.92"/>`
         : '';
+    const shadow = `<ellipse cx="24" cy="42.5" rx="15" ry="3.8" fill="#020617" opacity="0.62"/>`;
     let body = '';
-    if (def.shape === 'tri') {
-        body = `<path d="M3 11.5h6M3 16.5h6" stroke="${c}" stroke-opacity="0.45" stroke-width="1.5" stroke-linecap="round"/><polygon points="24,14 7,6 10.5,14 7,22" fill="${c}" stroke="#0f172a" stroke-width="1.4" stroke-linejoin="round"/><polygon points="19,14 12,11 12,17" fill="#ffffff" fill-opacity="0.72"/>`;
+
+    if (def.boss || def.shape === 'oct') {
+        // BOSS MEDIEVALE 2.5D: Signore della Guerra con elmo cornuto, corona d'oro, mantello, ascia e scudo
+        body = `
+            <!-- Mantello reale + estrusione 2.5D -->
+            <path d="M10 22L6 41h36l-4-19z" fill="#0B0F1A"/>
+            <path d="M11 21L8 39h32l-3-18z" fill="${c}" stroke="#0B0F1A" stroke-width="2.4" stroke-linejoin="round"/>
+            <!-- Spallacci corazzati con spuntoni -->
+            <path d="M6 21l8-5 4 9-9 4zM42 21l-8-5-4 9 9 4z" fill="#334155" stroke="#0B0F1A" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M8 21l5-3M40 21l-5-3" stroke="#fde047" stroke-width="1.8" stroke-linecap="round"/>
+            <!-- Ascia da battaglia runica (destra) -->
+            <path d="M38 11v27" stroke="#78350F" stroke-width="3.2" stroke-linecap="round"/>
+            <path d="M38 13c5-1 7 2 7 6s-2 7-7 6z" fill="url(#gSteel)" stroke="#0B0F1A" stroke-width="2" stroke-linejoin="round"/>
+            <!-- Corazza torace 2.5D -->
+            <rect x="14" y="23" width="20" height="15" rx="4" fill="#1e293b" stroke="#0B0F1A" stroke-width="2.4"/>
+            <path d="M24 25v11M17 29h14" stroke="#fbbf24" stroke-width="1.8" stroke-linecap="round"/>
+            <!-- Corna d'acciaio -->
+            <path d="M15 15C10 13 8 8 11 5c1 4 4 6 7 7zM33 15c5-2 7-7 4-10-1 4-4 6-7 7z" fill="#cbd5e1" stroke="#0B0F1A" stroke-width="2" stroke-linejoin="round"/>
+            <!-- Elmo chiuso da Signore della Guerra -->
+            <path d="M16 16c0-5 3.6-8 8-8s8 3 8 8v9c0 3-3.6 5-8 5s-8-2-8-5z" fill="url(#gSteel)" stroke="#0B0F1A" stroke-width="2.4"/>
+            <path d="M19 19h10M24 19v7" stroke="#0B0F1A" stroke-width="2.6" stroke-linecap="round"/>
+            <circle cx="21.5" cy="19" r="1.4" fill="#fde047"/><circle cx="26.5" cy="19" r="1.4" fill="#fde047"/>
+            <!-- Corona d'oro 3 punte -->
+            <path d="M17 11l2-5 5 3.5L29 6l2 5z" fill="url(#gGold)" stroke="#0B0F1A" stroke-width="1.8" stroke-linejoin="round"/>`;
     } else if (def.shape === 'hex') {
-        body = `<rect x="7" y="4.5" width="14" height="3.2" rx="1" fill="#0f172a"/><rect x="7" y="20.3" width="14" height="3.2" rx="1" fill="#0f172a"/><polygon points="14,5 22,9.5 22,18.5 14,23 6,18.5 6,9.5" fill="${c}" stroke="#0f172a" stroke-width="1.4" stroke-linejoin="round"/><polygon points="14,9 18.5,11.5 18.5,16.5 14,19 9.5,16.5 9.5,11.5" fill="#0f172a" fill-opacity="0.48" stroke="#fff" stroke-opacity="0.35" stroke-width="1"/><rect x="15" y="12.5" width="7" height="3" rx="1" fill="#fff" fill-opacity="0.6"/>`;
+        // CAVALIERE PESANTE 2.5D: Elmo da crociato, spallacci, scudo araldico e martello
+        body = `
+            <!-- Spallacci e busto 2.5D -->
+            <rect x="10" y="22" width="28" height="17" rx="5" fill="#0B0F1A" transform="translate(0 2)"/>
+            <rect x="10" y="21" width="28" height="17" rx="5" fill="#334155" stroke="#0B0F1A" stroke-width="2.4"/>
+            <path d="M12 24h24" stroke="#94a3b8" stroke-width="2" opacity="0.6"/>
+            <!-- Scudo a goccia araldico (sinistra/fronte) -->
+            <path d="M7 21h14v10c0 6-7 10-7 10s-7-4-7-10z" fill="${c}" stroke="#0B0F1A" stroke-width="2.4" stroke-linejoin="round"/>
+            <path d="M14 23v15M9.5 28h9" stroke="#f8fafc" stroke-opacity="0.85" stroke-width="2" stroke-linecap="round"/>
+            <!-- Pennacchio -->
+            <path d="M24 5c4 0 7 3 7 6H17c0-3 3-6 7-6z" fill="${c}" stroke="#0B0F1A" stroke-width="2"/>
+            <!-- Elmo crociato 2.5D -->
+            <rect x="16" y="10" width="16" height="16" rx="4.5" fill="url(#gSteel)" stroke="#0B0F1A" stroke-width="2.4"/>
+            <path d="M19 17h10M24 17v6" stroke="#0B0F1A" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M19 13.5h5" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" opacity="0.85"/>`;
+    } else if (def.shape === 'tri') {
+        // PREDONE / ASSASSINO MEDIEVALE 2.5D: Cappuccio a punta, mantello e doppie lame
+        body = `
+            <!-- Mantello sventolante -->
+            <path d="M12 23L8 40l16-3 16 3-4-17z" fill="#0B0F1A" transform="translate(0 1.8)"/>
+            <path d="M12 22L8 39l16-3 16 3-4-17z" fill="${c}" stroke="#0B0F1A" stroke-width="2.4" stroke-linejoin="round"/>
+            <!-- Doppie daghe d'acciaio incrociate -->
+            <path d="M7 15l9 14M41 15l-9 14" stroke="#0B0F1A" stroke-width="4.4" stroke-linecap="round"/>
+            <path d="M7 15l9 14M41 15l-9 14" stroke="url(#gSteel)" stroke-width="2.2" stroke-linecap="round"/>
+            <!-- Cappuccio a punta 2.5D -->
+            <path d="M24 6L13 22c0 5 5 8 11 8s11-3 11-8L24 6z" fill="${c}" stroke="#0B0F1A" stroke-width="2.4" stroke-linejoin="round"/>
+            <ellipse cx="24" cy="22" rx="7" ry="5.2" fill="#0B0F1A"/>
+            <circle cx="21" cy="22" r="1.7" fill="#fef08a"/><circle cx="27" cy="22" r="1.7" fill="#fef08a"/>
+            <path d="M23 10l-4 7" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" opacity="0.5"/>`;
     } else if (def.shape === 'diamond') {
-        body = `<polygon points="24,14 14,5 5,14 14,23" fill="${c}" stroke="#0f172a" stroke-width="1.4" stroke-linejoin="round"/><polygon points="19,14 14,9.5 9,14 14,18.5" fill="#fff" fill-opacity="0.35"/><circle cx="15.5" cy="14" r="2.2" fill="#0f172a"/>`;
-    } else if (def.shape === 'oct') {
-        body = `<polygon points="10,4 18,4 24,10 24,18 18,24 10,24 4,18 4,10" fill="${c}" stroke="#fef08a" stroke-width="1.8" stroke-linejoin="round"/><polygon points="14,8.5 19,11.3 19,16.7 14,19.5 9,16.7 9,11.3" fill="#0f172a" stroke="#fff" stroke-opacity="0.5" stroke-width="1.1"/><circle cx="15" cy="14" r="2.8" fill="#f8fafc"/>`;
+        // MAGO / ALCHIMISTA / GENIERE 2.5D: Cappello a punta / barile esplosivo o bastone runico
+        const prop = def.explodeOnDeath
+            ? `<rect x="31" y="22" width="11" height="14" rx="3" fill="#92400E" stroke="#0B0F1A" stroke-width="2"/><path d="M31 26h11M31 32h11" stroke="#475569" stroke-width="1.8"/><path d="M36.5 22c0-3 2.5-4 4-5" stroke="#fde047" stroke-width="2" stroke-linecap="round"/><circle cx="41" cy="16.5" r="2.4" fill="#fb923c"/>`
+            : `<path d="M37 14v25" stroke="#78350F" stroke-width="3" stroke-linecap="round"/><circle cx="37" cy="12" r="4.5" fill="${c}" stroke="#0B0F1A" stroke-width="2"/><circle cx="36" cy="11" r="1.5" fill="#ffffff"/>`;
+        body = `
+            <!-- Tunica arcana 2.5D -->
+            <path d="M13 24L10 40h24l-3-16z" fill="${c}" stroke="#0B0F1A" stroke-width="2.4" stroke-linejoin="round"/>
+            <path d="M22 25v14" stroke="#fde047" stroke-width="2" stroke-linecap="round"/>
+            <!-- Volto in ombra -->
+            <circle cx="22" cy="21" r="6.5" fill="#0B0F1A" stroke="#0B0F1A" stroke-width="1.6"/>
+            <circle cx="19.8" cy="21" r="1.5" fill="#67e8f9"/><circle cx="24.2" cy="21" r="1.5" fill="#67e8f9"/>
+            <!-- Cappello da mago a punta 2.5D -->
+            <ellipse cx="22" cy="17.5" rx="13" ry="3.8" fill="${c}" stroke="#0B0F1A" stroke-width="2.2"/>
+            <path d="M14 17L22 4l8 13z" fill="${c}" stroke="#0B0F1A" stroke-width="2.4" stroke-linejoin="round"/>
+            <path d="M16 15.5h12" stroke="#fde047" stroke-width="2.2" stroke-linecap="round"/>
+            ${prop}`;
+    } else if (def.healAura) {
+        // CHIERICO / MEDICO MEDIEVALE 2.5D: Saio con cappuccio, bastone sacro e croce luminosa
+        body = `
+            <path d="M13 23L10 40h24l-3-17z" fill="${c}" stroke="#0B0F1A" stroke-width="2.4" stroke-linejoin="round"/>
+            <path d="M15 16c0-5.5 3.4-9 7.5-9S30 10.5 30 16v7H15z" fill="${c}" stroke="#0B0F1A" stroke-width="2.4" stroke-linejoin="round"/>
+            <circle cx="22.5" cy="18" r="5" fill="#0B0F1A"/>
+            <circle cx="20.7" cy="18" r="1.3" fill="#ecfdf5"/><circle cx="24.3" cy="18" r="1.3" fill="#ecfdf5"/>
+            <!-- Bastone sacro dorato -->
+            <path d="M37 12v27" stroke="url(#gGold)" stroke-width="3.2" stroke-linecap="round"/>
+            <path d="M33.5 15h7M37 11.5v7" stroke="#ecfdf5" stroke-width="2.4" stroke-linecap="round"/>
+            <!-- Croce curativa sul petto -->
+            <path d="M22.5 27v8M18.5 31h8" stroke="#ecfdf5" stroke-width="3" stroke-linecap="round"/>`;
     } else {
-        body = `<polygon points="6,11.5 2.5,14 6,16.5" fill="#fbbf24"/><circle cx="14.5" cy="14" r="8.2" fill="${c}" stroke="#0f172a" stroke-width="1.4"/><circle cx="17.2" cy="14" r="3" fill="#0f172a"/><circle cx="18" cy="14" r="1.3" fill="#f8fafc"/>`;
+        // FANTE MEDIEVALE 2.5D: Elmo spangenhelm in ferro, scudo rotondo e spada
+        body = `
+            <!-- Tunica + mantello -->
+            <path d="M13 23L11 40h26l-2-17z" fill="${c}" stroke="#0B0F1A" stroke-width="2.4" stroke-linejoin="round"/>
+            <!-- Spada d'acciaio (destra) -->
+            <path d="M37 11v21" stroke="url(#gSteel)" stroke-width="3.2" stroke-linecap="round"/>
+            <path d="M33 28h8" stroke="url(#gGold)" stroke-width="2.6" stroke-linecap="round"/>
+            <!-- Scudo rotondo in legno/ferro (sinistra) -->
+            <circle cx="13" cy="30" r="8.2" fill="#92400E" stroke="#0B0F1A" stroke-width="2.4"/>
+            <circle cx="13" cy="30" r="5.5" fill="${c}" stroke="#cbd5e1" stroke-width="1.4"/>
+            <circle cx="13" cy="30" r="2.1" fill="#e2e8f0" stroke="#0B0F1A" stroke-width="1.2"/>
+            <!-- Elmo spangenhelm 2.5D -->
+            <path d="M15 19c0-6 4-10 9-10s9 4 9 10v3H15z" fill="url(#gSteel)" stroke="#0B0F1A" stroke-width="2.4" stroke-linejoin="round"/>
+            <path d="M24 9v14" stroke="#475569" stroke-width="2.2"/>
+            <path d="M18 14a7 7 0 0 1 6-3" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.88"/>`;
     }
-    const medic = def.healAura
-        ? `<path d="M14 10.5v7M10.5 14h7" stroke="#ecfdf5" stroke-width="2" stroke-linecap="round"/>`
+
+    const medic = (def.healAura && def.shape !== 'circle')
+        ? `<circle cx="38" cy="11" r="6.5" fill="#059669" stroke="#0B0F1A" stroke-width="1.8"/><path d="M38 8v6M35 11h6" stroke="#ecfdf5" stroke-width="2.2" stroke-linecap="round"/>`
         : '';
-    return `<svg viewBox="0 0 28 28" fill="none">${sh}${body}${medic}</svg>`;
+    return `<svg viewBox="0 0 48 48" fill="none">${shadow}${sh}${body}${medic}</svg>`;
 }
 
 export function getSkillSvg(id) {

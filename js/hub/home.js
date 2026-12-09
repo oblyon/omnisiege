@@ -14,6 +14,164 @@ import { countClaimablePassRewards } from './pass.js';
 
 const SUPPLY_COOLDOWN_MS = 3 * 60 * 1000;
 
+function getEnemyRoleLabel(def) {
+    if (!def) return 'Unità';
+    if (def.boss) return 'Boss Zona (Round 30)';
+    if (def.healAura) return 'Chierico / Supporto';
+    if (def.armor >= 0.30 || def.shape === 'hex') return 'Cavaliere Corazzato';
+    if (def.spd >= 85 || def.shape === 'tri') return 'Predone Veloce';
+    if (def.shape === 'diamond') return 'Specialista / Arcano';
+    return 'Fante d\'Assalto';
+}
+
+function getEnemySpeedTag(spd) {
+    if (spd >= 100) return 'Fulmineo';
+    if (spd >= 78) return 'Veloce';
+    if (spd >= 48) return 'Medio';
+    return 'Lento';
+}
+
+function getEnemyTraitsDetails(def) {
+    const list = [];
+    if (def.boss) list.push({ ico: 'crown', color: '#fde047', title: 'Boss di Zona (Round 30)', desc: 'Colosso d\'assedio con HP massicci. Sotto il 50% di vita entra in Fase 2 con aura di furia.' });
+    if (def.healAura) list.push({ ico: 'heart', color: '#34d399', title: `Aura Curativa (${Math.round(def.healAura * 100)}%/s)`, desc: `Cura continuamente gli alleati vicini entro ${def.healRange || 95}px. Eliminalo per primo!` });
+    if (def.shieldRatio) list.push({ ico: 'shield', color: '#67e8f9', title: `Scudo Energetico (+${Math.round(def.shieldRatio * 100)}% HP)`, desc: 'Assorbe i colpi prima che il danno raggiunga la barra vita principale.' });
+    if (def.armor >= 0.30) list.push({ ico: 'shield', color: '#cbd5e1', title: `Armatura Pesante (${Math.round(def.armor * 100)}%)`, desc: 'Riduce i danni fisici subiti. Molto resistente ai colpi rapidi a basso danno.' });
+    if (def.splitInto) {
+        const child = ENEMY_DEFS[def.splitInto];
+        list.push({ ico: 'sparkles', color: '#fbbf24', title: `Scissione (×${def.splitCount || 2})`, desc: `Alla morte si divide generando ${def.splitCount || 2} ${child ? child.name : 'unità minori'} veloci.` });
+    }
+    if (def.explodeOnDeath) list.push({ ico: 'fire', color: '#fb923c', title: `Esplosione alla Morte (${def.explodeOnDeath} DMG)`, desc: 'Detona quando viene sconfitto rilasciando un\'onda esplosiva attorno a sé.' });
+    if (def.dashBurst) list.push({ ico: 'energy', color: '#f43f5e', title: 'Scatto di Fase', desc: 'Accelera periodicamente con uno scatto fulmineo verso la Base Centrale.' });
+    if (def.regenPct) list.push({ ico: 'heart', color: '#4ade80', title: `Rigenerazione (${(def.regenPct * 100).toFixed(1)}%/s)`, desc: 'Recupera costantemente punti vita mentre avanza lungo il percorso.' });
+    if (def.magicResist) list.push({ ico: 'sparkles', color: '#c084fc', title: `Resistenza Magica (${Math.round(def.magicResist * 100)}%)`, desc: 'Riduce i danni provenienti da torri arcane, laser ed elementali.' });
+    if (def.burnImmune) list.push({ ico: 'fire', color: '#f87171', title: 'Immune al Fuoco', desc: 'Non subisce danni da bruciatura di Lanciafiamme o Torre Inferno.' });
+    if (def.slowResist) list.push({ ico: 'frost', color: '#7dd3fc', title: `Resistenza al Gelo (${Math.round(def.slowResist * 100)}%)`, desc: 'Gli effetti di rallentamento da Gelo e Criogenico sono fortemente ridotti.' });
+    if (def.frenzyLowHp) list.push({ ico: 'damage', color: '#fb7185', title: 'Frenesia Berserk', desc: 'Quando scende sotto metà vita accelera drasticamente la corsa verso la base.' });
+    if (list.length === 0) {
+        list.push({ ico: 'sword', color: '#94a3b8', title: 'Unità Standard', desc: 'Nessuna immunità particolare: vulnerabile a qualsiasi tipo di torre e controllo.' });
+    }
+    return list;
+}
+
+function getEnemyCounterTip(def) {
+    if (def.healAura) return 'Priorità alta: imposta le torri Cecchino o Railgun su "Forte/Primo" per abbatterlo prima che curi l\'ondata.';
+    if (def.magicResist) return 'Usa torri a danno fisico puro (Cannone, Cecchino, Balista, Mitragliatrice) per aggirare la resistenza magica.';
+    if (def.armor >= 0.35) return 'Torre Acida, Torre Inferno e Cecchino perforano efficacemente le armature pesanti.';
+    if (def.splitInto) return 'Prepara danni ad area (Mortaio, Impulso Sonico, Tesla) per spazzare via lo sciame appena si divide.';
+    if (def.dashBurst || def.spd >= 90) return 'Rallenta la corsa con Torre Gelo, Crio-Raggio o stordimento EMP prima che raggiunga la base.';
+    if (def.shieldRatio >= 0.4) return 'Torri ad alto rateo di fuoco (Mitragliatrice, Tesla, Prisma) abbattono rapidamente lo scudo.';
+    if (def.burnImmune) return 'Evita Lanciafiamme e Inferno: punta su Gelo, Acido o danni fisici ad alto DPS.';
+    if (def.boss) return 'Concentra potenziamenti a 4★/5★, aura Faro Tattico e rallentamenti per massimizzare il DPS sul percorso.';
+    return 'Una combinazione equilibrata di danno singolo e AoE gestisce facilmente questa unità.';
+}
+
+export function closeEnemyInfoModal() {
+    document.getElementById('enemy-info-modal')?.classList.remove('open');
+}
+
+export function openEnemyInfoModal(enemyId, zoneId = profile.currentZone || 1) {
+    const def = ENEMY_DEFS[enemyId];
+    const modal = document.getElementById('enemy-info-modal');
+    const box = document.getElementById('enemy-info-box');
+    if (!def || !modal || !box) return;
+
+    const lv = LEVELS.find(l => l.id === zoneId) || LEVELS[0];
+    const seen = new Set();
+    const zoneEnemies = ['basic', 'fast', 'heavy', 'special', 'boss']
+        .map(k => lv.enemies[k])
+        .filter(id => {
+            if (!id || seen.has(id) || !ENEMY_DEFS[id]) return false;
+            seen.add(id);
+            return true;
+        });
+    const idx = Math.max(0, zoneEnemies.indexOf(enemyId));
+    const prevId = zoneEnemies[(idx - 1 + zoneEnemies.length) % zoneEnemies.length];
+    const nextId = zoneEnemies[(idx + 1) % zoneEnemies.length];
+
+    const traits = getEnemyTraitsDetails(def);
+    const shieldHp = def.shieldRatio ? Math.round(def.hp * def.shieldRatio) : 0;
+    const armorPct = Math.round((def.armor || 0) * 100);
+
+    box.innerHTML = `
+        <div class="ed-head">
+            <div class="ed-nav-row">
+                <button type="button" class="btn-secondary btn-sm ed-nav-btn" id="ed-btn-prev" title="Nemico precedente">‹</button>
+                <span class="ed-zone-pill" style="color:${lv.theme.accent}; border-color:${lv.theme.accent};">ZONA ${lv.id} • ${idx + 1}/${zoneEnemies.length}</span>
+                <button type="button" class="btn-secondary btn-sm ed-nav-btn" id="ed-btn-next" title="Nemico successivo">›</button>
+            </div>
+            <button type="button" class="icon-btn" id="ed-btn-close" aria-label="Chiudi scheda nemico">${uiIcon('close')}</button>
+        </div>
+
+        <div class="ed-hero ${def.boss ? 'is-boss' : ''}" style="--ed-col:${def.color};">
+            <div class="ed-portrait">${getEnemyMiniSvg(def)}</div>
+            <div class="ed-hero-info">
+                <div class="ed-name">${def.name}</div>
+                <div class="ed-role">${getEnemyRoleLabel(def)}</div>
+                <div class="ed-badges">
+                    <span class="ed-badge" style="color:#fde047; border-color:rgba(250,204,21,0.45);">${uiIcon('coin', 'hud-coin-ico')} +${def.reward}</span>
+                    <span class="ed-badge" style="color:#f87171; border-color:rgba(248,113,113,0.45);">${uiIcon('heart')} −${def.dmg} Base</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="ed-stats-grid">
+            <div class="ed-stat-tile">
+                <span class="ed-stat-ico">${uiIcon('heart')}</span>
+                <div>
+                    <div class="ed-stat-lbl">Vita Base</div>
+                    <div class="ed-stat-val">${def.hp}${shieldHp > 0 ? ` <span style="color:#67e8f9;">+${shieldHp} SH</span>` : ''}</div>
+                </div>
+            </div>
+            <div class="ed-stat-tile">
+                <span class="ed-stat-ico">${uiIcon('energy')}</span>
+                <div>
+                    <div class="ed-stat-lbl">Velocità</div>
+                    <div class="ed-stat-val">${def.spd} <span class="ed-stat-sub">(${getEnemySpeedTag(def.spd)})</span></div>
+                </div>
+            </div>
+            <div class="ed-stat-tile">
+                <span class="ed-stat-ico">${uiIcon('shield')}</span>
+                <div>
+                    <div class="ed-stat-lbl">Armatura</div>
+                    <div class="ed-stat-val">${armorPct}%</div>
+                </div>
+            </div>
+            <div class="ed-stat-tile">
+                <span class="ed-stat-ico">${uiIcon('skull')}</span>
+                <div>
+                    <div class="ed-stat-lbl">Taglia</div>
+                    <div class="ed-stat-val">+${def.reward} Monete</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="ed-section-lbl">Particolarità & Abilità</div>
+        <div class="ed-traits-list">
+            ${traits.map(t => `
+                <div class="ed-trait-card" style="--tr-col:${t.color};">
+                    <span class="ed-trait-ico">${uiIcon(t.ico)}</span>
+                    <div class="ed-trait-body">
+                        <div class="ed-trait-title" style="color:${t.color};">${t.title}</div>
+                        <div class="ed-trait-desc">${t.desc}</div>
+                    </div>
+                </div>
+            `).join('')}
+        </div>
+
+        <div class="ed-counter-box">
+            <div class="ed-counter-head">${uiIcon('target')} Consiglio Tattico</div>
+            <div class="ed-counter-txt">${getEnemyCounterTip(def)}</div>
+        </div>
+    `;
+
+    box.querySelector('#ed-btn-close')?.addEventListener('click', closeEnemyInfoModal);
+    box.querySelector('#ed-btn-prev')?.addEventListener('click', () => { playSfx('pop'); openEnemyInfoModal(prevId, zoneId); });
+    box.querySelector('#ed-btn-next')?.addEventListener('click', () => { playSfx('pop'); openEnemyInfoModal(nextId, zoneId); });
+
+    modal.classList.add('open');
+}
+
 function getEnemyTraitLabel(def) {
     if (!def) return 'Standard';
     if (def.boss) return 'Boss R.30';
@@ -140,15 +298,22 @@ export function renderHomeTab() {
         intelWrap.innerHTML = enemyKeys.map((id) => {
             const def = ENEMY_DEFS[id];
             return `
-                <div class="enemy-intel-chip ${def.boss ? 'boss' : ''}" title="${def.name} — ${getEnemyTraitLabel(def)}">
+                <button type="button" class="enemy-intel-chip ${def.boss ? 'boss' : ''}" data-enemy-id="${id}" title="Tocca per dettagli su ${def.name}">
                     <div class="enemy-intel-ico">${getEnemyMiniSvg(def)}</div>
                     <div class="enemy-intel-meta">
                         <span class="enemy-intel-name">${def.name}</span>
                         <span class="enemy-intel-trait">${getEnemyTraitLabel(def)}</span>
                     </div>
-                </div>
+                    <span class="enemy-intel-arrow" aria-hidden="true">›</span>
+                </button>
             `;
         }).join('');
+        intelWrap.querySelectorAll('.enemy-intel-chip[data-enemy-id]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                playSfx('pop');
+                openEnemyInfoModal(btn.dataset.enemyId, lv.id);
+            });
+        });
     }
 
     // 3. Ordini Tattici (Missioni progressive + XP Pass)

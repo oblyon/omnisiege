@@ -188,13 +188,20 @@ export function drawTowerGraphic(x, y, tower, alpha = 1) {
     ctx.fillStyle = topGrad; ctx.fill();
     ctx.lineWidth = lv >= 4 ? 2.8 : 2.3; ctx.strokeStyle = tier.color; ctx.stroke();
 
-    // Incavo interno circolare/ottagonale con bordo speculare
+    // Incavo interno circolare/ottagonale con bordo speculare + anello girevole rialzato 2.5D
     drawPolygon(0, 0, 8, 13.5, Math.PI / 8);
     ctx.fillStyle = '#0c1324'; ctx.fill();
     ctx.strokeStyle = lv >= 2 ? tier.color : 'rgba(148, 163, 184, 0.25)';
     ctx.globalAlpha = alpha * (lv >= 2 ? 0.58 : 1);
     ctx.lineWidth = lv >= 2 ? 1.3 : 1; ctx.stroke();
     ctx.globalAlpha = alpha;
+
+    // Collare meccanico 2.5D rialzato su cui poggia la testa della torretta
+    ctx.beginPath(); ctx.arc(0, 2.2, 11.4, 0, Math.PI * 2);
+    ctx.fillStyle = '#060b16'; ctx.fill();
+    ctx.beginPath(); ctx.arc(0, -0.4, 11.2, 0, Math.PI * 2);
+    ctx.fillStyle = '#182642'; ctx.fill();
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.34)'; ctx.lineWidth = 1.1; ctx.stroke();
 
     // 2★+ Rinforzi angolari metallici 3D
     if (lv >= 2) {
@@ -207,12 +214,13 @@ export function drawTowerGraphic(x, y, tower, alpha = 1) {
         }
     }
 
-    // 2.5D ombra della torretta superiore centrata esattamente sul piedistallo (0, 0)
+    // 2.5D elevazione della testa torretta (-1.8px Y) con ombra netta sul piedistallo
+    ctx.translate(0, -1.8);
     if (alpha === 1 && !game.lowQuality) {
-        ctx.shadowColor = 'rgba(2, 6, 23, 0.72)';
-        ctx.shadowBlur = 5;
+        ctx.shadowColor = 'rgba(2, 6, 23, 0.86)';
+        ctx.shadowBlur = 4;
         ctx.shadowOffsetX = 1.2;
-        ctx.shadowOffsetY = 3.5;
+        ctx.shadowOffsetY = 4.4;
     }
 
     if (tower.id === 'cannon') {

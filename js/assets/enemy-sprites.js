@@ -154,226 +154,293 @@ function poly(ctx, sides, r, rot = 0) {
 
 export function drawEnemySprite(ctx, e, now) {
     const r = e.radius;
-    const type = e.type || '';
     const sh = e.def?.shape || 'circle';
     const baseCol = e.slowTimer > 0 ? '#38bdf8' : e.color;
-    const strokeCol = e.stunTimer > 0 ? '#fde047' : (e.acidTimer > 0 ? '#a3e635' : (e.burnTimer > 0 ? '#fb923c' : '#0b1120'));
-    const strokeW = (e.burnTimer > 0 || e.acidTimer > 0 || e.stunTimer > 0) ? 2.4 : 1.5;
+    const strokeCol = e.stunTimer > 0 ? '#fde047' : (e.acidTimer > 0 ? '#a3e635' : (e.burnTimer > 0 ? '#fb923c' : '#0b0f1a'));
+    const strokeW = (e.burnTimer > 0 || e.acidTimer > 0 || e.stunTimer > 0) ? 2.4 : 1.7;
     const angle = Math.atan2(-e.y, -e.x);
-    const pulse = 0.5 + 0.5 * Math.sin(now * 0.012 + (e.x + e.y) * 0.05);
-
-    const isHover = (sh === 'tri' || sh === 'circle' || sh === 'diamond' || e.isBoss);
-    const extrudeH = e.isBoss ? 8.5 : (sh === 'hex' ? 5.8 : (sh === 'diamond' ? 4.8 : 4.0));
-    const bobY = isHover ? (Math.sin(now * 0.008 + (e.x + e.y) * 0.04) * (e.isBoss ? 2.2 : 1.5)) : 0;
+    const phase = now * 0.011 + (e.x + e.y) * 0.05;
+    const pulse = 0.5 + 0.5 * Math.sin(phase);
+    const marchStep = Math.sin(phase);
+    const bobY = Math.abs(marchStep) * (e.isBoss ? 2.4 : 1.9);
+    const extrudeH = e.isBoss ? 8.0 : (sh === 'hex' ? 6.0 : (sh === 'diamond' ? 5.0 : 4.2));
 
     ctx.save();
     ctx.translate(e.x, e.y);
 
-    // 1. Ombra morbida ellittica proiettata a terra (si restringe leggermente col fluttuare)
-    const shScale = Math.max(0.82, 1 - bobY * 0.04);
-    ctx.fillStyle = 'rgba(2, 6, 23, 0.52)';
+    // 1. Ombra morbida ellittica a terra (si adatta al passo di marcia)
+    const shScale = Math.max(0.84, 1 - bobY * 0.045);
+    ctx.fillStyle = 'rgba(2, 6, 23, 0.56)';
     ctx.beginPath();
-    ctx.ellipse(2.5, extrudeH + 3.5, r * 1.12 * shScale, r * 0.72 * shScale, 0, 0, Math.PI * 2);
+    ctx.ellipse(2, extrudeH + 3.2, r * 1.12 * shScale, r * 0.72 * shScale, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // 2. Estrusione 2.5D inferiore (spessore solido scuro sotto lo scafo)
+    // 2. Estrusione 2.5D inferiore (spessore solido scuro sotto il guerriero)
     ctx.save();
     ctx.translate(0, extrudeH - bobY * 0.45);
     ctx.rotate(angle);
     ctx.fillStyle = '#070c18';
     ctx.strokeStyle = '#04070f';
-    ctx.lineWidth = 1.4;
+    ctx.lineWidth = 1.5;
     if (e.isBoss || sh === 'oct') {
-        poly(ctx, 8, r, Math.PI / 8);
+        poly(ctx, 8, r * 0.98, Math.PI / 8);
+    } else if (sh === 'hex') {
+        ctx.beginPath(); ctx.roundRect(-r * 0.82, -r * 0.92, r * 1.64, r * 1.84, r * 0.35);
     } else if (sh === 'tri') {
         ctx.beginPath();
-        ctx.moveTo(r + 3, 0); ctx.lineTo(-r * 0.85, -r * 0.88);
-        ctx.lineTo(-r * 0.42, 0); ctx.lineTo(-r * 0.85, r * 0.88);
-        ctx.closePath();
-    } else if (sh === 'hex') {
-        poly(ctx, 6, r, 0);
-    } else if (sh === 'diamond') {
-        ctx.beginPath();
-        ctx.moveTo(r + 2, 0); ctx.lineTo(0, -r * 0.86);
-        ctx.lineTo(-r, 0); ctx.lineTo(0, r * 0.86);
+        ctx.moveTo(r * 1.05, 0); ctx.lineTo(-r * 0.95, -r * 0.85);
+        ctx.lineTo(-r * 0.55, 0); ctx.lineTo(-r * 0.95, r * 0.85);
         ctx.closePath();
     } else {
-        ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.beginPath(); ctx.arc(0, 0, r * 0.92, 0, Math.PI * 2);
     }
     ctx.fill();
     ctx.stroke();
     ctx.restore();
 
-    // 3. Corpo superiore elevato in Semi-2.5D orientato verso la base centrale
+    // 3. Corpo 2.5D Medievale orientato verso la Fortezza
     ctx.save();
     ctx.translate(0, -bobY);
     ctx.rotate(angle);
 
     if (e.isBoss || sh === 'oct') {
-        // BOSS / INCROCIATORE: scafo ottagonale corazzato multi-livello + propulsori + nucleo
-        // Fiamme propulsori posteriori
-        ctx.fillStyle = e.type === 'boss_void' ? '#f472b6' : '#fb923c';
-        ctx.beginPath();
-        ctx.moveTo(-r * 0.85, -r * 0.42);
-        ctx.lineTo(-r * (1.28 + pulse * 0.22), -r * 0.28);
-        ctx.lineTo(-r * 0.85, -r * 0.14);
-        ctx.moveTo(-r * 0.85, r * 0.14);
-        ctx.lineTo(-r * (1.28 + pulse * 0.22), r * 0.28);
-        ctx.lineTo(-r * 0.85, r * 0.42);
-        ctx.fill();
-
-        // Scafo esterno
-        poly(ctx, 8, r, Math.PI / 8);
+        // BOSS MEDIEVALE: Signore della Guerra con mantello reale, spallacci cornuti, scudo torre, ascia e corona d'oro
+        // Mantello reale sventolante dietro
         ctx.fillStyle = baseCol;
-        ctx.fill();
-        ctx.lineWidth = 2.2;
-        ctx.strokeStyle = e.acidTimer > 0 ? '#a3e635' : (e.burnTimer > 0 ? '#fb923c' : '#fef08a');
-        ctx.stroke();
-
-        // Piastre corazzate laterali
-        ctx.fillStyle = 'rgba(15, 23, 42, 0.48)';
-        ctx.fillRect(-r * 0.55, -r * 0.72, r * 0.9, r * 0.28);
-        ctx.fillRect(-r * 0.55, r * 0.44, r * 0.9, r * 0.28);
-
-        // Ponte interno + nucleo pulsante
-        poly(ctx, 6, r * 0.52, 0);
-        ctx.fillStyle = '#0f172a';
-        ctx.fill();
-        ctx.strokeStyle = 'rgba(255,255,255,0.45)';
-        ctx.lineWidth = 1.4;
-        ctx.stroke();
-
-        ctx.beginPath();
-        ctx.arc(r * 0.12, 0, r * (0.24 + pulse * 0.06), 0, Math.PI * 2);
-        ctx.fillStyle = '#f8fafc';
-        ctx.fill();
-    } else if (sh === 'tri') {
-        // VELOCI (Scout, Predone, Spettro Crio, Imp, Tessitore, Assassino): freccia aerodinamica + scia
-        ctx.strokeStyle = baseCol;
-        ctx.globalAlpha = 0.38;
+        ctx.strokeStyle = '#0b0f1a';
         ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.moveTo(-r * 0.9, -r * 0.3); ctx.lineTo(-r * (1.7 + pulse * 0.4), -r * 0.3);
-        ctx.moveTo(-r * 0.9, r * 0.3);  ctx.lineTo(-r * (1.7 + pulse * 0.4), r * 0.3);
+        ctx.moveTo(-r * 0.35, -r * 0.76);
+        ctx.lineTo(-r * (1.28 + pulse * 0.14), -r * (0.52 + marchStep * 0.08));
+        ctx.lineTo(-r * (1.28 + pulse * 0.14), r * (0.52 - marchStep * 0.08));
+        ctx.lineTo(-r * 0.35, r * 0.76);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+
+        // Grande Ascia / Spadone da guerra sul fianco destro
+        ctx.fillStyle = '#78350F';
+        ctx.fillRect(-r * 0.2, r * 0.62, r * 1.38, r * 0.16);
+        ctx.fillStyle = '#e2e8f0';
+        ctx.strokeStyle = '#0b0f1a';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(r * 0.72, r * 0.56);
+        ctx.quadraticCurveTo(r * 1.28, r * 0.88, r * 0.78, r * 1.18);
+        ctx.lineTo(r * 0.68, r * 0.82);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+
+        // Spallacci corazzati massicci
+        ctx.fillStyle = '#334155';
+        ctx.strokeStyle = '#fef08a';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.roundRect(-r * 0.62, -r * 0.94, r * 1.18, r * 1.88, r * 0.42); ctx.fill(); ctx.stroke();
+
+        // Scudo Torre frontale (fianco sinistro/anteriore)
+        ctx.fillStyle = baseCol;
+        ctx.strokeStyle = '#fef08a';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.roundRect(r * 0.25, -r * 0.88, r * 0.56, r * 1.15, r * 0.22); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = '#0b0f1a'; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(r * 0.53, -r * 0.76); ctx.lineTo(r * 0.53, r * 0.14); ctx.stroke();
+
+        // Elmo Cornuto + Corona Dorata al centro
+        ctx.fillStyle = '#cbd5e1';
+        ctx.strokeStyle = '#0b0f1a';
+        ctx.lineWidth = 1.6;
+        // Corna laterali
+        ctx.beginPath();
+        ctx.moveTo(0, -r * 0.48); ctx.quadraticCurveTo(r * 0.15, -r * 1.05, r * 0.52, -r * 0.86); ctx.lineTo(r * 0.22, -r * 0.42); ctx.closePath();
+        ctx.moveTo(0, r * 0.48); ctx.quadraticCurveTo(r * 0.15, r * 1.05, r * 0.52, r * 0.86); ctx.lineTo(r * 0.22, r * 0.42); ctx.closePath();
+        ctx.fill(); ctx.stroke();
+
+        // Calotta elmo
+        ctx.beginPath(); ctx.arc(0, 0, r * 0.54, 0, Math.PI * 2);
+        ctx.fillStyle = '#64748b'; ctx.fill();
+        ctx.strokeStyle = strokeCol; ctx.lineWidth = 2; ctx.stroke();
+        // Visiera scura + occhi ardenti
+        ctx.fillStyle = '#0b0f1a';
+        ctx.fillRect(r * 0.22, -r * 0.28, r * 0.24, r * 0.56);
+        ctx.fillStyle = '#fde047';
+        ctx.beginPath();
+        ctx.arc(r * 0.34, -r * 0.13, r * 0.08, 0, Math.PI * 2);
+        ctx.arc(r * 0.34, r * 0.13, r * 0.08, 0, Math.PI * 2);
+        ctx.fill();
+        // Corona d'oro
+        ctx.fillStyle = '#facc15';
+        ctx.strokeStyle = '#0b0f1a';
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.moveTo(-r * 0.22, -r * 0.28); ctx.lineTo(r * 0.08, -r * 0.14);
+        ctx.lineTo(-r * 0.12, 0); ctx.lineTo(r * 0.08, r * 0.14);
+        ctx.lineTo(-r * 0.22, r * 0.28); ctx.lineTo(-r * 0.34, 0);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+    } else if (sh === 'hex') {
+        // CAVALIERE PESANTE: Spallacci d'acciaio, Scudo Araldico frontale, Elmo Crociato con pennacchio e Martello
+        // Martello / Spada sul fianco destro
+        ctx.fillStyle = '#92400E';
+        ctx.fillRect(0, r * 0.62, r * 0.92, r * 0.2);
+        ctx.fillStyle = '#cbd5e1';
+        ctx.strokeStyle = '#0b0f1a';
+        ctx.lineWidth = 1.4;
+        ctx.fillRect(r * 0.72, r * 0.44, r * 0.34, r * 0.56);
+        ctx.strokeRect(r * 0.72, r * 0.44, r * 0.34, r * 0.56);
+
+        // Spalle corazzate
+        ctx.fillStyle = '#475569';
+        ctx.strokeStyle = strokeCol;
+        ctx.lineWidth = strokeW;
+        ctx.beginPath(); ctx.roundRect(-r * 0.75, -r * 0.88, r * 1.4, r * 1.76, r * 0.4); ctx.fill(); ctx.stroke();
+
+        // Scudo araldico curvo davanti
+        ctx.fillStyle = baseCol;
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 1.7;
+        ctx.beginPath();
+        ctx.moveTo(r * 0.95, 0);
+        ctx.quadraticCurveTo(r * 0.82, -r * 0.82, r * 0.32, -r * 0.86);
+        ctx.lineTo(r * 0.32, r * 0.86);
+        ctx.quadraticCurveTo(r * 0.82, r * 0.82, r * 0.95, 0);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+
+        // Elmo da crociato centrato
+        ctx.fillStyle = '#94a3b8';
+        ctx.strokeStyle = '#0b0f1a';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.arc(-r * 0.08, 0, r * 0.52, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        // Pennacchio colorato
+        ctx.fillStyle = baseCol;
+        ctx.beginPath(); ctx.ellipse(-r * 0.42, 0, r * 0.36, r * 0.18, 0, 0, Math.PI * 2); ctx.fill();
+        // Visiera croce
+        ctx.fillStyle = '#0b0f1a';
+        ctx.fillRect(r * 0.14, -r * 0.24, r * 0.18, r * 0.48);
+    } else if (sh === 'tri') {
+        // PREDONE / ASSASSINO MEDIEVALE: Mantello a doppia coda, cappuccio a punta e doppie daghe
+        // Scia veloce
+        ctx.strokeStyle = baseCol;
+        ctx.globalAlpha = 0.35;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(-r * 0.95, -r * 0.35); ctx.lineTo(-r * (1.65 + pulse * 0.3), -r * 0.35);
+        ctx.moveTo(-r * 0.95, r * 0.35);  ctx.lineTo(-r * (1.65 + pulse * 0.3), r * 0.35);
         ctx.stroke();
         ctx.globalAlpha = 1;
 
-        ctx.beginPath();
-        ctx.moveTo(r + 3, 0);
-        ctx.lineTo(-r * 0.85, -r * 0.88);
-        ctx.lineTo(-r * 0.42, 0);
-        ctx.lineTo(-r * 0.85, r * 0.88);
-        ctx.closePath();
-        ctx.fillStyle = baseCol;
-        ctx.fill();
-        ctx.lineWidth = strokeW;
-        ctx.strokeStyle = strokeCol;
-        ctx.stroke();
-
-        // Abitacolo/occhio luminoso
-        ctx.beginPath();
-        ctx.moveTo(r * 0.5, 0);
-        ctx.lineTo(-r * 0.1, -r * 0.28);
-        ctx.lineTo(-r * 0.1, r * 0.28);
-        ctx.closePath();
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
-        ctx.fill();
-    } else if (sh === 'hex') {
-        // CORAZZATI (Corazzato, Scarabeo, Golem Brina, Ossidiana, Costrutto Runico, Juggernaut)
-        // Cingoli/spalle laterali
-        ctx.fillStyle = '#0f172a';
-        ctx.fillRect(-r * 0.72, -r * 0.98, r * 1.35, r * 0.32);
-        ctx.fillRect(-r * 0.72, r * 0.66, r * 1.35, r * 0.32);
-
-        // Scafo esagonale
-        poly(ctx, 6, r, 0);
-        ctx.fillStyle = baseCol;
-        ctx.fill();
-        ctx.lineWidth = strokeW;
-        ctx.strokeStyle = strokeCol;
-        ctx.stroke();
-
-        // Piastra superiore con riflesso
-        poly(ctx, 6, r * 0.56, 0);
-        ctx.fillStyle = type === 'obsidian' ? '#ea580c' : 'rgba(15, 23, 42, 0.45)';
-        ctx.fill();
-        ctx.strokeStyle = type === 'runic' ? '#f0abfc' : 'rgba(255,255,255,0.32)';
+        // Doppie daghe d'acciaio in avanti
+        ctx.fillStyle = '#e2e8f0';
+        ctx.strokeStyle = '#0b0f1a';
         ctx.lineWidth = 1.2;
-        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(r * 1.28, -r * 0.38); ctx.lineTo(r * 0.32, -r * 0.66); ctx.lineTo(r * 0.45, -r * 0.22); ctx.closePath();
+        ctx.moveTo(r * 1.28, r * 0.38); ctx.lineTo(r * 0.32, r * 0.66); ctx.lineTo(r * 0.45, r * 0.22); ctx.closePath();
+        ctx.fill(); ctx.stroke();
 
-        // Muso / canna frontale
-        ctx.fillStyle = 'rgba(255,255,255,0.55)';
-        ctx.fillRect(r * 0.2, -2.2, r * 0.62, 4.4);
+        // Mantello + cappuccio a punta
+        ctx.beginPath();
+        ctx.moveTo(r * 0.85, 0);
+        ctx.lineTo(-r * 0.88, -r * 0.85);
+        ctx.lineTo(-r * (0.45 + marchStep * 0.1), 0);
+        ctx.lineTo(-r * 0.88, r * 0.85);
+        ctx.closePath();
+        ctx.fillStyle = baseCol; ctx.fill();
+        ctx.lineWidth = strokeW; ctx.strokeStyle = strokeCol; ctx.stroke();
+
+        // Viso in ombra + occhi luminosi
+        ctx.fillStyle = '#0b0f1a';
+        ctx.beginPath(); ctx.arc(r * 0.18, 0, r * 0.34, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fef08a';
+        ctx.beginPath();
+        ctx.arc(r * 0.32, -r * 0.12, r * 0.1, 0, Math.PI * 2);
+        ctx.arc(r * 0.32, r * 0.12, r * 0.1, 0, Math.PI * 2);
+        ctx.fill();
     } else if (sh === 'diamond') {
-        // SPECIALI (Scorpione, Scheggia, Piromante, Acolito, Divoratore)
-        ctx.beginPath();
-        ctx.moveTo(r + 2, 0);
-        ctx.lineTo(0, -r * 0.86);
-        ctx.lineTo(-r, 0);
-        ctx.lineTo(0, r * 0.86);
-        ctx.closePath();
-        ctx.fillStyle = baseCol;
-        ctx.fill();
-        ctx.lineWidth = strokeW;
-        ctx.strokeStyle = strokeCol;
-        ctx.stroke();
+        // MAGO / ALCHIMISTA / GENIERE D'ASSEDIO: Tunica, cappello a punta, bastone runico o barile esplosivo
+        if (e.def?.explodeOnDeath) {
+            // Barile di polvere nera + scintilla sul fianco destro
+            ctx.fillStyle = '#92400E';
+            ctx.strokeStyle = '#0b0f1a';
+            ctx.lineWidth = 1.4;
+            ctx.beginPath(); ctx.roundRect(r * 0.1, r * 0.42, r * 0.72, r * 0.54, 3); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = pulse > 0.5 ? '#fde047' : '#fb923c';
+            ctx.beginPath(); ctx.arc(r * 0.86, r * 0.68, 2.8, 0, Math.PI * 2); ctx.fill();
+        } else {
+            // Bastone arcano con sfera luminosa
+            ctx.strokeStyle = '#92400E'; ctx.lineWidth = 2.4;
+            ctx.beginPath(); ctx.moveTo(-r * 0.3, r * 0.65); ctx.lineTo(r * 0.95, r * 0.65); ctx.stroke();
+            ctx.fillStyle = '#fef08a';
+            ctx.beginPath(); ctx.arc(r * 0.98, r * 0.65, r * 0.24, 0, Math.PI * 2); ctx.fill();
+        }
 
-        // Sfaccettatura interna
+        // Tunica romboidale / mantello
         ctx.beginPath();
-        ctx.moveTo(r * 0.48, 0);
-        ctx.lineTo(0, -r * 0.42);
-        ctx.lineTo(-r * 0.48, 0);
-        ctx.lineTo(0, r * 0.42);
+        ctx.moveTo(r * 0.92, 0); ctx.lineTo(0, -r * 0.88);
+        ctx.lineTo(-r * 0.95, 0); ctx.lineTo(0, r * 0.88);
         ctx.closePath();
-        ctx.fillStyle = 'rgba(255,255,255,0.36)';
-        ctx.fill();
+        ctx.fillStyle = baseCol; ctx.fill();
+        ctx.lineWidth = strokeW; ctx.strokeStyle = strokeCol; ctx.stroke();
 
-        // Piccolo nucleo
+        // Tesa + punta del cappello da mago 2.5D
+        ctx.beginPath(); ctx.arc(0, 0, r * 0.62, 0, Math.PI * 2);
+        ctx.fillStyle = '#1e293b'; ctx.fill();
+        ctx.strokeStyle = '#fde047'; ctx.lineWidth = 1.4; ctx.stroke();
         ctx.beginPath();
-        ctx.arc(r * 0.15, 0, r * 0.2, 0, Math.PI * 2);
-        ctx.fillStyle = '#0f172a';
-        ctx.fill();
+        ctx.moveTo(-r * 0.55, 0); ctx.lineTo(r * 0.18, -r * 0.36); ctx.lineTo(r * 0.18, r * 0.36); ctx.closePath();
+        ctx.fillStyle = baseCol; ctx.fill(); ctx.strokeStyle = '#0b0f1a'; ctx.lineWidth = 1.2; ctx.stroke();
     } else {
-        // DRONE BASE & FRAMMENTO VUOTO: corpo circolare con alette e propulsore posteriore
-        // Propulsore
-        ctx.fillStyle = '#fbbf24';
-        ctx.beginPath();
-        ctx.moveTo(-r * 0.8, -r * 0.28);
-        ctx.lineTo(-r * (1.28 + pulse * 0.25), 0);
-        ctx.lineTo(-r * 0.8, r * 0.28);
-        ctx.closePath();
-        ctx.fill();
-
-        // Alette laterali
-        ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
-        ctx.fillRect(-r * 0.35, -r * 1.05, r * 0.55, r * 0.3);
-        ctx.fillRect(-r * 0.35, r * 0.75, r * 0.55, r * 0.3);
-
-        // Corpo
-        ctx.beginPath();
-        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        // FANTE MEDIEVALE / CHIERICO MEDICO: Mantello, elmo spangenhelm (o cappuccio sacro), scudo rotondo e spada/bastone
+        // Mantello posteriore
         ctx.fillStyle = baseCol;
-        ctx.fill();
-        ctx.lineWidth = strokeW;
-        ctx.strokeStyle = strokeCol;
-        ctx.stroke();
+        ctx.strokeStyle = '#0b0f1a';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(-r * 0.25, -r * 0.68);
+        ctx.lineTo(-r * (1.12 + marchStep * 0.1), -r * 0.44);
+        ctx.lineTo(-r * (1.12 - marchStep * 0.1), r * 0.44);
+        ctx.lineTo(-r * 0.25, r * 0.68);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
 
-        // Visore frontale
-        ctx.beginPath();
-        ctx.arc(r * 0.32, 0, r * 0.34, 0, Math.PI * 2);
-        ctx.fillStyle = '#0f172a';
-        ctx.fill();
-        ctx.beginPath();
-        ctx.arc(r * 0.4, 0, r * 0.15, 0, Math.PI * 2);
-        ctx.fillStyle = '#f8fafc';
-        ctx.fill();
+        if (e.def?.healAura) {
+            // Bastone sacro del Chierico
+            ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2.4;
+            ctx.beginPath(); ctx.moveTo(-r * 0.2, r * 0.68); ctx.lineTo(r * 0.96, r * 0.68); ctx.stroke();
+            ctx.fillStyle = '#ecfdf5';
+            ctx.beginPath(); ctx.arc(r * 0.98, r * 0.68, r * 0.22, 0, Math.PI * 2); ctx.fill();
+        } else {
+            // Scudo rotondo in legno/ferro (sinistra) + Spada d'acciaio (destra)
+            ctx.fillStyle = '#92400E';
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.lineWidth = 1.4;
+            ctx.beginPath(); ctx.ellipse(r * 0.35, -r * 0.72, r * 0.46, r * 0.28, -0.3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+            ctx.fillStyle = '#e2e8f0';
+            ctx.strokeStyle = '#0b0f1a';
+            ctx.lineWidth = 1.2;
+            ctx.fillRect(r * 0.15, r * 0.56, r * 0.95, r * 0.22);
+            ctx.strokeRect(r * 0.15, r * 0.56, r * 0.95, r * 0.22);
+        }
+
+        // Busto + Elmo Spangenhelm 2.5D
+        ctx.beginPath(); ctx.arc(0, 0, r * 0.82, 0, Math.PI * 2);
+        ctx.fillStyle = baseCol; ctx.fill();
+        ctx.lineWidth = strokeW; ctx.strokeStyle = strokeCol; ctx.stroke();
+
+        ctx.beginPath(); ctx.arc(r * 0.08, 0, r * 0.54, 0, Math.PI * 2);
+        ctx.fillStyle = e.def?.healAura ? '#ecfdf5' : '#94a3b8'; ctx.fill();
+        ctx.strokeStyle = '#0b0f1a'; ctx.lineWidth = 1.4; ctx.stroke();
+        if (!e.def?.healAura) {
+            ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.6;
+            ctx.beginPath(); ctx.moveTo(-r * 0.4, 0); ctx.lineTo(r * 0.58, 0); ctx.stroke();
+        }
     }
 
     drawFamilyAccents(ctx, getEnemyFamily(e.type), r, e.color, Boolean(e.isBoss), Boolean(e.isBoss && e.hp <= e.maxHp * 0.5));
     // Riflesso speculare 2.5D (luce dall'alto)
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.20)';
     ctx.beginPath();
-    ctx.ellipse(-r * 0.18, -r * 0.22, r * 0.46, r * 0.26, -0.4, 0, Math.PI * 2);
+    ctx.ellipse(-r * 0.16, -r * 0.22, r * 0.42, r * 0.24, -0.4, 0, Math.PI * 2);
     ctx.fill();
     if (e.hitFlash > 0) {
         ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
@@ -386,11 +453,17 @@ export function drawEnemySprite(ctx, e, now) {
 
     // Croce verde per nemici Medici
     if (e.def?.healAura) {
-        ctx.strokeStyle = '#ecfdf5';
-        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#059669';
+        ctx.lineWidth = 3.6;
         ctx.beginPath();
-        ctx.moveTo(-4, 0); ctx.lineTo(4, 0);
-        ctx.moveTo(0, -4); ctx.lineTo(0, 4);
+        ctx.moveTo(-4, -bobY); ctx.lineTo(4, -bobY);
+        ctx.moveTo(0, -4 - bobY); ctx.lineTo(0, 4 - bobY);
+        ctx.stroke();
+        ctx.strokeStyle = '#ecfdf5';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(-4, -bobY); ctx.lineTo(4, -bobY);
+        ctx.moveTo(0, -4 - bobY); ctx.lineTo(0, 4 - bobY);
         ctx.stroke();
     }
 

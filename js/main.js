@@ -16,7 +16,7 @@ import {
 } from './core/storage.js';
 import { switchHubTab, renderHub, updateNavIndicator, initHubSwipe, jumpToShopSection } from './hub/hub.js';
 import { drawHubAmbient } from './hub/ambient.js';
-import { renderHomeTab, claimMilestoneReward, claimOrbitalSupply, updateSupplyUI, updateEnergyUI, drawHomePreview } from './hub/home.js';
+import { renderHomeTab, claimMilestoneReward, claimOrbitalSupply, updateSupplyUI, updateEnergyUI, drawHomePreview, openEnemyInfoModal, closeEnemyInfoModal } from './hub/home.js';
 import { claimPassReward, claimAllPassRewards, activatePremiumPass, activatePremiumPlusPass, openPassInfoModal, closePassInfoModal } from './hub/pass.js';
 import {
     clearDeckSwapMode, equipTowerAtSlot, removeTowerFromDeckById,
@@ -176,6 +176,7 @@ document.getElementById('btn-speed').onclick = () => {
 document.getElementById('crate-modal').addEventListener('click', (e) => { if (e.target.id === 'crate-modal') closeCrateModal(); });
 document.getElementById('crate-info-modal').addEventListener('click', (e) => { if (e.target.id === 'crate-info-modal') closeCrateInfoModal(); });
 document.getElementById('card-detail-modal').addEventListener('click', (e) => { if (e.target.id === 'card-detail-modal') closeCardDetailModal(); });
+document.getElementById('enemy-info-modal')?.addEventListener('click', (e) => { if (e.target.id === 'enemy-info-modal') closeEnemyInfoModal(); });
 document.getElementById('pass-info-modal')?.addEventListener('click', (e) => { if (e.target.id === 'pass-info-modal') closePassInfoModal(); });
 document.getElementById('avatar-customizer-modal')?.addEventListener('click', (e) => { if (e.target.id === 'avatar-customizer-modal') closeAvatarCustomizerModal(); });
 document.getElementById('btn-cancel-swap').onclick = () => {
@@ -532,6 +533,7 @@ window.addEventListener('keydown', (e) => {
     if (e.code === 'Escape') {
         if (isConfirmOpen()) return cancelConfirm();
         if (document.getElementById('card-detail-modal').classList.contains('open')) return closeCardDetailModal();
+        if (document.getElementById('enemy-info-modal')?.classList.contains('open')) return closeEnemyInfoModal();
         if (document.getElementById('auth-modal').classList.contains('open')) return closeAuthModal();
         if (document.getElementById('crate-modal').classList.contains('open')) return closeCrateModal();
         if (document.getElementById('crate-info-modal').classList.contains('open')) return closeCrateInfoModal();
