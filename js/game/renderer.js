@@ -97,9 +97,13 @@ export function drawTowerGraphic(x, y, tower, alpha = 1) {
     const tier = TIERS[lv - 1];
     const recoil = (tower.recoil || 0) * 4;
     const now = performance.now();
+    const baseR = lv >= 4 ? 18.6 : 17.8;
+    const extrudeH = lv >= 4 ? 7.5 : 6.2;
+    // Solleva la torretta di ~extrudeH*0.85 cosi il piedistallo 2.5D resta centrato dentro il pad ottagonale
+    const liftY = extrudeH * 0.85;
     ctx.save();
     ctx.globalAlpha = alpha;
-    ctx.translate(x, y);
+    ctx.translate(x, y - liftY);
 
     // --- EVOLUZIONE SKIN PER STAR TIER (3★ Aura, 4★ Glow+Schegge, 5★ Corona Ascended) ---
     if (alpha === 1 && lv >= 3) {
@@ -134,12 +138,9 @@ export function drawTowerGraphic(x, y, tower, alpha = 1) {
     }
 
     // --- SEMI-2.5D OMBRA A TERRA + PIEDISTALLO OTTAGONALE ESTRUSO ---
-    const baseR = lv >= 4 ? 18.6 : 17.8;
-    const extrudeH = lv >= 4 ? 7.5 : 6.2;
-
     // Ombra morbida ellittica proiettata sul terreno
     ctx.fillStyle = 'rgba(2, 6, 23, 0.56)';
-    ctx.beginPath(); ctx.ellipse(2.5, extrudeH + 5.5, baseR + 3, 14.5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(2, extrudeH + 3.5, baseR + 2.5, 13.5, 0, 0, Math.PI * 2); ctx.fill();
 
     // 3★+ Moduli stabilizzatori laterali con spessore 2.5D
     if (lv >= 3) {
@@ -442,7 +443,7 @@ export function drawTowerGraphic(x, y, tower, alpha = 1) {
     // --- OVERLAY EVOLUZIONE SKIN 4★ (Schegge rotanti) e 5★ (Particelle orbitali Ascended) ---
     if (alpha === 1 && lv >= 4) {
         ctx.save();
-        ctx.translate(x, y);
+        ctx.translate(x, y - liftY);
         const orbitCount = lv === 5 ? 3 : 2;
         const orbitR = lv === 5 ? 23 : 21;
         const speed = lv === 5 ? 0.0032 : 0.0022;
@@ -466,14 +467,14 @@ export function drawTowerGraphic(x, y, tower, alpha = 1) {
         const mod = MODULES[tower.module];
         if (mod) {
             ctx.save();
-            ctx.beginPath(); ctx.arc(x + 14, y - 14, 5, 0, Math.PI * 2);
+            ctx.beginPath(); ctx.arc(x + 14, y - liftY - 14, 5, 0, Math.PI * 2);
             ctx.fillStyle = mod.color; ctx.fill();
             ctx.strokeStyle = '#0b1120'; ctx.lineWidth = 1.5; ctx.stroke();
             ctx.restore();
         }
     }
 
-    if (alpha === 1) drawStarsBelow(x, y + 26, tower.level);
+    if (alpha === 1) drawStarsBelow(x, y + 20, tower.level);
 }
 
 export function drawGame() {
@@ -905,7 +906,7 @@ export function drawGame() {
         ctx.strokeStyle = 'rgba(103, 232, 249, 0.82)'; ctx.lineWidth = 2.5; ctx.setLineDash([6, 4]); ctx.stroke(); ctx.setLineDash([]);
     }
     ctx.restore();
-    drawStarsBelow(0, 48, game.base.level);
+    drawStarsBelow(0, 41, game.base.level);
 
     // Barra HP ingrandita + Barra Scudo dedicata sopra la Base Centrale (testo mai tagliato, zero contatto col pad 12h)
     {
