@@ -474,10 +474,12 @@ export function renderInspector(force = false) {
                 }).join('')}
             </div>
         </div>
-        <button class="btn-primary" id="insp-upg-tower" ${canUpg ? '' : 'disabled'}>
-            ${t.level >= 5 ? `${uiIcon('star')} CRISTALLO MAX` : `${uiIcon('up')} ${TIERS[t.level].name} (${upgCost} ${uiIcon('coin', 'hud-coin-ico')})`}
-        </button>
-        <button class="btn-danger" id="insp-sell-tower">Vendi (+${sellVal} ${uiIcon('coin', 'hud-coin-ico')})</button>
+        <div class="insp-sticky-actions">
+            <button class="btn-primary" id="insp-upg-tower" ${canUpg ? '' : 'disabled'}>
+                ${t.level >= 5 ? `${uiIcon('star')} CRISTALLO MAX` : `${uiIcon('up')} ${TIERS[t.level].name} (${upgCost}${uiIcon('coin', 'hud-coin-ico')})`}
+            </button>
+            <button class="btn-danger" id="insp-sell-tower">Vendi (+${sellVal}${uiIcon('coin', 'hud-coin-ico')})</button>
+        </div>
     `;
 
     bindInspectorSheetHandle(panel);
@@ -488,14 +490,14 @@ export function renderInspector(force = false) {
         if (sellBtn.dataset.armed !== '1') {
             sellBtn.dataset.armed = '1';
             sellBtn.classList.add('sell-armed');
-            sellBtn.innerHTML = `Conferma vendita (+${sellVal} ${uiIcon('coin', 'hud-coin-ico')})`;
+            sellBtn.innerHTML = `Conferma vendita (+${sellVal}${uiIcon('coin', 'hud-coin-ico')})`;
             haptic(12);
             if (sellArmTimer) clearTimeout(sellArmTimer);
             sellArmTimer = setTimeout(() => {
                 if (sellBtn.isConnected) {
                     sellBtn.dataset.armed = '';
                     sellBtn.classList.remove('sell-armed');
-                    sellBtn.innerHTML = `Vendi (+${sellVal} ${uiIcon('coin', 'hud-coin-ico')})`;
+                    sellBtn.innerHTML = `Vendi (+${sellVal}${uiIcon('coin', 'hud-coin-ico')})`;
                 }
             }, 3000);
             return;

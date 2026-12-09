@@ -4040,3 +4040,205 @@
     color: #cbd5e1;
     text-align: center;
 }
+
+/* ============================================================================
+ * v3.0.0 — AUDIT VISIVO TOTALE: ZERO OVERFLOW, BOTTONI UNIFORMI & TORRI CENTRATE
+ * ========================================================================== */
+
+/* 1. Desktop Shop: bottoni x5 / x10 sempre dentro la card cassa (zero overflow) */
+.crate-multi-row {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+    width: 100% !important;
+}
+.crate-multi-btn {
+    min-width: 0 !important;
+    width: 100% !important;
+    padding: 6px 5px !important;
+    font-size: 11.5px !important;
+    white-space: nowrap !important;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* 2. Uniformazione Bottoni su Home, Pass, Mazzo, Negozio, Lab & Modali */
+.supply-btn,
+.daily-claim-btn,
+.bounty-claim-btn {
+    min-height: 38px !important;
+    min-width: 82px;
+    justify-content: center;
+}
+
+.pass-info-btn {
+    width: 38px !important;
+    height: 38px !important;
+    min-width: 38px !important;
+    min-height: 38px !important;
+}
+.pass-compact-cta {
+    min-height: 38px !important;
+    height: 38px !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.shop-pass-go-btn {
+    min-height: 38px !important;
+    height: 38px !important;
+    padding: 6px 14px !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+
+.deck-filter-chip,
+#deck-sort-select {
+    min-height: 36px !important;
+    height: 36px !important;
+    box-sizing: border-box;
+}
+
+.shop-qty-btn {
+    min-width: 48px !important;
+    min-height: 36px !important;
+}
+
+.shop-sub-heading {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+    font-weight: 900;
+    color: #fde68a;
+    margin: 12px 0 8px;
+    letter-spacing: 0.3px;
+}
+
+/* Lab: 9 chip settore su 1 sola riga su desktop 1440x900 + bottoni >= 34/36px */
+#btn-reset-skills {
+    min-height: 36px !important;
+}
+.skill-hud-mode-btn {
+    min-height: 34px !important;
+}
+@media (min-width: 900px) {
+    .skill-branch-chip {
+        padding: 4px 8px !important;
+        font-size: 11px !important;
+    }
+}
+
+/* Modale Dettaglio Torre: griglia azioni pulita & 3° modulo full-width */
+.cd-actions-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    width: 100%;
+}
+.cd-actions-grid > button {
+    width: 100% !important;
+    min-height: 44px !important;
+    white-space: nowrap;
+}
+#cd-btn-upg-max {
+    grid-column: 1 / -1;
+}
+.cd-modules-tiles .cd-mod-tile:nth-child(3):last-child {
+    grid-column: 1 / -1;
+}
+
+/* Modali Profilo & Avatar: zero salto dimensionale su Balista/hover + admin-mini-btn 36px */
+.admin-mini-btn {
+    min-height: 36px !important;
+}
+.prof-av-btn,
+.prof-av-btn:hover,
+.prof-av-btn.selected {
+    transform: none !important;
+    box-sizing: border-box !important;
+}
+.prof-av-btn:hover {
+    border-color: #38bdf8 !important;
+    box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.35) !important;
+}
+.prof-av-btn.selected {
+    box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.55) !important;
+}
+
+/* 3. Posizionamento Torri nelle Card del Mazzo: zero sovrapposizione con UP! e IN MAZZO */
+.coll-card .card-clash-art {
+    height: 78px !important;
+    padding: 12px 0 16px !important;
+    box-sizing: border-box;
+}
+.coll-card .card-clash-art .tower-svg-box {
+    width: 46px !important;
+    height: 46px !important;
+}
+.coll-card .card-ready-upg-pill {
+    top: 2px !important;
+    right: 2px !important;
+}
+.coll-card .coll-equipped-tag {
+    bottom: 0 !important;
+}
+
+/* 4. Mobile <= 600px & <= 480px: Home zone bar, Pass header, Lab bottom-sheet & Auth modal */
+@media (max-width: 600px) {
+    #tab-home {
+        padding-bottom: 26px !important;
+    }
+    .zone-control-bar {
+        gap: 6px !important;
+        padding: 8px !important;
+    }
+    .zone-control-mid {
+        min-width: 0 !important;
+        flex: 1 1 auto !important;
+    }
+    .zone-dots {
+        gap: 4px !important;
+    }
+    .zone-nav-btn {
+        min-width: 66px !important;
+        padding: 6px 8px !important;
+        font-size: 11.5px !important;
+    }
+}
+
+@media (max-width: 820px) {
+    .skill-detail-card.skill-hud-right {
+        max-height: 48dvh !important;
+        padding: 8px 10px !important;
+        gap: 6px !important;
+    }
+}
+
+@media (max-width: 480px) {
+    .coll-card .card-clash-art {
+        height: 72px !important;
+        padding: 10px 0 15px !important;
+    }
+    .coll-card .card-clash-art .tower-svg-box {
+        width: 42px !important;
+        height: 42px !important;
+    }
+    .home-pass-strip-title,
+    #home-pass-strip strong {
+        font-size: 11.5px !important;
+    }
+    .pass-hdr-free-full {
+        display: none;
+    }
+    .pass-track-header.pass-3col span {
+        font-size: 9.5px !important;
+        white-space: nowrap !important;
+    }
+    #auth-modal .modal-box {
+        padding: 14px !important;
+        gap: 9px !important;
+    }
+}

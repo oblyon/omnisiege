@@ -342,15 +342,15 @@ export function openCardDetailModal(towerId, previewStar = 1) {
                 <div class="copies-bar" style="height:8px; margin-top:6px;"><div class="copies-fill ${isMax ? 'maxed' : (canUpg ? 'ready' : '')}" style="width:${copyPct}%;"></div></div>
             </div>
 
-            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <div class="cd-actions-grid">
                 ${inDeck
-                    ? `<button type="button" class="btn-danger btn-md" id="cd-btn-remove" style="flex:1;">Rimuovi dal Mazzo</button>`
-                    : `<button type="button" class="btn-accent btn-md" id="cd-btn-equip" style="flex:1;">${profile.deck.length < 6 ? 'Aggiungi al Mazzo' : 'Sostituisci nel Mazzo'}</button>`
+                    ? `<button type="button" class="btn-danger btn-md" id="cd-btn-remove">Rimuovi dal Mazzo</button>`
+                    : `<button type="button" class="btn-accent btn-md" id="cd-btn-equip">${profile.deck.length < 6 ? 'Aggiungi al Mazzo' : 'Sostituisci nel Mazzo'}</button>`
                 }
-                <button type="button" class="${isMax ? 'btn-gold' : 'btn-primary'} btn-md" id="cd-btn-upg" style="flex:1.1;" ${canUpg ? '' : 'disabled'}>
+                <button type="button" class="${isMax ? 'btn-gold' : 'btn-primary'} btn-md" id="cd-btn-upg" ${canUpg ? '' : 'disabled'}>
                     ${isMax ? '★ LIVELLO MAX 25' : `Potenzia • ${upgTech}${inlineCurrSvg('gear')}`}
                 </button>
-                ${maxCardAff.levels >= 2 ? `<button type="button" class="btn-gold btn-md" id="cd-btn-upg-max" style="flex:0.95; white-space:nowrap;">+${maxCardAff.levels} MAX • ${maxCardAff.totalTech}${inlineCurrSvg('gear')}</button>` : ''}
+                ${maxCardAff.levels >= 2 ? `<button type="button" class="btn-gold btn-md" id="cd-btn-upg-max">+${maxCardAff.levels} MAX • ${maxCardAff.totalTech}${inlineCurrSvg('gear')}</button>` : ''}
             </div>
         ` : `
             <div style="background:rgba(245,158,11,0.12); border:1px solid rgba(251,191,36,0.4); border-radius:12px; padding:11px; text-align:center; font-size:12.5px; font-weight:800; color:#fbbf24;">

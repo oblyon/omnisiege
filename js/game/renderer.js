@@ -473,7 +473,7 @@ export function drawTowerGraphic(x, y, tower, alpha = 1) {
         }
     }
 
-    if (alpha === 1) drawStarsBelow(x, y + 33, tower.level);
+    if (alpha === 1) drawStarsBelow(x, y + 26, tower.level);
 }
 
 export function drawGame() {
@@ -698,7 +698,7 @@ export function drawGame() {
                 }
                 if (bonusLbl) {
                     ctx.fillStyle = bonusColor;
-                    ctx.font = 'bold 9px sans-serif'; ctx.textAlign = 'center';
+                    ctx.font = 'bold 8px sans-serif'; ctx.textAlign = 'center';
                     ctx.fillText(bonusLbl, pad.x, pad.y + 3);
                 }
             }
@@ -905,15 +905,15 @@ export function drawGame() {
         ctx.strokeStyle = 'rgba(103, 232, 249, 0.82)'; ctx.lineWidth = 2.5; ctx.setLineDash([6, 4]); ctx.stroke(); ctx.setLineDash([]);
     }
     ctx.restore();
-    drawStarsBelow(0, 56, game.base.level);
+    drawStarsBelow(0, 48, game.base.level);
 
-    // Barra HP ingrandita + Barra Scudo dedicata sopra la Base Centrale (testo mai tagliato)
+    // Barra HP ingrandita + Barra Scudo dedicata sopra la Base Centrale (testo mai tagliato, zero contatto col pad 12h)
     {
         const hpRatio = Math.max(0, Math.min(1, game.base.hp / Math.max(1, game.base.maxHp)));
         const hpCol = hpRatio > 0.55 ? '#22c55e' : (hpRatio > 0.25 ? '#fbbf24' : '#ef4444');
         const hasSh = game.base.shield > 0;
-        const bw = 124, bh = 18, bx = -bw / 2;
-        const by = hasSh ? -76 : -66;
+        const bw = 114, bh = 16, bx = -bw / 2;
+        const by = hasSh ? -68 : -58;
         ctx.save();
         // Contenitore HP
         ctx.fillStyle = 'rgba(6, 11, 22, 0.94)';

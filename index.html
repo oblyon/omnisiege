@@ -7,15 +7,15 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <link rel="manifest" href="manifest.webmanifest">
-    <title>OmniSiege v2.9 — Tower Defense 360°</title>
+    <title>OmniSiege v3.0 — Tower Defense 360°</title>
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1120'/%3E%3Cpolygon points='32,8 50,16 50,34 32,56 14,34 14,16' fill='%2338bdf8' stroke='%23e0f2fe' stroke-width='2.5'/%3E%3Ccircle cx='32' cy='30' r='7' fill='%230b1120'/%3E%3C/svg%3E">
         <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/base.css?v=2.9.2">
-    <link rel="stylesheet" href="css/hub.css?v=2.9.2">
-    <link rel="stylesheet" href="css/game.css?v=2.9.2">
-    <link rel="stylesheet" href="css/modals.css?v=2.9.2">
+    <link rel="stylesheet" href="css/base.css?v=3.0.0">
+    <link rel="stylesheet" href="css/hub.css?v=3.0.0">
+    <link rel="stylesheet" href="css/game.css?v=3.0.0">
+    <link rel="stylesheet" href="css/modals.css?v=3.0.0">
 </head>
 <body>
 
@@ -140,9 +140,9 @@
                             <span class="ops-sub" id="home-bounties-status">+25 XP Pass per ordine</span>
                         </div>
                         <div class="bounties-list" id="home-bounties-list"></div>
-                        <div class="panel-head" style="margin-top:10px;">
-                            <span class="panel-title">MISSIONI GIORNALIERE</span>
-                            <span class="panel-sub">Reset 00:00 • +30 XP Pass</span>
+                        <div class="ops-head" style="margin-top:10px;">
+                            <span class="ops-title">MISSIONI GIORNALIERE</span>
+                            <span class="ops-sub">Reset 00:00 • +30 XP Pass</span>
                         </div>
                         <div class="bounties-list" id="home-daily-list"></div>
 
@@ -225,7 +225,7 @@
                 <div class="pass-track-scroll">
                     <div class="pass-track-header pass-3col">
                         <span>LIV.</span>
-                        <span>TRACCIA GRATUITA</span>
+                        <span><span class="pass-hdr-free-full">TRACCIA </span>GRATUITA</span>
                         <span style="color:#fbbf24;"><span class="ui-ico" data-ui-ico="crown"></span> PREMIUM</span>
                         <span style="color:#67e8f9;"><span class="inline-curr-ico" data-curr-ico="gem"></span> PLUS</span>
                     </div>
@@ -307,7 +307,8 @@
             <div class="shop-section-block" id="shop-sec-gems-keys">
                 <div class="shop-section-title" id="shop-gems-title"><span class="inline-curr-ico" data-curr-ico="gem"></span> Pacchetti Gemme & Chiavi</div>
                 <div class="shop-row-grid shop-cols-4" id="shop-gems-grid"></div>
-                <div class="shop-row-grid shop-cols-3" id="shop-keys-grid" style="margin-top:10px;"></div>
+                <div class="shop-sub-heading"><span class="inline-curr-ico" data-curr-ico="key"></span> Pacchetti Chiavi Cassa</div>
+                <div class="shop-row-grid shop-cols-3" id="shop-keys-grid"></div>
             </div>
         </section>
 
@@ -331,7 +332,7 @@
                             <input type="search" id="skill-search-input" class="skill-search-input" placeholder="Cerca bonus (critico, scudo, gelo...)" autocomplete="off">
                             <span id="skill-search-count" class="skill-search-count"></span>
                         </div>
-                        <button class="btn-secondary skill-reset-mini" id="btn-reset-skills" title="Rimborsa il 100% degli Ingranaggi spesi nell'albero"><span class="ui-ico" data-ui-ico="retry"></span> Reset (0 <span class="inline-curr-ico" data-curr-ico="gear"></span>)</button>
+                        <button class="btn-secondary skill-reset-mini" id="btn-reset-skills" title="Rimborsa il 100% degli Ingranaggi spesi nell'albero"><span class="ui-ico" data-ui-ico="retry"></span> Reset (0<span class="inline-curr-ico" data-curr-ico="gear"></span>)</button>
                     </div>
                     <div class="skill-sector-bar" id="skill-sector-bar" role="group" aria-label="Salta a settore"></div>
                 </div>
@@ -771,8 +772,8 @@
 <div id="hub-toast">Messaggio</div>
 
 <!-- Versione di gioco fissa in basso a destra -->
-<div id="app-ver-badge" class="ver-badge-fixed" aria-label="Versione di gioco">v2.9.2</div>
+<div id="app-ver-badge" class="ver-badge-fixed" aria-label="Versione di gioco">v3.0.0</div>
 
-<script type="module" src="js/main.js?v=2.9.2"></script>
+<script type="module" src="js/main.js?v=3.0.0"></script>
 </body>
 </html>

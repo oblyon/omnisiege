@@ -70,10 +70,10 @@ export const SHOP_CONVERSIONS = [
 
 /* PACCHETTI DIAMANTI (A PAGAMENTO PER UTENTI NORMALI, GRATIS SOLO PER ADMIN) */
 export const GEM_PACKS = [
-    { id: 'gem_80',   name: 'Sacchetto Diamanti', amount: 80,   priceLabel: '€0,99',  sub: 'Ricarica rapida',              badge: '' },
-    { id: 'gem_260',  name: 'Scrigno Diamanti',   amount: 260,  priceLabel: '€2,99',  sub: 'Ideale per Chiavi e Pacchetti', badge: '+10%' },
-    { id: 'gem_650',  name: 'Forziere Diamanti',  amount: 650,  priceLabel: '€6,99',  sub: 'Ottimo valore tattico',        badge: '+20%' },
-    { id: 'gem_1500', name: 'Caveau Imperiale',   amount: 1500, priceLabel: '€14,99', sub: 'Massima convenienza',          badge: 'MIGLIORE' }
+    { id: 'gem_80',   name: 'Sacchetto Diamanti', amount: 80,   priceLabel: '0,99 €',  sub: 'Ricarica rapida',              badge: '' },
+    { id: 'gem_260',  name: 'Scrigno Diamanti',   amount: 260,  priceLabel: '2,99 €',  sub: 'Ideale per Chiavi e Pacchetti', badge: '+10%' },
+    { id: 'gem_650',  name: 'Forziere Diamanti',  amount: 650,  priceLabel: '6,99 €',  sub: 'Ottimo valore tattico',        badge: '+20%' },
+    { id: 'gem_1500', name: 'Caveau Imperiale',   amount: 1500, priceLabel: '14,99 €', sub: 'Massima convenienza',          badge: 'MIGLIORE' }
 ];
 
 /* Re-export Mega-Albero del Laboratorio (145 Nodi, 4 Anelli, 8 Settori) */
@@ -113,8 +113,8 @@ export const PASS_SEASON_NAME = 'Stagione 1 • Avanguardia Orbitale';
 export const PASS_SEASON_ID = 'S1';
 export const PASS_SEASON_ENDS_AT = Date.UTC(2027, 2, 1, 0, 0, 0);
 export const PASS_XP_PER_TIER = 150;
-export const PASS_PREMIUM_PRICE = '€4,99';
-export const PASS_PLUS_PRICE = '€9,99';
+export const PASS_PREMIUM_PRICE = '4,99 €';
+export const PASS_PLUS_PRICE = '9,99 €';
 
 const RAW_BATTLE_PASS_TIERS = [
     { tier: 1,  free: { type: 'tech', amount: 40 },                           prem: { type: 'gems', amount: 25 },                        plus: { type: 'charge', amount: 1 } },
