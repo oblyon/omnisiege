@@ -531,6 +531,7 @@ export function renderDeckTab() {
             <div class="card-clash-art">
                 <div class="tower-svg-box">${getTowerSvg(def.id)}</div>
                 ${inDeck ? '<span class="coll-equipped-tag">IN MAZZO</span>' : ''}
+                ${!st.owned ? `<span class="coll-lock-badge">${uiIcon('lock')} Bloccata</span>` : ''}
                 ${canUpg ? '<span class="card-ready-upg-pill">▲ UP!</span>' : ''}
             </div>
             <div class="card-clash-meta">
