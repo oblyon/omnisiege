@@ -199,10 +199,42 @@ document.getElementById('set-music')?.addEventListener('input', (e) => {
 });
 window.addEventListener('pointerdown', unlockAudio, { once: true, passive: true });
 document.addEventListener('click', (e) => {
-    const btn = e.target?.closest?.('.btn-primary, .btn-gold, .play-cta-hero');
-    if (btn && !btn.disabled) {
-        const col = btn.classList.contains('btn-gold') ? '#fde047' : '#4ade80';
-        spawnUiBurst(btn, col, 14);
+    const btn = e.target?.closest?.(
+        'button, .btn-primary, .btn-gold, .btn-accent, .btn-secondary, .btn-danger, .play-cta-hero, .zone-nav-btn, .hud-btn, .nav-btn, .star-evo-btn, .cd-nav-btn, .skill-sector-chip'
+    );
+    if (!btn || btn.disabled) return;
+
+    // 1. Onda d'urto radiale interna dal punto esatto del click (Proposta 2)
+    const rect = btn.getBoundingClientRect();
+    if (rect.width > 18 && rect.height > 18) {
+        const size = Math.max(rect.width, rect.height) * 0.45;
+        const rip = document.createElement('span');
+        rip.className = 'ui-btn-ripple';
+        rip.style.width = `${size}px`;
+        rip.style.height = `${size}px`;
+        const rx = (e.clientX || (rect.left + rect.width / 2)) - rect.left - size / 2;
+        const ry = (e.clientY || (rect.top + rect.height / 2)) - rect.top - size / 2;
+        rip.style.left = `${rx}px`;
+        rip.style.top = `${ry}px`;
+        btn.appendChild(rip);
+        setTimeout(() => rip.remove(), 480);
+    }
+
+    // 2. Anello d'impatto 3D + micro-scintille sui CTA principali (Proposta 3)
+    if (btn.matches('.btn-primary, .btn-gold, .btn-accent, .play-cta-hero')) {
+        const col = btn.classList.contains('btn-gold')
+            ? '#fde047'
+            : (btn.classList.contains('btn-accent') ? '#38bdf8' : '#4ade80');
+        const ring = document.createElement('div');
+        ring.className = 'ui-impact-ring';
+        ring.style.left = `${rect.left}px`;
+        ring.style.top = `${rect.top}px`;
+        ring.style.width = `${rect.width}px`;
+        ring.style.height = `${rect.height}px`;
+        ring.style.borderColor = col;
+        document.body.appendChild(ring);
+        setTimeout(() => ring.remove(), 400);
+        spawnUiBurst(btn, col, 10);
     }
 });
 

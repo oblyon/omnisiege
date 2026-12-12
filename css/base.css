@@ -1423,3 +1423,190 @@ button:disabled,
     transform: none !important;
     filter: grayscale(0.35);
 }
+
+/* ============================================================================
+ * v5.2.0 — FORGED ENERGY PULSE (MIX PROPOSTA 2 + PROPOSTA 3) SU TUTTI I BOTTONI
+ * Micro-tilt 3D pesante + scansione energetica hover + ripple radiale + anello d'impatto
+ * ========================================================================== */
+.btn-primary,
+.btn-gold,
+.btn-accent,
+.btn-secondary,
+.btn-danger,
+.play-cta-hero,
+.zone-nav-btn,
+.hud-btn,
+.cam-btn,
+.cd-nav-btn,
+.star-evo-btn,
+.icon-btn,
+.res-plus,
+.skill-sector-chip {
+    position: relative;
+    overflow: hidden;
+    transform-style: preserve-3d;
+    transition:
+        transform 0.24s cubic-bezier(0.22, 1.56, 0.36, 1),
+        box-shadow 0.18s ease,
+        border-color 0.18s ease,
+        filter 0.18s ease,
+        background-color 0.18s ease;
+}
+
+/* Scansione energetica orizzontale al passaggio del mouse (Proposta 2) */
+.btn-primary::before,
+.btn-gold::before,
+.btn-accent::before,
+.btn-secondary::before,
+.btn-danger::before,
+.play-cta-hero::before,
+.zone-nav-btn::before,
+.hud-btn::before,
+.cd-nav-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(100deg, transparent 22%, rgba(186, 230, 253, 0.30) 50%, transparent 78%);
+    transform: translateX(-135%);
+    transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+    z-index: 1;
+}
+
+.btn-primary:not(:disabled):hover::before,
+.btn-gold:not(:disabled):hover::before,
+.btn-accent:not(:disabled):hover::before,
+.btn-secondary:not(:disabled):hover::before,
+.btn-danger:not(:disabled):hover::before,
+.play-cta-hero:not(:disabled):hover::before,
+.zone-nav-btn:not(:disabled):hover::before,
+.hud-btn:not(:disabled):hover::before,
+.cd-nav-btn:not(:disabled):hover::before {
+    transform: translateX(135%);
+}
+
+/* Hover 3D pesante con micro-tilt prospettico + glow reattivo (Mix 2 + 3) */
+.btn-primary:not(:disabled):hover,
+.btn-gold:not(:disabled):hover,
+.btn-accent:not(:disabled):hover,
+.play-cta-hero:not(:disabled):hover {
+    transform: perspective(520px) translateY(-2px) rotateX(6deg) scale(1.022);
+    filter: brightness(1.09);
+}
+.btn-primary:not(:disabled):hover,
+.play-cta-hero:not(:disabled):hover {
+    box-shadow:
+        inset 0 2px 0 rgba(187, 247, 208, 0.55),
+        inset 0 -3px 0 rgba(5, 46, 22, 0.65),
+        0 6px 0 #071f11,
+        0 0 22px rgba(74, 222, 128, 0.48);
+}
+.btn-gold:not(:disabled):hover {
+    box-shadow:
+        inset 0 2px 0 rgba(254, 249, 195, 0.65),
+        inset 0 -3px 0 rgba(69, 26, 3, 0.65),
+        0 6px 0 #291002,
+        0 0 22px rgba(250, 204, 21, 0.50);
+}
+.btn-accent:not(:disabled):hover {
+    box-shadow:
+        inset 0 2px 0 rgba(224, 242, 254, 0.50),
+        0 5px 0 #08203a,
+        0 0 20px rgba(56, 189, 248, 0.50);
+}
+.btn-secondary:not(:disabled):hover,
+.zone-nav-btn:not(:disabled):hover,
+.hud-btn:not(:disabled):hover,
+.cd-nav-btn:not(:disabled):hover,
+.star-evo-btn:not(:disabled):hover,
+.skill-sector-chip:not(:disabled):hover {
+    transform: perspective(520px) translateY(-1.5px) rotateX(5deg) scale(1.018);
+    border-color: rgba(125, 211, 252, 0.72);
+    box-shadow:
+        inset 0 1px 0 rgba(226, 232, 240, 0.28),
+        0 4px 0 #050912,
+        0 0 16px rgba(56, 189, 248, 0.30);
+}
+.btn-danger:not(:disabled):hover {
+    transform: perspective(520px) translateY(-1.5px) rotateX(5deg) scale(1.018);
+    box-shadow:
+        inset 0 2px 0 rgba(254, 202, 202, 0.45),
+        0 5px 0 #3b0816,
+        0 0 18px rgba(244, 63, 94, 0.46);
+}
+.icon-btn:not(:disabled):hover,
+.cam-btn:not(:disabled):hover,
+.res-plus:not(:disabled):hover {
+    transform: translateY(-1.5px) scale(1.06);
+    border-color: rgba(125, 211, 252, 0.8);
+    box-shadow: 0 0 14px rgba(56, 189, 248, 0.42);
+}
+
+/* Pressione fisica pesante con compressione 3D elastica (Proposta 3) */
+.btn-primary:not(:disabled):active,
+.btn-gold:not(:disabled):active,
+.btn-accent:not(:disabled):active,
+.btn-secondary:not(:disabled):active,
+.btn-danger:not(:disabled):active,
+.play-cta-hero:not(:disabled):active,
+.zone-nav-btn:not(:disabled):active,
+.hud-btn:not(:disabled):active,
+.cd-nav-btn:not(:disabled):active,
+.star-evo-btn:not(:disabled):active,
+.skill-sector-chip:not(:disabled):active {
+    transform: perspective(520px) translateY(3px) rotateX(-3deg) scale(0.96) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 1px 0 #050912 !important;
+    transition-duration: 0.08s;
+}
+.icon-btn:not(:disabled):active,
+.cam-btn:not(:disabled):active,
+.res-plus:not(:disabled):active {
+    transform: translateY(1.5px) scale(0.92) !important;
+    transition-duration: 0.08s;
+}
+
+/* Glow neon sullo stato attivo (Proposta 2) */
+.nav-btn.active {
+    box-shadow: inset 0 0 14px rgba(56, 189, 248, 0.22), 0 0 16px rgba(56, 189, 248, 0.28);
+}
+.star-evo-btn.active {
+    box-shadow: 0 0 14px color-mix(in srgb, var(--tier-col, #38bdf8) 55%, transparent), inset 0 0 8px rgba(255, 255, 255, 0.22);
+}
+
+/* Onda d'urto radiale interna al click (Proposta 2) */
+.ui-btn-ripple {
+    position: absolute;
+    border-radius: 999px;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.78) 0%, rgba(56, 189, 248, 0.38) 52%, transparent 74%);
+    transform: scale(0);
+    animation: uiBtnRipple 0.46s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    pointer-events: none;
+    z-index: 2;
+}
+@keyframes uiBtnRipple {
+    0%   { opacity: 0.95; transform: scale(0); }
+    100% { opacity: 0; transform: scale(4.2); }
+}
+
+/* Anello d'impatto esterno sui CTA principali (Proposta 3) */
+.ui-impact-ring {
+    position: fixed;
+    border: 2px solid #4ade80;
+    border-radius: 14px;
+    pointer-events: none;
+    z-index: 9998;
+    animation: uiImpactRing 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes uiImpactRing {
+    0%   { opacity: 0.88; transform: scale(1); }
+    100% { opacity: 0; transform: scale(1.14, 1.32); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .btn-primary::before, .btn-gold::before, .btn-accent::before,
+    .btn-secondary::before, .btn-danger::before, .play-cta-hero::before,
+    .ui-btn-ripple, .ui-impact-ring {
+        display: none !important;
+        animation: none !important;
+    }
+}
