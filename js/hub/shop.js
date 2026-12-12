@@ -7,9 +7,9 @@
  * 6. Convertitore Risorse (con Flying Resources swarm & count-up animato)
  */
 import { TOWER_DEFS, RARITY_INFO, RARITY_ORDER, MAX_CARD_LEVEL, getCardCopyCost } from '../config/towers.js';
-import { CRATES, SHOP_CONVERSIONS, ENERGY_CHARGE_PACKS, GEM_PACKS } from '../config/progression.js';
-import { getChestSvg, getTowerSvg, inlineCurrSvg, SVG_ENERGY, uiIcon } from '../assets/svg-icons.js';
-import { profile, isAdmin, callbacks, addEnergy, syncEnergy, ENERGY_OVERFLOW_MAX, getLabBonuses } from '../core/state.js';
+import { CRATES, KEY_ORDER, KEY_TIERS, resolveCrateById, SHOP_CONVERSIONS, ENERGY_CHARGE_PACKS, GEM_PACKS } from '../config/progression.js';
+import { getChestSvg, getTowerSvg, inlineCurrSvg, inlineKeySvg, SVG_ENERGY, uiIcon } from '../assets/svg-icons.js';
+import { profile, isAdmin, callbacks, addEnergy, syncEnergy, ENERGY_OVERFLOW_MAX, getLabBonuses, getKeyCount, addKeys, spendKeys } from '../core/state.js';
 import { playSfx } from '../core/audio.js';
 import { showToast, bumpElement, flyRewardToCounter } from '../core/ui-utils.js';
 import { saveProfile } from '../core/storage.js';
@@ -34,23 +34,50 @@ function randInt(min, max) {
 function renderShopCardItem(item, mult = 1) {
     const totAmt = item.amount * mult;
     const totCost = item.gemCost * mult;
-    const titleTxt = mult > 1 ? `+${totAmt} ${item.curr === 'tech' ? 'Ingranaggi' : 'Chiavi'}` : item.title;
+    const isKey = Boolean(item.keyTier);
+    const keyMeta = isKey ? KEY_TIERS[item.keyTier] : null;
+    const lockedByZone = isKey && !isAdmin() && (profile.unlockedLevel || 1) < (item.minZone || 1);
+    const titleTxt = mult > 1
+        ? `+${totAmt} ${item.curr === 'tech' ? 'Ingranaggi' : (keyMeta ? keyMeta.name : 'Chiavi')}`
+        : item.title;
+    const icoHtml = item.curr === 'energy'
+        ? `<span class="inline-curr-ico">${SVG_ENERGY}</span>`
+        : (isKey ? inlineKeySvg(item.keyTier) : inlineCurrSvg(item.curr === 'tech' ? 'gear' : 'key'));
     return `
-        <div class="shop-item">
+        <div class="shop-item ${lockedByZone ? 'shop-item-locked' : ''}">
             <div>
                 <div style="display:flex; justify-content:space-between; align-items:center; gap:4px 6px; flex-wrap:wrap;">
                     <span style="font-weight:800; font-size:14px; color:${item.color};">
-                        ${titleTxt} ${item.curr === 'energy' ? `<span class="inline-curr-ico">${SVG_ENERGY}</span>` : inlineCurrSvg(item.curr === 'tech' ? 'gear' : 'key')}
+                        ${titleTxt} ${icoHtml}
                     </span>
                     ${item.badge ? `<span class="badge" style="background:rgba(52,211,153,0.18); color:#34d399;">${item.badge}</span>` : ''}
                 </div>
-                <div style="font-size:11.5px; color:#94a3b8; margin-top:2px;">${item.sub}${mult > 1 ? ` (x${mult})` : ''}</div>
+                <div style="font-size:11.5px; color:#94a3b8; margin-top:2px;">${lockedByZone ? `Sblocca Zona ${item.minZone} per acquistare` : `${item.sub}${mult > 1 ? ` (x${mult})` : ''}`}</div>
             </div>
-            <button class="btn-secondary btn-md" ${profile.gems >= totCost ? '' : 'disabled'} onclick="buyShopItem('${item.curr}', ${totAmt}, ${totCost}, this)">
-                Compra${mult > 1 ? ` x${mult}` : ''} • ${totCost}${inlineCurrSvg('gem')}
+            <button class="btn-secondary btn-md" ${(!lockedByZone && profile.gems >= totCost) ? '' : 'disabled'} onclick="buyShopItem('${item.curr}', ${totAmt}, ${totCost}, this)">
+                ${lockedByZone ? `${uiIcon('lock')} Zona ${item.minZone}` : `Compra${mult > 1 ? ` x${mult}` : ''} • ${totCost}${inlineCurrSvg('gem')}`}
             </button>
         </div>
     `;
+}
+
+export function forgeKeyTier(fromTier, btnEl = null) {
+    const meta = KEY_TIERS[fromTier];
+    if (!meta || !meta.forgeNext) return;
+    const nextMeta = KEY_TIERS[meta.forgeNext];
+    if (!isAdmin() && (profile.unlockedLevel || 1) < meta.forgeReqZone) {
+        return showToast(`Sblocca prima la Zona ${meta.forgeReqZone} per forgiare ${nextMeta.name}!`);
+    }
+    if (getKeyCount(fromTier) < meta.forgeCost) {
+        return showToast(`Servono ${meta.forgeCost}× ${meta.name}!`);
+    }
+    spendKeys(fromTier, meta.forgeCost);
+    addKeys(meta.forgeNext, 1);
+    playSfx('upgrade');
+    saveProfile();
+    callbacks.renderHub();
+    flyRewardToCounter('keys', btnEl, 8);
+    showToast(`Forgiata +1 ${nextMeta.name}!`);
 }
 
 export function renderShopTab() {
@@ -62,14 +89,39 @@ export function renderShopTab() {
         passPromo.innerHTML = renderCompactPassBoxesHtml();
     }
 
-    // 2. CASSE & FORZIERI (5 Casse su 7 Rarità con apertura x1 / x5 / x10)
+    // 2. CASSE & FORZIERI (Barra Inventario 4 Chiavi + 6 Casse con Cap Rigido di Rarità)
     const grid = document.getElementById('crates-grid');
     if (grid) {
+        let keyBar = document.getElementById('shop-keybag-bar');
+        if (!keyBar) {
+            keyBar = document.createElement('div');
+            keyBar.id = 'shop-keybag-bar';
+            keyBar.className = 'shop-keybag-bar';
+            grid.parentElement.insertBefore(keyBar, grid);
+        }
+        keyBar.innerHTML = KEY_ORDER.map(tier => {
+            const km = KEY_TIERS[tier];
+            const cnt = getKeyCount(tier);
+            return `
+                <div class="keybag-pill" style="border-color:color-mix(in srgb, ${km.color} 45%, #24375c);" title="${km.name} (${km.zonesLbl})">
+                    <span class="keybag-ico">${inlineKeySvg(tier)}</span>
+                    <div class="keybag-meta">
+                        <span class="keybag-name" style="color:${km.color};">${km.short}</span>
+                        <span class="keybag-zones">${km.zonesLbl}</span>
+                    </div>
+                    <strong class="keybag-val">${cnt}</strong>
+                </div>
+            `;
+        }).join('');
+
         grid.innerHTML = '';
         CRATES.forEach((c) => {
-            const canBuy1 = profile.keys >= c.costKeys;
-            const canBuy5 = profile.keys >= c.costKeys * 5;
-            const canBuy10 = profile.keys >= c.costKeys * 10;
+            const ownedKeys = getKeyCount(c.keyTier);
+            const km = KEY_TIERS[c.keyTier] || KEY_TIERS.iron;
+            const maxRInfo = RARITY_INFO[c.maxRarity] || RARITY_INFO.common;
+            const canBuy1 = ownedKeys >= c.costKeys;
+            const canBuy5 = ownedKeys >= c.costKeys * 5;
+            const canBuy10 = ownedKeys >= c.costKeys * 10;
             const card = document.createElement('div');
             card.className = `crate-card tier-${c.id}`;
             card.innerHTML = `
@@ -79,7 +131,8 @@ export function renderShopTab() {
                     <div class="crate-svg-art">${getChestSvg(c.id, false)}</div>
                 </div>
                 <div style="text-align:center;">
-                    <div style="font-size:16.5px; font-weight:900;">${c.name}</div>
+                    <div style="font-size:16px; font-weight:900;">${c.name}</div>
+                    <div style="font-size:10.5px; font-weight:800; color:${maxRInfo.color}; margin-top:2px;">Cap Max: ${maxRInfo.label} • ${km.name}</div>
                     <div style="font-size:11px; color:#94a3b8; margin-top:2px;">${c.desc}</div>
                 </div>
                 <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:4px 8px; font-size:10px; font-weight:800; background:rgba(11,17,32,0.75); padding:6px 6px; border-radius:10px;">
@@ -87,14 +140,14 @@ export function renderShopTab() {
                 </div>
                 <div class="crate-btn-stack">
                     <button class="btn-primary btn-md" ${canBuy1 ? '' : 'disabled'} onclick="openCrate('${c.id}', 1)">
-                        Apri x1 (${c.cardsCount}) • ${c.costKeys}${inlineCurrSvg('key')}
+                        Apri x1 (${c.cardsCount}) • ${c.costKeys}${inlineKeySvg(c.keyTier)}
                     </button>
                     <div class="crate-multi-row">
                         <button type="button" class="crate-multi-btn btn-md" ${canBuy5 ? '' : 'disabled'} onclick="openCrate('${c.id}', 5)">
-                            x5 • ${c.costKeys * 5}${inlineCurrSvg('key')}
+                            x5 • ${c.costKeys * 5}${inlineKeySvg(c.keyTier)}
                         </button>
                         <button type="button" class="crate-multi-btn btn-md" ${canBuy10 ? '' : 'disabled'} onclick="openCrate('${c.id}', 10)">
-                            x10 • ${c.costKeys * 10}${inlineCurrSvg('key')}
+                            x10 • ${c.costKeys * 10}${inlineKeySvg(c.keyTier)}
                         </button>
                     </div>
                 </div>
@@ -187,18 +240,57 @@ export function renderShopTab() {
     }
     const keysGrid = document.getElementById('shop-keys-grid');
     if (keysGrid) {
+        keysGrid.className = 'shop-row-grid shop-cols-4';
         keysGrid.innerHTML = SHOP_CONVERSIONS
-            .filter(it => it.curr === 'keys')
+            .filter(it => Boolean(it.keyTier))
             .map(it => renderShopCardItem(it, shopBuyQty))
             .join('');
+
+        // Forgia Chiavi Anti-Accumulo (5 Tier N -> 1 Tier N+1, sbloccata solo al raggiungimento della Zona)
+        let forgeWrap = document.getElementById('shop-key-forge-wrap');
+        if (!forgeWrap) {
+            forgeWrap = document.createElement('div');
+            forgeWrap.id = 'shop-key-forge-wrap';
+            keysGrid.parentElement.appendChild(forgeWrap);
+        }
+        const recipes = KEY_ORDER.filter(t => KEY_TIERS[t].forgeNext);
+        forgeWrap.innerHTML = `
+            <div class="shop-sub-heading">${uiIcon('wrench')} Forgia Chiavi (Anti-Accumulo: 5 → 1)</div>
+            <div class="shop-row-grid shop-cols-3">
+                ${recipes.map(fromTier => {
+                    const fm = KEY_TIERS[fromTier];
+                    const tm = KEY_TIERS[fm.forgeNext];
+                    const owned = getKeyCount(fromTier);
+                    const zoneOk = admin || (profile.unlockedLevel || 1) >= fm.forgeReqZone;
+                    const canForge = zoneOk && owned >= fm.forgeCost;
+                    return `
+                        <div class="shop-item ${zoneOk ? '' : 'shop-item-locked'}">
+                            <div>
+                                <div style="font-weight:900; font-size:13.5px; color:${tm.color};">
+                                    ${fm.forgeCost}${inlineKeySvg(fromTier)} → 1${inlineKeySvg(fm.forgeNext)} ${tm.short}
+                                </div>
+                                <div style="font-size:11px; color:#94a3b8; margin-top:2px;">
+                                    ${zoneOk ? `Possiedi ${owned}/${fm.forgeCost} ${fm.name}` : `Richiede Zona ${fm.forgeReqZone} sbloccata`}
+                                </div>
+                            </div>
+                            <button type="button" class="btn-secondary btn-md" ${canForge ? '' : 'disabled'} onclick="forgeKeyTier('${fromTier}', this)">
+                                ${zoneOk ? `Forgia +1${inlineKeySvg(fm.forgeNext)}` : `${uiIcon('lock')} Zona ${fm.forgeReqZone}`}
+                            </button>
+                        </div>
+                    `;
+                }).join('')}
+            </div>
+        `;
     }
 }
 
-/* DETTAGLIO CASSE MIGLIORATO: Barre Probabilità Colorate + Miniature SVG Torri per Rarità */
+/* DETTAGLIO CASSE MIGLIORATO: Chiave Richiesta, Tetto Max Rarità, Barre Probabilità & Miniature SVG Torri */
 export function showCrateInfo(crateId) {
-    const c = CRATES.find(x => x.id === crateId);
+    const c = resolveCrateById(crateId);
     if (!c) return;
     const lab = getLabBonuses();
+    const km = KEY_TIERS[c.keyTier] || KEY_TIERS.iron;
+    const maxR = RARITY_INFO[c.maxRarity] || RARITY_INFO.common;
     document.getElementById('crate-info-title').textContent = `${c.name} — Contenuto & Probabilità`;
     const listByRarity = RARITY_ORDER.filter(r => (c.weights[r] || 0) > 0).map((r) => {
         const towers = Object.values(TOWER_DEFS).filter(t => t.rarity === r);
@@ -232,8 +324,9 @@ export function showCrateInfo(crateId) {
     document.getElementById('crate-info-body').innerHTML = `
         <div style="display:flex; align-items:center; gap:12px; background:rgba(11,17,32,0.78); padding:10px 12px; border-radius:12px; border:1px solid var(--border);">
             <div style="width:52px; height:44px; flex-shrink:0;">${getChestSvg(c.id, false)}</div>
-            <div style="font-size:12px; color:#cbd5e1; line-height:1.4;">
-                Ogni apertura garantisce <strong>${c.cardsCount} slot torre</strong> con copie proporzionali alla rarità${lab.chestLuckPct > 0 ? ` • <strong style="color:#e879f9;">+${Math.round(lab.chestLuckPct)}% Fortuna Lab attiva</strong>` : ''}.
+            <div style="font-size:12px; color:#cbd5e1; line-height:1.45;">
+                Richiede <strong style="color:${km.color};">${c.costKeys}× ${km.name}</strong> ${inlineKeySvg(c.keyTier)} (${km.zonesLbl}) • Tetto Max: <strong style="color:${maxR.color};">${maxR.label}</strong>.<br>
+                Garantisce <strong>${c.cardsCount} slot torre</strong>${lab.chestLuckPct > 0 ? ` • <strong style="color:#e879f9;">+${Math.round(lab.chestLuckPct)}% Fortuna Lab</strong>` : ''}.
             </div>
         </div>
         ${listByRarity}
@@ -845,12 +938,14 @@ export function revealAllCrateCards() {
 }
 
 export function openCrateDirect(crateId, isFreeReward = false, count = 1) {
-    const c = CRATES.find(x => x.id === crateId) || CRATES[0];
+    const c = resolveCrateById(crateId);
+    const km = KEY_TIERS[c.keyTier] || KEY_TIERS.iron;
     const openCount = Math.max(1, Math.min(10, Number(count) || 1));
     const totalKeyCost = c.costKeys * openCount;
     if (!isFreeReward) {
-        if (profile.keys < totalKeyCost) return showToast(`Servono ${totalKeyCost} Chiavi!`);
-        profile.keys -= totalKeyCost;
+        if (!spendKeys(c.keyTier, totalKeyCost)) {
+            return showToast(`Servono ${totalKeyCost}× ${km.name}!`);
+        }
     }
 
     clearUnpackTimers();
@@ -1058,6 +1153,21 @@ export function buyShopItem(curr, amount, gemCost, btnEl = null) {
         flyRewardToCounter('energy', btnEl, 9);
         return showToast(`+${got} Energia ricaricata!`);
     }
+    if (curr.startsWith('key_')) {
+        const tier = curr.slice(4);
+        const km = KEY_TIERS[tier] || KEY_TIERS.iron;
+        if (!isAdmin() && (profile.unlockedLevel || 1) < km.minZone) {
+            return showToast(`Sblocca Zona ${km.minZone} per acquistare ${km.name}!`);
+        }
+        const prevTot = profile.keys || 0;
+        profile.gems -= gemCost;
+        addKeys(tier, amount);
+        playSfx('coin');
+        saveProfile();
+        callbacks.renderHub();
+        flyRewardToCounter('keys', btnEl, 10, { from: prevTot, to: profile.keys });
+        return showToast(`Acquistat${amount === 1 ? 'a' : 'e'} +${amount} ${km.name}!`);
+    }
     const prev = profile[curr] || 0;
     profile.gems -= gemCost;
     profile[curr] = prev + amount;
@@ -1065,5 +1175,5 @@ export function buyShopItem(curr, amount, gemCost, btnEl = null) {
     saveProfile();
     callbacks.renderHub();
     flyRewardToCounter(curr, btnEl, 10, { from: prev, to: profile[curr] });
-    showToast(`Acquistati +${amount} ${curr === 'tech' ? '⚙️ Ingranaggi' : '🗝️ Chiavi'}!`);
+    showToast(`Acquistati +${amount} ${curr === 'tech' ? 'Ingranaggi' : 'Chiavi'}!`);
 }

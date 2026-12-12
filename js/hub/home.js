@@ -2,9 +2,9 @@
 import { LEVELS } from '../config/levels.js';
 import { TOWER_DEFS, RARITY_INFO } from '../config/towers.js';
 import { ENEMY_DEFS } from '../config/enemies.js';
-import { BOUNTY_DEFS, getBountySpec, BATTLE_PASS_TIERS, PASS_XP_PER_TIER, DAILY_MISSION_POOL } from '../config/progression.js';
-import { getChestSvg, getTowerSvg, inlineCurrSvg, getEnemyMiniSvg, SVG_POWER, SVG_ENERGY, uiIcon } from '../assets/svg-icons.js';
-import { profile, getZoneProg, uiState, game, computeCommanderPower, getPassTier, addPassXp, callbacks, syncEnergy, addEnergy, formatEnergyTimer, syncDailyMissions } from '../core/state.js';
+import { BOUNTY_DEFS, getBountySpec, BATTLE_PASS_TIERS, PASS_XP_PER_TIER, DAILY_MISSION_POOL, KEY_TIERS, getZoneKeyTier } from '../config/progression.js';
+import { getChestSvg, getTowerSvg, inlineCurrSvg, inlineKeySvg, getEnemyMiniSvg, SVG_POWER, SVG_ENERGY, uiIcon } from '../assets/svg-icons.js';
+import { profile, getZoneProg, uiState, game, computeCommanderPower, getPassTier, addPassXp, callbacks, syncEnergy, addEnergy, formatEnergyTimer, syncDailyMissions, addKeys } from '../core/state.js';
 import { playSfx } from '../core/audio.js';
 import { showToast, bumpElement, flyRewardToCounter, haptic } from '../core/ui-utils.js';
 import { saveProfile } from '../core/storage.js';
@@ -222,8 +222,9 @@ export function renderHomeTab() {
         powerPill.innerHTML = `<span class="power-ico" aria-hidden="true">${SVG_POWER}</span><span>${myPower} / Cons. ${rec}</span>`;
     }
 
+    const kmZone = KEY_TIERS[lv.keyTier || getZoneKeyTier(lv.id)] || KEY_TIERS.iron;
     document.getElementById('home-zone-title').textContent = lv.name;
-    document.getElementById('home-zone-desc').textContent = lv.desc;
+    document.getElementById('home-zone-desc').innerHTML = `${lv.desc} • <strong style="color:${kmZone.color};">Drop: ${inlineKeySvg(kmZone.id)} ${kmZone.name}</strong>`;
     const diffEl = document.getElementById('home-zone-diff');
     diffEl.textContent = lv.diff;
     diffEl.style.color = lv.diffColor;
@@ -273,7 +274,7 @@ export function renderHomeTab() {
         btn.innerHTML = `
             <div style="font-size:10px; font-weight:900; color:${claimed ? '#34d399' : (reached ? '#fbbf24' : '#94a3b8')};">ROUND ${ms}</div>
             <div class="ms-chest-svg">${getChestSvg(rw.chest, claimed)}</div>
-            <div class="ms-rewards-line">${rw.tech}${inlineCurrSvg('tech')} ${rw.keys}${inlineCurrSvg('keys')}</div>
+            <div class="ms-rewards-line">${rw.tech}${inlineCurrSvg('tech')} ${rw.keys}${inlineKeySvg(rw.keyTier || lv.keyTier || 'iron')}</div>
             <span class="ms-tag" style="background:${claimed ? 'rgba(52,211,153,0.18)' : (reached ? '#fbbf24' : 'rgba(15,23,42,0.8)')}; color:${claimed ? '#34d399' : (reached ? '#0b1120' : '#64748b')};">
                 ${claimed ? '✓ Presa' : (reached ? 'Riscatta!' : 'Bloccata')}
             </span>
@@ -508,7 +509,8 @@ export function claimBounty(bountyKey) {
     st.tier += 1;
 
     if (spec.rewardType === 'keys') {
-        profile.keys += spec.reward;
+        const tier = getZoneKeyTier(profile.unlockedLevel || 1);
+        addKeys(tier, spec.reward);
         bumpElement('curr-keys');
     } else if (spec.rewardType === 'gems') {
         profile.gems += spec.reward;
@@ -546,9 +548,11 @@ export function claimMilestoneReward(zoneId, milestone) {
     if (zp.bestRound < milestone || zp.claimed[milestone]) return;
 
     const rw = lv.milestones[milestone];
+    const kTier = rw.keyTier || lv.keyTier || getZoneKeyTier(lv.id);
+    const km = KEY_TIERS[kTier] || KEY_TIERS.iron;
     zp.claimed[milestone] = true;
     profile.tech += rw.tech;
-    profile.keys += rw.keys;
+    addKeys(kTier, rw.keys);
     profile.gems += rw.gems;
     playSfx('chest');
     saveProfile();
@@ -564,8 +568,8 @@ export function claimMilestoneReward(zoneId, milestone) {
             <strong style="color:#38bdf8;">${inlineCurrSvg('tech')} Ingranaggi</strong>
             <strong style="color:#34d399;">+${rw.tech}</strong>
         </div>
-        <div class="crate-reward-row" style="border-color:#fbbf24; animation-delay:0.16s;">
-            <strong style="color:#fbbf24;">${inlineCurrSvg('keys')} Chiavi Cassa</strong>
+        <div class="crate-reward-row" style="border-color:${km.color}; animation-delay:0.16s;">
+            <strong style="color:${km.color};">${inlineKeySvg(kTier)} ${km.name}</strong>
             <strong style="color:#34d399;">+${rw.keys}</strong>
         </div>
         <div class="crate-reward-row" style="border-color:#c084fc; animation-delay:0.24s;">

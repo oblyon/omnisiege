@@ -17,6 +17,7 @@ export function defaultProfile() {
     return {
         tech: 15,
         keys: 1,
+        keyBag: { iron: 1, gold: 0, diamond: 0, astral: 0 },
         gems: 20,
         unlockedLevel: 1,
         currentZone: 1,
@@ -218,10 +219,35 @@ export function mergeProfile(parsed) {
         claimedPlus: sameSeason && bpSrc.claimedPlus && typeof bpSrc.claimedPlus === 'object' ? { ...bpSrc.claimedPlus } : {}
     };
 
+    // Migrazione retrocompatibile delle vecchie chiavi generiche -> keyBag (4 Tier)
+    let keyBag;
+    if (parsed.keyBag && typeof parsed.keyBag === 'object') {
+        keyBag = {
+            iron:    Math.max(0, Math.floor(Number(parsed.keyBag.iron) || 0)),
+            gold:    Math.max(0, Math.floor(Number(parsed.keyBag.gold) || 0)),
+            diamond: Math.max(0, Math.floor(Number(parsed.keyBag.diamond) || 0)),
+            astral:  Math.max(0, Math.floor(Number(parsed.keyBag.astral) || 0))
+        };
+    } else {
+        const legacy = Math.max(0, Math.floor(Number.isFinite(Number(parsed.keys)) ? Number(parsed.keys) : def.keys));
+        if (unlockedLevel >= 5) {
+            const g = Math.floor(legacy * 0.4);
+            const d = Math.floor(legacy * 0.2);
+            keyBag = { iron: Math.max(0, legacy - g - d), gold: g, diamond: d, astral: 0 };
+        } else if (unlockedLevel >= 3) {
+            const g = Math.floor(legacy * 0.4);
+            keyBag = { iron: Math.max(0, legacy - g), gold: g, diamond: 0, astral: 0 };
+        } else {
+            keyBag = { iron: legacy, gold: 0, diamond: 0, astral: 0 };
+        }
+    }
+    const totalKeys = keyBag.iron + keyBag.gold + keyBag.diamond + keyBag.astral;
+
     return {
         ...def,
         tech: Math.max(0, Number.isFinite(Number(parsed.tech)) ? Number(parsed.tech) : def.tech),
-        keys: Math.max(0, Number.isFinite(Number(parsed.keys)) ? Number(parsed.keys) : def.keys),
+        keys: totalKeys,
+        keyBag,
         gems: Math.max(0, Number.isFinite(Number(parsed.gems)) ? Number(parsed.gems) : def.gems),
         energyCharges: Math.max(0, Number.isFinite(Number(parsed.energyCharges)) ? Math.floor(Number(parsed.energyCharges)) : def.energyCharges),
         unlockedLevel,
@@ -279,6 +305,44 @@ export function invalidateLabCache() {
 export function setProfile(nextProfile) {
     profile = nextProfile;
     invalidateLabCache();
+}
+
+export function ensureKeyBag(prof = profile) {
+    if (!prof.keyBag || typeof prof.keyBag !== 'object') {
+        prof.keyBag = { iron: Math.max(0, Math.floor(Number(prof.keys) || 0)), gold: 0, diamond: 0, astral: 0 };
+    }
+    return prof.keyBag;
+}
+
+export function getKeyCount(tier = 'iron', prof = profile) {
+    const bag = ensureKeyBag(prof);
+    return Math.max(0, Math.floor(Number(bag[tier]) || 0));
+}
+
+export function getTotalKeys(prof = profile) {
+    const bag = ensureKeyBag(prof);
+    const sum = (bag.iron || 0) + (bag.gold || 0) + (bag.diamond || 0) + (bag.astral || 0);
+    prof.keys = sum;
+    return sum;
+}
+
+export function addKeys(tier = 'iron', amount = 1, prof = profile) {
+    const bag = ensureKeyBag(prof);
+    const k = ['iron', 'gold', 'diamond', 'astral'].includes(tier) ? tier : 'iron';
+    const amt = Math.max(0, Math.floor(Number(amount) || 0));
+    bag[k] = (bag[k] || 0) + amt;
+    prof.keys = getTotalKeys(prof);
+    return bag[k];
+}
+
+export function spendKeys(tier = 'iron', amount = 1, prof = profile) {
+    const bag = ensureKeyBag(prof);
+    const k = ['iron', 'gold', 'diamond', 'astral'].includes(tier) ? tier : 'iron';
+    const amt = Math.max(0, Math.floor(Number(amount) || 0));
+    if ((bag[k] || 0) < amt) return false;
+    bag[k] -= amt;
+    prof.keys = getTotalKeys(prof);
+    return true;
 }
 
 export function getSkill(id) {

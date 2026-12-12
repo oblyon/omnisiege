@@ -17,55 +17,86 @@ export const FIREBASE_CONFIG = {
     appId: '1:137663678628:web:2697344420e837d6de3e31'
 };
 
-/* 5 CASSE SU 7 RARITÀ CON NUMERO COPIE VARIABILE IN PROPORZIONE ALLA RARITÀ */
+/* SISTEMA A 4 CHIAVI PROGRESSIVE (ANTI-CHEESE: OGNI TIER DROPPATO NELLA PROPRIA FASCIA MONDI) */
+export const KEY_ORDER = ['iron', 'gold', 'diamond', 'astral'];
+export const KEY_TIERS = {
+    iron:    { id: 'iron',    name: 'Chiave di Ferro',      short: 'Ferro',    color: '#cbd5e1', minZone: 1, zonesLbl: 'Mondi 1–2',  forgeNext: 'gold',    forgeCost: 5, forgeReqZone: 3 },
+    gold:    { id: 'gold',    name: 'Chiave Dorata',        short: 'Oro',      color: '#facc15', minZone: 3, zonesLbl: 'Mondi 3–4',  forgeNext: 'diamond', forgeCost: 5, forgeReqZone: 5 },
+    diamond: { id: 'diamond', name: 'Chiave Diamantata',    short: 'Diamante', color: '#38bdf8', minZone: 5, zonesLbl: 'Mondi 5–6',  forgeNext: 'astral',  forgeCost: 5, forgeReqZone: 7 },
+    astral:  { id: 'astral',  name: 'Chiave Astrale',       short: 'Astrale',  color: '#e879f9', minZone: 7, zonesLbl: 'Mondi 7–12', forgeNext: null,      forgeCost: 0, forgeReqZone: 99 }
+};
+
+export function getZoneKeyTier(zoneId = 1) {
+    const z = Number(zoneId) || 1;
+    if (z <= 2) return 'iron';
+    if (z <= 4) return 'gold';
+    if (z <= 6) return 'diamond';
+    return 'astral';
+}
+
+/* 6 CASSE PROGRESSIVE CON CHIAVE DEDICATA E CAP RIGIDO DI RARITÀ (ZERO SKIP PREMATURO) */
 export const CRATES = [
     {
-        id: 'bronze', name: 'Cassa di Bronzo', costKeys: 1, cardsCount: 2,
-        aura: '#d97706',
-        weights: { common: 48, uncommon: 28, rare: 18, epic: 5, legendary: 1, mythic: 0, divine: 0 },
-        copyRanges: { common: [4, 7], uncommon: [3, 5], rare: [2, 4], epic: [1, 2], legendary: [1, 1], mythic: [1, 1], divine: [1, 1] },
-        desc: 'Ottima per accumulare rapidamente carte Comuni, Non Comuni e Rare.'
+        id: 'wood', name: 'Cassa di Legno', keyTier: 'iron', costKeys: 1, cardsCount: 2,
+        maxRarity: 'uncommon', aura: '#94a3b8',
+        weights: { common: 75, uncommon: 25, rare: 0, epic: 0, legendary: 0, mythic: 0, divine: 0 },
+        copyRanges: { common: [4, 7], uncommon: [2, 4], rare: [0, 0], epic: [0, 0], legendary: [0, 0], mythic: [0, 0], divine: [0, 0] },
+        desc: 'Tetto max Non Comune. Ideale per potenziare le torri base nei Mondi 1–2.'
     },
     {
-        id: 'gold', name: 'Cassa d\'Oro', costKeys: 3, cardsCount: 4,
-        aura: '#eab308',
-        weights: { common: 16, uncommon: 22, rare: 34, epic: 21, legendary: 6, mythic: 1, divine: 0 },
-        copyRanges: { common: [6, 11], uncommon: [5, 8], rare: [4, 7], epic: [2, 4], legendary: [1, 2], mythic: [1, 1], divine: [1, 1] },
-        desc: 'Tante copie Rare ed Epiche con possibilità di Leggendarie e Mitiche.'
+        id: 'reinforced', name: 'Cassa Rinforzata', keyTier: 'iron', costKeys: 3, cardsCount: 3,
+        maxRarity: 'rare', aura: '#38bdf8',
+        weights: { common: 45, uncommon: 40, rare: 15, epic: 0, legendary: 0, mythic: 0, divine: 0 },
+        copyRanges: { common: [6, 10], uncommon: [4, 7], rare: [2, 4], epic: [0, 0], legendary: [0, 0], mythic: [0, 0], divine: [0, 0] },
+        desc: 'Tetto max Raro. Sblocca le prime torri Rare per affrontare i Mondi 3–4.'
     },
     {
-        id: 'crystal', name: 'Cassa di Cristallo', costKeys: 6, cardsCount: 5,
-        aura: '#c026d3',
-        weights: { common: 0, uncommon: 10, rare: 26, epic: 38, legendary: 19, mythic: 6, divine: 1 },
-        copyRanges: { common: [10, 16], uncommon: [7, 12], rare: [6, 10], epic: [3, 6], legendary: [1, 3], mythic: [1, 2], divine: [1, 1] },
-        desc: 'Zero Comuni! Alta probabilità di Epiche, Leggendarie e prime Mitiche.'
+        id: 'gold', name: 'Cassa d\'Oro', keyTier: 'gold', costKeys: 1, cardsCount: 4,
+        maxRarity: 'epic', aura: '#eab308',
+        weights: { common: 0, uncommon: 45, rare: 40, epic: 15, legendary: 0, mythic: 0, divine: 0 },
+        copyRanges: { common: [0, 0], uncommon: [5, 9], rare: [4, 7], epic: [2, 4], legendary: [0, 0], mythic: [0, 0], divine: [0, 0] },
+        desc: 'Tetto max Epico. Zero Comuni: potenzia Rare ed Epiche per i Mondi 3–5.'
     },
     {
-        id: 'mythic', name: 'Cassa Mitica', costKeys: 10, cardsCount: 6,
-        aura: '#f43f5e',
-        weights: { common: 0, uncommon: 0, rare: 14, epic: 34, legendary: 30, mythic: 17, divine: 5 },
-        copyRanges: { common: [14, 20], uncommon: [10, 15], rare: [9, 14], epic: [5, 9], legendary: [2, 4], mythic: [1, 3], divine: [1, 2] },
-        desc: 'Solo Rare+ con alte chance di Leggendarie, Mitiche (Droni, Nova) e Celesti!'
+        id: 'royal', name: 'Cassa Reale', keyTier: 'gold', costKeys: 3, cardsCount: 5,
+        maxRarity: 'legendary', aura: '#a855f7',
+        weights: { common: 0, uncommon: 0, rare: 45, epic: 40, legendary: 15, mythic: 0, divine: 0 },
+        copyRanges: { common: [0, 0], uncommon: [0, 0], rare: [6, 10], epic: [3, 6], legendary: [1, 3], mythic: [0, 0], divine: [0, 0] },
+        desc: 'Tetto max Leggendario. Solo Rare+, con prime carte Leggendarie.'
     },
     {
-        id: 'celestial', name: 'Cassa Celeste', costKeys: 15, cardsCount: 6,
-        aura: '#22d3ee',
-        weights: { common: 0, uncommon: 0, rare: 0, epic: 20, legendary: 34, mythic: 30, divine: 16 },
-        copyRanges: { common: [16, 22], uncommon: [12, 18], rare: [10, 16], epic: [7, 11], legendary: [3, 6], mythic: [2, 4], divine: [1, 3] },
-        desc: 'Forziere Supremo! Solo Epiche, Leggendarie, Mitiche e Celesti (Guglia, Crono).'
+        id: 'diamond', name: 'Cassa di Diamante', keyTier: 'diamond', costKeys: 1, cardsCount: 5,
+        maxRarity: 'mythic', aura: '#0ea5e9',
+        weights: { common: 0, uncommon: 0, rare: 0, epic: 45, legendary: 40, mythic: 15, divine: 0 },
+        copyRanges: { common: [0, 0], uncommon: [0, 0], rare: [0, 0], epic: [5, 9], legendary: [2, 5], mythic: [1, 3], divine: [0, 0] },
+        desc: 'Tetto max Mitico. Solo Epiche, Leggendarie e prime Mitiche (Mondi 5–6+).'
+    },
+    {
+        id: 'astral', name: 'Cassa Celeste', keyTier: 'astral', costKeys: 1, cardsCount: 6,
+        maxRarity: 'divine', aura: '#e879f9',
+        weights: { common: 0, uncommon: 0, rare: 0, epic: 0, legendary: 45, mythic: 38, divine: 17 },
+        copyRanges: { common: [0, 0], uncommon: [0, 0], rare: [0, 0], epic: [0, 0], legendary: [4, 7], mythic: [2, 5], divine: [1, 3] },
+        desc: 'Forziere Endgame Supremo! Solo Leggendarie, Mitiche e Celesti (Mondi 7+).'
     }
 ];
 
-/* OFFERTE CONVERSIONE NEGOZIO (ESPANSE) */
+export const CRATE_ID_ALIAS = { bronze: 'wood', crystal: 'diamond', mythic: 'royal', celestial: 'astral' };
+export function resolveCrateById(id) {
+    const mapped = CRATE_ID_ALIAS[id] || id;
+    return CRATES.find(c => c.id === mapped) || CRATES[0];
+}
+
+/* OFFERTE CONVERSIONE NEGOZIO (CHIAVI SEPARATE PER TIER E VINCOLATE ALLA ZONA SBLOCCATA) */
 export const SHOP_CONVERSIONS = [
-    { id: 'energy_s', curr: 'energy', amount: 3, gemCost: 15, title: '+3 Energia',        sub: 'Tre partite extra subito',         color: '#facc15', badge: '' },
-    { id: 'energy_f', curr: 'energy', amount: 8, gemCost: 30, title: 'Ricarica Completa', sub: '+8 Energia (oltre il massimo)',    color: '#facc15', badge: '-33%' },
-    { id: 'gears_s',  curr: 'tech', amount: 80,   gemCost: 20,  title: '+80 Ingranaggi',   sub: 'Ricerca e potenziamento carte', color: '#38bdf8', badge: '' },
-    { id: 'gears_m',  curr: 'tech', amount: 260,  gemCost: 55,  title: '+260 Ingranaggi',  sub: 'Pacchetto tattico risparmio',   color: '#38bdf8', badge: '-18%' },
-    { id: 'gears_xl', curr: 'tech', amount: 650,  gemCost: 120, title: '+650 Ingranaggi',  sub: 'Scorta XL per albero Ricerca',  color: '#38bdf8', badge: '-26%' },
-    { id: 'keys_s',   curr: 'keys', amount: 2,    gemCost: 25,  title: '+2 Chiavi Cassa',  sub: 'Per Casse Bronzo e Oro',        color: '#fbbf24', badge: '' },
-    { id: 'keys_m',   curr: 'keys', amount: 6,    gemCost: 65,  title: '+6 Chiavi Cassa',  sub: 'Scorta per Cassa Cristallo',    color: '#fbbf24', badge: '-14%' },
-    { id: 'keys_xl',  curr: 'keys', amount: 14,   gemCost: 135, title: '+14 Chiavi Cassa', sub: 'Pronto per Casse Mitiche',      color: '#fbbf24', badge: '-23%' }
+    { id: 'energy_s',  curr: 'energy', amount: 3,   gemCost: 15,  title: '+3 Energia',          sub: 'Tre partite extra subito',         color: '#facc15', badge: '' },
+    { id: 'energy_f',  curr: 'energy', amount: 8,   gemCost: 30,  title: 'Ricarica Completa',   sub: '+8 Energia (oltre il massimo)',    color: '#facc15', badge: '-33%' },
+    { id: 'gears_s',   curr: 'tech',   amount: 80,  gemCost: 20,  title: '+80 Ingranaggi',      sub: 'Ricerca e potenziamento carte',    color: '#38bdf8', badge: '' },
+    { id: 'gears_m',   curr: 'tech',   amount: 260, gemCost: 55,  title: '+260 Ingranaggi',     sub: 'Pacchetto tattico risparmio',      color: '#38bdf8', badge: '-18%' },
+    { id: 'gears_xl',  curr: 'tech',   amount: 650, gemCost: 120, title: '+650 Ingranaggi',     sub: 'Scorta XL per albero Ricerca',     color: '#38bdf8', badge: '-26%' },
+    { id: 'key_iron',  curr: 'key_iron',    keyTier: 'iron',    minZone: 1, amount: 3, gemCost: 25,  title: '+3 Chiavi di Ferro',    sub: 'Per Casse Legno & Rinforzate', color: '#cbd5e1', badge: 'T1' },
+    { id: 'key_gold',  curr: 'key_gold',    keyTier: 'gold',    minZone: 3, amount: 2, gemCost: 45,  title: '+2 Chiavi Dorate',      sub: 'Per Casse d\'Oro & Reali',     color: '#facc15', badge: 'T2' },
+    { id: 'key_diam',  curr: 'key_diamond', keyTier: 'diamond', minZone: 5, amount: 1, gemCost: 75,  title: '+1 Chiave Diamantata',  sub: 'Per Casse di Diamante',        color: '#38bdf8', badge: 'T3' },
+    { id: 'key_ast',   curr: 'key_astral',  keyTier: 'astral',  minZone: 7, amount: 1, gemCost: 125, title: '+1 Chiave Astrale',     sub: 'Per Casse Celesti Endgame',    color: '#e879f9', badge: 'T4' }
 ];
 
 /* PACCHETTI DIAMANTI (A PAGAMENTO PER UTENTI NORMALI, GRATIS SOLO PER ADMIN) */

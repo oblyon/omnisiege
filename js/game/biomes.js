@@ -771,43 +771,192 @@ function drawBiomeLandmarks25D(c, levelId, R, rand) {
     }
 }
 
+/* Palette 2.5D della parete estrusa + terrazza interna + abisso parallasse per TUTTI i 12 Mondi */
+const BIOME_DEPTH_PALETTES = {
+    1:  { cliffTop: '#1e293b', cliffBot: '#090f1e', rib: '#38bdf8', terrace: '#17233b', abyss1: '#050a14', abyss2: '#0c1c36', accent: '#38bdf8', kind: 'orbital' },
+    2:  { cliffTop: '#7c2d12', cliffBot: '#2e1005', rib: '#fb923c', terrace: '#3b170b', abyss1: '#140804', abyss2: '#331409', accent: '#fb923c', kind: 'canyon' },
+    3:  { cliffTop: '#0369a1', cliffBot: '#082032', rib: '#7dd3fc', terrace: '#0c2940', abyss1: '#040e1a', abyss2: '#0b2c47', accent: '#67e8f9', kind: 'glacier' },
+    4:  { cliffTop: '#44403c', cliffBot: '#1c1917', rib: '#f97316', terrace: '#291513', abyss1: '#1a0605', abyss2: '#450a0a', accent: '#f97316', kind: 'magma' },
+    5:  { cliffTop: '#4c1d95', cliffBot: '#1e0b3a', rib: '#e879f9', terrace: '#221142', abyss1: '#0b0518', abyss2: '#240e47', accent: '#c084fc', kind: 'arcane' },
+    6:  { cliffTop: '#500724', cliffBot: '#190412', rib: '#f43f5e', terrace: '#260b21', abyss1: '#0d0311', abyss2: '#2b0924', accent: '#f43f5e', kind: 'void' },
+    7:  { cliffTop: '#065f46', cliffBot: '#02221b', rib: '#34d399', terrace: '#072a23', abyss1: '#020e0d', abyss2: '#052b25', accent: '#10b981', kind: 'cyber' },
+    8:  { cliffTop: '#92400e', cliffBot: '#361604', rib: '#fde047', terrace: '#332007', abyss1: '#160b02', abyss2: '#422006', accent: '#facc15', kind: 'solar' },
+    9:  { cliffTop: '#166534', cliffBot: '#072413', rib: '#4ade80', terrace: '#0c2918', abyss1: '#040f09', abyss2: '#0a2917', accent: '#22c55e', kind: 'forest' },
+    10: { cliffTop: '#a16207', cliffBot: '#3d2405', rib: '#fde047', terrace: '#302009', abyss1: '#140d04', abyss2: '#362107', accent: '#f59e0b', kind: 'ruins' },
+    11: { cliffTop: '#3b0764', cliffBot: '#120526', rib: '#22d3ee', terrace: '#180d36', abyss1: '#070414', abyss2: '#1d0b3b', accent: '#a855f7', kind: 'abyss' },
+    12: { cliffTop: '#0e7490', cliffBot: '#082738', rib: '#fde047', terrace: '#0c2d42', abyss1: '#040f1c', abyss2: '#0b2f4a', accent: '#22d3ee', kind: 'celestial' }
+};
+
 /**
- * Restituisce un canvas offscreen (1080x1080 centrato) con il bioma Semi-2.5D della Zona.
- * Cache per levelId: disegnato una sola volta.
+ * Livello inferiore in profondità (Parallasse 2.5D 0.42x) dietro la piattaforma di combattimento.
+ * Personalizzato per ciascuno dei 12 Mondi (canyon, magma, ghiacciaio, abisso orbitale, nuvole celesti...).
+ */
+export function drawBiomeAbyssParallax(ctx, levelId, rect, cam, now) {
+    const p = BIOME_DEPTH_PALETTES[levelId] || BIOME_DEPTH_PALETTES[1];
+    const w = rect.width;
+    const h = rect.height;
+    const px = (cam.x || 0) * 0.42;
+    const py = (cam.y || 0) * 0.42;
+    const z = Math.max(0.65, (cam.zoom || 1) * 0.85);
+    const pulse = 0.5 + 0.5 * Math.sin(now * 0.0018);
+
+    ctx.save();
+    // Gradiente abissale profondo
+    const bgG = ctx.createRadialGradient(w * 0.5 + px * 0.5, h * 0.5 + py * 0.5, 40, w * 0.5, h * 0.5, Math.max(w, h) * 0.78);
+    bgG.addColorStop(0, p.abyss2);
+    bgG.addColorStop(1, p.abyss1);
+    ctx.fillStyle = bgG;
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.translate(w * 0.5 + px, h * 0.5 + py);
+    ctx.scale(z, z);
+
+    if (p.kind === 'magma' || p.kind === 'solar') {
+        // Fiumi di lava / plasma ribollente in profondità
+        ctx.strokeStyle = p.kind === 'magma' ? `rgba(249, 115, 22, ${0.22 + pulse * 0.14})` : `rgba(250, 204, 21, ${0.22 + pulse * 0.16})`;
+        ctx.lineWidth = 22;
+        ctx.lineCap = 'round';
+        for (let i = -3; i <= 3; i++) {
+            ctx.beginPath();
+            ctx.moveTo(-820, i * 165);
+            ctx.bezierCurveTo(-260, i * 165 - 70, 260, i * 165 + 70, 820, i * 165);
+            ctx.stroke();
+        }
+    } else if (p.kind === 'glacier' || p.kind === 'celestial') {
+        // Crepacci glaciali profondi / cascate di luce celeste
+        for (let i = -4; i <= 4; i++) {
+            ctx.fillStyle = p.kind === 'glacier'
+                ? `rgba(103, 232, 249, ${0.05 + (i % 2 === 0 ? 0.04 : 0.02)})`
+                : `rgba(254, 240, 138, ${0.04 + pulse * 0.035})`;
+            ctx.beginPath();
+            ctx.ellipse(i * 190, (i % 2) * 140, 150, 56, -0.35, 0, Math.PI * 2);
+            ctx.fill();
+        }
+    } else if (p.kind === 'canyon' || p.kind === 'ruins' || p.kind === 'forest') {
+        // Terrazze rocciose / chiome inferiori del canyon a gradoni
+        for (let ring = 0; ring < 3; ring++) {
+            const rad = 520 + ring * 135;
+            ctx.strokeStyle = p.rib;
+            ctx.globalAlpha = 0.12 - ring * 0.03;
+            ctx.lineWidth = 18;
+            ctx.beginPath();
+            ctx.arc(0, 38 + ring * 26, rad, 0, Math.PI * 2);
+            ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+    } else {
+        // Travi orbitali, anelli runici, circuiti o vortice cosmico nell'abisso
+        ctx.strokeStyle = p.accent;
+        ctx.globalAlpha = 0.12 + pulse * 0.05;
+        ctx.lineWidth = 2;
+        for (const r of [540, 650, 770]) {
+            ctx.beginPath();
+            ctx.setLineDash([18, 22]);
+            ctx.arc(0, 20, r, 0, Math.PI * 2);
+            ctx.stroke();
+        }
+        ctx.setLineDash([]);
+        for (let i = 0; i < 8; i++) {
+            const a = (i * Math.PI) / 4 + now * 0.00004;
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(a) * 440, Math.sin(a) * 440);
+            ctx.lineTo(Math.cos(a) * 860, Math.sin(a) * 860);
+            ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+    }
+
+    // Particelle/stelle fisse nell'abisso
+    const rand = seededRand(levelId * 3571 + 99);
+    ctx.fillStyle = p.accent;
+    for (let i = 0; i < 42; i++) {
+        const ax = (rand() - 0.5) * 1500;
+        const ay = (rand() - 0.5) * 1200;
+        const ar = 1.2 + rand() * 2.4;
+        ctx.globalAlpha = 0.18 + rand() * 0.32;
+        ctx.beginPath(); ctx.arc(ax, ay, ar, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+}
+
+/**
+ * Restituisce un canvas offscreen (1140x1140 centrato) con piattaforma 2.5D stratificata,
+ * parete rocciosa/metallica estrusa (36px), terrazza interna rialzata e landmark 2.5D per TUTTI i 12 Mondi.
  */
 export function getBiomeCanvas(levelId) {
     if (biomeCache.has(levelId)) return biomeCache.get(levelId);
-    const size = 1080;
+    const p = BIOME_DEPTH_PALETTES[levelId] || BIOME_DEPTH_PALETTES[1];
+    const size = 1140;
     const half = size / 2;
     const R = 485;
+    const cliffH = 38;
     const off = document.createElement('canvas');
     off.width = size;
     off.height = size;
     const c = off.getContext('2d');
     c.translate(half, half);
 
-    // --- PIATTAFORMA ARENA SEMI-2.5D (OMBRA SOTTO + BORDO ESTRUSO) ---
+    // 1. OMBRA PROFONDA PROIETTATA NELL'ABISSO SOTTOSTANTE
     c.save();
-    c.fillStyle = 'rgba(2, 6, 23, 0.72)';
-    c.beginPath(); c.arc(0, 26, R + 6, 0, Math.PI * 2); c.fill();
-    c.fillStyle = '#070b16';
-    c.beginPath(); c.arc(0, 15, R + 2, 0, Math.PI * 2); c.fill();
-    c.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+    c.fillStyle = 'rgba(2, 6, 23, 0.78)';
+    c.beginPath(); c.ellipse(4, cliffH + 18, R + 16, R + 10, 0, 0, Math.PI * 2); c.fill();
+
+    // 2. PARETE ESTRUSA 2.5D SPESSA (38px) CON GRADIENTE ROCCIOSO/METALLICO E COSTOLATURE VERTICALI
+    const cliffGrad = c.createLinearGradient(0, 0, 0, R + cliffH);
+    cliffGrad.addColorStop(0, p.cliffTop);
+    cliffGrad.addColorStop(0.55, p.cliffBot);
+    cliffGrad.addColorStop(1, '#04070f');
+    c.fillStyle = cliffGrad;
+    c.beginPath();
+    c.arc(0, cliffH, R + 2, 0, Math.PI, false);
+    c.lineTo(-R - 2, 0);
+    c.arc(0, 0, R + 2, Math.PI, 0, true);
+    c.closePath();
+    c.fill();
+    c.strokeStyle = '#04070f';
+    c.lineWidth = 3;
+    c.stroke();
+
+    // Costolature / scanalature verticali 2.5D sulla parete inferiore
+    c.strokeStyle = p.rib;
+    c.globalAlpha = 0.24;
+    c.lineWidth = 2;
+    for (let i = 1; i < 18; i++) {
+        const a = (i / 18) * Math.PI;
+        const rx = Math.cos(a) * R;
+        const ry = Math.sin(a) * R;
+        c.beginPath();
+        c.moveTo(rx, ry);
+        c.lineTo(rx, ry + cliffH - 2);
+        c.stroke();
+    }
+    // Fascia luminosa a mezza parete (strato geologico / circuito inferiore)
+    c.globalAlpha = 0.34;
     c.lineWidth = 2.5;
+    c.beginPath();
+    c.arc(0, cliffH * 0.52, R + 1, 0.08, Math.PI - 0.08);
     c.stroke();
     c.restore();
 
-    // Clip circolare morbido all'arena superiore
+    // 3. SUPERFICIE SUPERIORE ARENA CON CLIP CIRCOLARE
     c.save();
     c.beginPath();
     c.arc(0, 0, R, 0, Math.PI * 2);
     c.clip();
 
-    // Illuminazione direzionale 2.5D (luce morbida top-left → profondità bottom-right)
+    // Base cromatica della piattaforma (stacca chiaramente dall'abisso)
+    const surfGrad = c.createRadialGradient(-120, -140, 40, 0, 0, R);
+    surfGrad.addColorStop(0, p.terrace);
+    surfGrad.addColorStop(0.7, p.cliffBot);
+    surfGrad.addColorStop(1, '#070c18');
+    c.fillStyle = surfGrad;
+    c.fillRect(-R, -R, R * 2, R * 2);
+
+    // Illuminazione direzionale 2.5D (luce top-left -> ombra bottom-right)
     const dirLight = c.createLinearGradient(-R, -R, R, R);
-    dirLight.addColorStop(0, 'rgba(255, 255, 255, 0.055)');
-    dirLight.addColorStop(0.5, 'rgba(255, 255, 255, 0)');
-    dirLight.addColorStop(1, 'rgba(2, 6, 23, 0.34)');
+    dirLight.addColorStop(0, 'rgba(255, 255, 255, 0.075)');
+    dirLight.addColorStop(0.48, 'rgba(255, 255, 255, 0)');
+    dirLight.addColorStop(1, 'rgba(2, 6, 23, 0.36)');
     c.fillStyle = dirLight;
     c.fillRect(-R, -R, R * 2, R * 2);
 
@@ -825,13 +974,45 @@ export function getBiomeCanvas(levelId) {
     else if (levelId === 11) drawAbyssBiome(c, R, rand);
     else drawCelestialBiome(c, R, rand);
 
+    // 4. TERRAZZA DIFENSIVA INTERNA RIALZATA 2.5D (r=168 con bordo estruso + 4 rampe cardinali)
+    const tR = 168;
+    c.save();
+    c.fillStyle = 'rgba(2, 6, 23, 0.45)';
+    c.beginPath(); c.arc(0, 9, tR + 2, 0, Math.PI * 2); c.fill();
+    c.fillStyle = p.cliffBot;
+    c.beginPath(); c.arc(0, 5, tR, 0, Math.PI * 2); c.fill();
+    c.fillStyle = 'rgba(255, 255, 255, 0.035)';
+    c.beginPath(); c.arc(0, 0, tR, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = p.rib;
+    c.globalAlpha = 0.24;
+    c.lineWidth = 2;
+    c.stroke();
+    // 4 rampe d'accesso cardinali (N, E, S, O) con parapetti 2.5D
+    c.globalAlpha = 0.36;
+    for (let i = 0; i < 4; i++) {
+        c.save();
+        c.rotate((i * Math.PI) / 2);
+        c.fillStyle = p.cliffTop;
+        c.fillRect(tR - 6, -15, 26, 30);
+        c.strokeStyle = p.rib;
+        c.lineWidth = 1.5;
+        c.strokeRect(tR - 6, -15, 26, 30);
+        c.restore();
+    }
+    c.restore();
+
     // Landmark 2.5D estrusi con ombre proiettate sul perimetro scenico
     drawBiomeLandmarks25D(c, levelId, R, rand);
 
-    // Bordo superiore rialzato con bevel luminoso
-    c.strokeStyle = 'rgba(255, 255, 255, 0.16)';
-    c.lineWidth = 3;
-    c.beginPath(); c.arc(0, 0, R - 1.5, Math.PI * 0.9, Math.PI * 1.85); c.stroke();
+    // Bordo superiore rialzato con bevel luminoso top-left
+    c.strokeStyle = p.rib;
+    c.globalAlpha = 0.42;
+    c.lineWidth = 3.2;
+    c.beginPath(); c.arc(0, 0, R - 1.5, 0, Math.PI * 2); c.stroke();
+    c.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+    c.globalAlpha = 1;
+    c.lineWidth = 2.6;
+    c.beginPath(); c.arc(0, 0, R - 2.5, Math.PI * 0.95, Math.PI * 1.85); c.stroke();
 
     c.restore();
     biomeCache.set(levelId, off);

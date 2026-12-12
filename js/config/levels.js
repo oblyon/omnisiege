@@ -228,18 +228,38 @@ export const LEVELS = [
     }
 ];
 
-/* Bilanciamento v2.0: +50% durata per Zona (30 Wave), sfida strategica potenziata e Traguardi R.10 / R.20 / R.30 */
-for (const lv of LEVELS) {
+/* Bilanciamento v4.0: Curva Difficoltà calibrata per fascia di Rarità + Sistema 4 Chiavi Progressive & 6 Casse */
+const ZONE_BAL = [
+    // Z1–Z2: Comuni & Non Comuni -> Chiave di Ferro (wood / reinforced)
+    { hp: 1.35, dmg: 1.12, spd: 1.02, pwr: 120, keyTier: 'iron',    m10: { tech: 55,  keys: 1, gems: 14, chest: 'wood' },       m20: { tech: 95,  keys: 2, gems: 22, chest: 'wood' },       m30: { tech: 155, keys: 3, gems: 40, chest: 'reinforced' } },
+    { hp: 2.15, dmg: 1.36, spd: 1.06, pwr: 260, keyTier: 'iron',    m10: { tech: 80,  keys: 1, gems: 18, chest: 'wood' },       m20: { tech: 135, keys: 2, gems: 30, chest: 'reinforced' }, m30: { tech: 215, keys: 4, gems: 55, chest: 'reinforced' } },
+    // Z3–Z4: Rare & Epiche -> Chiave Dorata (gold / royal)
+    { hp: 3.35, dmg: 1.68, spd: 1.10, pwr: 460, keyTier: 'gold',    m10: { tech: 115, keys: 1, gems: 24, chest: 'reinforced' }, m20: { tech: 190, keys: 2, gems: 40, chest: 'gold' },       m30: { tech: 300, keys: 3, gems: 72, chest: 'gold' } },
+    { hp: 4.95, dmg: 2.05, spd: 1.13, pwr: 740, keyTier: 'gold',    m10: { tech: 155, keys: 1, gems: 32, chest: 'gold' },       m20: { tech: 250, keys: 2, gems: 52, chest: 'gold' },       m30: { tech: 395, keys: 3, gems: 92, chest: 'royal' } },
+    // Z5–Z6: Leggendarie + Moduli/Lab -> Chiave Diamantata (royal / diamond)
+    { hp: 7.40, dmg: 2.55, spd: 1.17, pwr: 1150, keyTier: 'diamond', m10: { tech: 210, keys: 1, gems: 42, chest: 'gold' },       m20: { tech: 340, keys: 2, gems: 68, chest: 'royal' },      m30: { tech: 530, keys: 2, gems: 118, chest: 'diamond' } },
+    { hp: 10.90, dmg: 3.10, spd: 1.21, pwr: 1700, keyTier: 'diamond', m10: { tech: 275, keys: 1, gems: 54, chest: 'royal' },      m20: { tech: 445, keys: 2, gems: 88, chest: 'diamond' },    m30: { tech: 690, keys: 3, gems: 150, chest: 'diamond' } },
+    // Z7–Z12: Endgame Mitiche & Celesti -> Chiave Astrale (diamond / astral)
+    { hp: 16.00, dmg: 3.75, spd: 1.24, pwr: 2450, keyTier: 'astral', m10: { tech: 350, keys: 1, gems: 68, chest: 'royal' },      m20: { tech: 560, keys: 2, gems: 110, chest: 'diamond' },   m30: { tech: 880, keys: 2, gems: 190, chest: 'astral' } },
+    { hp: 23.00, dmg: 4.45, spd: 1.27, pwr: 3450, keyTier: 'astral', m10: { tech: 440, keys: 1, gems: 85, chest: 'diamond' },    m20: { tech: 710, keys: 2, gems: 138, chest: 'diamond' },   m30: { tech: 1120, keys: 3, gems: 240, chest: 'astral' } },
+    { hp: 31.50, dmg: 5.15, spd: 1.29, pwr: 4550, keyTier: 'astral', m10: { tech: 545, keys: 2, gems: 105, chest: 'diamond' },   m20: { tech: 880, keys: 2, gems: 168, chest: 'astral' },    m30: { tech: 1400, keys: 3, gems: 295, chest: 'astral' } },
+    { hp: 42.50, dmg: 5.90, spd: 1.31, pwr: 5850, keyTier: 'astral', m10: { tech: 665, keys: 2, gems: 125, chest: 'diamond' },   m20: { tech: 1080, keys: 3, gems: 205, chest: 'astral' },   m30: { tech: 1720, keys: 4, gems: 355, chest: 'astral' } },
+    { hp: 57.00, dmg: 6.75, spd: 1.34, pwr: 7400, keyTier: 'astral', m10: { tech: 810, keys: 2, gems: 150, chest: 'astral' },    m20: { tech: 1320, keys: 3, gems: 245, chest: 'astral' },   m30: { tech: 2120, keys: 4, gems: 425, chest: 'astral' } },
+    { hp: 76.00, dmg: 7.70, spd: 1.37, pwr: 9400, keyTier: 'astral', m10: { tech: 980, keys: 3, gems: 185, chest: 'astral' },    m20: { tech: 1620, keys: 4, gems: 305, chest: 'astral' },   m30: { tech: 2650, keys: 5, gems: 520, chest: 'astral' } }
+];
+
+for (let i = 0; i < LEVELS.length; i++) {
+    const lv = LEVELS[i];
+    const b = ZONE_BAL[i] || ZONE_BAL[ZONE_BAL.length - 1];
     lv.waves = 30;
-    lv.hpMult = Number((lv.hpMult * 1.18).toFixed(2));
-    lv.dmgMult = Number((lv.dmgMult * 1.12).toFixed(2));
-    lv.spdMult = Number((lv.spdMult + 0.03).toFixed(2));
-    const m10 = lv.milestones[10];
-    const m15 = lv.milestones[15];
-    const m20 = lv.milestones[20];
+    lv.hpMult = b.hp;
+    lv.dmgMult = b.dmg;
+    lv.spdMult = b.spd;
+    lv.powerRec = b.pwr;
+    lv.keyTier = b.keyTier;
     lv.milestones = {
-        10: { tech: Math.round(m10.tech * 1.25), keys: m10.keys, gems: Math.round(m10.gems * 1.25), chest: m10.chest },
-        20: { tech: Math.round(m15.tech * 1.40), keys: m15.keys + 1, gems: Math.round(m15.gems * 1.40), chest: m15.chest },
-        30: { tech: Math.round(m20.tech * 1.55), keys: m20.keys + 2, gems: Math.round(m20.gems * 1.55), chest: m20.chest }
+        10: { ...b.m10, keyTier: b.keyTier },
+        20: { ...b.m20, keyTier: b.keyTier },
+        30: { ...b.m30, keyTier: b.keyTier }
     };
 }

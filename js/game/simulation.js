@@ -2,8 +2,9 @@
 import { TIERS, TOWER_DEFS } from '../config/towers.js';
 import { ENEMY_DEFS } from '../config/enemies.js';
 import { LEVELS } from '../config/levels.js';
-import { inlineCurrSvg, uiIcon } from '../assets/svg-icons.js';
-import { profile, game, getZoneProg, getSkill, getLabBonuses, addBountyProgress, addDailyProgress, addPassXp, callbacks, syncEnergy, consumeEnergy, addEnergy, formatEnergyTimer, ENERGY_COST } from '../core/state.js';
+import { KEY_TIERS, getZoneKeyTier } from '../config/progression.js';
+import { inlineCurrSvg, inlineKeySvg, uiIcon } from '../assets/svg-icons.js';
+import { profile, game, getZoneProg, getSkill, getLabBonuses, addBountyProgress, addDailyProgress, addPassXp, callbacks, syncEnergy, consumeEnergy, addEnergy, formatEnergyTimer, ENERGY_COST, addKeys } from '../core/state.js';
 import { playSfx, startBiomeMusic, setMusicBossMode, stopBiomeMusic } from '../core/audio.js';
 import { showToast, showWaveBanner, setWaveTimerUI } from '../core/ui-utils.js';
 import { saveProfile } from '../core/storage.js';
@@ -1502,7 +1503,9 @@ export function finishGame(victory, { abandoned = false } = {}) {
         rGears *= 2;
         showToast('✨ ANOMALIA COSMICA: Ingranaggi Raddoppiati (2x)!');
     }
-    const rKeys = abandoned ? 0 : (victory ? (isOldZone ? 1 : 2) : (completedRounds >= 12 ? 1 : 0));
+    const rKeys = abandoned ? 0 : (victory ? (isOldZone ? 1 : 2) : (completedRounds >= 15 ? 1 : 0));
+    const zoneKeyTier = lv.keyTier || getZoneKeyTier(lv.id);
+    const zoneKeyMeta = KEY_TIERS[zoneKeyTier] || KEY_TIERS.iron;
     const rawPassXp = Math.round((victory ? (80 + lv.id * 25) : Math.max(abandoned && completedRounds === 0 ? 0 : 8, completedRounds * 4)) * oldZoneMult * abandonMult);
     const gainedPassXp = rawPassXp > 0 ? addPassXp(rawPassXp) : 0;
 
@@ -1513,7 +1516,7 @@ export function finishGame(victory, { abandoned = false } = {}) {
     }
 
     profile.tech += rGears;
-    profile.keys += rKeys;
+    if (rKeys > 0) addKeys(zoneKeyTier, rKeys);
     profile.stats.gamesPlayed = (profile.stats.gamesPlayed || 0) + 1;
     profile.stats.totalKills = (profile.stats.totalKills || 0) + matchKills;
     profile.stats.totalBuilds = (profile.stats.totalBuilds || 0) + matchBuilds;
@@ -1565,7 +1568,7 @@ export function finishGame(victory, { abandoned = false } = {}) {
         <div class="insp-stat-box">${uiIcon('crown')} Pass XP: <strong style="color:#fbbf24;">+${gainedPassXp} XP</strong></div>
     `;
     document.getElementById('end-rewards').innerHTML = rKeys > 0
-        ? `Bottino Battaglia: +${rGears} ${inlineCurrSvg('gear')} Ingranaggi &bull; +${rKeys} ${inlineCurrSvg('key')} ${rKeys === 1 ? 'Chiave' : 'Chiavi'} &bull; +${gainedPassXp} XP Pass`
+        ? `Bottino Battaglia: +${rGears} ${inlineCurrSvg('gear')} Ingranaggi &bull; +${rKeys} ${inlineKeySvg(zoneKeyTier)} <strong style="color:${zoneKeyMeta.color};">${zoneKeyMeta.name}</strong> &bull; +${gainedPassXp} XP Pass`
         : `Bottino Battaglia: +${rGears} ${inlineCurrSvg('gear')} Ingranaggi &bull; +${gainedPassXp} XP Pass`;
 
     const msNote = document.getElementById('end-milestones-note');

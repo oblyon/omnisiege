@@ -2,15 +2,21 @@
 export const SVG_SPEAKER_ON = '<svg viewBox="0 0 32 32" fill="none"><path d="M15.2 6.4L8.4 11.8H4.2a2 2 0 0 0-2 2v5.4a2 2 0 0 0 2 2h4.2l6.8 5.4a1.4 1.4 0 0 0 2.3-1.1V7.5a1.4 1.4 0 0 0-2.3-1.1z" fill="#0B0F1A" transform="translate(0 1.8)"/><path d="M15.2 5.4L8.4 10.8H4.2a2 2 0 0 0-2 2v5.4a2 2 0 0 0 2 2h4.2l6.8 5.4a1.4 1.4 0 0 0 2.3-1.1V6.5a1.4 1.4 0 0 0-2.3-1.1z" fill="url(#gBlue)" stroke="#0B0F1A" stroke-width="2.4" stroke-linejoin="round"/><path d="M5.4 13h3.2l4.6-3.4" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.9"/><path d="M21 11a6.4 6.4 0 0 1 0 9M25 7.4a11.4 11.4 0 0 1 0 16.2" stroke="#0B0F1A" stroke-width="4.6" stroke-linecap="round"/><path d="M21 11a6.4 6.4 0 0 1 0 9M25 7.4a11.4 11.4 0 0 1 0 16.2" stroke="url(#gGold)" stroke-width="2.4" stroke-linecap="round"/></svg>';
 export const SVG_SPEAKER_OFF = '<svg viewBox="0 0 32 32" fill="none"><path d="M15.2 6.4L8.4 11.8H4.2a2 2 0 0 0-2 2v5.4a2 2 0 0 0 2 2h4.2l6.8 5.4a1.4 1.4 0 0 0 2.3-1.1V7.5a1.4 1.4 0 0 0-2.3-1.1z" fill="#0B0F1A" transform="translate(0 1.8)"/><path d="M15.2 5.4L8.4 10.8H4.2a2 2 0 0 0-2 2v5.4a2 2 0 0 0 2 2h4.2l6.8 5.4a1.4 1.4 0 0 0 2.3-1.1V6.5a1.4 1.4 0 0 0-2.3-1.1z" fill="url(#gSteel)" stroke="#0B0F1A" stroke-width="2.4" stroke-linejoin="round"/><path d="M20.6 11.4l7.6 8.2M28.2 11.4l-7.6 8.2" stroke="#0B0F1A" stroke-width="5.2" stroke-linecap="round"/><path d="M20.6 11.4l7.6 8.2M28.2 11.4l-7.6 8.2" stroke="url(#gRed)" stroke-width="2.6" stroke-linecap="round"/></svg>';
 
-export function getChestSvg(variant = 'bronze', opened = false) {
+export function getChestSvg(variant = 'wood', opened = false) {
     const palettes = {
-        bronze:    { body: '#78350F', body2: '#B45309', lid: '#D97706', lidHi: '#FBBF24', trim: '#FDE68A', trimDark: '#92400E', glow: '#FBBF24', gem: '#38BDF8', gemHi: '#E0F2FE' },
-        gold:      { body: '#854D0E', body2: '#CA8A04', lid: '#EAB308', lidHi: '#FEF08A', trim: '#FEF9C3', trimDark: '#A16207', glow: '#FDE047', gem: '#38BDF8', gemHi: '#ECFEFF' },
-        crystal:   { body: '#4C1D95', body2: '#7E22CE', lid: '#A855F7', lidHi: '#E9D5FF', trim: '#F5D0FE', trimDark: '#581C87', glow: '#E879F9', gem: '#22D3EE', gemHi: '#ECFEFF' },
-        mythic:    { body: '#7F1D1D', body2: '#BE123C', lid: '#F43F5E', lidHi: '#FECDD3', trim: '#FDE047', trimDark: '#9F1239', glow: '#FB7185', gem: '#FEF08A', gemHi: '#FFFFFF' },
-        celestial: { body: '#083344', body2: '#0E7490', lid: '#06B6D4', lidHi: '#CFFAFE', trim: '#FEF08A', trimDark: '#155E75', glow: '#67E8F9', gem: '#E879F9', gemHi: '#FDF4FF' }
+        wood:       { body: '#5C3A21', body2: '#8B5A2B', lid: '#A06938', lidHi: '#D4A373', trim: '#94A3B8', trimDark: '#475569', glow: '#CBD5E1', gem: '#94A3B8', gemHi: '#F1F5F9' },
+        reinforced: { body: '#334155', body2: '#475569', lid: '#64748B', lidHi: '#CBD5E1', trim: '#38BDF8', trimDark: '#0369A1', glow: '#38BDF8', gem: '#38BDF8', gemHi: '#E0F2FE' },
+        gold:       { body: '#854D0E', body2: '#CA8A04', lid: '#EAB308', lidHi: '#FEF08A', trim: '#FEF9C3', trimDark: '#A16207', glow: '#FDE047', gem: '#38BDF8', gemHi: '#ECFEFF' },
+        royal:      { body: '#581C87', body2: '#7E22CE', lid: '#9333EA', lidHi: '#E9D5FF', trim: '#FACC15', trimDark: '#B45309', glow: '#F59E0B', gem: '#F43F5E', gemHi: '#FFE4E6' },
+        diamond:    { body: '#0C4A6E', body2: '#0284C7', lid: '#0EA5E9', lidHi: '#BAE6FD', trim: '#E0F2FE', trimDark: '#0369A1', glow: '#38BDF8', gem: '#22D3EE', gemHi: '#FFFFFF' },
+        astral:     { body: '#3B0764', body2: '#6D28D9', lid: '#A855F7', lidHi: '#F5D0FE', trim: '#22D3EE', trimDark: '#0E7490', glow: '#E879F9', gem: '#FDE047', gemHi: '#FFFFFF' },
+        // Alias retrocompatibilità
+        bronze:     { body: '#5C3A21', body2: '#8B5A2B', lid: '#A06938', lidHi: '#D4A373', trim: '#94A3B8', trimDark: '#475569', glow: '#CBD5E1', gem: '#94A3B8', gemHi: '#F1F5F9' },
+        crystal:    { body: '#0C4A6E', body2: '#0284C7', lid: '#0EA5E9', lidHi: '#BAE6FD', trim: '#E0F2FE', trimDark: '#0369A1', glow: '#38BDF8', gem: '#22D3EE', gemHi: '#FFFFFF' },
+        mythic:     { body: '#581C87', body2: '#7E22CE', lid: '#9333EA', lidHi: '#E9D5FF', trim: '#FACC15', trimDark: '#B45309', glow: '#F59E0B', gem: '#F43F5E', gemHi: '#FFE4E6' },
+        celestial:  { body: '#3B0764', body2: '#6D28D9', lid: '#A855F7', lidHi: '#F5D0FE', trim: '#22D3EE', trimDark: '#0E7490', glow: '#E879F9', gem: '#FDE047', gemHi: '#FFFFFF' }
     };
-    const p = palettes[variant] || palettes.bronze;
+    const p = palettes[variant] || palettes.wood;
     const lidTransform = opened ? 'translate(0,-14) rotate(-14 60 36)' : 'translate(0,0)';
     const innerGlow = opened
         ? `<ellipse cx="60" cy="46" rx="38" ry="13" fill="${p.glow}" opacity="0.9"/><ellipse cx="60" cy="46" rx="24" ry="7" fill="#FFFFFF" opacity="0.75"/>`
@@ -139,8 +145,9 @@ export const SVG_GEAR = `<svg viewBox="0 0 64 64" fill="none">
     <path d="M18 19a18 18 0 0 1 22-3" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.9"/>
 </svg>`;
 
-/* CHIAVE: Tema 1 Glossy 3D inclinata -36° con rubino incastonato */
-export const SVG_KEY = `<svg viewBox="0 0 64 64" fill="none">
+/* 4 CHIAVI PROGRESSIVE 2.5D (Ferro, Oro, Diamante, Astrale) */
+function buildKeySvg(sideFill, topGrad, gemBg, gemFill, gemHi, shineCol = '#FFFFFF') {
+    return `<svg viewBox="0 0 64 64" fill="none">
     <g transform="rotate(-36 32 32)">
         <g transform="translate(0 4)" fill="#0B0F1A">
             <circle cx="19" cy="31" r="14.5"/>
@@ -148,17 +155,25 @@ export const SVG_KEY = `<svg viewBox="0 0 64 64" fill="none">
             <rect x="43" y="34" width="6.5" height="11" rx="2"/>
             <rect x="52" y="34" width="6.5" height="14" rx="2"/>
         </g>
-        <circle cx="19" cy="33" r="14.5" fill="#B45309" stroke="#0B0F1A" stroke-width="3.6"/>
-        <path d="M31 27h26a4 4 0 0 1 4 4v4a4 4 0 0 1-4 4h-1.5v10a2.5 2.5 0 0 1-2.5 2.5h-3a2.5 2.5 0 0 1-2.5-2.5V39h-3v7a2.5 2.5 0 0 1-2.5 2.5h-2.5a2.5 2.5 0 0 1-2.5-2.5v-7H31z" fill="#B45309" stroke="#0B0F1A" stroke-width="3.6" stroke-linejoin="round"/>
-        <circle cx="19" cy="30" r="14.2" fill="url(#gGold)" stroke="#0B0F1A" stroke-width="3.4"/>
-        <path d="M30.5 24.5h26a3.5 3.5 0 0 1 3.5 3.5v4a3.5 3.5 0 0 1-3.5 3.5H55v9a2.2 2.2 0 0 1-2.2 2.2h-2.6a2.2 2.2 0 0 1-2.2-2.2v-9h-3.5v6.5a2.2 2.2 0 0 1-2.2 2.2h-2.4a2.2 2.2 0 0 1-2.2-2.2v-6.5h-7.2z" fill="url(#gGold)" stroke="#0B0F1A" stroke-width="3.4" stroke-linejoin="round"/>
-        <circle cx="19" cy="30" r="7.5" fill="#78350F" stroke="#0B0F1A" stroke-width="2.2"/>
-        <polygon points="19,24.2 24.5,30 19,35.8 13.5,30" fill="url(#gRed)" stroke="#0B0F1A" stroke-width="1.6"/>
-        <polygon points="19,24.8 23.4,30 19,29.5" fill="#FECACA"/>
-        <path d="M10.5 23.5a11 11 0 0 1 11.5-4.8" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
-        <path d="M33 27.6h21" stroke="#FFFBEB" stroke-width="2.6" stroke-linecap="round" opacity="0.9"/>
+        <circle cx="19" cy="33" r="14.5" fill="${sideFill}" stroke="#0B0F1A" stroke-width="3.6"/>
+        <path d="M31 27h26a4 4 0 0 1 4 4v4a4 4 0 0 1-4 4h-1.5v10a2.5 2.5 0 0 1-2.5 2.5h-3a2.5 2.5 0 0 1-2.5-2.5V39h-3v7a2.5 2.5 0 0 1-2.5 2.5h-2.5a2.5 2.5 0 0 1-2.5-2.5v-7H31z" fill="${sideFill}" stroke="#0B0F1A" stroke-width="3.6" stroke-linejoin="round"/>
+        <circle cx="19" cy="30" r="14.2" fill="${topGrad}" stroke="#0B0F1A" stroke-width="3.4"/>
+        <path d="M30.5 24.5h26a3.5 3.5 0 0 1 3.5 3.5v4a3.5 3.5 0 0 1-3.5 3.5H55v9a2.2 2.2 0 0 1-2.2 2.2h-2.6a2.2 2.2 0 0 1-2.2-2.2v-9h-3.5v6.5a2.2 2.2 0 0 1-2.2 2.2h-2.4a2.2 2.2 0 0 1-2.2-2.2v-6.5h-7.2z" fill="${topGrad}" stroke="#0B0F1A" stroke-width="3.4" stroke-linejoin="round"/>
+        <circle cx="19" cy="30" r="7.5" fill="${gemBg}" stroke="#0B0F1A" stroke-width="2.2"/>
+        <polygon points="19,24.2 24.5,30 19,35.8 13.5,30" fill="${gemFill}" stroke="#0B0F1A" stroke-width="1.6"/>
+        <polygon points="19,24.8 23.4,30 19,29.5" fill="${gemHi}"/>
+        <path d="M10.5 23.5a11 11 0 0 1 11.5-4.8" stroke="${shineCol}" stroke-width="3" stroke-linecap="round"/>
+        <path d="M33 27.6h21" stroke="${shineCol}" stroke-width="2.6" stroke-linecap="round" opacity="0.88"/>
     </g>
 </svg>`;
+}
+
+export const SVG_KEY_IRON    = buildKeySvg('#334155', 'url(#gSteel)',  '#0F172A', '#64748B', '#E2E8F0', '#F8FAFC');
+export const SVG_KEY_GOLD    = buildKeySvg('#B45309', 'url(#gGold)',   '#78350F', 'url(#gRed)', '#FECACA', '#FFFBEB');
+export const SVG_KEY_DIAMOND = buildKeySvg('#0369A1', 'url(#gCyan)',   '#0C4A6E', '#38BDF8', '#E0F2FE', '#FFFFFF');
+export const SVG_KEY_ASTRAL  = buildKeySvg('#581C87', 'url(#gPurple)', '#3B0764', 'url(#gGold)', '#FEF08A', '#F5D0FE');
+export const KEY_SVGS = { iron: SVG_KEY_IRON, gold: SVG_KEY_GOLD, diamond: SVG_KEY_DIAMOND, astral: SVG_KEY_ASTRAL };
+export const SVG_KEY = SVG_KEY_GOLD;
 
 /* GEMMA / DIAMANTE: Tema 1 Clash esagonale lucida 9 facce + scintille */
 export const SVG_GEM = `<svg viewBox="0 0 64 64" fill="none">
@@ -320,7 +335,13 @@ export function hudIcon(svg) {
     return `<span class="hud-ico" aria-hidden="true">${svg}</span>`;
 }
 
+export function inlineKeySvg(tier = 'iron') {
+    const svg = KEY_SVGS[tier] || SVG_KEY_IRON;
+    return `<span class="inline-curr-ico">${svg}</span>`;
+}
+
 export function inlineCurrSvg(kind) {
+    if (KEY_SVGS[kind]) return `<span class="inline-curr-ico">${KEY_SVGS[kind]}</span>`;
     const svg = (kind === 'keys' || kind === 'key')
         ? SVG_KEY
         : ((kind === 'gems' || kind === 'gem') ? SVG_GEM : SVG_GEAR);

@@ -26,7 +26,7 @@ import {
 import {
     showCrateInfo, openCrate, closeCrateModal, closeCrateInfoModal,
     claimFreeGems, purchaseGemPack, buyShopItem, setShopQty, skipCrateAnim,
-    buyEnergyCharge, useEnergyCharge, advanceCrateUnpack, revealAllCrateCards
+    buyEnergyCharge, useEnergyCharge, advanceCrateUnpack, revealAllCrateCards, forgeKeyTier
 } from './hub/shop.js';
 import { resetSkillTree } from './hub/skills.js';
 import { resizeCanvas, screenToWorld, findClosestPad, drawGame } from './game/renderer.js';
@@ -609,6 +609,7 @@ window.openIconProposalsModal = openIconProposalsModal;
 window.closeIconProposalsModal = closeIconProposalsModal;
 window.advanceCrateUnpack = advanceCrateUnpack;
 window.revealAllCrateCards = revealAllCrateCards;
+window.forgeKeyTier = forgeKeyTier;
 window.adminQuickGrant = adminQuickGrant;
 
 /* --- MAIN LOOP & AVVIO --- */

@@ -1,8 +1,8 @@
 /* Tab Pass Battaglia: Stagione 1 (30 Livelli • 3 Colonne: Gratis / Premium / Premium Plus + Resoconto Vantaggi) */
-import { BATTLE_PASS_TIERS, PASS_SEASON_NAME, PASS_XP_PER_TIER, PASS_PREMIUM_PRICE, PASS_PLUS_PRICE, PASS_SEASON_ENDS_AT, CRATES } from '../config/progression.js';
+import { BATTLE_PASS_TIERS, PASS_SEASON_NAME, PASS_XP_PER_TIER, PASS_PREMIUM_PRICE, PASS_PLUS_PRICE, PASS_SEASON_ENDS_AT, CRATES, resolveCrateById, getZoneKeyTier, KEY_TIERS } from '../config/progression.js';
 import { TOWER_DEFS, RARITY_INFO } from '../config/towers.js';
-import { getChestSvg, getTowerSvg, inlineCurrSvg, SVG_ENERGY, uiIcon } from '../assets/svg-icons.js';
-import { profile, isAdmin, getPassTier, callbacks, addEnergy } from '../core/state.js';
+import { getChestSvg, getTowerSvg, inlineCurrSvg, inlineKeySvg, SVG_ENERGY, uiIcon } from '../assets/svg-icons.js';
+import { profile, isAdmin, getPassTier, callbacks, addEnergy, addKeys } from '../core/state.js';
 import { playSfx } from '../core/audio.js';
 import { showToast, bumpElement, flyRewardToCounter, haptic } from '../core/ui-utils.js';
 import { saveProfile } from '../core/storage.js';
@@ -46,7 +46,7 @@ function renderRewardIcon(rw) {
     if (rw.type === 'energy') return `<div class="pass-rw-ico curr energy">${SVG_ENERGY}</div><div class="pass-rw-val">+${rw.amount}</div>`;
     if (rw.type === 'charge') return `<div class="pass-rw-ico curr energy">${SVG_ENERGY}</div><div class="pass-rw-val">+${rw.amount} Caric${rw.amount === 1 ? 'a' : 'he'}</div>`;
     if (rw.type === 'crate') {
-        const c = CRATES.find(x => x.id === rw.crateId) || CRATES[0];
+        const c = resolveCrateById(rw.crateId);
         return `<div class="pass-rw-ico chest">${getChestSvg(c.id, false)}</div><div class="pass-rw-val">${c.name.replace('Cassa di ', '').replace('Cassa d\'', '').replace('Cassa ', '')}</div>`;
     }
     if (rw.type === 'card') {
@@ -65,9 +65,11 @@ function applyPassReward(rw, openCrateModal = true) {
         return `+${rw.amount} ⚙️ Ingranaggi`;
     }
     if (rw.type === 'keys') {
-        profile.keys += rw.amount;
+        const kTier = rw.keyTier || getZoneKeyTier(profile.unlockedLevel || 1);
+        const km = KEY_TIERS[kTier] || KEY_TIERS.iron;
+        addKeys(kTier, rw.amount);
         flyRewardToCounter('keys');
-        return `+${rw.amount} 🗝️ Chiavi`;
+        return `+${rw.amount} ${km.name}`;
     }
     if (rw.type === 'gems') {
         profile.gems += rw.amount;
@@ -97,8 +99,8 @@ function applyPassReward(rw, openCrateModal = true) {
         if (openCrateModal) {
             openCrateDirect(rw.crateId, true);
         } else {
-            const c = CRATES.find(x => x.id === rw.crateId) || CRATES[0];
-            profile.keys += c.costKeys;
+            const c = resolveCrateById(rw.crateId);
+            addKeys(c.keyTier || 'iron', c.costKeys);
         }
         return `Cassa ${rw.crateId.toUpperCase()}`;
     }

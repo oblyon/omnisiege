@@ -1,8 +1,8 @@
 /* Coordinatore Hub: 5 Tab (Battaglia, Pass, Mazzo, Negozio, Ricerca), Indicatore Sliding & Badge */
 import { TOWER_DEFS, MAX_CARD_LEVEL, getCardCopyCost, getCardGearCost } from '../config/towers.js';
-import { SKILL_NODES, BOUNTY_DEFS, getBountySpec } from '../config/progression.js';
+import { SKILL_NODES, BOUNTY_DEFS, getBountySpec, KEY_ORDER, KEY_TIERS } from '../config/progression.js';
 import { SVG_SPEAKER_ON, SVG_SPEAKER_OFF } from '../assets/svg-icons.js';
-import { profile, getZoneProg, uiState, callbacks } from '../core/state.js';
+import { profile, getZoneProg, uiState, callbacks, getKeyCount, getTotalKeys } from '../core/state.js';
 import { updateAccountHeaderUI } from '../core/storage.js';
 import { applyHubThemeVars } from './ambient.js';
 import { haptic } from '../core/ui-utils.js';
@@ -162,9 +162,15 @@ export function updateNavBadges() {
 }
 
 export function renderHub() {
+    const totalKeys = getTotalKeys(profile);
     document.getElementById('curr-tech').textContent = profile.tech;
-    document.getElementById('curr-keys').textContent = profile.keys;
+    document.getElementById('curr-keys').textContent = totalKeys;
     document.getElementById('curr-gems').textContent = profile.gems;
+    const keysPill = document.getElementById('pill-keys-shop');
+    if (keysPill) {
+        const breakdown = KEY_ORDER.map(t => `${KEY_TIERS[t].short}: ${getKeyCount(t)}`).join(' • ');
+        keysPill.title = `Chiavi (${breakdown}) — Tocca + per Casse e Forgia`;
+    }
     const sfxBtn = document.getElementById('btn-hub-sfx');
     if (sfxBtn) sfxBtn.innerHTML = profile.settings.sfx ? SVG_SPEAKER_ON : SVG_SPEAKER_OFF;
 

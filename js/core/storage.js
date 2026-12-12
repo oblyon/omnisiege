@@ -4,7 +4,7 @@ import { LEVELS } from '../config/levels.js';
 import { TOWER_DEFS } from '../config/towers.js';
 import {
     profile, setProfile, accountState, defaultProfile, mergeProfile, loadGuestProfile,
-    saveGuestProfile, computeCommanderPower, computeCommanderRank, isAdmin, getPassTier, addPassXp, callbacks
+    saveGuestProfile, computeCommanderPower, computeCommanderRank, isAdmin, getPassTier, addPassXp, callbacks, addKeys
 } from './state.js';
 import { playSfx } from './audio.js';
 import { SVG_POWER, uiIcon, getTowerSvg, inlineCurrSvg, getHexEmblemFrameSvg, ICON_PROPOSALS } from '../assets/svg-icons.js';
@@ -817,8 +817,11 @@ export async function adminQuickGrant(kind) {
         profile.tech += 500;
         showToast('👑 +500 ⚙️ Ingranaggi Admin!');
     } else if (kind === 'keys') {
-        profile.keys += 10;
-        showToast('👑 +10 🗝️ Chiavi Admin!');
+        addKeys('iron', 10);
+        addKeys('gold', 10);
+        addKeys('diamond', 10);
+        addKeys('astral', 10);
+        showToast('Admin: +10 di tutte e 4 le Chiavi (Ferro, Oro, Diamante, Astrale)!');
     } else if (kind === 'pass') {
         const gained = addPassXp(300);
         showToast(`👑 +${gained} XP Pass Battaglia!`);

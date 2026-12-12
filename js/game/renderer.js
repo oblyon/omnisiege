@@ -2,7 +2,7 @@
 import { TIERS, TOWER_DEFS, MODULES } from '../config/towers.js';
 import { profile, game, canvas, ctx, getLabBonuses } from '../core/state.js';
 import { getTowerStats, getBaseStats } from './stats.js';
-import { getBiomeCanvas } from './biomes.js';
+import { getBiomeCanvas, drawBiomeAbyssParallax } from './biomes.js';
 import { drawEnemySprite } from '../assets/enemy-sprites.js';
 
 export function spawnShockwave(x, y, color, maxRadius, duration = 0.35) {
@@ -446,8 +446,27 @@ export function drawTowerGraphic(x, y, tower, alpha = 1) {
         ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -6.5); ctx.moveTo(0, 0); ctx.lineTo(5, 2.5); ctx.stroke();
         ctx.beginPath(); ctx.arc(0, 0, 2.4, 0, Math.PI * 2); ctx.fillStyle = '#fde047'; ctx.fill();
     }
+    // Muzzle flash direzionale alla bocca di fuoco quando la torre spara (recoil attivo)
+    if (alpha === 1 && (tower.recoil || 0) > 0.42 && tower.id !== 'generator' && tower.id !== 'beacon' && tower.id !== 'barracks') {
+        ctx.save();
+        ctx.shadowColor = 'transparent';
+        ctx.shadowBlur = 0;
+        ctx.shadowOffsetX = 0;
+        ctx.shadowOffsetY = 0;
+        const flashA = Math.min(1, ((tower.recoil || 0) - 0.35) * 1.7);
+        const mx = 21 - recoil;
+        ctx.globalAlpha = flashA;
+        ctx.fillStyle = '#fef08a';
+        ctx.beginPath();
+        ctx.ellipse(mx + 3, 0, 7 * flashA, 4.2 * flashA, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(mx + 1, 0, 3.2 * flashA, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+    }
     ctx.restore();
-
     // --- OVERLAY EVOLUZIONE SKIN 4★ (Schegge rotanti) e 5★ (Particelle orbitali Ascended) ---
     if (alpha === 1 && lv >= 4) {
         ctx.save();
@@ -492,8 +511,8 @@ export function drawGame() {
     const now = performance.now();
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    ctx.fillStyle = theme.bg;
-    ctx.fillRect(0, 0, rect.width, rect.height);
+    // 0. Livello inferiore in profondità (Parallasse 2.5D personalizzata per tutti i 12 Mondi)
+    drawBiomeAbyssParallax(ctx, game.level.id, rect, game.cam, now);
 
     ctx.save();
     let sx = 0, sy = 0;
@@ -909,9 +928,19 @@ export function drawGame() {
     ctx.restore();
 
     if (game.base.shield > 0) {
-        ctx.beginPath(); ctx.arc(0, 0, 42, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(103, 232, 249, 0.08)'; ctx.fill();
-        ctx.strokeStyle = 'rgba(103, 232, 249, 0.82)'; ctx.lineWidth = 2.5; ctx.setLineDash([6, 4]); ctx.stroke(); ctx.setLineDash([]);
+        // Cupola scudo 2.5D semi-trasparente con griglia esagonale e anello energetico pulsante
+        const shGrad = ctx.createRadialGradient(-10, -10, 6, 0, 0, 44);
+        shGrad.addColorStop(0, 'rgba(186, 230, 253, 0.04)');
+        shGrad.addColorStop(0.75, 'rgba(56, 189, 248, 0.14)');
+        shGrad.addColorStop(1, 'rgba(103, 232, 249, 0.34)');
+        ctx.beginPath(); ctx.arc(0, 0, 44, 0, Math.PI * 2);
+        ctx.fillStyle = shGrad; ctx.fill();
+        ctx.strokeStyle = 'rgba(103, 232, 249, 0.88)'; ctx.lineWidth = 2.4; ctx.setLineDash([7, 4]); ctx.stroke(); ctx.setLineDash([]);
+        ctx.save();
+        ctx.rotate(now * 0.0005);
+        drawPolygon(0, 0, 6, 36, 0);
+        ctx.strokeStyle = 'rgba(186, 230, 253, 0.25)'; ctx.lineWidth = 1.2; ctx.stroke();
+        ctx.restore();
     }
     ctx.restore();
     drawStarsBelow(0, 41, game.base.level);

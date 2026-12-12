@@ -165,8 +165,12 @@ export function drawEnemySprite(ctx, e, now) {
     const bobY = Math.abs(marchStep) * (e.isBoss ? 2.4 : 1.9);
     const extrudeH = e.isBoss ? 8.0 : (sh === 'hex' ? 6.0 : (sh === 'diamond' ? 5.0 : 4.2));
 
+    const stagger = (e.hitFlash || 0) > 0 ? Math.min(3.5, (e.hitFlash || 0) * 18) : 0;
+    const stX = -Math.cos(angle) * stagger;
+    const stY = -Math.sin(angle) * stagger;
+
     ctx.save();
-    ctx.translate(e.x, e.y);
+    ctx.translate(e.x + stX, e.y + stY);
 
     // 1. Ombra morbida ellittica a terra (si adatta al passo di marcia)
     const shScale = Math.max(0.84, 1 - bobY * 0.045);
