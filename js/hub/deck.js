@@ -185,17 +185,107 @@ function getOrderedTowerIds() {
     return arr.map(t => t.id);
 }
 
+let activeDetailTowerId = null;
+let activeDetailStarLv = 1;
+let cardDetailDelegated = false;
+
+function ensureCardDetailDelegation(box) {
+    if (cardDetailDelegated || !box) return;
+    cardDetailDelegated = true;
+    box.addEventListener('click', (e) => {
+        const btn = e.target?.closest?.('button');
+        if (!btn || btn.disabled) return;
+        const towerId = activeDetailTowerId;
+        const starLv = activeDetailStarLv;
+        if (!towerId) return;
+
+        if (btn.id === 'cd-btn-prev' || btn.id === 'cd-btn-next') {
+            const orderedIds = getOrderedTowerIds();
+            const curIdx = Math.max(0, orderedIds.indexOf(towerId));
+            const targetId = btn.id === 'cd-btn-prev'
+                ? orderedIds[(curIdx - 1 + orderedIds.length) % orderedIds.length]
+                : orderedIds[(curIdx + 1) % orderedIds.length];
+            openCardDetailModal(targetId, 1);
+            return;
+        }
+
+        if (btn.classList.contains('star-evo-btn')) {
+            openCardDetailModal(towerId, Number(btn.dataset.star) || 1);
+            return;
+        }
+
+        const def = TOWER_DEFS[towerId];
+        const liveSt = profile.cards?.[towerId];
+        if (!def || !liveSt || !liveSt.owned) return;
+
+        if (btn.id === 'cd-btn-equip') {
+            closeCardDetailModal();
+            if (profile.deck.length < 6) equipTowerAtSlot(towerId, profile.deck.length);
+            else enterDeckSwapMode(towerId);
+            return;
+        }
+
+        if (btn.id === 'cd-btn-remove') {
+            closeCardDetailModal();
+            removeTowerFromDeckById(towerId);
+            return;
+        }
+
+        if (btn.id === 'cd-btn-upg') {
+            const liveIsMax = liveSt.level >= MAX_CARD_LEVEL;
+            const liveNeedCopies = getCardCopyCost(liveSt.level);
+            const liveUpgTech = getCardGearCost(liveSt.level);
+            const liveCanUpg = !liveIsMax && liveSt.copies >= liveNeedCopies && profile.tech >= liveUpgTech;
+            if (!liveCanUpg) {
+                btn.disabled = true;
+                openCardDetailModal(towerId, starLv);
+                return;
+            }
+            profile.tech = Math.max(0, profile.tech - liveUpgTech);
+            liveSt.copies = Math.max(0, liveSt.copies - liveNeedCopies);
+            liveSt.level += 1;
+            playSfx('upgrade');
+            saveProfile();
+            callbacks.renderHub();
+            openCardDetailModal(towerId, starLv);
+            showToast(`${def.name} potenziata al Lv.${liveSt.level}!`);
+            return;
+        }
+
+        if (btn.id === 'cd-btn-upg-max') {
+            const liveIsMax = liveSt.level >= MAX_CARD_LEVEL;
+            const liveMaxAff = !liveIsMax ? computeMaxCardUpgrades(liveSt, profile.tech) : { levels: 0, totalCopies: 0, totalTech: 0 };
+            if (liveMaxAff.levels < 2 || profile.tech < liveMaxAff.totalTech || liveSt.copies < liveMaxAff.totalCopies) {
+                btn.disabled = true;
+                openCardDetailModal(towerId, starLv);
+                return;
+            }
+            profile.tech = Math.max(0, profile.tech - liveMaxAff.totalTech);
+            liveSt.copies = Math.max(0, liveSt.copies - liveMaxAff.totalCopies);
+            liveSt.level += liveMaxAff.levels;
+            playSfx('upgrade');
+            saveProfile();
+            callbacks.renderHub();
+            openCardDetailModal(towerId, starLv);
+            showToast(`${def.name} potenziata al Lv.${liveSt.level} (+${liveMaxAff.levels})!`);
+        }
+    });
+}
+
 export function openCardDetailModal(towerId, previewStar = 1) {
     const def = TOWER_DEFS[towerId];
     const st = profile.cards[towerId];
     if (!def || !st) return;
+
+    activeDetailTowerId = towerId;
+    activeDetailStarLv = Math.max(1, Math.min(5, Number(previewStar) || 1));
 
     const orderedIds = getOrderedTowerIds();
     const curIdx = Math.max(0, orderedIds.indexOf(towerId));
     const prevId = orderedIds[(curIdx - 1 + orderedIds.length) % orderedIds.length];
     const nextId = orderedIds[(curIdx + 1) % orderedIds.length];
 
-    const starLv = Math.max(1, Math.min(5, Number(previewStar) || 1));
+    const starLv = activeDetailStarLv;
     const tierInfo = TIERS[starLv - 1];
     const rInfo = RARITY_INFO[def.rarity];
     const role = getTowerRole(def);
@@ -359,63 +449,15 @@ export function openCardDetailModal(towerId, previewStar = 1) {
         `}
     `;
 
-    box.querySelector('#cd-btn-prev')?.addEventListener('click', () => openCardDetailModal(prevId, 1));
-    box.querySelector('#cd-btn-next')?.addEventListener('click', () => openCardDetailModal(nextId, 1));
-
-    if (st.owned) {
-        const btnEq = box.querySelector('#cd-btn-equip');
-        if (btnEq) {
-            btnEq.onclick = () => {
-                closeCardDetailModal();
-                if (profile.deck.length < 6) equipTowerAtSlot(towerId, profile.deck.length);
-                else enterDeckSwapMode(towerId);
-            };
-        }
-        const btnRem = box.querySelector('#cd-btn-remove');
-        if (btnRem) {
-            btnRem.onclick = () => {
-                closeCardDetailModal();
-                removeTowerFromDeckById(towerId);
-            };
-        }
-        const btnUpg = box.querySelector('#cd-btn-upg');
-        if (btnUpg) {
-            btnUpg.onclick = () => {
-                if (!canUpg) return;
-                profile.tech -= upgTech;
-                st.copies -= needCopies;
-                st.level++;
-                playSfx('upgrade');
-                saveProfile();
-                callbacks.renderHub();
-                openCardDetailModal(towerId, starLv);
-                showToast(`${def.name} potenziata al Lv.${st.level}!`);
-            };
-        }
-        const btnUpgMax = box.querySelector('#cd-btn-upg-max');
-        if (btnUpgMax) {
-            btnUpgMax.onclick = () => {
-                if (maxCardAff.levels < 2 || profile.tech < maxCardAff.totalTech || st.copies < maxCardAff.totalCopies) return;
-                profile.tech -= maxCardAff.totalTech;
-                st.copies -= maxCardAff.totalCopies;
-                st.level += maxCardAff.levels;
-                playSfx('upgrade');
-                saveProfile();
-                callbacks.renderHub();
-                openCardDetailModal(towerId, starLv);
-                showToast(`${def.name} potenziata al Lv.${st.level} (+${maxCardAff.levels})!`);
-            };
-        }
+    ensureCardDetailDelegation(box);
+    const modalEl = document.getElementById('card-detail-modal');
+    if (modalEl && !modalEl.classList.contains('open')) {
+        modalEl.classList.add('open');
     }
-
-    box.querySelectorAll('.star-evo-btn').forEach((btn) => {
-        btn.onclick = () => openCardDetailModal(towerId, Number(btn.dataset.star));
-    });
-
-    document.getElementById('card-detail-modal').classList.add('open');
 }
 
 export function closeCardDetailModal() {
+    activeDetailTowerId = null;
     document.getElementById('card-detail-modal').classList.remove('open');
 }
 

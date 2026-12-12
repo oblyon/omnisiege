@@ -61,47 +61,73 @@ export function getChestSvg(variant = 'wood', opened = false) {
 
 export function getTowerSvg(id, starTier = 1) {
     const lv = Math.max(1, Math.min(5, Number(starTier) || 1));
-    const tierStroke = lv === 5 ? '#e879f9' : (lv === 4 ? '#38bdf8' : (lv === 3 ? '#fbbf24' : (lv === 2 ? '#cbd5e1' : null)));
+    const tierStroke = lv === 5 ? '#fde047' : (lv === 4 ? '#38bdf8' : (lv === 3 ? '#fbbf24' : (lv === 2 ? '#cbd5e1' : null)));
     const base = (stroke) => {
         const rim = tierStroke || stroke;
+        // Anello energetico 5★ e aura 3★-4★ centrati ESATTAMENTE sul centro geometrico (24, 24)
         const aura = lv >= 5
-            ? `<circle cx="24" cy="23" r="22.8" fill="#e879f9" fill-opacity="0.16" stroke="#f0abfc" stroke-width="1.3" stroke-dasharray="4 2.5"/><circle cx="24" cy="23" r="19.5" fill="none" stroke="#fde047" stroke-opacity="0.55" stroke-width="0.9"/>`
+            ? `<circle cx="24" cy="24" r="22.4" fill="#e879f9" fill-opacity="0.16" stroke="#f0abfc" stroke-width="1.5" stroke-dasharray="4.5 2.5"/><circle cx="24" cy="24" r="19.6" fill="none" stroke="#fde047" stroke-opacity="0.65" stroke-width="1.1"/>`
             : (lv === 4
-                ? `<circle cx="24" cy="23" r="22.2" fill="#38bdf8" fill-opacity="0.14" stroke="#7dd3fc" stroke-width="1.1" stroke-dasharray="5 3"/>`
-                : (lv === 3 ? `<circle cx="24" cy="23" r="21.5" fill="#fbbf24" fill-opacity="0.10"/>` : ''));
-        const sideArmor = lv >= 2
-            ? `<rect x="2.2" y="18.2" width="4.2" height="11.5" rx="1.6" fill="#070c18"/><rect x="41.6" y="18.2" width="4.2" height="11.5" rx="1.6" fill="#070c18"/><rect x="2.2" y="16" width="4.2" height="11" rx="1.6" fill="#334155" stroke="${rim}" stroke-width="1.3"/><rect x="41.6" y="16" width="4.2" height="11" rx="1.6" fill="#334155" stroke="${rim}" stroke-width="1.3"/><circle cx="4.3" cy="21.5" r="1.4" fill="${rim}"/><circle cx="43.7" cy="21.5" r="1.4" fill="${rim}"/>`
+                ? `<circle cx="24" cy="24" r="21.8" fill="#38bdf8" fill-opacity="0.14" stroke="#7dd3fc" stroke-width="1.2" stroke-dasharray="5 3"/>`
+                : (lv === 3 ? `<circle cx="24" cy="24" r="21.2" fill="#fbbf24" fill-opacity="0.11"/>` : ''));
+        // 3★+: 4 Stabilizzatori idraulici/meccanici angolari sulla base
+        const stabilizers = lv >= 3
+            ? `<circle cx="9.2" cy="11.2" r="3.4" fill="#1e293b" stroke="${rim}" stroke-width="1.2"/><circle cx="9.2" cy="11.2" r="1.2" fill="${rim}"/><circle cx="38.8" cy="11.2" r="3.4" fill="#1e293b" stroke="${rim}" stroke-width="1.2"/><circle cx="38.8" cy="11.2" r="1.2" fill="${rim}"/><circle cx="9.2" cy="36.8" r="3.4" fill="#1e293b" stroke="${rim}" stroke-width="1.2"/><circle cx="9.2" cy="36.8" r="1.2" fill="${rim}"/><circle cx="38.8" cy="36.8" r="3.4" fill="#1e293b" stroke="${rim}" stroke-width="1.2"/><circle cx="38.8" cy="36.8" r="1.2" fill="${rim}"/>`
             : '';
-        const twinBarrels = lv >= 3
-            ? `<rect x="27" y="10.2" width="12.5" height="3.2" rx="1.2" fill="#1e293b" stroke="${rim}" stroke-width="1"/><rect x="27" y="30.6" width="12.5" height="3.2" rx="1.2" fill="#1e293b" stroke="${rim}" stroke-width="1"/><circle cx="26" cy="13.5" r="2.4" fill="#0b1120" stroke="${rim}" stroke-width="1"/><circle cx="26.5" cy="13.5" r="1.1" fill="${lv >= 5 ? '#fde047' : '#f43f5e'}"/>`
+        // 3★+: Secondo gradino rialzato 3D sulla piattaforma
+        const step2 = lv >= 3
+            ? `<polygon points="16.8,9.2 31.2,9.2 38.8,16.8 38.8,29.2 31.2,36.8 16.8,36.8 9.2,29.2 9.2,16.8" fill="${lv === 5 ? '#1e1638' : '#16233d'}" stroke="${lv === 5 ? '#e879f9' : rim}" stroke-width="1.2"/>`
             : '';
-        const energyCoils = lv >= 4
-            ? `<rect x="1.2" y="13.5" width="5" height="15.5" rx="2" fill="#0f172a" stroke="${rim}" stroke-width="1.4"/><rect x="41.8" y="13.5" width="5" height="15.5" rx="2" fill="#0f172a" stroke="${rim}" stroke-width="1.4"/><rect x="2.6" y="16" width="2.2" height="10.5" rx="1" fill="${rim}"/><rect x="43.2" y="16" width="2.2" height="10.5" rx="1" fill="${rim}"/>`
+        // 4★+: Nucleo energetico pulsante sul perimetro base
+        const baseCore = lv >= 4
+            ? `<circle cx="24" cy="23" r="13.8" fill="none" stroke="${lv === 5 ? '#fde047' : '#38bdf8'}" stroke-width="1.5" stroke-dasharray="3.5 3.5"/>`
             : '';
         const brackets = lv >= 2
-            ? `<path d="M9 12.5L14 7.5M39 12.5L34 7.5M9 31.5L14 36.5M39 31.5L34 36.5" stroke="${rim}" stroke-width="2" stroke-linecap="round"/>`
+            ? `<path d="M9.5 13.5L14.5 8.5M38.5 13.5L33.5 8.5M9.5 32.5L14.5 37.5M38.5 32.5L33.5 37.5" stroke="${rim}" stroke-width="2" stroke-linecap="round"/>`
             : '';
-        return `${aura}${sideArmor}${energyCoils}
-            <ellipse cx="24.5" cy="43.2" rx="19.5" ry="4.4" fill="#020617" opacity="0.62"/>
-            <polygon points="15,8 33,8 44,19 44,36 33,46 15,46 4,36 4,19" fill="#070c18" stroke="#04070f" stroke-width="1.4"/>
-            <polygon points="15.5,39.5 32.5,39.5 42.5,30 42.5,35.2 32.5,44.8 15.5,44.8 5.5,35.2 5.5,30" fill="#101a32"/>
-            <polygon points="15.5,3.8 32.5,3.8 42.5,13.8 42.5,30.2 32.5,40.2 15.5,40.2 5.5,30.2 5.5,13.8" fill="#233454" stroke="${rim}" stroke-width="${lv >= 4 ? 2.8 : 2.3}" stroke-linejoin="round"/>
-            <path d="M7.5 14.5L16 6h16l8.5 8.5" stroke="#ffffff" stroke-opacity="0.26" stroke-width="1.4" stroke-linecap="round"/>
-            <polygon points="17.5,7.8 30.5,7.8 38.5,15.8 38.5,28.2 30.5,36.2 17.5,36.2 9.5,28.2 9.5,15.8" fill="#0d1629" stroke="#94a3b8" stroke-opacity="0.26" stroke-width="1"/>
-            <circle cx="24" cy="24" r="11.2" fill="#060b16"/>
-            <circle cx="24" cy="22" r="11.2" fill="#16233d" stroke="#334155" stroke-width="1.2"/>
-            ${brackets}${twinBarrels}
-            <circle cx="13" cy="11.5" r="1.4" fill="${lv >= 2 ? rim : '#94a3b8'}" opacity="0.82"/>
-            <circle cx="35" cy="11.5" r="1.4" fill="${lv >= 2 ? rim : '#94a3b8'}" opacity="0.82"/>
-            <circle cx="13" cy="32.5" r="1.4" fill="${lv >= 2 ? rim : '#94a3b8'}" opacity="0.82"/>
-            <circle cx="35" cy="32.5" r="1.4" fill="${lv >= 2 ? rim : '#94a3b8'}" opacity="0.82"/>`;
+        return `${aura}${stabilizers}
+            <ellipse cx="24.5" cy="43.5" rx="18.5" ry="4.0" fill="#020617" opacity="0.62"/>
+            <polygon points="15.5,10 32.5,10 42.5,20 42.5,35.5 32.5,45 15.5,45 5.5,35.5 5.5,20" fill="#070c18" stroke="#04070f" stroke-width="1.4"/>
+            <polygon points="16,38.5 32,38.5 41.5,29.5 41.5,34.8 32,43.8 16,43.8 6.5,34.8 6.5,29.5" fill="${lv === 5 ? '#26203d' : '#101a32'}"/>
+            <polygon points="16,5.5 32,5.5 41.5,15 41.5,30.5 32,40 16,40 6.5,30.5 6.5,15" fill="${lv === 5 ? '#3b2461' : '#233454'}" stroke="${rim}" stroke-width="${lv >= 4 ? 2.6 : 2.2}" stroke-linejoin="round"/>
+            <path d="M8.5 15.5L16.5 7.5h15l8 8" stroke="#ffffff" stroke-opacity="0.28" stroke-width="1.4" stroke-linecap="round"/>
+            ${step2}
+            <polygon points="18,9.5 30,9.5 37.5,17 37.5,28.5 30,36 18,36 10.5,28.5 10.5,17" fill="#0d1629" stroke="#94a3b8" stroke-opacity="0.26" stroke-width="1"/>
+            ${baseCore}
+            <circle cx="24" cy="24.5" r="10.8" fill="#060b16"/>
+            <circle cx="24" cy="22.8" r="10.8" fill="#16233d" stroke="${lv >= 5 ? '#fde047' : '#334155'}" stroke-width="1.2"/>
+            ${brackets}
+            <circle cx="13.5" cy="12.5" r="1.4" fill="${lv >= 2 ? rim : '#94a3b8'}" opacity="0.85"/>
+            <circle cx="34.5" cy="12.5" r="1.4" fill="${lv >= 2 ? rim : '#94a3b8'}" opacity="0.85"/>
+            <circle cx="13.5" cy="33.5" r="1.4" fill="${lv >= 2 ? rim : '#94a3b8'}" opacity="0.85"/>
+            <circle cx="34.5" cy="33.5" r="1.4" fill="${lv >= 2 ? rim : '#94a3b8'}" opacity="0.85"/>`;
     };
+    // Evoluzione 3D sul CORPO SUPERIORE della torretta stessa (spalle corazzate 2★, doppie canne + mirino 3★, condensatori + reattore dorsale 4★, corazza dorata + satelliti centrati 5★)
+    const turretEvo = (stroke) => {
+        const rim = tierStroke || stroke;
+        let out = '';
+        if (lv >= 2) {
+            out += `<rect x="13" y="10.5" width="11" height="3.6" rx="1.4" fill="#1e293b" stroke="${rim}" stroke-width="1.2"/><rect x="13" y="33.9" width="11" height="3.6" rx="1.4" fill="#1e293b" stroke="${rim}" stroke-width="1.2"/>`;
+        }
+        if (lv >= 3) {
+            out += `<rect x="25.5" y="10.8" width="13.5" height="3.2" rx="1.1" fill="#0f172a" stroke="${rim}" stroke-width="1.1"/><rect x="25.5" y="34.0" width="13.5" height="3.2" rx="1.1" fill="#0f172a" stroke="${rim}" stroke-width="1.1"/><circle cx="25.5" cy="15.2" r="2.4" fill="#0b1120" stroke="${rim}" stroke-width="1"/><circle cx="26.2" cy="15.2" r="1.1" fill="${lv >= 5 ? '#fde047' : '#f43f5e'}"/>`;
+        }
+        if (lv >= 4) {
+            const col = lv === 5 ? '#e879f9' : '#38bdf8';
+            out += `<rect x="9.5" y="8.8" width="8.5" height="4.0" rx="1.6" fill="#0f172a" stroke="${col}" stroke-width="1.2"/><rect x="11.2" y="10.0" width="5.2" height="1.6" rx="0.8" fill="${col}"/><rect x="9.5" y="35.2" width="8.5" height="4.0" rx="1.6" fill="#0f172a" stroke="${col}" stroke-width="1.2"/><rect x="11.2" y="36.4" width="5.2" height="1.6" rx="0.8" fill="${col}"/><circle cx="12.5" cy="24" r="4.2" fill="#0f172a" stroke="${lv === 5 ? '#fde047' : '#38bdf8'}" stroke-width="1.3"/><circle cx="12.5" cy="24" r="2.0" fill="${lv === 5 ? '#fde047' : '#7dd3fc'}"/>`;
+        }
+        if (lv === 5) {
+            out += `<path d="M16 15.5L27 18.5V29.5L16 32.5" fill="none" stroke="#fde047" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>`;
+        }
+        return out;
+    };
+    // Satelliti orbitali 5★ e schegge 4★ disposti simmetricamente attorno al centro esatto (24, 24)
     const evoTop = lv === 5
-        ? `<polygon points="24,0.8 27,5.2 24,8.6 21,5.2" fill="#fde047" stroke="#091122" stroke-width="1.1"/><circle cx="7.5" cy="9.5" r="3.4" fill="#1e293b" stroke="#22d3ee" stroke-width="1.3"/><circle cx="7.5" cy="9.5" r="1.3" fill="#ffffff"/><circle cx="40.5" cy="9.5" r="3.4" fill="#1e293b" stroke="#e879f9" stroke-width="1.3"/><circle cx="40.5" cy="9.5" r="1.3" fill="#ffffff"/><circle cx="24" cy="44.2" r="3.4" fill="#1e293b" stroke="#fde047" stroke-width="1.3"/><circle cx="24" cy="44.2" r="1.3" fill="#ffffff"/>`
+        ? `<circle cx="24" cy="3.6" r="3.2" fill="#1e293b" stroke="#fde047" stroke-width="1.3"/><circle cx="24" cy="3.6" r="1.2" fill="#ffffff"/><circle cx="6.3" cy="34.2" r="3.2" fill="#1e293b" stroke="#22d3ee" stroke-width="1.3"/><circle cx="6.3" cy="34.2" r="1.2" fill="#ffffff"/><circle cx="41.7" cy="34.2" r="3.2" fill="#1e293b" stroke="#e879f9" stroke-width="1.3"/><circle cx="41.7" cy="34.2" r="1.2" fill="#ffffff"/>`
         : (lv === 4
-            ? `<polygon points="24,1.8 26,4.8 24,7.4 22,4.8" fill="#7dd3fc"/><polygon points="24,40.6 26,43.2 24,46.2 22,43.2" fill="#7dd3fc"/>`
+            ? `<polygon points="24,2.8 26,5.6 24,8.2 22,5.6" fill="#7dd3fc"/><polygon points="24,39.8 26,42.4 24,45.2 22,42.4" fill="#7dd3fc"/>`
             : '');
-    const wrap25D = (stroke, headSvg) => `<svg viewBox="0 0 48 48" fill="none">${base(stroke)}<g transform="translate(0 1.4)" opacity="0.48" style="filter:brightness(0.14)">${headSvg}</g><g transform="translate(0 -2.2)">${headSvg}</g>${evoTop}</svg>`;
+    const wrap25D = (stroke, headSvg) => `<svg viewBox="0 0 48 48" fill="none">${base(stroke)}<g transform="translate(0 1.4)" opacity="0.48" style="filter:brightness(0.14)">${turretEvo(stroke)}${headSvg}</g><g transform="translate(0 -1.2)">${turretEvo(stroke)}${headSvg}</g>${evoTop}</svg>`;
     const heads = {
         cannon: ['#60a5fa', `<rect x="21" y="18" width="20" height="12" rx="2.5" fill="#1d4ed8"/><rect x="22" y="20.5" width="18" height="7" rx="1.5" fill="#60a5fa"/><rect x="37" y="18.5" width="4" height="11" rx="1" fill="#bfdbfe"/><circle cx="21" cy="24" r="9.5" fill="#2563eb" stroke="#93c5fd" stroke-width="1.8"/><circle cx="20" cy="23" r="3.2" fill="#dbeafe"/>`],
         gatling: ['#fbbf24', `<rect x="21" y="14" width="20" height="6" rx="1.8" fill="#92400e"/><rect x="21" y="28" width="20" height="6" rx="1.8" fill="#92400e"/><rect x="22" y="15.5" width="19" height="3" rx="1" fill="#fbbf24"/><rect x="22" y="29.5" width="19" height="3" rx="1" fill="#fbbf24"/><rect x="34" y="14" width="3" height="20" fill="#64748b"/><rect x="13" y="15" width="15" height="18" rx="4" fill="#d97706" stroke="#fde68a" stroke-width="1.6"/><rect x="17" y="19" width="6" height="10" rx="1.5" fill="#fef3c7"/>`],

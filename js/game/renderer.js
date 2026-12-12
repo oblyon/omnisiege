@@ -2,7 +2,7 @@
 import { TIERS, TOWER_DEFS, MODULES } from '../config/towers.js';
 import { profile, game, canvas, ctx, getLabBonuses } from '../core/state.js';
 import { getTowerStats, getBaseStats } from './stats.js';
-import { getBiomeCanvas, drawBiomeAbyssParallax } from './biomes.js';
+import { getBiomeCanvas, drawBiomeAbyssParallax, drawBaseCloudRing } from './biomes.js';
 import { drawEnemySprite } from '../assets/enemy-sprites.js';
 
 export function spawnShockwave(x, y, color, maxRadius, duration = 0.35) {
@@ -97,22 +97,24 @@ export function drawTowerGraphic(x, y, tower, alpha = 1) {
     const tier = TIERS[lv - 1];
     const recoil = (tower.recoil || 0) * 4;
     const now = performance.now();
-    const baseR = lv >= 4 ? 18.6 : 17.8;
-    const extrudeH = lv >= 4 ? 7.5 : 6.2;
+    const baseR = lv >= 5 ? 19.6 : (lv >= 4 ? 19.0 : (lv >= 3 ? 18.4 : (lv >= 2 ? 18.0 : 17.6)));
+    const extrudeH = lv >= 5 ? 8.2 : (lv >= 4 ? 7.5 : (lv >= 3 ? 6.8 : 6.2));
     // Solleva la torretta di ~extrudeH*0.85 cosi il piedistallo 2.5D resta centrato dentro il pad ottagonale
     const liftY = extrudeH * 0.85;
+    // Centro geometrico reale della torretta sul pad (usato per ancorare aura e anello 5★ esattamente al centro!)
+    const ringCenterY = liftY - 1.6;
     ctx.save();
     ctx.globalAlpha = alpha;
     ctx.translate(x, y - liftY);
 
-    // --- EVOLUZIONE SKIN PER STAR TIER (3★ Aura, 4★ Glow+Schegge, 5★ Corona Ascended) ---
+    // --- EVOLUZIONE SKIN PER STAR TIER (3★ Aura, 4★ Glow+Schegge, 5★ Corona Ascended CENTRATA) ---
     if (alpha === 1 && lv >= 3) {
         const pulse = 0.5 + 0.5 * Math.sin(now * 0.005);
-        const auraR = lv === 5 ? 27 : (lv === 4 ? 24.5 : 21.5);
-        const auraGrad = ctx.createRadialGradient(0, 0, 8, 0, 0, auraR);
+        const auraR = lv === 5 ? 27.5 : (lv === 4 ? 24.5 : 21.5);
+        const auraGrad = ctx.createRadialGradient(0, ringCenterY, 8, 0, ringCenterY, auraR);
         if (lv === 5) {
-            auraGrad.addColorStop(0, 'rgba(232, 121, 249, 0.34)');
-            auraGrad.addColorStop(0.6, 'rgba(34, 211, 238, 0.16)');
+            auraGrad.addColorStop(0, 'rgba(232, 121, 249, 0.36)');
+            auraGrad.addColorStop(0.55, 'rgba(250, 204, 21, 0.18)');
             auraGrad.addColorStop(1, 'rgba(232, 121, 249, 0)');
         } else if (lv === 4) {
             auraGrad.addColorStop(0, 'rgba(56, 189, 248, 0.28)');
@@ -122,36 +124,46 @@ export function drawTowerGraphic(x, y, tower, alpha = 1) {
             auraGrad.addColorStop(1, 'rgba(251, 191, 36, 0)');
         }
         ctx.fillStyle = auraGrad;
-        ctx.beginPath(); ctx.arc(0, 0, auraR, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(0, ringCenterY, auraR, 0, Math.PI * 2); ctx.fill();
 
-        // 5★ Corona energetica rotante
+        // 5★ Corona energetica rotante perfettamente centrata sul pivot della torretta
         if (lv === 5) {
             ctx.save();
+            ctx.translate(0, ringCenterY);
             ctx.rotate(now * 0.0018);
-            ctx.strokeStyle = `rgba(240, 171, 252, ${0.55 + pulse * 0.3})`;
-            ctx.lineWidth = 1.6;
-            ctx.setLineDash([6, 4]);
-            ctx.beginPath(); ctx.arc(0, 0, 23.5, 0, Math.PI * 2); ctx.stroke();
+            ctx.strokeStyle = `rgba(240, 171, 252, ${0.60 + pulse * 0.30})`;
+            ctx.lineWidth = 1.8;
+            ctx.setLineDash([7, 4]);
+            ctx.beginPath(); ctx.arc(0, 0, 23.8, 0, Math.PI * 2); ctx.stroke();
+            ctx.rotate(-now * 0.0032);
+            ctx.strokeStyle = `rgba(253, 224, 71, ${0.48 + pulse * 0.28})`;
+            ctx.lineWidth = 1.2;
+            ctx.setLineDash([4, 6]);
+            ctx.beginPath(); ctx.arc(0, 0, 20.6, 0, Math.PI * 2); ctx.stroke();
             ctx.setLineDash([]);
             ctx.restore();
         }
     }
 
-    // --- SEMI-2.5D OMBRA A TERRA + PIEDISTALLO OTTAGONALE ESTRUSO ---
-    // Ombra morbida ellittica proiettata sul terreno
-    ctx.fillStyle = 'rgba(2, 6, 23, 0.56)';
-    ctx.beginPath(); ctx.ellipse(2, extrudeH + 3.5, baseR + 2.5, 13.5, 0, 0, Math.PI * 2); ctx.fill();
+    // --- SEMI-2.5D OMBRA A TERRA + PIEDISTALLO OTTAGONALE ESTRUSO (EVOLUZIONE BASE 1★→5★) ---
+    ctx.fillStyle = 'rgba(2, 6, 23, 0.58)';
+    ctx.beginPath(); ctx.ellipse(2, extrudeH + 3.5, baseR + 2.8, 13.8, 0, 0, Math.PI * 2); ctx.fill();
 
-    // 3★+ Moduli stabilizzatori laterali con spessore 2.5D
+    // 3★+ 4 Stabilizzatori idraulici/meccanici angolari sul piedistallo + condotti luminosi
     if (lv >= 3) {
-        ctx.fillStyle = '#070c18';
-        ctx.beginPath(); ctx.roundRect(-21.5, -2.5, 5.5, 11.5, 2); ctx.fill();
-        ctx.beginPath(); ctx.roundRect(16, -2.5, 5.5, 11.5, 2); ctx.fill();
-        ctx.fillStyle = '#16233d';
-        ctx.strokeStyle = tier.color;
-        ctx.lineWidth = 1.4;
-        ctx.beginPath(); ctx.roundRect(-21.5, -6.5, 5.5, 11, 2); ctx.fill(); ctx.stroke();
-        ctx.beginPath(); ctx.roundRect(16, -6.5, 5.5, 11, 2); ctx.fill(); ctx.stroke();
+        for (let s = 0; s < 4; s++) {
+            const sa = Math.PI / 4 + (s * Math.PI) / 2;
+            const sx = Math.cos(sa) * (baseR + 1.4);
+            const sy = Math.sin(sa) * (baseR + 1.4);
+            ctx.fillStyle = '#070c18';
+            ctx.beginPath(); ctx.arc(sx, sy + 2.8, 4.4, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#1e293b';
+            ctx.strokeStyle = lv === 5 ? '#fde047' : tier.color;
+            ctx.lineWidth = 1.3;
+            ctx.beginPath(); ctx.arc(sx, sy, 4.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = lv >= 4 ? (lv === 5 ? '#fde047' : '#38bdf8') : '#fbbf24';
+            ctx.beginPath(); ctx.arc(sx, sy, 1.5, 0, Math.PI * 2); ctx.fill();
+        }
     }
 
     // Parete verticale estrusa 2.5D del piedistallo ottagonale
@@ -171,9 +183,9 @@ export function drawTowerGraphic(x, y, tower, alpha = 1) {
             ctx.lineTo(Math.cos(a2) * baseR, Math.sin(a2) * baseR + extrudeH);
             ctx.lineTo(Math.cos(a1) * baseR, Math.sin(a1) * baseR + extrudeH);
             ctx.closePath();
-            ctx.fillStyle = midY > 0.55 ? '#101a32' : '#0c1427';
+            ctx.fillStyle = midY > 0.55 ? (lv >= 5 ? '#26203d' : '#121d36') : '#0c1427';
             ctx.fill();
-            ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+            ctx.strokeStyle = lv >= 5 ? 'rgba(253, 224, 71, 0.25)' : 'rgba(148, 163, 184, 0.14)';
             ctx.lineWidth = 0.8;
             ctx.stroke();
         }
@@ -182,59 +194,60 @@ export function drawTowerGraphic(x, y, tower, alpha = 1) {
     // Piastra superiore ottagonale con gradiente metallico direzionale (luce top-left)
     drawPolygon(0, 0, 8, baseR, Math.PI / 8);
     const topGrad = ctx.createLinearGradient(-baseR, -baseR, baseR, baseR);
-    topGrad.addColorStop(0, lv >= 4 ? '#334873' : '#2d3f63');
-    topGrad.addColorStop(0.55, lv >= 4 ? '#1e2c4a' : '#1b2640');
+    topGrad.addColorStop(0, lv === 5 ? '#4c2c73' : (lv >= 4 ? '#334873' : '#2d3f63'));
+    topGrad.addColorStop(0.55, lv === 5 ? '#261847' : (lv >= 4 ? '#1e2c4a' : '#1b2640'));
     topGrad.addColorStop(1, '#0f172a');
     ctx.fillStyle = topGrad; ctx.fill();
-    ctx.lineWidth = lv >= 4 ? 2.8 : 2.3; ctx.strokeStyle = tier.color; ctx.stroke();
+    ctx.lineWidth = lv >= 5 ? 3.0 : (lv >= 4 ? 2.6 : 2.2);
+    ctx.strokeStyle = lv === 5 ? '#fde047' : tier.color;
+    ctx.stroke();
 
-    // Incavo interno circolare/ottagonale con bordo speculare + anello girevole rialzato 2.5D
-    drawPolygon(0, 0, 8, 13.5, Math.PI / 8);
+    // 3★+ Secondo gradino rialzato 3D del piedistallo + 5★ rune/circuiti dorati incisi
+    if (lv >= 3) {
+        drawPolygon(0, 1.4, 8, 15.2, Math.PI / 8);
+        ctx.fillStyle = '#070c18'; ctx.fill();
+        drawPolygon(0, -0.6, 8, 15.0, Math.PI / 8);
+        ctx.fillStyle = lv === 5 ? '#1e1638' : '#16233d'; ctx.fill();
+        ctx.strokeStyle = lv === 5 ? '#e879f9' : tier.color;
+        ctx.lineWidth = 1.4; ctx.stroke();
+    }
+
+    // Incavo interno + 4★ nucleo energetico pulsante sul perimetro base
+    drawPolygon(0, 0, 8, 12.8, Math.PI / 8);
     ctx.fillStyle = '#0c1324'; ctx.fill();
     ctx.strokeStyle = lv >= 2 ? tier.color : 'rgba(148, 163, 184, 0.25)';
-    ctx.globalAlpha = alpha * (lv >= 2 ? 0.58 : 1);
+    ctx.globalAlpha = alpha * (lv >= 2 ? 0.65 : 1);
     ctx.lineWidth = lv >= 2 ? 1.3 : 1; ctx.stroke();
     ctx.globalAlpha = alpha;
+
+    if (lv >= 4) {
+        const corePulse = 0.55 + 0.45 * Math.sin(now * 0.008);
+        ctx.save();
+        ctx.rotate(now * 0.0012);
+        ctx.strokeStyle = lv === 5 ? `rgba(253, 224, 71, ${corePulse})` : `rgba(56, 189, 248, ${corePulse})`;
+        ctx.lineWidth = 1.8;
+        ctx.setLineDash([4, 5]);
+        ctx.beginPath(); ctx.arc(0, 0, 13.6, 0, Math.PI * 2); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+    }
 
     // Collare meccanico 2.5D rialzato su cui poggia la testa della torretta
     ctx.beginPath(); ctx.arc(0, 2.2, 11.4, 0, Math.PI * 2);
     ctx.fillStyle = '#060b16'; ctx.fill();
     ctx.beginPath(); ctx.arc(0, -0.4, 11.2, 0, Math.PI * 2);
     ctx.fillStyle = '#182642'; ctx.fill();
-    ctx.strokeStyle = 'rgba(148, 163, 184, 0.34)'; ctx.lineWidth = 1.1; ctx.stroke();
+    ctx.strokeStyle = lv >= 5 ? '#fde047' : 'rgba(148, 163, 184, 0.36)'; ctx.lineWidth = 1.2; ctx.stroke();
 
-    // 2★+ Piastre corazzate laterali + condensatore esterno montato sul fianco
+    // 2★+ Piastre angolari imbullonate sulla base
     if (lv >= 2) {
-        ctx.fillStyle = '#070c18';
-        ctx.fillRect(-19.5, -5.5, 4.5, 13);
-        ctx.fillRect(15, -5.5, 4.5, 13);
-        ctx.fillStyle = '#334155';
-        ctx.strokeStyle = tier.color;
-        ctx.lineWidth = 1.2;
-        ctx.beginPath(); ctx.roundRect(-19.5, -8, 4.5, 12, 1.5); ctx.fill(); ctx.stroke();
-        ctx.beginPath(); ctx.roundRect(15, -8, 4.5, 12, 1.5); ctx.fill(); ctx.stroke();
-        // Condensatore esterno luminoso
         ctx.fillStyle = tier.color;
-        ctx.beginPath(); ctx.arc(-17.2, -2, 1.6, 0, Math.PI * 2); ctx.arc(17.2, -2, 1.6, 0, Math.PI * 2); ctx.fill();
         for (let k = 0; k < 4; k++) {
             const ka = Math.PI / 4 + (k * Math.PI) / 2;
             ctx.beginPath();
             ctx.arc(Math.cos(ka) * 14.8, Math.sin(ka) * 14.8, lv >= 4 ? 2.2 : 1.7, 0, Math.PI * 2);
             ctx.fill();
         }
-    }
-
-    // 4★+ Bobine energetiche laterali pulsanti & alette di raffreddamento attive
-    if (lv >= 4) {
-        const coilGlow = 0.55 + 0.45 * Math.sin(now * 0.009);
-        ctx.fillStyle = '#0f172a';
-        ctx.strokeStyle = lv === 5 ? '#e879f9' : '#38bdf8';
-        ctx.lineWidth = 1.5;
-        ctx.beginPath(); ctx.roundRect(-22.5, -10, 5, 16, 2); ctx.fill(); ctx.stroke();
-        ctx.beginPath(); ctx.roundRect(17.5, -10, 5, 16, 2); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = lv === 5 ? `rgba(240, 171, 252, ${coilGlow})` : `rgba(56, 189, 248, ${coilGlow})`;
-        ctx.fillRect(-21, -7, 2, 10);
-        ctx.fillRect(19, -7, 2, 10);
     }
 
     // 2.5D elevazione della testa torretta (-1.8px Y) con ombra netta sul piedistallo
@@ -246,20 +259,68 @@ export function drawTowerGraphic(x, y, tower, alpha = 1) {
         ctx.shadowOffsetY = 4.4;
     }
 
-    // 3★+ Canne ausiliarie gemelle & mirino ottico laser montati sulla torretta rotante
-    if (lv >= 3 && tower.id !== 'generator' && tower.id !== 'beacon' && tower.id !== 'barracks') {
+    // --- EVOLUZIONE 3D DEL CORPO TORRETTA STESSO (ruota insieme alla torretta!) ---
+    const isNonRotTurret = tower.id === 'generator' || tower.id === 'beacon' || tower.id === 'barracks' || tower.id === 'drone_bay';
+    const turretAngle = isNonRotTurret ? 0 : (tower.angle || 0);
+    if (lv >= 2) {
         ctx.save();
-        ctx.rotate(tower.angle || 0);
+        ctx.rotate(turretAngle);
+        // 2★+: Piastre corazzate 3D sulle spalle della torretta + rinforzo bocca di fuoco
         ctx.fillStyle = '#1e293b';
-        ctx.strokeStyle = tier.color;
-        ctx.lineWidth = 1.1;
-        ctx.fillRect(3 - recoil, -11.2, 13, 3.2); ctx.strokeRect(3 - recoil, -11.2, 13, 3.2);
-        ctx.fillRect(3 - recoil, 8.0, 13, 3.2);  ctx.strokeRect(3 - recoil, 8.0, 13, 3.2);
-        // Mirino ottico superiore con lente luminosa
-        ctx.fillStyle = '#0b1120';
-        ctx.beginPath(); ctx.arc(2, -7.2, 2.8, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = lv >= 5 ? '#fde047' : '#f43f5e';
-        ctx.beginPath(); ctx.arc(3, -7.2, 1.3, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = lv === 5 ? '#fde047' : tier.color;
+        ctx.lineWidth = 1.3;
+        ctx.beginPath(); ctx.roundRect(-9.5, -11.8, 11, 3.6, 1.5); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.roundRect(-9.5, 8.2, 11, 3.6, 1.5); ctx.fill(); ctx.stroke();
+
+        // 3★+: Doppie canne/emettitori laterali affiancati + mirino ottico laser superiore
+        if (lv >= 3 && !isNonRotTurret) {
+            ctx.fillStyle = '#0f172a';
+            ctx.strokeStyle = tier.color;
+            ctx.lineWidth = 1.1;
+            ctx.fillRect(2 - recoil, -11.6, 15, 3.4); ctx.strokeRect(2 - recoil, -11.6, 15, 3.4);
+            ctx.fillRect(2 - recoil, 8.2, 15, 3.4);  ctx.strokeRect(2 - recoil, 8.2, 15, 3.4);
+            // Terminali bocca rinforzati
+            ctx.fillStyle = tier.color;
+            ctx.fillRect(15 - recoil, -11.9, 2.5, 4.0);
+            ctx.fillRect(15 - recoil, 7.9, 2.5, 4.0);
+            // Mirino ottico laser superiore
+            ctx.fillStyle = '#0b1120';
+            ctx.beginPath(); ctx.arc(2.5, -7.2, 2.8, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = lv >= 5 ? '#fde047' : '#f43f5e';
+            ctx.beginPath(); ctx.arc(3.4, -7.2, 1.3, 0, Math.PI * 2); ctx.fill();
+        }
+
+        // 4★+: Alette di raffreddamento / condensatori energetici laterali pulsanti + reattore dorsale 3D
+        if (lv >= 4) {
+            const cGlow = 0.55 + 0.45 * Math.sin(now * 0.009);
+            ctx.fillStyle = '#0f172a';
+            ctx.strokeStyle = lv === 5 ? '#e879f9' : '#38bdf8';
+            ctx.lineWidth = 1.3;
+            ctx.beginPath(); ctx.roundRect(-12.5, -13.5, 8.5, 4.2, 1.8); ctx.fill(); ctx.stroke();
+            ctx.beginPath(); ctx.roundRect(-12.5, 9.3, 8.5, 4.2, 1.8); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = lv === 5 ? `rgba(240, 171, 252, ${cGlow})` : `rgba(56, 189, 248, ${cGlow})`;
+            ctx.fillRect(-10.8, -12.2, 5.2, 1.7);
+            ctx.fillRect(-10.8, 10.5, 5.2, 1.7);
+            // Reattore dorsale 3D sul retro della torretta
+            ctx.fillStyle = '#0f172a';
+            ctx.strokeStyle = lv === 5 ? '#fde047' : '#38bdf8';
+            ctx.beginPath(); ctx.arc(-9.2, 0, 4.6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = lv === 5 ? `rgba(253, 224, 71, ${cGlow})` : `rgba(125, 211, 252, ${cGlow})`;
+            ctx.beginPath(); ctx.arc(-9.2, 0, 2.3, 0, Math.PI * 2); ctx.fill();
+        }
+
+        // 5★: Corazza apicale dorata/energetica + sovralimentatore centrale
+        if (lv === 5) {
+            ctx.strokeStyle = '#fde047';
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.moveTo(-7, -8.5); ctx.lineTo(4, -5.5); ctx.lineTo(4, 5.5); ctx.lineTo(-7, 8.5);
+            ctx.stroke();
+            if (!isNonRotTurret) {
+                ctx.fillStyle = '#e879f9';
+                ctx.fillRect(16 - recoil, -2.2, 5.5, 4.4);
+            }
+        }
         ctx.restore();
     }
 
@@ -507,10 +568,10 @@ export function drawTowerGraphic(x, y, tower, alpha = 1) {
         ctx.restore();
     }
     ctx.restore();
-    // --- OVERLAY EVOLUZIONE SKIN 4★ (Anello + Schegge) e 5★ (3 Mini-Torrette Satelliti Orbitali 3D + Corona) ---
+    // --- OVERLAY EVOLUZIONE SKIN 4★ (Anello + Schegge) e 5★ (3 Mini-Torrette Satelliti Orbitali 3D + Corona CENTRATA) ---
     if (alpha === 1 && lv >= 4) {
         ctx.save();
-        ctx.translate(x, y - liftY);
+        ctx.translate(x, y - 1.6);
         const orbitCount = lv === 5 ? 3 : 2;
         const orbitR = lv === 5 ? 24.5 : 21;
         const speed = lv === 5 ? 0.0032 : 0.0022;
@@ -853,6 +914,9 @@ export function drawGame() {
         ctx.strokeStyle = canAfford ? 'rgba(52, 211, 153, 0.55)' : 'rgba(248, 113, 113, 0.55)'; ctx.stroke();
         drawTowerGraphic(game.hoverPad.x, game.hoverPad.y, { id: def.id, level: 1, angle: 0 }, 0.65);
     }
+
+    // Corona di nuvole / nebbia volumetrica animata attorno al cerchio della Base Centrale (tutti i 12 Mondi)
+    drawBaseCloudRing(ctx, game.level.id, now);
 
     // Base Centrale Fortezza Multi-Livello Semi-2.5D con Reattore Pulsante
     const bTier = TIERS[game.base.level - 1];

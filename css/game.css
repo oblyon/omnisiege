@@ -958,7 +958,7 @@
     bottom: 12px;
     left: 50%;
     transform: translateX(-50%);
-    z-index: 22;
+    z-index: 9999;
     width: min(440px, calc(100% - 24px));
     padding: 9px 12px;
     border-radius: 14px;
@@ -968,11 +968,12 @@
     display: none;
     align-items: center;
     gap: 10px;
+    pointer-events: auto;
 }
 #tutorial-banner.show { display: flex; }
 .tut-body { display: flex; flex-direction: column; gap: 2px; flex: 1; font-size: 12px; color: #e2e8f0; }
 .tut-body strong { color: #7dd3fc; font-size: 12.5px; }
-.tut-skip { min-height: 32px; padding: 4px 10px; font-size: 11.5px; flex-shrink: 0; }
+.tut-skip, #btn-tut-skip { position: relative; z-index: 10000; pointer-events: auto; cursor: pointer; min-height: 36px; padding: 4px 12px; font-size: 12px; flex-shrink: 0; }
 
 /* v0.9.5: HUD partita Arcade Pop */
 .hud-coin-ico {

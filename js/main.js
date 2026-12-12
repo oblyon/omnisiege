@@ -35,6 +35,7 @@ import {
     startGame, callNextWaveEarly, updateGame, clampCamera,
     openPauseMenu, closePauseMenu, exitToHub, finishGame
 } from './game/simulation.js';
+import { startTutorialIfNeeded, stopTutorial } from './game/tutorial.js';
 
 /* Idrata icone SVG valute unificate nei nodi statici */
 const CURR_SVGS = { gear: SVG_GEAR, key: SVG_KEY, gem: SVG_GEM, ...KEY_SVGS };

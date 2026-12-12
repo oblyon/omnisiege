@@ -771,39 +771,143 @@ function drawBiomeLandmarks25D(c, levelId, R, rand) {
     }
 }
 
-/* Palette 2.5D/3D per TUTTI i 12 Mondi: Catene Montuose Perimetrali (versante luce/ombra + cima tematica) & Abisso Parallasse */
+/* Palette 2.5D/3D per TUTTI i 12 Mondi: Terreno Scolpito (Dossi & Fossati), Nuvole Base & Abisso Parallasse Ricco */
 const BIOME_DEPTH_PALETTES = {
-    1:  { cliffTop: '#1e293b', cliffBot: '#090f1e', rib: '#38bdf8', terrace: '#152036', abyss1: '#050a14', abyss2: '#0c1c36', accent: '#38bdf8', kind: 'orbital',   mtnLit: '#334155', mtnShade: '#0f172a', mtnCap: '#7dd3fc' },
-    2:  { cliffTop: '#7c2d12', cliffBot: '#2e1005', rib: '#fb923c', terrace: '#36150a', abyss1: '#140804', abyss2: '#331409', accent: '#fb923c', kind: 'canyon',    mtnLit: '#c2410c', mtnShade: '#431407', mtnCap: '#fdba74' },
-    3:  { cliffTop: '#0369a1', cliffBot: '#082032', rib: '#7dd3fc', terrace: '#0b253a', abyss1: '#040e1a', abyss2: '#0b2c47', accent: '#67e8f9', kind: 'glacier',   mtnLit: '#0284c7', mtnShade: '#0c2d48', mtnCap: '#f0f9ff' },
-    4:  { cliffTop: '#44403c', cliffBot: '#1c1917', rib: '#f97316', terrace: '#261412', abyss1: '#1a0605', abyss2: '#450a0a', accent: '#f97316', kind: 'magma',     mtnLit: '#57534e', mtnShade: '#1c1917', mtnCap: '#fb923c' },
-    5:  { cliffTop: '#4c1d95', cliffBot: '#1e0b3a', rib: '#e879f9', terrace: '#1e0f3b', abyss1: '#0b0518', abyss2: '#240e47', accent: '#c084fc', kind: 'arcane',    mtnLit: '#6b21a8', mtnShade: '#2e1065', mtnCap: '#f5d0fe' },
-    6:  { cliffTop: '#500724', cliffBot: '#190412', rib: '#f43f5e', terrace: '#210a1d', abyss1: '#0d0311', abyss2: '#2b0924', accent: '#f43f5e', kind: 'void',      mtnLit: '#881337', mtnShade: '#270516', mtnCap: '#fda4af' },
-    7:  { cliffTop: '#065f46', cliffBot: '#02221b', rib: '#34d399', terrace: '#062620', abyss1: '#020e0d', abyss2: '#052b25', accent: '#10b981', kind: 'cyber',     mtnLit: '#047857', mtnShade: '#022c22', mtnCap: '#6ee7b7' },
-    8:  { cliffTop: '#92400e', cliffBot: '#361604', rib: '#fde047', terrace: '#2e1c07', abyss1: '#160b02', abyss2: '#422006', accent: '#facc15', kind: 'solar',     mtnLit: '#b45309', mtnShade: '#451a03', mtnCap: '#fef08a' },
-    9:  { cliffTop: '#166534', cliffBot: '#072413', rib: '#4ade80', terrace: '#0b2616', abyss1: '#040f09', abyss2: '#0a2917', accent: '#22c55e', kind: 'forest',    mtnLit: '#15803d', mtnShade: '#052e16', mtnCap: '#86efac' },
-    10: { cliffTop: '#a16207', cliffBot: '#3d2405', rib: '#fde047', terrace: '#2c1d09', abyss1: '#140d04', abyss2: '#362107', accent: '#f59e0b', kind: 'ruins',     mtnLit: '#ca8a04', mtnShade: '#422006', mtnCap: '#fef08a' },
-    11: { cliffTop: '#3b0764', cliffBot: '#120526', rib: '#22d3ee', terrace: '#150c30', abyss1: '#070414', abyss2: '#1d0b3b', accent: '#a855f7', kind: 'abyss',     mtnLit: '#5b21b6', mtnShade: '#1e1b4b', mtnCap: '#67e8f9' },
-    12: { cliffTop: '#0e7490', cliffBot: '#082738', rib: '#fde047', terrace: '#0b293d', abyss1: '#040f1c', abyss2: '#0b2f4a', accent: '#22d3ee', kind: 'celestial', mtnLit: '#0284c7', mtnShade: '#0c4a6e', mtnCap: '#fef9c3' }
+    1:  { cliffTop: '#1e293b', cliffBot: '#090f1e', rib: '#38bdf8', terrace: '#152036', abyss1: '#040814', abyss2: '#0c1c38', accent: '#38bdf8', kind: 'orbital',   mtnLit: '#334155', mtnShade: '#0f172a', mtnCap: '#7dd3fc', hillRgb: [71, 95, 132],   trenchRgb: [6, 18, 38],   trenchGlow: [56, 189, 248],  cloudShadow: 'rgba(15, 28, 52, 0.42)',  cloudMid: 'rgba(148, 197, 245, 0.24)', cloudLit: 'rgba(224, 242, 254, 0.34)' },
+    2:  { cliffTop: '#7c2d12', cliffBot: '#2e1005', rib: '#fb923c', terrace: '#3b180b', abyss1: '#140804', abyss2: '#381509', accent: '#fb923c', kind: 'canyon',    mtnLit: '#c2410c', mtnShade: '#431407', mtnCap: '#fdba74', hillRgb: [194, 88, 36],   trenchRgb: [32, 10, 4],   trenchGlow: [234, 88, 12],   cloudShadow: 'rgba(92, 34, 12, 0.42)',  cloudMid: 'rgba(251, 146, 60, 0.22)',  cloudLit: 'rgba(254, 215, 170, 0.30)' },
+    3:  { cliffTop: '#0369a1', cliffBot: '#082032', rib: '#7dd3fc', terrace: '#0d2b42', abyss1: '#040e1a', abyss2: '#0b2c47', accent: '#67e8f9', kind: 'glacier',   mtnLit: '#0284c7', mtnShade: '#0c2d48', mtnCap: '#f0f9ff', hillRgb: [125, 211, 252], trenchRgb: [4, 24, 46],   trenchGlow: [34, 211, 238],  cloudShadow: 'rgba(12, 48, 78, 0.40)',  cloudMid: 'rgba(186, 230, 253, 0.26)', cloudLit: 'rgba(240, 249, 255, 0.38)' },
+    4:  { cliffTop: '#44403c', cliffBot: '#1c1917', rib: '#f97316', terrace: '#291512', abyss1: '#1a0605', abyss2: '#450a0a', accent: '#f97316', kind: 'magma',     mtnLit: '#57534e', mtnShade: '#1c1917', mtnCap: '#fb923c', hillRgb: [108, 92, 82],   trenchRgb: [28, 7, 5],    trenchGlow: [249, 115, 22],  cloudShadow: 'rgba(28, 14, 12, 0.50)',  cloudMid: 'rgba(120, 53, 35, 0.28)',   cloudLit: 'rgba(251, 146, 60, 0.26)' },
+    5:  { cliffTop: '#4c1d95', cliffBot: '#1e0b3a', rib: '#e879f9', terrace: '#221042', abyss1: '#0b0518', abyss2: '#240e47', accent: '#c084fc', kind: 'arcane',    mtnLit: '#6b21a8', mtnShade: '#2e1065', mtnCap: '#f5d0fe', hillRgb: [134, 62, 198],  trenchRgb: [18, 6, 38],   trenchGlow: [232, 121, 249], cloudShadow: 'rgba(46, 16, 101, 0.44)', cloudMid: 'rgba(192, 132, 252, 0.24)', cloudLit: 'rgba(245, 208, 254, 0.32)' },
+    6:  { cliffTop: '#500724', cliffBot: '#190412', rib: '#f43f5e', terrace: '#240b20', abyss1: '#0d0311', abyss2: '#2b0924', accent: '#f43f5e', kind: 'void',      mtnLit: '#881337', mtnShade: '#270516', mtnCap: '#fda4af', hillRgb: [148, 36, 78],   trenchRgb: [16, 3, 18],   trenchGlow: [244, 63, 94],   cloudShadow: 'rgba(39, 5, 22, 0.48)',   cloudMid: 'rgba(244, 63, 94, 0.22)',   cloudLit: 'rgba(253, 164, 175, 0.28)' },
+    7:  { cliffTop: '#065f46', cliffBot: '#02221b', rib: '#34d399', terrace: '#072a23', abyss1: '#020e0d', abyss2: '#052b25', accent: '#10b981', kind: 'cyber',     mtnLit: '#047857', mtnShade: '#022c22', mtnCap: '#6ee7b7', hillRgb: [22, 138, 102],  trenchRgb: [2, 20, 18],   trenchGlow: [52, 211, 153],  cloudShadow: 'rgba(2, 44, 34, 0.44)',   cloudMid: 'rgba(52, 211, 153, 0.22)',  cloudLit: 'rgba(167, 243, 208, 0.30)' },
+    8:  { cliffTop: '#92400e', cliffBot: '#361604', rib: '#fde047', terrace: '#321e08', abyss1: '#160b02', abyss2: '#422006', accent: '#facc15', kind: 'solar',     mtnLit: '#b45309', mtnShade: '#451a03', mtnCap: '#fef08a', hillRgb: [202, 138, 28],  trenchRgb: [36, 16, 4],   trenchGlow: [250, 204, 21],  cloudShadow: 'rgba(69, 26, 3, 0.44)',   cloudMid: 'rgba(250, 204, 21, 0.22)',  cloudLit: 'rgba(254, 249, 195, 0.34)' },
+    9:  { cliffTop: '#166534', cliffBot: '#072413', rib: '#4ade80', terrace: '#0d2b19', abyss1: '#040f09', abyss2: '#0a2917', accent: '#22c55e', kind: 'forest',    mtnLit: '#15803d', mtnShade: '#052e16', mtnCap: '#86efac', hillRgb: [42, 148, 76],   trenchRgb: [5, 22, 12],   trenchGlow: [74, 222, 128],  cloudShadow: 'rgba(5, 46, 22, 0.40)',   cloudMid: 'rgba(134, 239, 172, 0.22)', cloudLit: 'rgba(220, 252, 231, 0.30)' },
+    10: { cliffTop: '#a16207', cliffBot: '#3d2405', rib: '#fde047', terrace: '#30200a', abyss1: '#140d04', abyss2: '#362107', accent: '#f59e0b', kind: 'ruins',     mtnLit: '#ca8a04', mtnShade: '#422006', mtnCap: '#fef08a', hillRgb: [208, 152, 46],  trenchRgb: [36, 20, 5],   trenchGlow: [251, 191, 36],  cloudShadow: 'rgba(66, 32, 6, 0.42)',   cloudMid: 'rgba(251, 191, 36, 0.22)',  cloudLit: 'rgba(254, 243, 199, 0.32)' },
+    11: { cliffTop: '#3b0764', cliffBot: '#120526', rib: '#22d3ee', terrace: '#180e36', abyss1: '#070414', abyss2: '#1d0b3b', accent: '#a855f7', kind: 'abyss',     mtnLit: '#5b21b6', mtnShade: '#1e1b4b', mtnCap: '#67e8f9', hillRgb: [104, 58, 196],  trenchRgb: [10, 5, 28],   trenchGlow: [34, 211, 238],  cloudShadow: 'rgba(30, 27, 75, 0.46)',  cloudMid: 'rgba(168, 85, 247, 0.24)',  cloudLit: 'rgba(165, 243, 252, 0.32)' },
+    12: { cliffTop: '#0e7490', cliffBot: '#082738', rib: '#fde047', terrace: '#0d2e45', abyss1: '#040f1c', abyss2: '#0b2f4a', accent: '#22d3ee', kind: 'celestial', mtnLit: '#0284c7', mtnShade: '#0c4a6e', mtnCap: '#fef9c3', hillRgb: [86, 178, 228],  trenchRgb: [5, 24, 44],   trenchGlow: [253, 224, 71],  cloudShadow: 'rgba(14, 60, 96, 0.36)',  cloudMid: 'rgba(186, 230, 253, 0.28)', cloudLit: 'rgba(255, 251, 235, 0.42)' }
 };
 
-/* Disegna una singola formazione montuosa / picco 3D con versante illuminato, versante in ombra, cresta e cima tematica */
+/* Heightmap procedurale deterministica del terreno (restituisce quota in [-1, +1]: + dossi/creste, - fossati/avvallamenti) */
+function sampleTerrainHeight(x, y, levelId) {
+    const r = Math.hypot(x, y);
+    if (r < 76) return 0; // Centro base piatto e pulito
+
+    const s = levelId * 1.6180339;
+    const nx = x * 0.0085;
+    const ny = y * 0.0085;
+
+    // 3 ottave organiche di rilievi (colline, creste e valli integrate nel suolo)
+    const w1 = Math.sin(nx * 1.45 + s) * Math.cos(ny * 1.35 - s * 0.7);
+    const w2 = Math.sin((nx * 2.4 - ny * 1.9) + s * 2.1) * 0.52;
+    const w3 = Math.cos((nx * 3.8 + ny * 3.2) - s * 1.3) * 0.28;
+    let h = (w1 + w2 + w3) / 1.75;
+
+    // Fossati / canali scavati radiali e concentrici che tagliano il terreno naturale
+    const ang = Math.atan2(y, x);
+    const moatBand = Math.exp(-Math.pow((r - 312) / 28, 2)) * (0.45 + 0.55 * Math.sin(ang * 3 + s * 2));
+    const ridgeBand = Math.exp(-Math.pow((r - 408) / 42, 2)) * (0.55 + 0.45 * Math.cos(ang * 4 - s));
+    h = h - moatBand * 0.72 + ridgeBand * 0.62;
+
+    // Attenuazione morbida attorno alla Base (r 76..120) e attenuazione parziale sulla fascia piazzole (r 120..250)
+    let mask = 1;
+    if (r < 120) {
+        mask = (r - 76) / 44;
+    } else if (r < 252) {
+        // Rilievo dolce e leggibile tra le piazzole senza disturbare il piazzamento
+        mask = 0.42 + 0.58 * ((r - 120) / 132);
+    }
+    return Math.max(-1, Math.min(1, h * mask));
+}
+
+/* Scolpisce fisicamente il terreno 2.5D/3D con normal-mapping direzionale, versanti luce/ombra, fossati scavati e curve di livello */
+function drawSculptedTerrainHeightmap(c, levelId, R, p) {
+    const grid = 244;
+    const step = (R * 2) / grid;
+    const hmCanvas = document.createElement('canvas');
+    hmCanvas.width = grid;
+    hmCanvas.height = grid;
+    const hc = hmCanvas.getContext('2d');
+    const img = hc.createImageData(grid, grid);
+    const data = img.data;
+
+    // Precalcola la griglia altimetrica per derivate normali pulite
+    const heights = new Float32Array(grid * grid);
+    for (let gy = 0; gy < grid; gy++) {
+        const wy = -R + (gy + 0.5) * step;
+        for (let gx = 0; gx < grid; gx++) {
+            const wx = -R + (gx + 0.5) * step;
+            heights[gy * grid + gx] = sampleTerrainHeight(wx, wy, levelId);
+        }
+    }
+
+    const [hr, hg, hb] = p.hillRgb;
+    const [tr, tg, tb] = p.trenchRgb;
+    const [gr, gg, gb] = p.trenchGlow;
+
+    for (let gy = 1; gy < grid - 1; gy++) {
+        const wy = -R + (gy + 0.5) * step;
+        for (let gx = 1; gx < grid - 1; gx++) {
+            const wx = -R + (gx + 0.5) * step;
+            const r = Math.hypot(wx, wy);
+            if (r > R) continue;
+
+            const idx = gy * grid + gx;
+            const h = heights[idx];
+            const dx = (heights[idx + 1] - heights[idx - 1]) * 3.2;
+            const dy = (heights[idx + grid] - heights[idx - grid]) * 3.2;
+
+            // Luce direzionale 3D da top-left (-0.7, -0.7, 0.45)
+            const slopeLight = (-dx * 0.72 - dy * 0.72);
+            const pIdx = idx * 4;
+
+            if (h >= 0) {
+                // DOSSI / COLLINETTE / CRESTE INTEGRATE NEL TERRENO
+                const elev = Math.min(1, h * 1.15);
+                const lit = Math.max(-0.55, Math.min(0.85, slopeLight * 1.45));
+                const cr = Math.max(0, Math.min(255, hr + lit * 95 + elev * 28));
+                const cg = Math.max(0, Math.min(255, hg + lit * 90 + elev * 26));
+                const cb = Math.max(0, Math.min(255, hb + lit * 88 + elev * 24));
+                // Bordo curva di livello leggero sui gradoni dei dossi
+                const contour = (Math.abs(h - 0.30) < 0.025 || Math.abs(h - 0.58) < 0.025) ? 28 : 0;
+                data[pIdx] = Math.min(255, cr + contour);
+                data[pIdx + 1] = Math.min(255, cg + contour);
+                data[pIdx + 2] = Math.min(255, cb + contour);
+                data[pIdx + 3] = Math.round(Math.min(215, (elev * 135 + Math.abs(lit) * 95)));
+            } else {
+                // FOSSATI / AVVALLAMENTI / CANALI SCAVATI NEL SUOLO
+                const depth = Math.min(1, -h * 1.25);
+                // Parete interna illuminata sul lato opposto alla luce (bottom-right rim) e scura sul lato top-left
+                const rimShadow = Math.max(-0.6, Math.min(0.75, slopeLight * 1.55));
+                const bottomGlow = depth > 0.48 ? (depth - 0.48) * 1.1 : 0;
+                const cr = Math.max(0, Math.min(255, tr * (1 - bottomGlow) + gr * bottomGlow * 0.52 + rimShadow * 55));
+                const cg = Math.max(0, Math.min(255, tg * (1 - bottomGlow) + gg * bottomGlow * 0.52 + rimShadow * 52));
+                const cb = Math.max(0, Math.min(255, tb * (1 - bottomGlow) + gb * bottomGlow * 0.52 + rimShadow * 50));
+                data[pIdx] = cr;
+                data[pIdx + 1] = cg;
+                data[pIdx + 2] = cb;
+                data[pIdx + 3] = Math.round(Math.min(225, depth * 175 + Math.abs(rimShadow) * 70));
+            }
+        }
+    }
+
+    hc.putImageData(img, 0, 0);
+    c.save();
+    c.imageSmoothingEnabled = true;
+    c.drawImage(hmCanvas, -R, -R, R * 2, R * 2);
+    c.restore();
+}
+
+/* Disegna una formazione montuosa panoramica 3D per lo sfondo in parallasse (con strati geologici e cresta) */
 function draw3DMountainPeak(c, x, y, w, h, p, isLava = false) {
     c.save();
     c.translate(x, y);
-    // Ombra portata direzionale (bottom-right)
-    c.fillStyle = 'rgba(2, 6, 23, 0.52)';
-    c.beginPath();
-    c.ellipse(w * 0.16, 4, w * 0.62, w * 0.24, 0.12, 0, Math.PI * 2);
-    c.fill();
-
     // Versante sinistro illuminato (luce top-left)
     c.fillStyle = p.mtnLit;
     c.beginPath();
     c.moveTo(0, -h);
-    c.lineTo(-w * 0.55, 2);
-    c.lineTo(-w * 0.08, 6);
-    c.lineTo(w * 0.04, -h * 0.32);
+    c.lineTo(-w * 0.58, 4);
+    c.lineTo(-w * 0.06, 8);
+    c.lineTo(w * 0.05, -h * 0.30);
     c.closePath();
     c.fill();
 
@@ -811,27 +915,35 @@ function draw3DMountainPeak(c, x, y, w, h, p, isLava = false) {
     c.fillStyle = p.mtnShade;
     c.beginPath();
     c.moveTo(0, -h);
-    c.lineTo(w * 0.04, -h * 0.32);
-    c.lineTo(-w * 0.08, 6);
-    c.lineTo(w * 0.56, 2);
+    c.lineTo(w * 0.05, -h * 0.30);
+    c.lineTo(-w * 0.06, 8);
+    c.lineTo(w * 0.58, 4);
     c.closePath();
     c.fill();
+
+    // Strato geologico intermedio sul fianco
+    c.strokeStyle = 'rgba(255, 255, 255, 0.10)';
+    c.lineWidth = 1.4;
+    c.beginPath();
+    c.moveTo(-w * 0.36, -h * 0.34);
+    c.lineTo(w * 0.02, -h * 0.28);
+    c.lineTo(w * 0.35, -h * 0.38);
+    c.stroke();
 
     // Cima tematica (neve, lava, cristalli, vegetazione o oro)
     c.fillStyle = p.mtnCap;
     c.beginPath();
     c.moveTo(0, -h);
-    c.lineTo(-w * 0.22, -h * 0.58);
+    c.lineTo(-w * 0.24, -h * 0.56);
     c.lineTo(-w * 0.04, -h * 0.66);
-    c.lineTo(w * 0.06, -h * 0.56);
-    c.lineTo(w * 0.20, -h * 0.62);
+    c.lineTo(w * 0.07, -h * 0.55);
+    c.lineTo(w * 0.22, -h * 0.62);
     c.closePath();
     c.fill();
 
     if (isLava) {
-        // Vena di lava incandescente che scende dalla cima
         c.strokeStyle = '#fde047';
-        c.lineWidth = 1.6;
+        c.lineWidth = 1.8;
         c.beginPath();
         c.moveTo(0, -h * 0.92);
         c.lineTo(-w * 0.06, -h * 0.45);
@@ -839,42 +951,78 @@ function draw3DMountainPeak(c, x, y, w, h, p, isLava = false) {
         c.stroke();
     }
 
-    // Contorno e cresta 3D
-    c.strokeStyle = 'rgba(4, 7, 15, 0.85)';
-    c.lineWidth = 1.5;
+    c.strokeStyle = 'rgba(4, 7, 15, 0.78)';
+    c.lineWidth = 1.6;
     c.beginPath();
-    c.moveTo(-w * 0.55, 2);
+    c.moveTo(-w * 0.58, 4);
     c.lineTo(0, -h);
-    c.lineTo(w * 0.56, 2);
+    c.lineTo(w * 0.58, 4);
     c.stroke();
     c.restore();
 }
 
-/* Catena montuosa perimetrale 2.5D/3D (incornicia i bordi esterni lasciando il centro 100% piatto e tattico) */
-function drawPerimeterMountains3D(c, levelId, R, rand) {
-    const p = BIOME_DEPTH_PALETTES[levelId] || BIOME_DEPTH_PALETTES[1];
-    const isLava = levelId === 4 || levelId === 8;
-    const peaks = [];
-    const count = 26;
-    for (let i = 0; i < count; i++) {
-        const a = (i / count) * Math.PI * 2 + (rand() - 0.5) * 0.12;
-        const dist = R - 26 - rand() * 34;
-        const px = Math.cos(a) * dist;
-        const py = Math.sin(a) * dist;
-        const w = 36 + rand() * 28;
-        const h = 30 + rand() * 34;
-        peaks.push({ x: px, y: py, w, h });
-    }
-    // Painter's algorithm (ordina per Y crescente cosi i picchi anteriori coprono quelli posteriori in 3D!)
-    peaks.sort((a, b) => a.y - b.y);
-    for (const pk of peaks) {
-        draw3DMountainPeak(c, pk.x, pk.y, pk.w, pk.h, p, isLava);
-    }
+/* Helper per disegnare una nuvola / banco di nebbia volumetrico multi-strato */
+function drawVolumetricCloudPuff(ctx, x, y, rx, ry, p, alpha = 1) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    // Ombra inferiore della nuvola
+    ctx.fillStyle = p.cloudShadow;
+    ctx.beginPath();
+    ctx.ellipse(x + rx * 0.12, y + ry * 0.28, rx * 1.05, ry * 0.82, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // Corpo centrale a 3 lobi morbidi
+    ctx.fillStyle = p.cloudMid;
+    ctx.beginPath();
+    ctx.ellipse(x, y, rx, ry * 0.78, 0, 0, Math.PI * 2);
+    ctx.ellipse(x - rx * 0.48, y + ry * 0.10, rx * 0.65, ry * 0.58, 0, 0, Math.PI * 2);
+    ctx.ellipse(x + rx * 0.50, y + ry * 0.08, rx * 0.62, ry * 0.54, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // Riflesso superiore illuminato (luce top-left)
+    ctx.fillStyle = p.cloudLit;
+    ctx.beginPath();
+    ctx.ellipse(x - rx * 0.18, y - ry * 0.22, rx * 0.58, ry * 0.44, -0.15, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
 }
 
 /**
- * Livello inferiore in profondità (Parallasse 2.5D 0.42x) dietro la piattaforma di combattimento.
- * Personalizzato per ciascuno dei 12 Mondi (canyon, magma, ghiacciaio, abisso orbitale, nuvole celesti...).
+ * Corona di nuvole / nebbia volumetrica animata attorno al cerchio della Base Centrale
+ * e leggeri banchi di vapore lungo il bordo esterno della terrazza (tutti i 12 Mondi).
+ */
+export function drawBaseCloudRing(ctx, levelId, now) {
+    const p = BIOME_DEPTH_PALETTES[levelId] || BIOME_DEPTH_PALETTES[1];
+    const t = now * 0.00022;
+    ctx.save();
+
+    // 1. Anello volumetrico animato attorno al cerchio della Base Centrale (r ~ 58..78)
+    const count = 16;
+    for (let i = 0; i < count; i++) {
+        const baseA = (i / count) * Math.PI * 2;
+        const driftA = baseA + t * (i % 2 === 0 ? 1 : -0.68);
+        const wobbleR = 64 + Math.sin(t * 3.1 + i * 1.7) * 6 + (i % 3) * 4.5;
+        const cx = Math.cos(driftA) * wobbleR;
+        const cy = Math.sin(driftA) * wobbleR;
+        const breathe = 0.88 + 0.18 * Math.sin(t * 2.6 + i * 2.1);
+        const rx = (16 + (i % 3) * 5) * breathe;
+        const ry = (10 + (i % 2) * 3.5) * breathe;
+        drawVolumetricCloudPuff(ctx, cx, cy, rx, ry, p, 0.78);
+    }
+
+    // 2. Banchi di nuvole/vapore leggeri sul bordo esterno della piattaforma (r ~ 478..498)
+    const rimCount = 12;
+    for (let i = 0; i < rimCount; i++) {
+        const a = (i / rimCount) * Math.PI * 2 - t * 0.45;
+        const dist = 486 + Math.sin(t * 1.9 + i * 2.3) * 8;
+        const cx = Math.cos(a) * dist;
+        const cy = Math.sin(a) * dist;
+        drawVolumetricCloudPuff(ctx, cx, cy, 34 + (i % 3) * 10, 18 + (i % 2) * 5, p, 0.46);
+    }
+    ctx.restore();
+}
+
+/**
+ * Sfondo panoramico multi-livello in profondità (Parallasse 2.5D) dietro la piattaforma di combattimento.
+ * Ricco di catene montuose stratificate, foschia atmosferica, architetture lontane, cascate di luce/lava e particelle animate.
  */
 export function drawBiomeAbyssParallax(ctx, levelId, rect, cam, now) {
     const p = BIOME_DEPTH_PALETTES[levelId] || BIOME_DEPTH_PALETTES[1];
@@ -886,94 +1034,130 @@ export function drawBiomeAbyssParallax(ctx, levelId, rect, cam, now) {
     const pulse = 0.5 + 0.5 * Math.sin(now * 0.0018);
 
     ctx.save();
-    // Gradiente abissale profondo
-    const bgG = ctx.createRadialGradient(w * 0.5 + px * 0.5, h * 0.5 + py * 0.5, 40, w * 0.5, h * 0.5, Math.max(w, h) * 0.78);
+    // 1. Gradiente abissale profondo + bagliore atmosferico direzionale
+    const bgG = ctx.createRadialGradient(w * 0.46 + px * 0.4, h * 0.44 + py * 0.4, 30, w * 0.5, h * 0.5, Math.max(w, h) * 0.82);
     bgG.addColorStop(0, p.abyss2);
-    bgG.addColorStop(1, p.abyss1);
+    bgG.addColorStop(0.55, p.abyss1);
+    bgG.addColorStop(1, '#02040a');
     ctx.fillStyle = bgG;
     ctx.fillRect(0, 0, w, h);
 
+    // 2. PIANO LONTANO (Parallasse 0.24x): catene montuose lontane + foschia atmosferica
+    ctx.save();
+    ctx.translate(w * 0.5 + px * 0.55, h * 0.5 + py * 0.55);
+    ctx.scale(z * 0.92, z * 0.92);
+    const randFar = seededRand(levelId * 2713 + 3);
+    const distantPeaks = [];
+    for (let i = 0; i < 20; i++) {
+        const a = (i / 20) * Math.PI * 2 + (randFar() - 0.5) * 0.16;
+        const d = 660 + randFar() * 170;
+        distantPeaks.push({ x: Math.cos(a) * d, y: Math.sin(a) * d, w: 110 + randFar() * 75, h: 85 + randFar() * 70 });
+    }
+    distantPeaks.sort((a, b) => a.y - b.y);
+    ctx.globalAlpha = 0.36;
+    for (const dp of distantPeaks) {
+        draw3DMountainPeak(ctx, dp.x, dp.y, dp.w, dp.h, p, false);
+    }
+    ctx.globalAlpha = 1;
+    ctx.restore();
+
+    // 3. PIANO INTERMEDIO (Parallasse 0.42x): dettagli tematici del mondo, architetture, fiumi e cascate
     ctx.translate(w * 0.5 + px, h * 0.5 + py);
     ctx.scale(z, z);
 
     if (p.kind === 'magma' || p.kind === 'solar') {
-        // Fiumi di lava / plasma ribollente in profondità
-        ctx.strokeStyle = p.kind === 'magma' ? `rgba(249, 115, 22, ${0.22 + pulse * 0.14})` : `rgba(250, 204, 21, ${0.22 + pulse * 0.16})`;
-        ctx.lineWidth = 22;
-        ctx.lineCap = 'round';
+        // Fiumi di lava / plasma ribollente e cascate incandescenti in profondità
         for (let i = -3; i <= 3; i++) {
+            ctx.strokeStyle = p.kind === 'magma' ? `rgba(239, 68, 68, ${0.22 + pulse * 0.12})` : `rgba(250, 204, 21, ${0.22 + pulse * 0.14})`;
+            ctx.lineWidth = 28;
+            ctx.lineCap = 'round';
             ctx.beginPath();
-            ctx.moveTo(-820, i * 165);
-            ctx.bezierCurveTo(-260, i * 165 - 70, 260, i * 165 + 70, 820, i * 165);
+            ctx.moveTo(-880, i * 160);
+            ctx.bezierCurveTo(-280, i * 160 - 75, 280, i * 160 + 75, 880, i * 160);
+            ctx.stroke();
+            ctx.strokeStyle = `rgba(254, 240, 138, ${0.18 + pulse * 0.14})`;
+            ctx.lineWidth = 6;
             ctx.stroke();
         }
     } else if (p.kind === 'glacier' || p.kind === 'celestial') {
-        // Crepacci glaciali profondi / cascate di luce celeste
+        // Cascate di luce celeste / crepacci glaciali luminosi + isole fluttuanti lontane
         for (let i = -4; i <= 4; i++) {
-            ctx.fillStyle = p.kind === 'glacier'
-                ? `rgba(103, 232, 249, ${0.05 + (i % 2 === 0 ? 0.04 : 0.02)})`
-                : `rgba(254, 240, 138, ${0.04 + pulse * 0.035})`;
-            ctx.beginPath();
-            ctx.ellipse(i * 190, (i % 2) * 140, 150, 56, -0.35, 0, Math.PI * 2);
-            ctx.fill();
+            const beamG = ctx.createLinearGradient(i * 185, -720, i * 185, 720);
+            beamG.addColorStop(0, 'transparent');
+            beamG.addColorStop(0.5, p.kind === 'glacier' ? `rgba(103, 232, 249, ${0.09 + pulse * 0.04})` : `rgba(254, 240, 138, ${0.08 + pulse * 0.05})`);
+            beamG.addColorStop(1, 'transparent');
+            ctx.fillStyle = beamG;
+            ctx.fillRect(i * 185 - 26, -720, 52, 1440);
         }
     } else if (p.kind === 'canyon' || p.kind === 'ruins' || p.kind === 'forest') {
-        // Terrazze rocciose / chiome inferiori del canyon a gradoni
-        for (let ring = 0; ring < 3; ring++) {
-            const rad = 520 + ring * 135;
+        // Terrazze geologiche a gradoni + archi/pilastri monumentali lontani
+        for (let ring = 0; ring < 4; ring++) {
+            const rad = 515 + ring * 115;
             ctx.strokeStyle = p.rib;
-            ctx.globalAlpha = 0.12 - ring * 0.03;
-            ctx.lineWidth = 18;
+            ctx.globalAlpha = 0.14 - ring * 0.025;
+            ctx.lineWidth = 20;
             ctx.beginPath();
-            ctx.arc(0, 38 + ring * 26, rad, 0, Math.PI * 2);
+            ctx.arc(0, 32 + ring * 22, rad, 0, Math.PI * 2);
             ctx.stroke();
         }
         ctx.globalAlpha = 1;
     } else {
-        // Travi orbitali, anelli runici, circuiti o vortice cosmico nell'abisso
+        // Anelli orbitali rotanti, strutture megascale e fasci energetici nell'abisso
         ctx.strokeStyle = p.accent;
-        ctx.globalAlpha = 0.12 + pulse * 0.05;
-        ctx.lineWidth = 2;
-        for (const r of [540, 650, 770]) {
+        ctx.globalAlpha = 0.16 + pulse * 0.06;
+        ctx.lineWidth = 2.4;
+        for (const [r, dash] of [[535, [22, 18]], [645, [10, 26]], [765, [34, 22]]]) {
             ctx.beginPath();
-            ctx.setLineDash([18, 22]);
-            ctx.arc(0, 20, r, 0, Math.PI * 2);
+            ctx.setLineDash(dash);
+            ctx.arc(0, 18, r, 0, Math.PI * 2);
             ctx.stroke();
         }
         ctx.setLineDash([]);
-        for (let i = 0; i < 8; i++) {
-            const a = (i * Math.PI) / 4 + now * 0.00004;
+        for (let i = 0; i < 12; i++) {
+            const a = (i * Math.PI) / 6 + now * 0.000035;
             ctx.beginPath();
-            ctx.moveTo(Math.cos(a) * 440, Math.sin(a) * 440);
-            ctx.lineTo(Math.cos(a) * 860, Math.sin(a) * 860);
+            ctx.moveTo(Math.cos(a) * 450, Math.sin(a) * 450);
+            ctx.lineTo(Math.cos(a) * 880, Math.sin(a) * 880);
             ctx.stroke();
         }
         ctx.globalAlpha = 1;
     }
 
-    // Catena montuosa distante nell'abisso (secondo piano parallasse per profondità 3D)
+    // Catena montuosa panoramica intermedia nell'abisso
     const randMtn = seededRand(levelId * 4219 + 7);
-    const farPeaks = [];
-    for (let i = 0; i < 16; i++) {
-        const a = (i / 16) * Math.PI * 2 + (randMtn() - 0.5) * 0.18;
-        const d = 545 + randMtn() * 140;
-        farPeaks.push({ x: Math.cos(a) * d, y: Math.sin(a) * d, w: 72 + randMtn() * 55, h: 58 + randMtn() * 54 });
+    const midPeaks = [];
+    for (let i = 0; i < 18; i++) {
+        const a = (i / 18) * Math.PI * 2 + (randMtn() - 0.5) * 0.18;
+        const d = 530 + randMtn() * 145;
+        midPeaks.push({ x: Math.cos(a) * d, y: Math.sin(a) * d, w: 80 + randMtn() * 62, h: 64 + randMtn() * 58 });
     }
-    farPeaks.sort((a, b) => a.y - b.y);
-    ctx.globalAlpha = 0.62;
-    for (const fp of farPeaks) {
-        draw3DMountainPeak(ctx, fp.x, fp.y, fp.w, fp.h, p, p.kind === 'magma' || p.kind === 'solar');
+    midPeaks.sort((a, b) => a.y - b.y);
+    ctx.globalAlpha = 0.72;
+    for (const mp of midPeaks) {
+        draw3DMountainPeak(ctx, mp.x, mp.y, mp.w, mp.h, p, p.kind === 'magma' || p.kind === 'solar');
     }
     ctx.globalAlpha = 1;
 
-    // Particelle/stelle fisse nell'abisso
+    // Foschia atmosferica morbida tra lo sfondo e la piattaforma di gioco
+    const hazeG = ctx.createRadialGradient(0, 0, 440, 0, 0, 780);
+    hazeG.addColorStop(0, 'rgba(0, 0, 0, 0)');
+    hazeG.addColorStop(0.55, p.cloudShadow);
+    hazeG.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = hazeG;
+    ctx.beginPath(); ctx.arc(0, 0, 780, 0, Math.PI * 2); ctx.fill();
+
+    // Particelle ambientali animate in movimento lento (braci, neve, stelle, spore, dati)
     const rand = seededRand(levelId * 3571 + 99);
-    ctx.fillStyle = p.accent;
-    for (let i = 0; i < 42; i++) {
-        const ax = (rand() - 0.5) * 1500;
-        const ay = (rand() - 0.5) * 1200;
-        const ar = 1.2 + rand() * 2.4;
-        ctx.globalAlpha = 0.18 + rand() * 0.32;
+    const drift = now * 0.015;
+    for (let i = 0; i < 58; i++) {
+        const baseX = (rand() - 0.5) * 1560;
+        const baseY = (rand() - 0.5) * 1240;
+        const speed = 0.4 + rand() * 1.1;
+        const ax = ((baseX + drift * speed * (i % 2 === 0 ? 1 : -0.6) + 780) % 1560) - 780;
+        const ay = ((baseY - drift * speed * 0.8 + 620) % 1240) - 620;
+        const ar = 1.3 + rand() * 2.6;
+        ctx.fillStyle = i % 3 === 0 ? p.mtnCap : p.accent;
+        ctx.globalAlpha = 0.20 + 0.25 * Math.sin(now * 0.002 + i);
         ctx.beginPath(); ctx.arc(ax, ay, ar, 0, Math.PI * 2); ctx.fill();
     }
     ctx.restore();
@@ -981,7 +1165,8 @@ export function drawBiomeAbyssParallax(ctx, levelId, rect, cam, now) {
 
 /**
  * Restituisce un canvas offscreen (1140x1140 centrato) con piattaforma 2.5D stratificata,
- * parete rocciosa/metallica estrusa (36px), terrazza interna rialzata e landmark 2.5D per TUTTI i 12 Mondi.
+ * parete rocciosa/metallica estrusa (38px), terreno topografico scolpito (dossi e fossati integrati)
+ * e landmark 2.5D per TUTTI i 12 Mondi.
  */
 export function getBiomeCanvas(levelId) {
     if (biomeCache.has(levelId)) return biomeCache.get(levelId);
@@ -1052,11 +1237,14 @@ export function getBiomeCanvas(levelId) {
     c.fillStyle = surfGrad;
     c.fillRect(-R, -R, R * 2, R * 2);
 
+    // 4. TERRENO SCOLPITO CON HEIGHTMAP 2.5D/3D (DOSSI, COLLINETTE E FOSSATI INTEGRATI NEL SUOLO)
+    drawSculptedTerrainHeightmap(c, levelId, R, p);
+
     // Illuminazione direzionale 2.5D (luce top-left -> ombra bottom-right)
     const dirLight = c.createLinearGradient(-R, -R, R, R);
-    dirLight.addColorStop(0, 'rgba(255, 255, 255, 0.075)');
+    dirLight.addColorStop(0, 'rgba(255, 255, 255, 0.065)');
     dirLight.addColorStop(0.48, 'rgba(255, 255, 255, 0)');
-    dirLight.addColorStop(1, 'rgba(2, 6, 23, 0.36)');
+    dirLight.addColorStop(1, 'rgba(2, 6, 23, 0.34)');
     c.fillStyle = dirLight;
     c.fillRect(-R, -R, R * 2, R * 2);
 
@@ -1074,18 +1262,15 @@ export function getBiomeCanvas(levelId) {
     else if (levelId === 11) drawAbyssBiome(c, R, rand);
     else drawCelestialBiome(c, R, rand);
 
-    // 4. CENTRO PIATTO E TATTICO (solo anello guida sottile a terra, nessun dosso centrale)
+    // 5. ANELLO GUIDA TATTICO SOTTILE ATTORNO ALLA ZONA BASE
     c.save();
     c.strokeStyle = p.rib;
-    c.globalAlpha = 0.14;
+    c.globalAlpha = 0.16;
     c.lineWidth = 1.5;
     c.setLineDash([8, 8]);
     c.beginPath(); c.arc(0, 0, 168, 0, Math.PI * 2); c.stroke();
     c.setLineDash([]);
     c.restore();
-
-    // 5. RILIEVI MONTUOSI 2.5D/3D PERIMETRALI (incorniciano tutta l'arena su TUTTI i 12 Mondi)
-    drawPerimeterMountains3D(c, levelId, R, rand);
 
     // Landmark 2.5D estrusi con ombre proiettate sul perimetro scenico
     drawBiomeLandmarks25D(c, levelId, R, rand);

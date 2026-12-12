@@ -28,21 +28,45 @@ const STEPS = [
 ];
 
 let curStep = -1;
+let skipListenerBound = false;
+
+function handleSkipTutorialEvent(e) {
+    const skipBtn = e.target?.closest?.('#btn-tut-skip');
+    if (!skipBtn) return;
+    e.preventDefault();
+    e.stopPropagation();
+    stopTutorial(true);
+}
+
+function ensureSkipDelegation() {
+    if (skipListenerBound) return;
+    skipListenerBound = true;
+    document.addEventListener('click', handleSkipTutorialEvent, true);
+    document.addEventListener('pointerup', handleSkipTutorialEvent, true);
+}
 
 function renderTutorialBanner() {
+    ensureSkipDelegation();
     const el = document.getElementById('tutorial-banner');
     if (!el) return;
     if (curStep < 0 || curStep >= STEPS.length || !game.active) {
         el.classList.remove('show');
+        el.style.display = 'none';
+        el.style.pointerEvents = 'none';
         return;
     }
     const st = STEPS[curStep];
-    document.getElementById('tut-title').textContent = st.title;
-    document.getElementById('tut-text').textContent = st.text;
+    const titleEl = document.getElementById('tut-title');
+    const textEl = document.getElementById('tut-text');
+    if (titleEl) titleEl.textContent = st.title;
+    if (textEl) textEl.textContent = st.text;
+    el.style.display = 'flex';
+    el.style.pointerEvents = 'auto';
     el.classList.add('show');
 }
 
 export function startTutorialIfNeeded(force = false) {
+    ensureSkipDelegation();
     if (!force && (profile.tutorialDone || (game.level && game.level.id !== 1))) {
         curStep = -1;
         renderTutorialBanner();
@@ -54,7 +78,7 @@ export function startTutorialIfNeeded(force = false) {
 
 export function stopTutorial(markDone = false) {
     curStep = -1;
-    if (markDone && !profile.tutorialDone) {
+    if (markDone) {
         profile.tutorialDone = true;
         saveProfile();
     }
