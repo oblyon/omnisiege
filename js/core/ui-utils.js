@@ -1,6 +1,6 @@
 /* Utility UI condivise: Toast, Animazioni Valute, Banner e Timer Ondata */
 import { game, profile } from './state.js';
-import { SVG_GEAR, SVG_KEY, SVG_GEM, SVG_ENERGY } from '../assets/svg-icons.js';
+import { SVG_GEAR, SVG_KEY_IRON, SVG_KEY_GOLD, SVG_KEY_DIAMOND, SVG_KEY_ASTRAL, SVG_GEM, SVG_ENERGY } from '../assets/svg-icons.js';
 
 let toastTimer = null;
 export function showToast(msg) {
@@ -92,8 +92,40 @@ export function haptic(ms = 10) {
 }
 
 /* Animazione sciame "Flying Resources" (8-12 icone con traiettoria curva + count-up sul contatore Top Bar) */
-const FLY_TARGET = { tech: 'curr-tech', gear: 'curr-tech', keys: 'curr-keys', key: 'curr-keys', gems: 'curr-gems', gem: 'curr-gems', energy: 'home-energy-pill' };
-const FLY_SVG = { tech: SVG_GEAR, gear: SVG_GEAR, keys: SVG_KEY, key: SVG_KEY, gems: SVG_GEM, gem: SVG_GEM, energy: SVG_ENERGY };
+const FLY_TARGET = {
+    tech: 'curr-tech', gear: 'curr-tech',
+    keys: 'curr-key-iron', key: 'curr-key-iron',
+    iron: 'curr-key-iron', gold: 'curr-key-gold', diamond: 'curr-key-diamond', astral: 'curr-key-astral',
+    gems: 'curr-gems', gem: 'curr-gems',
+    energy: 'home-energy-pill'
+};
+const FLY_SVG = {
+    tech: SVG_GEAR, gear: SVG_GEAR,
+    keys: SVG_KEY_GOLD, key: SVG_KEY_GOLD,
+    iron: SVG_KEY_IRON, gold: SVG_KEY_GOLD, diamond: SVG_KEY_DIAMOND, astral: SVG_KEY_ASTRAL,
+    gems: SVG_GEM, gem: SVG_GEM,
+    energy: SVG_ENERGY
+};
+
+export function spawnUiBurst(fromEl, color = '#38bdf8', count = 14) {
+    if (!fromEl || typeof document === 'undefined') return;
+    const r = fromEl.getBoundingClientRect();
+    const cx = r.left + r.width * 0.5;
+    const cy = r.top + r.height * 0.5;
+    for (let i = 0; i < count; i++) {
+        const p = document.createElement('span');
+        p.className = 'ui-click-spark';
+        const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.35;
+        const dist = 26 + Math.random() * 44;
+        p.style.left = `${cx}px`;
+        p.style.top = `${cy}px`;
+        p.style.setProperty('--sx', `${Math.round(Math.cos(ang) * dist)}px`);
+        p.style.setProperty('--sy', `${Math.round(Math.sin(ang) * dist)}px`);
+        p.style.setProperty('--sc', i % 3 === 0 ? '#ffffff' : color);
+        document.body.appendChild(p);
+        setTimeout(() => p.remove(), 520);
+    }
+}
 
 export function animateCounterCountUp(elId, fromVal, toVal, duration = 420) {
     const el = document.getElementById(elId);

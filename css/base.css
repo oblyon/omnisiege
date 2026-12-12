@@ -1285,3 +1285,127 @@ body {
     from { transform: rotate(0deg); }
     to   { transform: rotate(360deg); }
 }
+
+/* ============================================================================
+ * v5.0.0 — 4 CHIAVI SEPARATE IN TOP BAR (DESKTOP 1 RIGA / MOBILE 2 RIGHE) + JUICY UI
+ * ========================================================================== */
+.res-keys-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 4px;
+    border-radius: 12px;
+    background: rgba(8, 13, 26, 0.72);
+    border: 1.5px solid #2b416c;
+    height: 38px;
+    box-sizing: border-box;
+}
+.res-key-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 30px;
+    padding: 0 7px 0 5px;
+    border-radius: 9px;
+    background: linear-gradient(180deg, #1a2744 0%, #10192e 100%);
+    border: 1.5px solid #334155;
+    color: #f8fafc;
+    cursor: pointer;
+    font-family: var(--font-display);
+    transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.res-key-pill:hover {
+    transform: translateY(-2px) scale(1.05);
+}
+.res-key-pill:active {
+    transform: translateY(1px) scale(0.96);
+}
+.res-key-pill .res-key-ico {
+    width: 18px;
+    height: 18px;
+    display: inline-flex;
+    flex-shrink: 0;
+}
+.res-key-pill .res-key-ico svg { width: 100%; height: 100%; display: block; }
+.res-key-pill .res-val {
+    font-size: 13px !important;
+    font-weight: 900;
+    line-height: 1;
+}
+.res-key-pill.key-iron    { border-color: rgba(203, 213, 225, 0.55); }
+.res-key-pill.key-iron .res-val { color: #e2e8f0; }
+.res-key-pill.key-gold    { border-color: rgba(250, 204, 21, 0.65); }
+.res-key-pill.key-gold .res-val { color: #fde047; }
+.res-key-pill.key-diamond { border-color: rgba(56, 189, 248, 0.68); }
+.res-key-pill.key-diamond .res-val { color: #7dd3fc; }
+.res-key-pill.key-astral  { border-color: rgba(232, 121, 249, 0.68); }
+.res-key-pill.key-astral .res-val { color: #f0abfc; }
+
+@media (max-width: 780px) {
+    .app-topbar {
+        flex-wrap: wrap !important;
+        row-gap: 5px !important;
+        padding: 6px 8px !important;
+    }
+    .res-tray {
+        display: contents !important;
+    }
+    .cmdr-badge { order: 1; }
+    #pill-tech-shop { order: 2; margin-left: auto; }
+    #pill-gems-shop { order: 3; }
+    #btn-hub-sfx { order: 4; }
+    .res-keys-group {
+        order: 5;
+        flex: 0 0 100%;
+        width: 100%;
+        height: 32px;
+        display: grid !important;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 4px;
+        padding: 2px 3px;
+    }
+    .res-key-pill {
+        width: 100%;
+        height: 26px;
+        justify-content: center;
+        padding: 0 4px;
+        gap: 4px;
+    }
+    .res-key-pill .res-key-ico { width: 16px; height: 16px; }
+    .res-key-pill .res-val { font-size: 11.5px !important; }
+}
+
+/* Particelle burst al click sui bottoni principali */
+.ui-click-spark {
+    position: fixed;
+    width: 7px;
+    height: 7px;
+    margin: -3.5px 0 0 -3.5px;
+    border-radius: 50%;
+    background: var(--sc, #38bdf8);
+    box-shadow: 0 0 10px var(--sc, #38bdf8);
+    pointer-events: none;
+    z-index: 9999;
+    animation: uiSparkBurst 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes uiSparkBurst {
+    0%   { opacity: 1; transform: translate3d(0, 0, 0) scale(1.2); }
+    100% { opacity: 0; transform: translate3d(var(--sx), var(--sy), 0) scale(0.15); }
+}
+
+/* Ingresso elastico sfalsato delle card al cambio tab */
+@keyframes juicyCardIn {
+    0%   { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.94); }
+    70%  { opacity: 1; transform: translate3d(0, -2px, 0) scale(1.015); }
+    100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+.tab-panel.active .crate-card,
+.tab-panel.active .shop-item,
+.tab-panel.active .coll-card {
+    animation: juicyCardIn 0.34s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.tab-panel.active .crate-card:nth-child(2), .tab-panel.active .shop-item:nth-child(2) { animation-delay: 0.04s; }
+.tab-panel.active .crate-card:nth-child(3), .tab-panel.active .shop-item:nth-child(3) { animation-delay: 0.08s; }
+.tab-panel.active .crate-card:nth-child(4), .tab-panel.active .shop-item:nth-child(4) { animation-delay: 0.12s; }
+.tab-panel.active .crate-card:nth-child(5) { animation-delay: 0.16s; }
+.tab-panel.active .crate-card:nth-child(6) { animation-delay: 0.20s; }

@@ -7,15 +7,15 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <link rel="manifest" href="manifest.webmanifest">
-    <title>OmniSiege v4.0 — Tower Defense 360°</title>
+    <title>OmniSiege v5.0 — Tower Defense 360°</title>
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1120'/%3E%3Cpolygon points='32,8 50,16 50,34 32,56 14,34 14,16' fill='%2338bdf8' stroke='%23e0f2fe' stroke-width='2.5'/%3E%3Ccircle cx='32' cy='30' r='7' fill='%230b1120'/%3E%3C/svg%3E">
         <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/base.css?v=4.0.0">
-    <link rel="stylesheet" href="css/hub.css?v=4.0.0">
-    <link rel="stylesheet" href="css/game.css?v=4.0.0">
-    <link rel="stylesheet" href="css/modals.css?v=4.0.0">
+    <link rel="stylesheet" href="css/base.css?v=5.0.0">
+    <link rel="stylesheet" href="css/hub.css?v=5.0.0">
+    <link rel="stylesheet" href="css/game.css?v=5.0.0">
+    <link rel="stylesheet" href="css/modals.css?v=5.0.0">
 </head>
 <body>
 
@@ -59,10 +59,23 @@
                 <span class="res-val" id="curr-tech">0</span>
                 <span class="res-plus res-plus-tech">+</span>
             </div>
-            <div class="res-slot clickable" id="pill-keys-shop" title="Chiavi Casse — Tocca + per pacchetti Chiavi">
-                <span class="res-ico key" data-curr-ico="key" aria-hidden="true"></span>
-                <span class="res-val" id="curr-keys">0</span>
-                <span class="res-plus res-plus-keys">+</span>
+            <div class="res-keys-group" id="pill-keys-shop" aria-label="Chiavi Progressive">
+                <button type="button" class="res-key-pill key-iron" id="pill-key-iron" title="Chiavi di Ferro (Mondi 1–2) — Tocca per Casse">
+                    <span class="res-key-ico" data-curr-ico="iron" aria-hidden="true"></span>
+                    <span class="res-val" id="curr-key-iron">0</span>
+                </button>
+                <button type="button" class="res-key-pill key-gold" id="pill-key-gold" title="Chiavi Dorate (Mondi 3–4) — Tocca per Casse">
+                    <span class="res-key-ico" data-curr-ico="gold" aria-hidden="true"></span>
+                    <span class="res-val" id="curr-key-gold">0</span>
+                </button>
+                <button type="button" class="res-key-pill key-diamond" id="pill-key-diamond" title="Chiavi Diamantate (Mondi 5–6) — Tocca per Casse">
+                    <span class="res-key-ico" data-curr-ico="diamond" aria-hidden="true"></span>
+                    <span class="res-val" id="curr-key-diamond">0</span>
+                </button>
+                <button type="button" class="res-key-pill key-astral" id="pill-key-astral" title="Chiavi Astrali (Mondi 7–12) — Tocca per Casse">
+                    <span class="res-key-ico" data-curr-ico="astral" aria-hidden="true"></span>
+                    <span class="res-val" id="curr-key-astral">0</span>
+                </button>
             </div>
             <div class="res-slot clickable" id="pill-gems-shop" title="Diamanti — Tocca + per la Tesoreria Diamanti">
                 <span class="res-ico gem" data-curr-ico="gem" aria-hidden="true"></span>
@@ -795,8 +808,8 @@
 <div id="hub-toast">Messaggio</div>
 
 <!-- Versione di gioco fissa in basso a destra -->
-<div id="app-ver-badge" class="ver-badge-fixed" aria-label="Versione di gioco">v4.0.0</div>
+<div id="app-ver-badge" class="ver-badge-fixed" aria-label="Versione di gioco">v5.0.0</div>
 
-<script type="module" src="js/main.js?v=4.0.0"></script>
+<script type="module" src="js/main.js?v=5.0.0"></script>
 </body>
 </html>

@@ -1,6 +1,7 @@
 /* Configurazione Persistenza, Admin, 4 Casse con Copie Variabili, Negozio, 24 Nodi Ricerca & Pass Battaglia (20 Livelli) */
 export const appId = typeof __app_id !== 'undefined' ? __app_id : 'omnisiege-app';
-export const LOCAL_STORAGE_KEY = 'difesa360_profile_v3';
+export const SAVE_VERSION = 5;
+export const LOCAL_STORAGE_KEY = 'difesa360_profile_v5';
 export const LOCAL_USERS_KEY = 'omnisiege_local_users_v1';
 export const LOCAL_SESSION_KEY = 'omnisiege_local_session_v1';
 export const CUSTOM_FB_CONFIG_KEY = 'omnisiege_firebase_config_v1';
@@ -37,42 +38,42 @@ export function getZoneKeyTier(zoneId = 1) {
 /* 6 CASSE PROGRESSIVE CON CHIAVE DEDICATA E CAP RIGIDO DI RARITÀ (ZERO SKIP PREMATURO) */
 export const CRATES = [
     {
-        id: 'wood', name: 'Cassa di Legno', keyTier: 'iron', costKeys: 1, cardsCount: 2,
+        id: 'wood', name: 'Cassa di Legno', keyTier: 'iron', minZone: 1, costKeys: 1, cardsCount: 2,
         maxRarity: 'uncommon', aura: '#94a3b8',
         weights: { common: 75, uncommon: 25, rare: 0, epic: 0, legendary: 0, mythic: 0, divine: 0 },
         copyRanges: { common: [4, 7], uncommon: [2, 4], rare: [0, 0], epic: [0, 0], legendary: [0, 0], mythic: [0, 0], divine: [0, 0] },
         desc: 'Tetto max Non Comune. Ideale per potenziare le torri base nei Mondi 1–2.'
     },
     {
-        id: 'reinforced', name: 'Cassa Rinforzata', keyTier: 'iron', costKeys: 3, cardsCount: 3,
+        id: 'reinforced', name: 'Cassa Rinforzata', keyTier: 'iron', minZone: 1, costKeys: 3, cardsCount: 3,
         maxRarity: 'rare', aura: '#38bdf8',
         weights: { common: 45, uncommon: 40, rare: 15, epic: 0, legendary: 0, mythic: 0, divine: 0 },
         copyRanges: { common: [6, 10], uncommon: [4, 7], rare: [2, 4], epic: [0, 0], legendary: [0, 0], mythic: [0, 0], divine: [0, 0] },
         desc: 'Tetto max Raro. Sblocca le prime torri Rare per affrontare i Mondi 3–4.'
     },
     {
-        id: 'gold', name: 'Cassa d\'Oro', keyTier: 'gold', costKeys: 1, cardsCount: 4,
+        id: 'gold', name: 'Cassa d\'Oro', keyTier: 'gold', minZone: 3, costKeys: 1, cardsCount: 4,
         maxRarity: 'epic', aura: '#eab308',
         weights: { common: 0, uncommon: 45, rare: 40, epic: 15, legendary: 0, mythic: 0, divine: 0 },
         copyRanges: { common: [0, 0], uncommon: [5, 9], rare: [4, 7], epic: [2, 4], legendary: [0, 0], mythic: [0, 0], divine: [0, 0] },
         desc: 'Tetto max Epico. Zero Comuni: potenzia Rare ed Epiche per i Mondi 3–5.'
     },
     {
-        id: 'royal', name: 'Cassa Reale', keyTier: 'gold', costKeys: 3, cardsCount: 5,
+        id: 'royal', name: 'Cassa Reale', keyTier: 'gold', minZone: 3, costKeys: 3, cardsCount: 5,
         maxRarity: 'legendary', aura: '#a855f7',
         weights: { common: 0, uncommon: 0, rare: 45, epic: 40, legendary: 15, mythic: 0, divine: 0 },
         copyRanges: { common: [0, 0], uncommon: [0, 0], rare: [6, 10], epic: [3, 6], legendary: [1, 3], mythic: [0, 0], divine: [0, 0] },
         desc: 'Tetto max Leggendario. Solo Rare+, con prime carte Leggendarie.'
     },
     {
-        id: 'diamond', name: 'Cassa di Diamante', keyTier: 'diamond', costKeys: 1, cardsCount: 5,
+        id: 'diamond', name: 'Cassa di Diamante', keyTier: 'diamond', minZone: 5, costKeys: 1, cardsCount: 5,
         maxRarity: 'mythic', aura: '#0ea5e9',
         weights: { common: 0, uncommon: 0, rare: 0, epic: 45, legendary: 40, mythic: 15, divine: 0 },
         copyRanges: { common: [0, 0], uncommon: [0, 0], rare: [0, 0], epic: [5, 9], legendary: [2, 5], mythic: [1, 3], divine: [0, 0] },
         desc: 'Tetto max Mitico. Solo Epiche, Leggendarie e prime Mitiche (Mondi 5–6+).'
     },
     {
-        id: 'astral', name: 'Cassa Celeste', keyTier: 'astral', costKeys: 1, cardsCount: 6,
+        id: 'astral', name: 'Cassa Celeste', keyTier: 'astral', minZone: 7, costKeys: 1, cardsCount: 6,
         maxRarity: 'divine', aura: '#e879f9',
         weights: { common: 0, uncommon: 0, rare: 0, epic: 0, legendary: 45, mythic: 38, divine: 17 },
         copyRanges: { common: [0, 0], uncommon: [0, 0], rare: [0, 0], epic: [0, 0], legendary: [4, 7], mythic: [2, 5], divine: [1, 3] },

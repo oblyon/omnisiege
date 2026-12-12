@@ -69,13 +69,19 @@ export function getTowerSvg(id, starTier = 1) {
             : (lv === 4
                 ? `<circle cx="24" cy="23" r="22.2" fill="#38bdf8" fill-opacity="0.14" stroke="#7dd3fc" stroke-width="1.1" stroke-dasharray="5 3"/>`
                 : (lv === 3 ? `<circle cx="24" cy="23" r="21.5" fill="#fbbf24" fill-opacity="0.10"/>` : ''));
-        const sidePods = lv >= 3
-            ? `<rect x="1.8" y="19.5" width="4.4" height="11" rx="2" fill="#070c18"/><rect x="41.8" y="19.5" width="4.4" height="11" rx="2" fill="#070c18"/><rect x="1.8" y="16.8" width="4.4" height="10.5" rx="2" fill="${rim}" stroke="#091122" stroke-width="1.2"/><rect x="41.8" y="16.8" width="4.4" height="10.5" rx="2" fill="${rim}" stroke="#091122" stroke-width="1.2"/>`
+        const sideArmor = lv >= 2
+            ? `<rect x="2.2" y="18.2" width="4.2" height="11.5" rx="1.6" fill="#070c18"/><rect x="41.6" y="18.2" width="4.2" height="11.5" rx="1.6" fill="#070c18"/><rect x="2.2" y="16" width="4.2" height="11" rx="1.6" fill="#334155" stroke="${rim}" stroke-width="1.3"/><rect x="41.6" y="16" width="4.2" height="11" rx="1.6" fill="#334155" stroke="${rim}" stroke-width="1.3"/><circle cx="4.3" cy="21.5" r="1.4" fill="${rim}"/><circle cx="43.7" cy="21.5" r="1.4" fill="${rim}"/>`
+            : '';
+        const twinBarrels = lv >= 3
+            ? `<rect x="27" y="10.2" width="12.5" height="3.2" rx="1.2" fill="#1e293b" stroke="${rim}" stroke-width="1"/><rect x="27" y="30.6" width="12.5" height="3.2" rx="1.2" fill="#1e293b" stroke="${rim}" stroke-width="1"/><circle cx="26" cy="13.5" r="2.4" fill="#0b1120" stroke="${rim}" stroke-width="1"/><circle cx="26.5" cy="13.5" r="1.1" fill="${lv >= 5 ? '#fde047' : '#f43f5e'}"/>`
+            : '';
+        const energyCoils = lv >= 4
+            ? `<rect x="1.2" y="13.5" width="5" height="15.5" rx="2" fill="#0f172a" stroke="${rim}" stroke-width="1.4"/><rect x="41.8" y="13.5" width="5" height="15.5" rx="2" fill="#0f172a" stroke="${rim}" stroke-width="1.4"/><rect x="2.6" y="16" width="2.2" height="10.5" rx="1" fill="${rim}"/><rect x="43.2" y="16" width="2.2" height="10.5" rx="1" fill="${rim}"/>`
             : '';
         const brackets = lv >= 2
             ? `<path d="M9 12.5L14 7.5M39 12.5L34 7.5M9 31.5L14 36.5M39 31.5L34 36.5" stroke="${rim}" stroke-width="2" stroke-linecap="round"/>`
             : '';
-        return `${aura}${sidePods}
+        return `${aura}${sideArmor}${energyCoils}
             <ellipse cx="24.5" cy="43.2" rx="19.5" ry="4.4" fill="#020617" opacity="0.62"/>
             <polygon points="15,8 33,8 44,19 44,36 33,46 15,46 4,36 4,19" fill="#070c18" stroke="#04070f" stroke-width="1.4"/>
             <polygon points="15.5,39.5 32.5,39.5 42.5,30 42.5,35.2 32.5,44.8 15.5,44.8 5.5,35.2 5.5,30" fill="#101a32"/>
@@ -84,14 +90,14 @@ export function getTowerSvg(id, starTier = 1) {
             <polygon points="17.5,7.8 30.5,7.8 38.5,15.8 38.5,28.2 30.5,36.2 17.5,36.2 9.5,28.2 9.5,15.8" fill="#0d1629" stroke="#94a3b8" stroke-opacity="0.26" stroke-width="1"/>
             <circle cx="24" cy="24" r="11.2" fill="#060b16"/>
             <circle cx="24" cy="22" r="11.2" fill="#16233d" stroke="#334155" stroke-width="1.2"/>
-            ${brackets}
+            ${brackets}${twinBarrels}
             <circle cx="13" cy="11.5" r="1.4" fill="${lv >= 2 ? rim : '#94a3b8'}" opacity="0.82"/>
             <circle cx="35" cy="11.5" r="1.4" fill="${lv >= 2 ? rim : '#94a3b8'}" opacity="0.82"/>
             <circle cx="13" cy="32.5" r="1.4" fill="${lv >= 2 ? rim : '#94a3b8'}" opacity="0.82"/>
             <circle cx="35" cy="32.5" r="1.4" fill="${lv >= 2 ? rim : '#94a3b8'}" opacity="0.82"/>`;
     };
     const evoTop = lv === 5
-        ? `<polygon points="24,1.2 26.2,5 24,8.2 21.8,5" fill="#fde047" stroke="#091122" stroke-width="0.9"/><circle cx="7.5" cy="9.5" r="2.2" fill="#22d3ee" stroke="#fff" stroke-width="0.8"/><circle cx="40.5" cy="9.5" r="2.2" fill="#e879f9" stroke="#fff" stroke-width="0.8"/><circle cx="24" cy="45.2" r="2.2" fill="#fde047" stroke="#fff" stroke-width="0.8"/>`
+        ? `<polygon points="24,0.8 27,5.2 24,8.6 21,5.2" fill="#fde047" stroke="#091122" stroke-width="1.1"/><circle cx="7.5" cy="9.5" r="3.4" fill="#1e293b" stroke="#22d3ee" stroke-width="1.3"/><circle cx="7.5" cy="9.5" r="1.3" fill="#ffffff"/><circle cx="40.5" cy="9.5" r="3.4" fill="#1e293b" stroke="#e879f9" stroke-width="1.3"/><circle cx="40.5" cy="9.5" r="1.3" fill="#ffffff"/><circle cx="24" cy="44.2" r="3.4" fill="#1e293b" stroke="#fde047" stroke-width="1.3"/><circle cx="24" cy="44.2" r="1.3" fill="#ffffff"/>`
         : (lv === 4
             ? `<polygon points="24,1.8 26,4.8 24,7.4 22,4.8" fill="#7dd3fc"/><polygon points="24,40.6 26,43.2 24,46.2 22,43.2" fill="#7dd3fc"/>`
             : '');

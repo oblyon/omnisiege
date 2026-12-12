@@ -36,7 +36,8 @@ function renderShopCardItem(item, mult = 1) {
     const totCost = item.gemCost * mult;
     const isKey = Boolean(item.keyTier);
     const keyMeta = isKey ? KEY_TIERS[item.keyTier] : null;
-    const lockedByZone = isKey && !isAdmin() && (profile.unlockedLevel || 1) < (item.minZone || 1);
+    // Blocco rigido progressione: nessuna chiave di tier superiore comprabile senza aver sbloccato la Zona
+    const lockedByZone = isKey && (profile.unlockedLevel || 1) < (item.minZone || 1);
     const titleTxt = mult > 1
         ? `+${totAmt} ${item.curr === 'tech' ? 'Ingranaggi' : (keyMeta ? keyMeta.name : 'Chiavi')}`
         : item.title;
@@ -52,7 +53,7 @@ function renderShopCardItem(item, mult = 1) {
                     </span>
                     ${item.badge ? `<span class="badge" style="background:rgba(52,211,153,0.18); color:#34d399;">${item.badge}</span>` : ''}
                 </div>
-                <div style="font-size:11.5px; color:#94a3b8; margin-top:2px;">${lockedByZone ? `Sblocca Zona ${item.minZone} per acquistare` : `${item.sub}${mult > 1 ? ` (x${mult})` : ''}`}</div>
+                <div style="font-size:11.5px; color:#94a3b8; margin-top:2px;">${lockedByZone ? `Sblocca Zona ${item.minZone} per ottenere/acquistare` : `${item.sub}${mult > 1 ? ` (x${mult})` : ''}`}</div>
             </div>
             <button class="btn-secondary btn-md" ${(!lockedByZone && profile.gems >= totCost) ? '' : 'disabled'} onclick="buyShopItem('${item.curr}', ${totAmt}, ${totCost}, this)">
                 ${lockedByZone ? `${uiIcon('lock')} Zona ${item.minZone}` : `Compra${mult > 1 ? ` x${mult}` : ''} • ${totCost}${inlineCurrSvg('gem')}`}
@@ -65,18 +66,19 @@ export function forgeKeyTier(fromTier, btnEl = null) {
     const meta = KEY_TIERS[fromTier];
     if (!meta || !meta.forgeNext) return;
     const nextMeta = KEY_TIERS[meta.forgeNext];
-    if (!isAdmin() && (profile.unlockedLevel || 1) < meta.forgeReqZone) {
-        return showToast(`Sblocca prima la Zona ${meta.forgeReqZone} per forgiare ${nextMeta.name}!`);
+    if ((profile.unlockedLevel || 1) < meta.forgeReqZone) {
+        return showToast(`Sblocca Zona ${meta.forgeReqZone} per ottenere/forgiare ${nextMeta.name}!`);
     }
     if (getKeyCount(fromTier) < meta.forgeCost) {
         return showToast(`Servono ${meta.forgeCost}× ${meta.name}!`);
     }
+    const prevTo = getKeyCount(meta.forgeNext);
     spendKeys(fromTier, meta.forgeCost);
     addKeys(meta.forgeNext, 1);
     playSfx('upgrade');
     saveProfile();
     callbacks.renderHub();
-    flyRewardToCounter('keys', btnEl, 8);
+    flyRewardToCounter(meta.forgeNext, btnEl, 10, { from: prevTo, to: getKeyCount(meta.forgeNext) });
     showToast(`Forgiata +1 ${nextMeta.name}!`);
 }
 
@@ -119,28 +121,30 @@ export function renderShopTab() {
             const ownedKeys = getKeyCount(c.keyTier);
             const km = KEY_TIERS[c.keyTier] || KEY_TIERS.iron;
             const maxRInfo = RARITY_INFO[c.maxRarity] || RARITY_INFO.common;
-            const canBuy1 = ownedKeys >= c.costKeys;
-            const canBuy5 = ownedKeys >= c.costKeys * 5;
-            const canBuy10 = ownedKeys >= c.costKeys * 10;
+            const lockedByZone = (profile.unlockedLevel || 1) < (c.minZone || 1);
+            const canBuy1 = !lockedByZone && ownedKeys >= c.costKeys;
+            const canBuy5 = !lockedByZone && ownedKeys >= c.costKeys * 5;
+            const canBuy10 = !lockedByZone && ownedKeys >= c.costKeys * 10;
             const card = document.createElement('div');
-            card.className = `crate-card tier-${c.id}`;
+            card.className = `crate-card tier-${c.id}` + (lockedByZone ? ' crate-zone-locked' : '');
             card.innerHTML = `
                 <button class="crate-info-pill btn-sm" onclick="showCrateInfo('${c.id}')" title="Probabilità, Copie e Torri" aria-label="Probabilità ${c.name}">i</button>
                 <div class="crate-stage">
                     <div class="crate-aura" style="background:${c.aura};"></div>
                     <div class="crate-svg-art">${getChestSvg(c.id, false)}</div>
+                    ${lockedByZone ? `<span class="crate-lock-badge">${uiIcon('lock')} Zona ${c.minZone}</span>` : ''}
                 </div>
                 <div style="text-align:center;">
                     <div style="font-size:16px; font-weight:900;">${c.name}</div>
                     <div style="font-size:10.5px; font-weight:800; color:${maxRInfo.color}; margin-top:2px;">Cap Max: ${maxRInfo.label} • ${km.name}</div>
-                    <div style="font-size:11px; color:#94a3b8; margin-top:2px;">${c.desc}</div>
+                    <div style="font-size:11px; color:#94a3b8; margin-top:2px;">${lockedByZone ? `Sblocca Zona ${c.minZone} per sbloccare questo forziere.` : c.desc}</div>
                 </div>
                 <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:4px 8px; font-size:10px; font-weight:800; background:rgba(11,17,32,0.75); padding:6px 6px; border-radius:10px;">
                     ${RARITY_ORDER.filter(r => (c.weights[r] || 0) > 0).map(r => `<span style="color:${RARITY_INFO[r].color};">${RARITY_INFO[r].short} ${c.weights[r]}%</span>`).join('')}
                 </div>
                 <div class="crate-btn-stack">
                     <button class="btn-primary btn-md" ${canBuy1 ? '' : 'disabled'} onclick="openCrate('${c.id}', 1)">
-                        Apri x1 (${c.cardsCount}) • ${c.costKeys}${inlineKeySvg(c.keyTier)}
+                        ${lockedByZone ? `${uiIcon('lock')} Sblocca Zona ${c.minZone}` : `Apri x1 (${c.cardsCount}) • ${c.costKeys}${inlineKeySvg(c.keyTier)}`}
                     </button>
                     <div class="crate-multi-row">
                         <button type="button" class="crate-multi-btn btn-md" ${canBuy5 ? '' : 'disabled'} onclick="openCrate('${c.id}', 5)">
@@ -261,7 +265,7 @@ export function renderShopTab() {
                     const fm = KEY_TIERS[fromTier];
                     const tm = KEY_TIERS[fm.forgeNext];
                     const owned = getKeyCount(fromTier);
-                    const zoneOk = admin || (profile.unlockedLevel || 1) >= fm.forgeReqZone;
+                    const zoneOk = (profile.unlockedLevel || 1) >= fm.forgeReqZone;
                     const canForge = zoneOk && owned >= fm.forgeCost;
                     return `
                         <div class="shop-item ${zoneOk ? '' : 'shop-item-locked'}">
@@ -943,6 +947,9 @@ export function openCrateDirect(crateId, isFreeReward = false, count = 1) {
     const openCount = Math.max(1, Math.min(10, Number(count) || 1));
     const totalKeyCost = c.costKeys * openCount;
     if (!isFreeReward) {
+        if ((profile.unlockedLevel || 1) < (c.minZone || 1)) {
+            return showToast(`Sblocca Zona ${c.minZone} per aprire ${c.name}!`);
+        }
         if (!spendKeys(c.keyTier, totalKeyCost)) {
             return showToast(`Servono ${totalKeyCost}× ${km.name}!`);
         }
@@ -1156,16 +1163,16 @@ export function buyShopItem(curr, amount, gemCost, btnEl = null) {
     if (curr.startsWith('key_')) {
         const tier = curr.slice(4);
         const km = KEY_TIERS[tier] || KEY_TIERS.iron;
-        if (!isAdmin() && (profile.unlockedLevel || 1) < km.minZone) {
-            return showToast(`Sblocca Zona ${km.minZone} per acquistare ${km.name}!`);
+        if ((profile.unlockedLevel || 1) < km.minZone) {
+            return showToast(`Sblocca Zona ${km.minZone} per ottenere/acquistare ${km.name}!`);
         }
-        const prevTot = profile.keys || 0;
+        const prevTier = getKeyCount(tier);
         profile.gems -= gemCost;
         addKeys(tier, amount);
         playSfx('coin');
         saveProfile();
         callbacks.renderHub();
-        flyRewardToCounter('keys', btnEl, 10, { from: prevTot, to: profile.keys });
+        flyRewardToCounter(tier, btnEl, 10, { from: prevTier, to: getKeyCount(tier) });
         return showToast(`Acquistat${amount === 1 ? 'a' : 'e'} +${amount} ${km.name}!`);
     }
     const prev = profile[curr] || 0;

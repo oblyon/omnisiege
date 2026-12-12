@@ -1,9 +1,9 @@
 /* Entrypoint OmniSiege v0.9: Event Listeners Globali, Pinch-to-Zoom, Conferme Energia, Auto-Pausa & Main Loop */
 import { TOWER_DEFS } from './config/towers.js';
-import { getTowerSvg, SVG_GEAR, SVG_KEY, SVG_GEM, SVG_ENERGY, UI_ICONS, NAV_ICONS } from './assets/svg-icons.js';
+import { getTowerSvg, SVG_GEAR, SVG_KEY, KEY_SVGS, SVG_GEM, SVG_ENERGY, UI_ICONS, NAV_ICONS } from './assets/svg-icons.js';
 import { profile, uiState, deckDrag, game, canvas, isAdmin, syncEnergy, formatEnergyTimer, ENERGY_COST } from './core/state.js';
 import { unlockAudio, playSfx } from './core/audio.js';
-import { showToast, confirmDialog, isConfirmOpen, cancelConfirm } from './core/ui-utils.js';
+import { showToast, confirmDialog, isConfirmOpen, cancelConfirm, spawnUiBurst } from './core/ui-utils.js';
 import {
     initCloudStorage, saveProfile, getActiveFirebaseConfig, setAuthFeedback,
     openAuthModal, closeAuthModal, switchAuthTab,
@@ -37,7 +37,7 @@ import {
 } from './game/simulation.js';
 
 /* Idrata icone SVG valute unificate nei nodi statici */
-const CURR_SVGS = { gear: SVG_GEAR, key: SVG_KEY, gem: SVG_GEM };
+const CURR_SVGS = { gear: SVG_GEAR, key: SVG_KEY, gem: SVG_GEM, ...KEY_SVGS };
 document.querySelectorAll('[data-curr-ico]').forEach(el => {
     const svg = CURR_SVGS[el.dataset.currIco];
     if (svg) el.innerHTML = svg;
@@ -59,7 +59,7 @@ document.querySelectorAll('.nav-btn').forEach(btn => {
     btn.addEventListener('click', () => { playSfx('pop'); switchHubTab(btn.dataset.tab); });
 });
 document.getElementById('pill-tech-shop').onclick = () => { playSfx('pop'); jumpToShopSection('shop-sec-gears'); };
-document.getElementById('pill-keys-shop').onclick = () => { playSfx('pop'); jumpToShopSection('shop-sec-gems-keys'); };
+document.getElementById('pill-keys-shop').onclick = () => { playSfx('pop'); jumpToShopSection('shop-sec-crates'); };
 document.getElementById('pill-gems-shop').onclick = () => { playSfx('pop'); jumpToShopSection('shop-sec-gems-keys'); };
 document.getElementById('home-deck-strip').onclick = () => switchHubTab('deck');
 document.getElementById('home-pass-strip').onclick = () => switchHubTab('pass');
@@ -197,6 +197,13 @@ document.getElementById('set-music')?.addEventListener('input', (e) => {
     saveProfile();
 });
 window.addEventListener('pointerdown', unlockAudio, { once: true, passive: true });
+document.addEventListener('click', (e) => {
+    const btn = e.target?.closest?.('.btn-primary, .btn-gold, .play-cta-hero');
+    if (btn && !btn.disabled) {
+        const col = btn.classList.contains('btn-gold') ? '#fde047' : '#4ade80';
+        spawnUiBurst(btn, col, 14);
+    }
+});
 
 ['sfx', 'floating', 'particles', 'grid'].forEach((k) => {
     const mapKey = k === 'floating' ? 'floatingText' : k;

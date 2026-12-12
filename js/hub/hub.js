@@ -162,14 +162,12 @@ export function updateNavBadges() {
 }
 
 export function renderHub() {
-    const totalKeys = getTotalKeys(profile);
+    getTotalKeys(profile);
     document.getElementById('curr-tech').textContent = profile.tech;
-    document.getElementById('curr-keys').textContent = totalKeys;
     document.getElementById('curr-gems').textContent = profile.gems;
-    const keysPill = document.getElementById('pill-keys-shop');
-    if (keysPill) {
-        const breakdown = KEY_ORDER.map(t => `${KEY_TIERS[t].short}: ${getKeyCount(t)}`).join(' • ');
-        keysPill.title = `Chiavi (${breakdown}) — Tocca + per Casse e Forgia`;
+    for (const tier of KEY_ORDER) {
+        const el = document.getElementById(`curr-key-${tier}`);
+        if (el) el.textContent = getKeyCount(tier);
     }
     const sfxBtn = document.getElementById('btn-hub-sfx');
     if (sfxBtn) sfxBtn.innerHTML = profile.settings.sfx ? SVG_SPEAKER_ON : SVG_SPEAKER_OFF;

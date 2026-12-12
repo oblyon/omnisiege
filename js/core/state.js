@@ -1,5 +1,5 @@
 /* Stato Condiviso Applicazione, Profilo Giocatore (Lv.25, Pass Battaglia, Admin) e Stato Partita */
-import { LOCAL_STORAGE_KEY, ADMIN_EMAILS, SKILL_NODES, BATTLE_PASS_TIERS, PASS_XP_PER_TIER, PASS_SEASON_ID, getLocalDateKey, createDailyMissions, DAILY_MISSION_POOL, computeLabBonuses } from '../config/progression.js';
+import { LOCAL_STORAGE_KEY, SAVE_VERSION, ADMIN_EMAILS, SKILL_NODES, BATTLE_PASS_TIERS, PASS_XP_PER_TIER, PASS_SEASON_ID, getLocalDateKey, createDailyMissions, DAILY_MISSION_POOL, computeLabBonuses } from '../config/progression.js';
 import { TOWER_DEFS, MAX_CARD_LEVEL } from '../config/towers.js';
 import { LEVELS } from '../config/levels.js';
 
@@ -15,9 +15,10 @@ export function defaultProfile() {
         skills[node.id] = 0;
     }
     return {
+        saveVersion: SAVE_VERSION,
         tech: 15,
-        keys: 1,
-        keyBag: { iron: 1, gold: 0, diamond: 0, astral: 0 },
+        keys: 0,
+        keyBag: { iron: 0, gold: 0, diamond: 0, astral: 0 },
         gems: 20,
         unlockedLevel: 1,
         currentZone: 1,
@@ -133,7 +134,8 @@ export function getZoneProg(prof, zoneId) {
 
 export function mergeProfile(parsed) {
     const def = defaultProfile();
-    if (!parsed || typeof parsed !== 'object') return def;
+    // Reset pulito pre-rilascio: profili di versioni precedenti ripartono puliti con tutte e 4 le chiavi a 0
+    if (!parsed || typeof parsed !== 'object' || Number(parsed.saveVersion) !== SAVE_VERSION) return def;
 
     const mergedCards = {};
     for (const [tid, cDef] of Object.entries(def.cards)) {
@@ -219,32 +221,17 @@ export function mergeProfile(parsed) {
         claimedPlus: sameSeason && bpSrc.claimedPlus && typeof bpSrc.claimedPlus === 'object' ? { ...bpSrc.claimedPlus } : {}
     };
 
-    // Migrazione retrocompatibile delle vecchie chiavi generiche -> keyBag (4 Tier)
-    let keyBag;
-    if (parsed.keyBag && typeof parsed.keyBag === 'object') {
-        keyBag = {
-            iron:    Math.max(0, Math.floor(Number(parsed.keyBag.iron) || 0)),
-            gold:    Math.max(0, Math.floor(Number(parsed.keyBag.gold) || 0)),
-            diamond: Math.max(0, Math.floor(Number(parsed.keyBag.diamond) || 0)),
-            astral:  Math.max(0, Math.floor(Number(parsed.keyBag.astral) || 0))
-        };
-    } else {
-        const legacy = Math.max(0, Math.floor(Number.isFinite(Number(parsed.keys)) ? Number(parsed.keys) : def.keys));
-        if (unlockedLevel >= 5) {
-            const g = Math.floor(legacy * 0.4);
-            const d = Math.floor(legacy * 0.2);
-            keyBag = { iron: Math.max(0, legacy - g - d), gold: g, diamond: d, astral: 0 };
-        } else if (unlockedLevel >= 3) {
-            const g = Math.floor(legacy * 0.4);
-            keyBag = { iron: Math.max(0, legacy - g), gold: g, diamond: 0, astral: 0 };
-        } else {
-            keyBag = { iron: legacy, gold: 0, diamond: 0, astral: 0 };
-        }
-    }
+    const keyBag = {
+        iron:    Math.max(0, Math.floor(Number(parsed.keyBag?.iron) || 0)),
+        gold:    Math.max(0, Math.floor(Number(parsed.keyBag?.gold) || 0)),
+        diamond: Math.max(0, Math.floor(Number(parsed.keyBag?.diamond) || 0)),
+        astral:  Math.max(0, Math.floor(Number(parsed.keyBag?.astral) || 0))
+    };
     const totalKeys = keyBag.iron + keyBag.gold + keyBag.diamond + keyBag.astral;
 
     return {
         ...def,
+        saveVersion: SAVE_VERSION,
         tech: Math.max(0, Number.isFinite(Number(parsed.tech)) ? Number(parsed.tech) : def.tech),
         keys: totalKeys,
         keyBag,

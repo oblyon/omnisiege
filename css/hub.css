@@ -4556,3 +4556,37 @@ button.enemy-intel-chip:hover .enemy-intel-arrow {
     }
     .keybag-pill { padding: 7px 8px; gap: 6px; }
 }
+
+/* Casse bloccate da progressione Zona & impulsi luminosi Albero Ricerca */
+.crate-card.crate-zone-locked {
+    filter: saturate(0.45);
+    opacity: 0.84;
+    border-style: dashed !important;
+}
+.crate-lock-badge {
+    position: absolute;
+    bottom: 4px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: rgba(11, 15, 26, 0.92);
+    border: 1.5px solid #fbbf24;
+    color: #fde047;
+    font-size: 10.5px;
+    font-weight: 900;
+    white-space: nowrap;
+    z-index: 4;
+}
+.skill-line.active,
+.skill-line.maxed {
+    stroke-dasharray: 10 6;
+    animation: skillEnergyFlow 1.6s linear infinite;
+}
+@keyframes skillEnergyFlow {
+    from { stroke-dashoffset: 32; }
+    to   { stroke-dashoffset: 0; }
+}

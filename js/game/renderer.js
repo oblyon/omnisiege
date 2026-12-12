@@ -203,15 +203,38 @@ export function drawTowerGraphic(x, y, tower, alpha = 1) {
     ctx.fillStyle = '#182642'; ctx.fill();
     ctx.strokeStyle = 'rgba(148, 163, 184, 0.34)'; ctx.lineWidth = 1.1; ctx.stroke();
 
-    // 2★+ Rinforzi angolari metallici 3D
+    // 2★+ Piastre corazzate laterali + condensatore esterno montato sul fianco
     if (lv >= 2) {
+        ctx.fillStyle = '#070c18';
+        ctx.fillRect(-19.5, -5.5, 4.5, 13);
+        ctx.fillRect(15, -5.5, 4.5, 13);
+        ctx.fillStyle = '#334155';
+        ctx.strokeStyle = tier.color;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.roundRect(-19.5, -8, 4.5, 12, 1.5); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.roundRect(15, -8, 4.5, 12, 1.5); ctx.fill(); ctx.stroke();
+        // Condensatore esterno luminoso
         ctx.fillStyle = tier.color;
+        ctx.beginPath(); ctx.arc(-17.2, -2, 1.6, 0, Math.PI * 2); ctx.arc(17.2, -2, 1.6, 0, Math.PI * 2); ctx.fill();
         for (let k = 0; k < 4; k++) {
             const ka = Math.PI / 4 + (k * Math.PI) / 2;
             ctx.beginPath();
             ctx.arc(Math.cos(ka) * 14.8, Math.sin(ka) * 14.8, lv >= 4 ? 2.2 : 1.7, 0, Math.PI * 2);
             ctx.fill();
         }
+    }
+
+    // 4★+ Bobine energetiche laterali pulsanti & alette di raffreddamento attive
+    if (lv >= 4) {
+        const coilGlow = 0.55 + 0.45 * Math.sin(now * 0.009);
+        ctx.fillStyle = '#0f172a';
+        ctx.strokeStyle = lv === 5 ? '#e879f9' : '#38bdf8';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.roundRect(-22.5, -10, 5, 16, 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.roundRect(17.5, -10, 5, 16, 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = lv === 5 ? `rgba(240, 171, 252, ${coilGlow})` : `rgba(56, 189, 248, ${coilGlow})`;
+        ctx.fillRect(-21, -7, 2, 10);
+        ctx.fillRect(19, -7, 2, 10);
     }
 
     // 2.5D elevazione della testa torretta (-1.8px Y) con ombra netta sul piedistallo
@@ -221,6 +244,23 @@ export function drawTowerGraphic(x, y, tower, alpha = 1) {
         ctx.shadowBlur = 4;
         ctx.shadowOffsetX = 1.2;
         ctx.shadowOffsetY = 4.4;
+    }
+
+    // 3★+ Canne ausiliarie gemelle & mirino ottico laser montati sulla torretta rotante
+    if (lv >= 3 && tower.id !== 'generator' && tower.id !== 'beacon' && tower.id !== 'barracks') {
+        ctx.save();
+        ctx.rotate(tower.angle || 0);
+        ctx.fillStyle = '#1e293b';
+        ctx.strokeStyle = tier.color;
+        ctx.lineWidth = 1.1;
+        ctx.fillRect(3 - recoil, -11.2, 13, 3.2); ctx.strokeRect(3 - recoil, -11.2, 13, 3.2);
+        ctx.fillRect(3 - recoil, 8.0, 13, 3.2);  ctx.strokeRect(3 - recoil, 8.0, 13, 3.2);
+        // Mirino ottico superiore con lente luminosa
+        ctx.fillStyle = '#0b1120';
+        ctx.beginPath(); ctx.arc(2, -7.2, 2.8, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = lv >= 5 ? '#fde047' : '#f43f5e';
+        ctx.beginPath(); ctx.arc(3, -7.2, 1.3, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
     }
 
     if (tower.id === 'cannon') {
@@ -467,25 +507,37 @@ export function drawTowerGraphic(x, y, tower, alpha = 1) {
         ctx.restore();
     }
     ctx.restore();
-    // --- OVERLAY EVOLUZIONE SKIN 4★ (Schegge rotanti) e 5★ (Particelle orbitali Ascended) ---
+    // --- OVERLAY EVOLUZIONE SKIN 4★ (Anello + Schegge) e 5★ (3 Mini-Torrette Satelliti Orbitali 3D + Corona) ---
     if (alpha === 1 && lv >= 4) {
         ctx.save();
         ctx.translate(x, y - liftY);
         const orbitCount = lv === 5 ? 3 : 2;
-        const orbitR = lv === 5 ? 23 : 21;
+        const orbitR = lv === 5 ? 24.5 : 21;
         const speed = lv === 5 ? 0.0032 : 0.0022;
         for (let i = 0; i < orbitCount; i++) {
             const a = now * speed + (i * Math.PI * 2) / orbitCount;
             const ox = Math.cos(a) * orbitR;
             const oy = Math.sin(a) * orbitR;
-            ctx.fillStyle = lv === 5 ? (i === 0 ? '#fde047' : (i === 1 ? '#22d3ee' : '#e879f9')) : '#7dd3fc';
-            ctx.beginPath();
-            ctx.moveTo(ox, oy - 3.2);
-            ctx.lineTo(ox + 2.6, oy);
-            ctx.lineTo(ox, oy + 3.2);
-            ctx.lineTo(ox - 2.6, oy);
-            ctx.closePath();
-            ctx.fill();
+            if (lv === 5) {
+                // Mini-torretta satellite 3D flottante con ombra e nucleo energetico
+                ctx.fillStyle = 'rgba(2, 6, 23, 0.55)';
+                ctx.beginPath(); ctx.ellipse(ox + 1, oy + 4, 4.5, 2.6, 0, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#1e293b';
+                ctx.strokeStyle = i === 0 ? '#fde047' : (i === 1 ? '#22d3ee' : '#e879f9');
+                ctx.lineWidth = 1.4;
+                ctx.beginPath(); ctx.arc(ox, oy, 4.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath(); ctx.arc(ox, oy, 1.7, 0, Math.PI * 2); ctx.fill();
+            } else {
+                ctx.fillStyle = '#7dd3fc';
+                ctx.beginPath();
+                ctx.moveTo(ox, oy - 3.4);
+                ctx.lineTo(ox + 2.8, oy);
+                ctx.lineTo(ox, oy + 3.4);
+                ctx.lineTo(ox - 2.8, oy);
+                ctx.closePath();
+                ctx.fill();
+            }
         }
         ctx.restore();
     }
