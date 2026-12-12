@@ -21,11 +21,11 @@
     width: 100%;
     background: #070d1a;
     overflow: hidden;
-    height: clamp(210px, 29vh, 276px);
+    height: clamp(320px, 42dvh, 430px);
 }
 
 @media (max-width: 600px) {
-    .zone-preview-wrap { height: 214px; }
+    .zone-preview-wrap { height: clamp(290px, 40dvh, 360px); }
     .home-stack .zone-hero-card { order: 1; }
     .home-stack .zone-control-bar { order: 2; }
     .home-stack .battle-dock { order: 3; }
