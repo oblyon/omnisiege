@@ -220,7 +220,7 @@ document.addEventListener('click', (e) => {
         setTimeout(() => rip.remove(), 480);
     }
 
-    // 2. Anello d'impatto 3D + micro-scintille sui CTA principali (Proposta 3)
+    // 2. Anello d'impatto 3D forgiato sui CTA principali (Proposta 3) — puro Mix 2+3 senza scintille di Proposta 1
     if (btn.matches('.btn-primary, .btn-gold, .btn-accent, .play-cta-hero')) {
         const col = btn.classList.contains('btn-gold')
             ? '#fde047'
@@ -234,7 +234,6 @@ document.addEventListener('click', (e) => {
         ring.style.borderColor = col;
         document.body.appendChild(ring);
         setTimeout(() => ring.remove(), 400);
-        spawnUiBurst(btn, col, 10);
     }
 });
 
