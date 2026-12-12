@@ -481,6 +481,14 @@ export function renderDeckTab() {
     });
     const sortSel = document.getElementById('deck-sort-select');
     if (sortSel && sortSel.value !== deckSortBy) sortSel.value = deckSortBy;
+    const sortLabels = { rarity: 'Ordina: Rarità', level: 'Ordina: Livello', type: 'Ordina: Tipo', name: 'Ordina: Nome' };
+    const sortLblEl = document.getElementById('deck-sort-label');
+    if (sortLblEl) sortLblEl.textContent = sortLabels[deckSortBy] || sortLabels.rarity;
+    document.querySelectorAll('.deck-sort-opt').forEach((btn) => {
+        const isAct = btn.dataset.sort === deckSortBy;
+        btn.classList.toggle('active', isAct);
+        btn.setAttribute('aria-selected', isAct ? 'true' : 'false');
+    });
 
     const grid = document.getElementById('collection-grid');
     grid.innerHTML = '';

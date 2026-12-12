@@ -12,10 +12,10 @@
         <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/base.css?v=5.0.0">
-    <link rel="stylesheet" href="css/hub.css?v=5.0.0">
-    <link rel="stylesheet" href="css/game.css?v=5.0.0">
-    <link rel="stylesheet" href="css/modals.css?v=5.0.0">
+    <link rel="stylesheet" href="css/base.css?v=5.0.1">
+    <link rel="stylesheet" href="css/hub.css?v=5.0.1">
+    <link rel="stylesheet" href="css/game.css?v=5.0.1">
+    <link rel="stylesheet" href="css/modals.css?v=5.0.1">
 </head>
 <body>
 
@@ -273,12 +273,24 @@
                     <button type="button" class="deck-filter-chip rar-legendary" data-rarity="legendary">Legg.</button>
                     <button type="button" class="deck-filter-chip rar-mythic" data-rarity="mythic">Mitiche</button>
                     <button type="button" class="deck-filter-chip rar-divine" data-rarity="divine">Celesti</button>
-                    <select id="deck-sort-select" class="deck-sort-select" aria-label="Ordina carte">
-                        <option value="rarity">Ordina: Rarità</option>
-                        <option value="level">Ordina: Livello</option>
-                        <option value="type">Ordina: Tipo</option>
-                        <option value="name">Ordina: Nome</option>
-                    </select>
+                    <div class="deck-sort-dropdown" id="deck-sort-dropdown">
+                        <button type="button" class="deck-sort-trigger" id="deck-sort-trigger" aria-haspopup="listbox" aria-expanded="false">
+                            <span id="deck-sort-label">Ordina: Rarità</span>
+                            <svg class="deck-sort-caret" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        </button>
+                        <div class="deck-sort-menu" id="deck-sort-menu" role="listbox" aria-label="Ordina carte">
+                            <button type="button" class="deck-sort-opt active" role="option" data-sort="rarity"><span>Ordina: Rarità</span><span class="dso-check">✓</span></button>
+                            <button type="button" class="deck-sort-opt" role="option" data-sort="level"><span>Ordina: Livello</span><span class="dso-check">✓</span></button>
+                            <button type="button" class="deck-sort-opt" role="option" data-sort="type"><span>Ordina: Tipo</span><span class="dso-check">✓</span></button>
+                            <button type="button" class="deck-sort-opt" role="option" data-sort="name"><span>Ordina: Nome</span><span class="dso-check">✓</span></button>
+                        </div>
+                        <select id="deck-sort-select" class="deck-sort-select" aria-hidden="true" tabindex="-1" style="display:none;">
+                            <option value="rarity">Ordina: Rarità</option>
+                            <option value="level">Ordina: Livello</option>
+                            <option value="type">Ordina: Tipo</option>
+                            <option value="name">Ordina: Nome</option>
+                        </select>
+                    </div>
                 </div>
             </div>
             <div class="collection-grid" id="collection-grid"></div>
@@ -808,8 +820,8 @@
 <div id="hub-toast">Messaggio</div>
 
 <!-- Versione di gioco fissa in basso a destra -->
-<div id="app-ver-badge" class="ver-badge-fixed" aria-label="Versione di gioco">v5.0.0</div>
+<div id="app-ver-badge" class="ver-badge-fixed" aria-label="Versione di gioco">v5.0.1</div>
 
-<script type="module" src="js/main.js?v=5.0.0"></script>
+<script type="module" src="js/main.js?v=5.0.1"></script>
 </body>
 </html>

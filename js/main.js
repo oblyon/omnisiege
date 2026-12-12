@@ -656,6 +656,37 @@ document.querySelectorAll('.deck-filter-chip').forEach((btn) => {
     btn.addEventListener('click', () => setDeckFilter(btn.dataset.rarity));
 });
 document.getElementById('deck-sort-select')?.addEventListener('change', (e) => setDeckSort(e.target.value));
+{
+    const dd = document.getElementById('deck-sort-dropdown');
+    const trig = document.getElementById('deck-sort-trigger');
+    if (dd && trig) {
+        const closeDd = () => {
+            dd.classList.remove('open');
+            trig.setAttribute('aria-expanded', 'false');
+        };
+        trig.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const open = !dd.classList.contains('open');
+            dd.classList.toggle('open', open);
+            trig.setAttribute('aria-expanded', open ? 'true' : 'false');
+            playSfx('pop');
+        });
+        dd.querySelectorAll('.deck-sort-opt').forEach((opt) => {
+            opt.addEventListener('click', (e) => {
+                e.stopPropagation();
+                playSfx('pop');
+                setDeckSort(opt.dataset.sort);
+                closeDd();
+            });
+        });
+        document.addEventListener('click', (e) => {
+            if (dd.classList.contains('open') && !dd.contains(e.target)) closeDd();
+        });
+        window.addEventListener('keydown', (e) => {
+            if (e.code === 'Escape' && dd.classList.contains('open')) closeDd();
+        });
+    }
+}
 
 function syncOfflineBanner() {
     const el = document.getElementById('offline-banner');
