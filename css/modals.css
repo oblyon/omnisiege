@@ -1285,3 +1285,49 @@
     font-weight: 800;
     color: #7dd3fc;
 }
+
+/* Buffer di sicurezza 2.0s sul bottone Riepilogo Cassa */
+.crate-buffer-btn {
+    position: relative;
+    overflow: hidden;
+    min-width: 178px;
+}
+.crate-buffer-btn.buffering,
+.crate-buffer-btn.buffering:disabled {
+    opacity: 0.78 !important;
+    filter: none !important;
+    background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%) !important;
+    border-color: rgba(148, 163, 184, 0.45) !important;
+    color: #e2e8f0 !important;
+}
+.crate-buffer-fill {
+    position: absolute;
+    inset: 0;
+    width: 0%;
+    background: linear-gradient(90deg, rgba(16, 185, 129, 0.35), rgba(52, 211, 153, 0.65));
+    pointer-events: none;
+    z-index: 0;
+}
+.crate-buffer-btn.buffering .crate-buffer-fill {
+    animation: crateBufferFill 2.0s linear forwards;
+}
+@keyframes crateBufferFill {
+    from { width: 0%; }
+    to   { width: 100%; }
+}
+.crate-buffer-btn.ready-unlock .crate-buffer-fill {
+    opacity: 0;
+    transition: opacity 0.25s ease;
+}
+.crate-buffer-btn.ready-unlock {
+    animation: crateUnlockPop 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes crateUnlockPop {
+    0%   { transform: scale(0.94); }
+    60%  { transform: scale(1.05); }
+    100% { transform: scale(1); }
+}
+.crate-buffer-lbl {
+    position: relative;
+    z-index: 1;
+}

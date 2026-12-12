@@ -748,11 +748,34 @@ function renderSummaryGrid() {
     }
     if (actWrap) {
         const canReopen = !isFreeReward && profile.keys >= totalKeyCost;
+        // Buffer obbligatorio di 2.0s prima di poter chiudere/riaprire (evita chiusure accidentali con tap extra)
+        const BUFFER_MS = 2000;
+        unpackState.summaryUnlockAt = Date.now() + BUFFER_MS;
         actWrap.style.display = 'flex';
         actWrap.innerHTML = `
-            ${canReopen ? `<button type="button" class="btn-gold btn-md" onclick="openCrate('${c.id}', ${openCount})">Riapri ×${openCount} (${totalKeyCost}${inlineCurrSvg('key')})</button>` : ''}
-            <button type="button" class="btn-primary btn-md" onclick="closeCrateModal()">Ottimo!</button>
+            ${canReopen ? `<button type="button" id="crate-summary-reopen-btn" class="btn-gold btn-md" disabled onclick="openCrate('${c.id}', ${openCount})">Riapri ×${openCount} (${totalKeyCost}${inlineCurrSvg('key')})</button>` : ''}
+            <button type="button" id="crate-summary-close-btn" class="btn-primary btn-md crate-buffer-btn buffering" disabled onclick="closeCrateModal()">
+                <span class="crate-buffer-fill"></span>
+                <span class="crate-buffer-lbl">Attendi 2s...</span>
+            </button>
         `;
+        unpackTimers.push(setTimeout(() => {
+            const lbl = document.querySelector('#crate-summary-close-btn .crate-buffer-lbl');
+            if (lbl) lbl.textContent = 'Attendi 1s...';
+        }, 1000));
+        unpackTimers.push(setTimeout(() => {
+            if (unpackState) unpackState.summaryUnlockAt = 0;
+            const closeBtn = document.getElementById('crate-summary-close-btn');
+            if (closeBtn) {
+                closeBtn.disabled = false;
+                closeBtn.classList.remove('buffering');
+                closeBtn.classList.add('ready-unlock');
+                const lbl = closeBtn.querySelector('.crate-buffer-lbl');
+                if (lbl) lbl.textContent = 'Continua • Raccogli';
+            }
+            const reopenBtn = document.getElementById('crate-summary-reopen-btn');
+            if (reopenBtn) reopenBtn.disabled = false;
+        }, BUFFER_MS));
     }
 }
 
@@ -1077,6 +1100,9 @@ export function openCrate(crateId, count = 1) {
 }
 
 export function closeCrateModal() {
+    if (unpackState && unpackState.phase === 'summary' && unpackState.summaryUnlockAt && Date.now() < unpackState.summaryUnlockAt) {
+        return;
+    }
     clearUnpackTimers();
     stopCrateFxLoop();
     unpackState = null;

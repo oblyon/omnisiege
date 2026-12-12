@@ -961,163 +961,155 @@ function draw3DMountainPeak(c, x, y, w, h, p, isLava = false) {
     c.restore();
 }
 
-/* Generatore deterministico di formazioni nuvolose variegate (cumuli, banchi stratificati, sbuffi) su 3 livelli */
+/* Generatore realistico di nuvole volumetriche (sprite offscreen con gradienti radiali morbidi, 5-9 sbuffi per nuvola) */
 const cloudSeaCache = new Map();
+const cloudSpritesCache = new Map();
 
-function buildCloudFormation(rand, kind, baseW, baseH) {
-    const lobes = [];
-    const lobeCount = kind === 'cumulus' ? (5 + Math.floor(rand() * 3)) : (kind === 'stratus' ? (4 + Math.floor(rand() * 3)) : 3);
-    for (let k = 0; k < lobeCount; k++) {
-        const frac = lobeCount === 1 ? 0 : (k / (lobeCount - 1)) * 2 - 1; // -1 .. +1
-        const arch = 1 - frac * frac * 0.55;
-        const ox = frac * baseW * (kind === 'stratus' ? 0.68 : 0.48) + (rand() - 0.5) * baseW * 0.16;
-        const oy = (kind === 'cumulus' ? -arch * baseH * 0.32 : (rand() - 0.5) * baseH * 0.22) + (rand() - 0.5) * baseH * 0.16;
-        const rx = baseW * (kind === 'stratus' ? (0.36 + rand() * 0.26) : (0.28 + arch * 0.22 + rand() * 0.14));
-        const ry = baseH * (kind === 'stratus' ? (0.34 + rand() * 0.18) : (0.42 + arch * 0.28 + rand() * 0.16));
-        lobes.push({ ox, oy, rx, ry, top: oy < 0 || k === Math.floor(lobeCount / 2) });
-    }
-    return lobes;
+function parseRgbaToRgb(rgbaStr) {
+    const m = String(rgbaStr || '').match(/(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/);
+    return m ? [Number(m[1]), Number(m[2]), Number(m[3])] : [200, 225, 250];
 }
 
+function drawSoftPuff(c, x, y, r, rgb, peakAlpha) {
+    const g = c.createRadialGradient(x, y, r * 0.08, x, y, r);
+    g.addColorStop(0, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${peakAlpha})`);
+    g.addColorStop(0.52, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${(peakAlpha * 0.56).toFixed(3)})`);
+    g.addColorStop(1, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0)`);
+    c.fillStyle = g;
+    c.beginPath();
+    c.arc(x, y, r, 0, Math.PI * 2);
+    c.fill();
+}
+
+/* Pre-renderizza 6 sagome di nuvole realistiche distinte per bioma (cumuli asimmetrici da 5-9 sbuffi morbidi) */
+function getCloudSpriteStamps(levelId) {
+    if (cloudSpritesCache.has(levelId)) return cloudSpritesCache.get(levelId);
+    const p = BIOME_DEPTH_PALETTES[levelId] || BIOME_DEPTH_PALETTES[1];
+    const shRgb = parseRgbaToRgb(p.cloudShadow);
+    const midRgb = parseRgbaToRgb(p.cloudMid);
+    const litRgb = parseRgbaToRgb(p.cloudLit);
+    const rand = seededRand(levelId * 6311 + 29);
+    const stamps = [];
+
+    for (let s = 0; s < 6; s++) {
+        const w = 148, h = 110;
+        const off = document.createElement('canvas');
+        off.width = w;
+        off.height = h;
+        const c = off.getContext('2d');
+        const cx = w * 0.5, cy = h * 0.54;
+        const puffCount = 5 + (s % 5); // 5..9 sbuffi asimmetrici per nuvola
+        const puffs = [];
+
+        for (let k = 0; k < puffCount; k++) {
+            const frac = puffCount === 1 ? 0 : (k / (puffCount - 1)) * 2 - 1; // -1..+1
+            const arch = 1 - frac * frac * 0.65;
+            const px = cx + frac * (32 + (s % 3) * 7) + (rand() - 0.5) * 14;
+            // Base leggermente appiattita, sommità vaporosa irregolare
+            const py = cy - arch * (10 + rand() * 14) + (rand() - 0.5) * 8;
+            const pr = 19 + arch * 13 + rand() * 11;
+            puffs.push({ x: px, y: py, r: pr, top: py < cy - 3 });
+        }
+
+        // 1. Ombra inferiore soffice (dà spessore tridimensionale alla base della nuvola)
+        for (const pf of puffs) {
+            drawSoftPuff(c, pf.x + 2.5, pf.y + pf.r * 0.34, pf.r * 1.05, shRgb, 0.58);
+        }
+        // 2. Corpo centrale vaporoso (sfuma morbidamente senza contorni duri)
+        for (const pf of puffs) {
+            drawSoftPuff(c, pf.x, pf.y, pf.r * 0.98, midRgb, 0.66);
+        }
+        // 3. Sommità illuminata dall'alto/sinistra
+        for (const pf of puffs) {
+            if (!pf.top) continue;
+            drawSoftPuff(c, pf.x - pf.r * 0.16, pf.y - pf.r * 0.24, pf.r * 0.72, litRgb, 0.72);
+        }
+        stamps.push(off);
+    }
+
+    cloudSpritesCache.set(levelId, stamps);
+    return stamps;
+}
+
+/* Distribuisce anelli concentrici continui di nuvole: fitte e piccole sul bordo (1.0x), crescenti verso l'esterno (2.6x), ZERO rotazione a 360° */
 function getCloudSeaData(levelId) {
     if (cloudSeaCache.has(levelId)) return cloudSeaCache.get(levelId);
     const rand = seededRand(levelId * 9137 + 17);
-    const kinds = ['cumulus', 'stratus', 'cumulus', 'wisp'];
 
-    // Strato 1 (Mare di Nuvole Profondo sopra le catene montuose e sotto l'isola)
-    const deepBanks = [];
-    for (let i = 0; i < 34; i++) {
-        const a = (i / 34) * Math.PI * 2 + (rand() - 0.5) * 0.16;
-        const dist = 505 + rand() * 310;
-        const kind = kinds[i % kinds.length];
-        const w = kind === 'stratus' ? (105 + rand() * 85) : (70 + rand() * 64);
-        const h = kind === 'stratus' ? (34 + rand() * 22) : (42 + rand() * 34);
-        deepBanks.push({
-            a, dist, speed: (0.000055 + rand() * 0.000055) * (i % 3 === 0 ? -1 : 1),
-            phase: rand() * Math.PI * 2, alpha: 0.62 + rand() * 0.28,
-            lobes: buildCloudFormation(rand, kind, w, h)
-        });
-    }
+    const makeRing = (count, rMin, rMax, scMin, scMax, alphaMin, alphaMax, swayMin, swayMax, driftMax) => {
+        const arr = [];
+        for (let i = 0; i < count; i++) {
+            const a = (i / count) * Math.PI * 2 + (rand() - 0.5) * ((Math.PI * 2) / count) * 0.45;
+            const dist = rMin + rand() * (rMax - rMin);
+            arr.push({
+                bx: Math.cos(a) * dist,
+                by: Math.sin(a) * dist,
+                spriteIdx: Math.floor(rand() * 6),
+                scale: scMin + rand() * (scMax - scMin),
+                alpha: alphaMin + rand() * (alphaMax - alphaMin),
+                phase: rand() * Math.PI * 2,
+                swayAmp: swayMin + rand() * (swayMax - swayMin),
+                swaySpd: 0.00028 + rand() * 0.00024,
+                driftAmp: driftMax > 0 ? (rand() * driftMax) : 0,
+                driftSpd: 0.00009 + rand() * 0.00008,
+                flip: rand() > 0.5 ? -1 : 1
+            });
+        }
+        return arr;
+    };
 
-    // Strato 2 (Corona densa di nuvole che avvolge tutto il perimetro dell'isola)
-    const rimBanks = [];
-    for (let i = 0; i < 30; i++) {
-        const a = (i / 30) * Math.PI * 2 + (rand() - 0.5) * 0.14;
-        const dist = 472 + rand() * 82;
-        const kind = i % 3 === 0 ? 'stratus' : 'cumulus';
-        const w = kind === 'stratus' ? (76 + rand() * 54) : (48 + rand() * 44);
-        const h = kind === 'stratus' ? (24 + rand() * 14) : (28 + rand() * 22);
-        rimBanks.push({
-            a, dist, speed: (0.00008 + rand() * 0.00007) * (i % 2 === 0 ? 1 : -0.8),
-            phase: rand() * Math.PI * 2, alpha: 0.58 + rand() * 0.28,
-            lobes: buildCloudFormation(rand, kind, w, h)
-        });
-    }
+    // Anelli esterni (disegnati sopra le montagne in parallasse): scala progressiva 1.0x -> 1.5x -> 2.1x -> 2.6x
+    const deepField = [
+        ...makeRing(40, 568, 650, 0.96, 1.32, 0.58, 0.82, 3.0, 6.5, 16),
+        ...makeRing(32, 660, 780, 1.44, 1.94, 0.56, 0.80, 4.0, 8.0, 24),
+        ...makeRing(26, 790, 950, 2.02, 2.65, 0.52, 0.78, 5.0, 10.0, 32)
+    ];
 
-    // Strato 3 (Sbuffi morbidi attorno alla Base Centrale + lingue di vapore in primo piano)
-    const baseBanks = [];
-    for (let i = 0; i < 16; i++) {
-        const a = (i / 16) * Math.PI * 2 + (rand() - 0.5) * 0.18;
-        const dist = 60 + rand() * 18;
-        const kind = i % 2 === 0 ? 'cumulus' : 'wisp';
-        baseBanks.push({
-            a, dist, speed: (0.00016 + rand() * 0.00010) * (i % 2 === 0 ? 1 : -0.75),
-            phase: rand() * Math.PI * 2, alpha: 0.62 + rand() * 0.24,
-            lobes: buildCloudFormation(rand, kind, 18 + rand() * 12, 11 + rand() * 7)
-        });
-    }
+    // Corona continua e fitta lungo TUTTO il bordo dell'isola (zero buchi, nuvolette piccole ~14-28px che crescono subito fuori)
+    const rimBelt = [
+        ...makeRing(78, 478, 502, 0.36, 0.52, 0.68, 0.90, 1.8, 3.8, 0),
+        ...makeRing(50, 512, 558, 0.60, 0.86, 0.62, 0.86, 2.5, 5.0, 10)
+    ];
 
-    const fgWisps = [];
-    for (let i = 0; i < 12; i++) {
-        const a = (i / 12) * Math.PI * 2 + (rand() - 0.5) * 0.22;
-        const dist = 518 + rand() * 110;
-        fgWisps.push({
-            a, dist, speed: (0.00013 + rand() * 0.00009) * (i % 2 === 0 ? -1 : 1),
-            phase: rand() * Math.PI * 2, alpha: 0.34 + rand() * 0.20,
-            lobes: buildCloudFormation(rand, 'stratus', 85 + rand() * 65, 24 + rand() * 16)
-        });
-    }
+    // Sbuffi delicati attorno al cerchio della Base Centrale (fermi sul posto con solo lieve respiro/ondeggiamento)
+    const baseMist = makeRing(18, 58, 76, 0.22, 0.32, 0.34, 0.50, 1.2, 2.6, 0);
 
-    const data = { deepBanks, rimBanks, baseBanks, fgWisps };
+    const data = { deepField, rimBelt, baseMist };
     cloudSeaCache.set(levelId, data);
     return data;
 }
 
-/* Disegna una formazione nuvolosa 3D volumetrica multi-lobo (base in ombra + corpo morbido + cresta illuminata top-left) */
-function drawSculptedCloudFormation(ctx, lobes, x, y, scale, p, alpha = 1) {
+/* Disegna una singola nuvola realistica con ondeggiamento organico sul posto, leggera deriva e respiro ±3.2% (NO rotazione 360°) */
+function drawRealisticCloud(ctx, stamps, cl, now) {
+    const sprite = stamps[cl.spriteIdx];
+    const tSway = now * cl.swaySpd + cl.phase;
+    const dx = Math.sin(tSway) * cl.swayAmp + (cl.driftAmp ? Math.sin(now * cl.driftSpd + cl.phase) * cl.driftAmp : 0);
+    const dy = Math.cos(tSway * 0.82 + cl.phase * 0.5) * (cl.swayAmp * 0.58);
+    const breathe = 1 + 0.032 * Math.sin(now * 0.00042 + cl.phase);
+    const w = sprite.width * cl.scale * breathe;
+    const h = sprite.height * cl.scale * breathe;
+
     ctx.save();
-    ctx.translate(x, y);
-    ctx.scale(scale, scale);
-    ctx.globalAlpha = alpha;
-
-    // Pass 1: Base inferiore in ombra stratificata (spessore 3D)
-    ctx.fillStyle = p.cloudShadow;
-    ctx.beginPath();
-    for (let i = 0; i < lobes.length; i++) {
-        const lb = lobes[i];
-        ctx.moveTo(lb.ox + lb.rx * 1.15, lb.oy + lb.ry * 0.26);
-        ctx.ellipse(lb.ox + lb.rx * 0.10, lb.oy + lb.ry * 0.26, lb.rx * 1.05, lb.ry * 0.82, 0, 0, Math.PI * 2);
-    }
-    ctx.fill();
-
-    // Pass 2: Corpo centrale volumetrico morbido
-    ctx.fillStyle = p.cloudMid;
-    ctx.beginPath();
-    for (let i = 0; i < lobes.length; i++) {
-        const lb = lobes[i];
-        ctx.moveTo(lb.ox + lb.rx, lb.oy);
-        ctx.ellipse(lb.ox, lb.oy, lb.rx, lb.ry * 0.84, 0, 0, Math.PI * 2);
-    }
-    ctx.fill();
-
-    // Pass 3: Cresta superiore illuminata da top-left (luce solare/atmosferica)
-    ctx.fillStyle = p.cloudLit;
-    ctx.beginPath();
-    for (let i = 0; i < lobes.length; i++) {
-        const lb = lobes[i];
-        if (!lb.top) continue;
-        const hx = lb.ox - lb.rx * 0.16;
-        const hy = lb.oy - lb.ry * 0.22;
-        ctx.moveTo(hx + lb.rx * 0.62, hy);
-        ctx.ellipse(hx, hy, lb.rx * 0.62, lb.ry * 0.46, -0.12, 0, Math.PI * 2);
-    }
-    ctx.fill();
+    ctx.globalAlpha = cl.alpha;
+    ctx.translate(cl.bx + dx, cl.by + dy);
+    if (cl.flip < 0) ctx.scale(-1, 1);
+    ctx.drawImage(sprite, -w * 0.5, -h * 0.5, w, h);
     ctx.restore();
 }
 
 /**
- * Strato 2 & 3 del Mare di Nuvole (corona densa attorno al perimetro dell'isola,
- * sbuffi morbidi attorno alla Base Centrale e lingue di vapore in primo piano).
+ * Corona continua di nuvolette piccole lungo tutto il bordo dell'isola (che crescono verso l'esterno)
+ * e leggeri sbuffi morbidi attorno alla Base Centrale — movimento naturalistico senza rotazione a 360°.
  */
 export function drawBaseCloudRing(ctx, levelId, now) {
-    const p = BIOME_DEPTH_PALETTES[levelId] || BIOME_DEPTH_PALETTES[1];
     const sea = getCloudSeaData(levelId);
+    const stamps = getCloudSpriteStamps(levelId);
     ctx.save();
-
-    // Strato 2: Corona densa e variegata di nuvole che avvolge tutto il perimetro esterno del terreno
-    for (let i = 0; i < sea.rimBanks.length; i++) {
-        const c = sea.rimBanks[i];
-        const a = c.a + now * c.speed;
-        const dist = c.dist + Math.sin(now * 0.0005 + c.phase) * 9;
-        const sc = 0.92 + 0.12 * Math.sin(now * 0.0007 + c.phase);
-        drawSculptedCloudFormation(ctx, c.lobes, Math.cos(a) * dist, Math.sin(a) * dist, sc, p, c.alpha);
+    for (let i = 0; i < sea.rimBelt.length; i++) {
+        drawRealisticCloud(ctx, stamps, sea.rimBelt[i], now);
     }
-
-    // Strato 3A: Sbuffi di vapore / nuvole morbide attorno al cerchio della Base Centrale
-    for (let i = 0; i < sea.baseBanks.length; i++) {
-        const c = sea.baseBanks[i];
-        const a = c.a + now * c.speed;
-        const dist = c.dist + Math.sin(now * 0.0008 + c.phase) * 5;
-        const sc = 0.90 + 0.14 * Math.sin(now * 0.0009 + c.phase);
-        drawSculptedCloudFormation(ctx, c.lobes, Math.cos(a) * dist, Math.sin(a) * dist, sc, p, c.alpha);
-    }
-
-    // Strato 3B: Lingue di nuvole in primo piano che scorrono più velocemente lungo i bordi esterni
-    for (let i = 0; i < sea.fgWisps.length; i++) {
-        const c = sea.fgWisps[i];
-        const a = c.a + now * c.speed;
-        const dist = c.dist + Math.cos(now * 0.00045 + c.phase) * 14;
-        drawSculptedCloudFormation(ctx, c.lobes, Math.cos(a) * dist, Math.sin(a) * dist, 1.05, p, c.alpha);
+    for (let i = 0; i < sea.baseMist.length; i++) {
+        drawRealisticCloud(ctx, stamps, sea.baseMist[i], now);
     }
     ctx.restore();
 }
@@ -1248,14 +1240,11 @@ export function drawBiomeAbyssParallax(ctx, levelId, rect, cam, now) {
     ctx.fillStyle = hazeG;
     ctx.beginPath(); ctx.arc(0, 0, 820, 0, Math.PI * 2); ctx.fill();
 
-    // STRATO 1 MARE DI NUVOLE VOLUMETRICHE (scorre lentamente sopra le vette montuose e sotto l'isola)
+    // STRATO 1 MARE DI NUVOLE REALISTICHE (fasce esterne 1.0x -> 2.6x sopra le montagne, senza rotazione a 360°)
     const sea = getCloudSeaData(levelId);
-    for (let i = 0; i < sea.deepBanks.length; i++) {
-        const cb = sea.deepBanks[i];
-        const a = cb.a + now * cb.speed;
-        const dist = cb.dist + Math.sin(now * 0.00035 + cb.phase) * 14;
-        const sc = 0.94 + 0.10 * Math.sin(now * 0.00055 + cb.phase);
-        drawSculptedCloudFormation(ctx, cb.lobes, Math.cos(a) * dist, Math.sin(a) * dist, sc, p, cb.alpha);
+    const stamps = getCloudSpriteStamps(levelId);
+    for (let i = 0; i < sea.deepField.length; i++) {
+        drawRealisticCloud(ctx, stamps, sea.deepField[i], now);
     }
 
     // Particelle ambientali animate in movimento lento (braci, neve, stelle, spore, dati)
