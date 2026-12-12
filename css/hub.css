@@ -1,6 +1,6 @@
 /* --- HOME (BATTAGLIA: STAGE ZONA + CONTROLLI SOTTO + OPERAZIONI TATTICHE + DOCK) --- */
 .home-stack {
-    max-width: 1040px;
+    max-width: 1120px;
     margin: 0 auto;
     display: flex;
     flex-direction: column;
@@ -21,11 +21,11 @@
     width: 100%;
     background: #070d1a;
     overflow: hidden;
-    height: clamp(176px, 24vh, 224px);
+    height: clamp(210px, 29vh, 276px);
 }
 
 @media (max-width: 600px) {
-    .zone-preview-wrap { height: 186px; }
+    .zone-preview-wrap { height: 214px; }
     .home-stack .zone-hero-card { order: 1; }
     .home-stack .zone-control-bar { order: 2; }
     .home-stack .battle-dock { order: 3; }
