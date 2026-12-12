@@ -771,20 +771,20 @@ function drawBiomeLandmarks25D(c, levelId, R, rand) {
     }
 }
 
-/* Palette 2.5D/3D per TUTTI i 12 Mondi: Terreno Scolpito (Dossi & Fossati), Nuvole Base & Abisso Parallasse Ricco */
+/* Palette 2.5D/3D per TUTTI i 12 Mondi: Terreno Scolpito (Dossi & Fossati), Mare di Nuvole 3D & Abisso Parallasse */
 const BIOME_DEPTH_PALETTES = {
-    1:  { cliffTop: '#1e293b', cliffBot: '#090f1e', rib: '#38bdf8', terrace: '#152036', abyss1: '#040814', abyss2: '#0c1c38', accent: '#38bdf8', kind: 'orbital',   mtnLit: '#334155', mtnShade: '#0f172a', mtnCap: '#7dd3fc', hillRgb: [71, 95, 132],   trenchRgb: [6, 18, 38],   trenchGlow: [56, 189, 248],  cloudShadow: 'rgba(15, 28, 52, 0.42)',  cloudMid: 'rgba(148, 197, 245, 0.24)', cloudLit: 'rgba(224, 242, 254, 0.34)' },
-    2:  { cliffTop: '#7c2d12', cliffBot: '#2e1005', rib: '#fb923c', terrace: '#3b180b', abyss1: '#140804', abyss2: '#381509', accent: '#fb923c', kind: 'canyon',    mtnLit: '#c2410c', mtnShade: '#431407', mtnCap: '#fdba74', hillRgb: [194, 88, 36],   trenchRgb: [32, 10, 4],   trenchGlow: [234, 88, 12],   cloudShadow: 'rgba(92, 34, 12, 0.42)',  cloudMid: 'rgba(251, 146, 60, 0.22)',  cloudLit: 'rgba(254, 215, 170, 0.30)' },
-    3:  { cliffTop: '#0369a1', cliffBot: '#082032', rib: '#7dd3fc', terrace: '#0d2b42', abyss1: '#040e1a', abyss2: '#0b2c47', accent: '#67e8f9', kind: 'glacier',   mtnLit: '#0284c7', mtnShade: '#0c2d48', mtnCap: '#f0f9ff', hillRgb: [125, 211, 252], trenchRgb: [4, 24, 46],   trenchGlow: [34, 211, 238],  cloudShadow: 'rgba(12, 48, 78, 0.40)',  cloudMid: 'rgba(186, 230, 253, 0.26)', cloudLit: 'rgba(240, 249, 255, 0.38)' },
-    4:  { cliffTop: '#44403c', cliffBot: '#1c1917', rib: '#f97316', terrace: '#291512', abyss1: '#1a0605', abyss2: '#450a0a', accent: '#f97316', kind: 'magma',     mtnLit: '#57534e', mtnShade: '#1c1917', mtnCap: '#fb923c', hillRgb: [108, 92, 82],   trenchRgb: [28, 7, 5],    trenchGlow: [249, 115, 22],  cloudShadow: 'rgba(28, 14, 12, 0.50)',  cloudMid: 'rgba(120, 53, 35, 0.28)',   cloudLit: 'rgba(251, 146, 60, 0.26)' },
-    5:  { cliffTop: '#4c1d95', cliffBot: '#1e0b3a', rib: '#e879f9', terrace: '#221042', abyss1: '#0b0518', abyss2: '#240e47', accent: '#c084fc', kind: 'arcane',    mtnLit: '#6b21a8', mtnShade: '#2e1065', mtnCap: '#f5d0fe', hillRgb: [134, 62, 198],  trenchRgb: [18, 6, 38],   trenchGlow: [232, 121, 249], cloudShadow: 'rgba(46, 16, 101, 0.44)', cloudMid: 'rgba(192, 132, 252, 0.24)', cloudLit: 'rgba(245, 208, 254, 0.32)' },
-    6:  { cliffTop: '#500724', cliffBot: '#190412', rib: '#f43f5e', terrace: '#240b20', abyss1: '#0d0311', abyss2: '#2b0924', accent: '#f43f5e', kind: 'void',      mtnLit: '#881337', mtnShade: '#270516', mtnCap: '#fda4af', hillRgb: [148, 36, 78],   trenchRgb: [16, 3, 18],   trenchGlow: [244, 63, 94],   cloudShadow: 'rgba(39, 5, 22, 0.48)',   cloudMid: 'rgba(244, 63, 94, 0.22)',   cloudLit: 'rgba(253, 164, 175, 0.28)' },
-    7:  { cliffTop: '#065f46', cliffBot: '#02221b', rib: '#34d399', terrace: '#072a23', abyss1: '#020e0d', abyss2: '#052b25', accent: '#10b981', kind: 'cyber',     mtnLit: '#047857', mtnShade: '#022c22', mtnCap: '#6ee7b7', hillRgb: [22, 138, 102],  trenchRgb: [2, 20, 18],   trenchGlow: [52, 211, 153],  cloudShadow: 'rgba(2, 44, 34, 0.44)',   cloudMid: 'rgba(52, 211, 153, 0.22)',  cloudLit: 'rgba(167, 243, 208, 0.30)' },
-    8:  { cliffTop: '#92400e', cliffBot: '#361604', rib: '#fde047', terrace: '#321e08', abyss1: '#160b02', abyss2: '#422006', accent: '#facc15', kind: 'solar',     mtnLit: '#b45309', mtnShade: '#451a03', mtnCap: '#fef08a', hillRgb: [202, 138, 28],  trenchRgb: [36, 16, 4],   trenchGlow: [250, 204, 21],  cloudShadow: 'rgba(69, 26, 3, 0.44)',   cloudMid: 'rgba(250, 204, 21, 0.22)',  cloudLit: 'rgba(254, 249, 195, 0.34)' },
-    9:  { cliffTop: '#166534', cliffBot: '#072413', rib: '#4ade80', terrace: '#0d2b19', abyss1: '#040f09', abyss2: '#0a2917', accent: '#22c55e', kind: 'forest',    mtnLit: '#15803d', mtnShade: '#052e16', mtnCap: '#86efac', hillRgb: [42, 148, 76],   trenchRgb: [5, 22, 12],   trenchGlow: [74, 222, 128],  cloudShadow: 'rgba(5, 46, 22, 0.40)',   cloudMid: 'rgba(134, 239, 172, 0.22)', cloudLit: 'rgba(220, 252, 231, 0.30)' },
-    10: { cliffTop: '#a16207', cliffBot: '#3d2405', rib: '#fde047', terrace: '#30200a', abyss1: '#140d04', abyss2: '#362107', accent: '#f59e0b', kind: 'ruins',     mtnLit: '#ca8a04', mtnShade: '#422006', mtnCap: '#fef08a', hillRgb: [208, 152, 46],  trenchRgb: [36, 20, 5],   trenchGlow: [251, 191, 36],  cloudShadow: 'rgba(66, 32, 6, 0.42)',   cloudMid: 'rgba(251, 191, 36, 0.22)',  cloudLit: 'rgba(254, 243, 199, 0.32)' },
-    11: { cliffTop: '#3b0764', cliffBot: '#120526', rib: '#22d3ee', terrace: '#180e36', abyss1: '#070414', abyss2: '#1d0b3b', accent: '#a855f7', kind: 'abyss',     mtnLit: '#5b21b6', mtnShade: '#1e1b4b', mtnCap: '#67e8f9', hillRgb: [104, 58, 196],  trenchRgb: [10, 5, 28],   trenchGlow: [34, 211, 238],  cloudShadow: 'rgba(30, 27, 75, 0.46)',  cloudMid: 'rgba(168, 85, 247, 0.24)',  cloudLit: 'rgba(165, 243, 252, 0.32)' },
-    12: { cliffTop: '#0e7490', cliffBot: '#082738', rib: '#fde047', terrace: '#0d2e45', abyss1: '#040f1c', abyss2: '#0b2f4a', accent: '#22d3ee', kind: 'celestial', mtnLit: '#0284c7', mtnShade: '#0c4a6e', mtnCap: '#fef9c3', hillRgb: [86, 178, 228],  trenchRgb: [5, 24, 44],   trenchGlow: [253, 224, 71],  cloudShadow: 'rgba(14, 60, 96, 0.36)',  cloudMid: 'rgba(186, 230, 253, 0.28)', cloudLit: 'rgba(255, 251, 235, 0.42)' }
+    1:  { cliffTop: '#1e293b', cliffBot: '#090f1e', rib: '#38bdf8', terrace: '#152036', abyss1: '#040814', abyss2: '#0c1c38', accent: '#38bdf8', kind: 'orbital',   mtnLit: '#334155', mtnShade: '#0f172a', mtnCap: '#7dd3fc', hillRgb: [71, 95, 132],   trenchRgb: [6, 18, 38],   trenchGlow: [56, 189, 248],  cloudShadow: 'rgba(18, 36, 68, 0.56)',  cloudMid: 'rgba(148, 204, 248, 0.36)', cloudLit: 'rgba(232, 246, 255, 0.52)' },
+    2:  { cliffTop: '#7c2d12', cliffBot: '#2e1005', rib: '#fb923c', terrace: '#3b180b', abyss1: '#140804', abyss2: '#381509', accent: '#fb923c', kind: 'canyon',    mtnLit: '#c2410c', mtnShade: '#431407', mtnCap: '#fdba74', hillRgb: [194, 88, 36],   trenchRgb: [32, 10, 4],   trenchGlow: [234, 88, 12],   cloudShadow: 'rgba(96, 36, 14, 0.56)',  cloudMid: 'rgba(245, 152, 74, 0.34)',  cloudLit: 'rgba(255, 224, 186, 0.46)' },
+    3:  { cliffTop: '#0369a1', cliffBot: '#082032', rib: '#7dd3fc', terrace: '#0d2b42', abyss1: '#040e1a', abyss2: '#0b2c47', accent: '#67e8f9', kind: 'glacier',   mtnLit: '#0284c7', mtnShade: '#0c2d48', mtnCap: '#f0f9ff', hillRgb: [125, 211, 252], trenchRgb: [4, 24, 46],   trenchGlow: [34, 211, 238],  cloudShadow: 'rgba(14, 56, 92, 0.54)',  cloudMid: 'rgba(186, 230, 253, 0.40)', cloudLit: 'rgba(248, 252, 255, 0.58)' },
+    4:  { cliffTop: '#44403c', cliffBot: '#1c1917', rib: '#f97316', terrace: '#291512', abyss1: '#1a0605', abyss2: '#450a0a', accent: '#f97316', kind: 'magma',     mtnLit: '#57534e', mtnShade: '#1c1917', mtnCap: '#fb923c', hillRgb: [108, 92, 82],   trenchRgb: [28, 7, 5],    trenchGlow: [249, 115, 22],  cloudShadow: 'rgba(24, 12, 10, 0.68)',  cloudMid: 'rgba(128, 56, 36, 0.42)',   cloudLit: 'rgba(251, 146, 60, 0.44)' },
+    5:  { cliffTop: '#4c1d95', cliffBot: '#1e0b3a', rib: '#e879f9', terrace: '#221042', abyss1: '#0b0518', abyss2: '#240e47', accent: '#c084fc', kind: 'arcane',    mtnLit: '#6b21a8', mtnShade: '#2e1065', mtnCap: '#f5d0fe', hillRgb: [134, 62, 198],  trenchRgb: [18, 6, 38],   trenchGlow: [232, 121, 249], cloudShadow: 'rgba(46, 16, 101, 0.58)', cloudMid: 'rgba(192, 132, 252, 0.36)', cloudLit: 'rgba(248, 224, 255, 0.48)' },
+    6:  { cliffTop: '#500724', cliffBot: '#190412', rib: '#f43f5e', terrace: '#240b20', abyss1: '#0d0311', abyss2: '#2b0924', accent: '#f43f5e', kind: 'void',      mtnLit: '#881337', mtnShade: '#270516', mtnCap: '#fda4af', hillRgb: [148, 36, 78],   trenchRgb: [16, 3, 18],   trenchGlow: [244, 63, 94],   cloudShadow: 'rgba(39, 6, 24, 0.62)',   cloudMid: 'rgba(225, 62, 104, 0.34)',  cloudLit: 'rgba(254, 192, 204, 0.42)' },
+    7:  { cliffTop: '#065f46', cliffBot: '#02221b', rib: '#34d399', terrace: '#072a23', abyss1: '#020e0d', abyss2: '#052b25', accent: '#10b981', kind: 'cyber',     mtnLit: '#047857', mtnShade: '#022c22', mtnCap: '#6ee7b7', hillRgb: [22, 138, 102],  trenchRgb: [2, 20, 18],   trenchGlow: [52, 211, 153],  cloudShadow: 'rgba(4, 48, 38, 0.58)',   cloudMid: 'rgba(52, 211, 153, 0.34)',  cloudLit: 'rgba(196, 249, 226, 0.46)' },
+    8:  { cliffTop: '#92400e', cliffBot: '#361604', rib: '#fde047', terrace: '#321e08', abyss1: '#160b02', abyss2: '#422006', accent: '#facc15', kind: 'solar',     mtnLit: '#b45309', mtnShade: '#451a03', mtnCap: '#fef08a', hillRgb: [202, 138, 28],  trenchRgb: [36, 16, 4],   trenchGlow: [250, 204, 21],  cloudShadow: 'rgba(72, 28, 4, 0.58)',   cloudMid: 'rgba(248, 196, 42, 0.36)',  cloudLit: 'rgba(255, 251, 214, 0.50)' },
+    9:  { cliffTop: '#166534', cliffBot: '#072413', rib: '#4ade80', terrace: '#0d2b19', abyss1: '#040f09', abyss2: '#0a2917', accent: '#22c55e', kind: 'forest',    mtnLit: '#15803d', mtnShade: '#052e16', mtnCap: '#86efac', hillRgb: [42, 148, 76],   trenchRgb: [5, 22, 12],   trenchGlow: [74, 222, 128],  cloudShadow: 'rgba(8, 52, 26, 0.54)',   cloudMid: 'rgba(134, 239, 172, 0.34)', cloudLit: 'rgba(232, 253, 238, 0.48)' },
+    10: { cliffTop: '#a16207', cliffBot: '#3d2405', rib: '#fde047', terrace: '#30200a', abyss1: '#140d04', abyss2: '#362107', accent: '#f59e0b', kind: 'ruins',     mtnLit: '#ca8a04', mtnShade: '#422006', mtnCap: '#fef08a', hillRgb: [208, 152, 46],  trenchRgb: [36, 20, 5],   trenchGlow: [251, 191, 36],  cloudShadow: 'rgba(68, 36, 8, 0.56)',   cloudMid: 'rgba(251, 196, 62, 0.35)',  cloudLit: 'rgba(255, 246, 212, 0.48)' },
+    11: { cliffTop: '#3b0764', cliffBot: '#120526', rib: '#22d3ee', terrace: '#180e36', abyss1: '#070414', abyss2: '#1d0b3b', accent: '#a855f7', kind: 'abyss',     mtnLit: '#5b21b6', mtnShade: '#1e1b4b', mtnCap: '#67e8f9', hillRgb: [104, 58, 196],  trenchRgb: [10, 5, 28],   trenchGlow: [34, 211, 238],  cloudShadow: 'rgba(30, 27, 78, 0.60)',  cloudMid: 'rgba(156, 98, 248, 0.36)',  cloudLit: 'rgba(196, 246, 255, 0.48)' },
+    12: { cliffTop: '#0e7490', cliffBot: '#082738', rib: '#fde047', terrace: '#0d2e45', abyss1: '#040f1c', abyss2: '#0b2f4a', accent: '#22d3ee', kind: 'celestial', mtnLit: '#0284c7', mtnShade: '#0c4a6e', mtnCap: '#fef9c3', hillRgb: [86, 178, 228],  trenchRgb: [5, 24, 44],   trenchGlow: [253, 224, 71],  cloudShadow: 'rgba(18, 72, 114, 0.48)', cloudMid: 'rgba(204, 238, 255, 0.44)', cloudLit: 'rgba(255, 253, 242, 0.62)' }
 };
 
 /* Heightmap procedurale deterministica del terreno (restituisce quota in [-1, +1]: + dossi/creste, - fossati/avvallamenti) */
@@ -961,61 +961,163 @@ function draw3DMountainPeak(c, x, y, w, h, p, isLava = false) {
     c.restore();
 }
 
-/* Helper per disegnare una nuvola / banco di nebbia volumetrico multi-strato */
-function drawVolumetricCloudPuff(ctx, x, y, rx, ry, p, alpha = 1) {
+/* Generatore deterministico di formazioni nuvolose variegate (cumuli, banchi stratificati, sbuffi) su 3 livelli */
+const cloudSeaCache = new Map();
+
+function buildCloudFormation(rand, kind, baseW, baseH) {
+    const lobes = [];
+    const lobeCount = kind === 'cumulus' ? (5 + Math.floor(rand() * 3)) : (kind === 'stratus' ? (4 + Math.floor(rand() * 3)) : 3);
+    for (let k = 0; k < lobeCount; k++) {
+        const frac = lobeCount === 1 ? 0 : (k / (lobeCount - 1)) * 2 - 1; // -1 .. +1
+        const arch = 1 - frac * frac * 0.55;
+        const ox = frac * baseW * (kind === 'stratus' ? 0.68 : 0.48) + (rand() - 0.5) * baseW * 0.16;
+        const oy = (kind === 'cumulus' ? -arch * baseH * 0.32 : (rand() - 0.5) * baseH * 0.22) + (rand() - 0.5) * baseH * 0.16;
+        const rx = baseW * (kind === 'stratus' ? (0.36 + rand() * 0.26) : (0.28 + arch * 0.22 + rand() * 0.14));
+        const ry = baseH * (kind === 'stratus' ? (0.34 + rand() * 0.18) : (0.42 + arch * 0.28 + rand() * 0.16));
+        lobes.push({ ox, oy, rx, ry, top: oy < 0 || k === Math.floor(lobeCount / 2) });
+    }
+    return lobes;
+}
+
+function getCloudSeaData(levelId) {
+    if (cloudSeaCache.has(levelId)) return cloudSeaCache.get(levelId);
+    const rand = seededRand(levelId * 9137 + 17);
+    const kinds = ['cumulus', 'stratus', 'cumulus', 'wisp'];
+
+    // Strato 1 (Mare di Nuvole Profondo sopra le catene montuose e sotto l'isola)
+    const deepBanks = [];
+    for (let i = 0; i < 34; i++) {
+        const a = (i / 34) * Math.PI * 2 + (rand() - 0.5) * 0.16;
+        const dist = 505 + rand() * 310;
+        const kind = kinds[i % kinds.length];
+        const w = kind === 'stratus' ? (105 + rand() * 85) : (70 + rand() * 64);
+        const h = kind === 'stratus' ? (34 + rand() * 22) : (42 + rand() * 34);
+        deepBanks.push({
+            a, dist, speed: (0.000055 + rand() * 0.000055) * (i % 3 === 0 ? -1 : 1),
+            phase: rand() * Math.PI * 2, alpha: 0.62 + rand() * 0.28,
+            lobes: buildCloudFormation(rand, kind, w, h)
+        });
+    }
+
+    // Strato 2 (Corona densa di nuvole che avvolge tutto il perimetro dell'isola)
+    const rimBanks = [];
+    for (let i = 0; i < 30; i++) {
+        const a = (i / 30) * Math.PI * 2 + (rand() - 0.5) * 0.14;
+        const dist = 472 + rand() * 82;
+        const kind = i % 3 === 0 ? 'stratus' : 'cumulus';
+        const w = kind === 'stratus' ? (76 + rand() * 54) : (48 + rand() * 44);
+        const h = kind === 'stratus' ? (24 + rand() * 14) : (28 + rand() * 22);
+        rimBanks.push({
+            a, dist, speed: (0.00008 + rand() * 0.00007) * (i % 2 === 0 ? 1 : -0.8),
+            phase: rand() * Math.PI * 2, alpha: 0.58 + rand() * 0.28,
+            lobes: buildCloudFormation(rand, kind, w, h)
+        });
+    }
+
+    // Strato 3 (Sbuffi morbidi attorno alla Base Centrale + lingue di vapore in primo piano)
+    const baseBanks = [];
+    for (let i = 0; i < 16; i++) {
+        const a = (i / 16) * Math.PI * 2 + (rand() - 0.5) * 0.18;
+        const dist = 60 + rand() * 18;
+        const kind = i % 2 === 0 ? 'cumulus' : 'wisp';
+        baseBanks.push({
+            a, dist, speed: (0.00016 + rand() * 0.00010) * (i % 2 === 0 ? 1 : -0.75),
+            phase: rand() * Math.PI * 2, alpha: 0.62 + rand() * 0.24,
+            lobes: buildCloudFormation(rand, kind, 18 + rand() * 12, 11 + rand() * 7)
+        });
+    }
+
+    const fgWisps = [];
+    for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * Math.PI * 2 + (rand() - 0.5) * 0.22;
+        const dist = 518 + rand() * 110;
+        fgWisps.push({
+            a, dist, speed: (0.00013 + rand() * 0.00009) * (i % 2 === 0 ? -1 : 1),
+            phase: rand() * Math.PI * 2, alpha: 0.34 + rand() * 0.20,
+            lobes: buildCloudFormation(rand, 'stratus', 85 + rand() * 65, 24 + rand() * 16)
+        });
+    }
+
+    const data = { deepBanks, rimBanks, baseBanks, fgWisps };
+    cloudSeaCache.set(levelId, data);
+    return data;
+}
+
+/* Disegna una formazione nuvolosa 3D volumetrica multi-lobo (base in ombra + corpo morbido + cresta illuminata top-left) */
+function drawSculptedCloudFormation(ctx, lobes, x, y, scale, p, alpha = 1) {
     ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
     ctx.globalAlpha = alpha;
-    // Ombra inferiore della nuvola
+
+    // Pass 1: Base inferiore in ombra stratificata (spessore 3D)
     ctx.fillStyle = p.cloudShadow;
     ctx.beginPath();
-    ctx.ellipse(x + rx * 0.12, y + ry * 0.28, rx * 1.05, ry * 0.82, 0, 0, Math.PI * 2);
+    for (let i = 0; i < lobes.length; i++) {
+        const lb = lobes[i];
+        ctx.moveTo(lb.ox + lb.rx * 1.15, lb.oy + lb.ry * 0.26);
+        ctx.ellipse(lb.ox + lb.rx * 0.10, lb.oy + lb.ry * 0.26, lb.rx * 1.05, lb.ry * 0.82, 0, 0, Math.PI * 2);
+    }
     ctx.fill();
-    // Corpo centrale a 3 lobi morbidi
+
+    // Pass 2: Corpo centrale volumetrico morbido
     ctx.fillStyle = p.cloudMid;
     ctx.beginPath();
-    ctx.ellipse(x, y, rx, ry * 0.78, 0, 0, Math.PI * 2);
-    ctx.ellipse(x - rx * 0.48, y + ry * 0.10, rx * 0.65, ry * 0.58, 0, 0, Math.PI * 2);
-    ctx.ellipse(x + rx * 0.50, y + ry * 0.08, rx * 0.62, ry * 0.54, 0, 0, Math.PI * 2);
+    for (let i = 0; i < lobes.length; i++) {
+        const lb = lobes[i];
+        ctx.moveTo(lb.ox + lb.rx, lb.oy);
+        ctx.ellipse(lb.ox, lb.oy, lb.rx, lb.ry * 0.84, 0, 0, Math.PI * 2);
+    }
     ctx.fill();
-    // Riflesso superiore illuminato (luce top-left)
+
+    // Pass 3: Cresta superiore illuminata da top-left (luce solare/atmosferica)
     ctx.fillStyle = p.cloudLit;
     ctx.beginPath();
-    ctx.ellipse(x - rx * 0.18, y - ry * 0.22, rx * 0.58, ry * 0.44, -0.15, 0, Math.PI * 2);
+    for (let i = 0; i < lobes.length; i++) {
+        const lb = lobes[i];
+        if (!lb.top) continue;
+        const hx = lb.ox - lb.rx * 0.16;
+        const hy = lb.oy - lb.ry * 0.22;
+        ctx.moveTo(hx + lb.rx * 0.62, hy);
+        ctx.ellipse(hx, hy, lb.rx * 0.62, lb.ry * 0.46, -0.12, 0, Math.PI * 2);
+    }
     ctx.fill();
     ctx.restore();
 }
 
 /**
- * Corona di nuvole / nebbia volumetrica animata attorno al cerchio della Base Centrale
- * e leggeri banchi di vapore lungo il bordo esterno della terrazza (tutti i 12 Mondi).
+ * Strato 2 & 3 del Mare di Nuvole (corona densa attorno al perimetro dell'isola,
+ * sbuffi morbidi attorno alla Base Centrale e lingue di vapore in primo piano).
  */
 export function drawBaseCloudRing(ctx, levelId, now) {
     const p = BIOME_DEPTH_PALETTES[levelId] || BIOME_DEPTH_PALETTES[1];
-    const t = now * 0.00022;
+    const sea = getCloudSeaData(levelId);
     ctx.save();
 
-    // 1. Anello volumetrico animato attorno al cerchio della Base Centrale (r ~ 58..78)
-    const count = 16;
-    for (let i = 0; i < count; i++) {
-        const baseA = (i / count) * Math.PI * 2;
-        const driftA = baseA + t * (i % 2 === 0 ? 1 : -0.68);
-        const wobbleR = 64 + Math.sin(t * 3.1 + i * 1.7) * 6 + (i % 3) * 4.5;
-        const cx = Math.cos(driftA) * wobbleR;
-        const cy = Math.sin(driftA) * wobbleR;
-        const breathe = 0.88 + 0.18 * Math.sin(t * 2.6 + i * 2.1);
-        const rx = (16 + (i % 3) * 5) * breathe;
-        const ry = (10 + (i % 2) * 3.5) * breathe;
-        drawVolumetricCloudPuff(ctx, cx, cy, rx, ry, p, 0.78);
+    // Strato 2: Corona densa e variegata di nuvole che avvolge tutto il perimetro esterno del terreno
+    for (let i = 0; i < sea.rimBanks.length; i++) {
+        const c = sea.rimBanks[i];
+        const a = c.a + now * c.speed;
+        const dist = c.dist + Math.sin(now * 0.0005 + c.phase) * 9;
+        const sc = 0.92 + 0.12 * Math.sin(now * 0.0007 + c.phase);
+        drawSculptedCloudFormation(ctx, c.lobes, Math.cos(a) * dist, Math.sin(a) * dist, sc, p, c.alpha);
     }
 
-    // 2. Banchi di nuvole/vapore leggeri sul bordo esterno della piattaforma (r ~ 478..498)
-    const rimCount = 12;
-    for (let i = 0; i < rimCount; i++) {
-        const a = (i / rimCount) * Math.PI * 2 - t * 0.45;
-        const dist = 486 + Math.sin(t * 1.9 + i * 2.3) * 8;
-        const cx = Math.cos(a) * dist;
-        const cy = Math.sin(a) * dist;
-        drawVolumetricCloudPuff(ctx, cx, cy, 34 + (i % 3) * 10, 18 + (i % 2) * 5, p, 0.46);
+    // Strato 3A: Sbuffi di vapore / nuvole morbide attorno al cerchio della Base Centrale
+    for (let i = 0; i < sea.baseBanks.length; i++) {
+        const c = sea.baseBanks[i];
+        const a = c.a + now * c.speed;
+        const dist = c.dist + Math.sin(now * 0.0008 + c.phase) * 5;
+        const sc = 0.90 + 0.14 * Math.sin(now * 0.0009 + c.phase);
+        drawSculptedCloudFormation(ctx, c.lobes, Math.cos(a) * dist, Math.sin(a) * dist, sc, p, c.alpha);
+    }
+
+    // Strato 3B: Lingue di nuvole in primo piano che scorrono più velocemente lungo i bordi esterni
+    for (let i = 0; i < sea.fgWisps.length; i++) {
+        const c = sea.fgWisps[i];
+        const a = c.a + now * c.speed;
+        const dist = c.dist + Math.cos(now * 0.00045 + c.phase) * 14;
+        drawSculptedCloudFormation(ctx, c.lobes, Math.cos(a) * dist, Math.sin(a) * dist, 1.05, p, c.alpha);
     }
     ctx.restore();
 }
@@ -1138,13 +1240,23 @@ export function drawBiomeAbyssParallax(ctx, levelId, rect, cam, now) {
     }
     ctx.globalAlpha = 1;
 
-    // Foschia atmosferica morbida tra lo sfondo e la piattaforma di gioco
-    const hazeG = ctx.createRadialGradient(0, 0, 440, 0, 0, 780);
+    // Foschia atmosferica morbida tra le vette e il mare di nuvole
+    const hazeG = ctx.createRadialGradient(0, 0, 440, 0, 0, 820);
     hazeG.addColorStop(0, 'rgba(0, 0, 0, 0)');
-    hazeG.addColorStop(0.55, p.cloudShadow);
+    hazeG.addColorStop(0.52, p.cloudShadow);
     hazeG.addColorStop(1, 'rgba(0, 0, 0, 0)');
     ctx.fillStyle = hazeG;
-    ctx.beginPath(); ctx.arc(0, 0, 780, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(0, 0, 820, 0, Math.PI * 2); ctx.fill();
+
+    // STRATO 1 MARE DI NUVOLE VOLUMETRICHE (scorre lentamente sopra le vette montuose e sotto l'isola)
+    const sea = getCloudSeaData(levelId);
+    for (let i = 0; i < sea.deepBanks.length; i++) {
+        const cb = sea.deepBanks[i];
+        const a = cb.a + now * cb.speed;
+        const dist = cb.dist + Math.sin(now * 0.00035 + cb.phase) * 14;
+        const sc = 0.94 + 0.10 * Math.sin(now * 0.00055 + cb.phase);
+        drawSculptedCloudFormation(ctx, cb.lobes, Math.cos(a) * dist, Math.sin(a) * dist, sc, p, cb.alpha);
+    }
 
     // Particelle ambientali animate in movimento lento (braci, neve, stelle, spore, dati)
     const rand = seededRand(levelId * 3571 + 99);
