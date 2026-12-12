@@ -2153,14 +2153,100 @@
 .pass-cell.ready {
     cursor: pointer;
     border-color: #34d399;
-    box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.25), 0 0 16px rgba(52, 211, 153, 0.25);
+    background: linear-gradient(180deg, rgba(16, 185, 129, 0.22) 0%, rgba(15, 28, 46, 0.94) 100%);
+    box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.35), 0 0 16px rgba(52, 211, 153, 0.28);
 }
 .pass-cell.ready:hover { transform: translate3d(0, -2px, 0); }
 .pass-cell.ready:active { transform: scale(0.98); }
-.pass-cell.claimed { opacity: 0.5; }
-.pass-cell.locked { opacity: 0.78; }
-.pass-cell.prem-locked { cursor: pointer; filter: saturate(0.7); }
-.pass-cell.prem-locked:hover { border-color: rgba(251, 191, 36, 0.6); }
+
+/* GIÀ RISCATTATO: verde smeraldo completato, nitido con spunta dedicata (NON grigio spento!) */
+.pass-cell.claimed,
+.pass-cell.claimed:disabled {
+    opacity: 0.92 !important;
+    filter: none !important;
+    background: linear-gradient(180deg, rgba(6, 78, 59, 0.42) 0%, rgba(10, 24, 34, 0.90) 100%) !important;
+    border: 1.5px solid rgba(52, 211, 153, 0.52) !important;
+    box-shadow: inset 0 1px 0 rgba(110, 231, 183, 0.16);
+}
+.pass-cell.claimed .pass-cell-main {
+    opacity: 0.72;
+}
+
+/* DA SBLOCCARE (livello futuro): scuro, bordo tratteggiato, icona desaturata e lucchetto */
+.pass-cell.locked,
+.pass-cell.locked:disabled {
+    opacity: 0.58 !important;
+    filter: grayscale(0.75) !important;
+    background: rgba(8, 13, 24, 0.82) !important;
+    border: 1.5px dashed rgba(100, 116, 139, 0.45) !important;
+    box-shadow: none !important;
+}
+.pass-cell.locked .pass-cell-main {
+    opacity: 0.65;
+}
+
+/* DA SBLOCCARE (traccia Premium / Plus non attiva): tratteggiato oro/ciano con lucchetto */
+.pass-cell.prem-locked {
+    cursor: pointer;
+    opacity: 0.72;
+    filter: saturate(0.55);
+    border: 1.5px dashed rgba(251, 191, 36, 0.42) !important;
+}
+.pass-cell.prem-locked:hover { border-color: rgba(251, 191, 36, 0.75) !important; opacity: 0.92; filter: saturate(0.9); }
+.pass-cell.plus-locked {
+    cursor: pointer;
+    opacity: 0.72;
+    filter: saturate(0.55);
+    border: 1.5px dashed rgba(34, 211, 238, 0.42) !important;
+}
+.pass-cell.plus-locked:hover { border-color: rgba(34, 211, 238, 0.75) !important; opacity: 0.92; filter: saturate(0.9); }
+
+/* Timbro stato in alto a destra nella cella Pass */
+.pass-state-stamp {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 20px;
+    height: 20px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 900;
+    line-height: 1;
+    pointer-events: none;
+}
+.pass-state-stamp.claimed {
+    background: #10b981;
+    color: #052e16;
+    box-shadow: 0 0 8px rgba(16, 185, 129, 0.55);
+}
+.pass-state-stamp.ready {
+    background: #fde047;
+    color: #422006;
+    box-shadow: 0 0 8px rgba(253, 224, 71, 0.6);
+}
+.pass-state-stamp.locked {
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    color: #94a3b8;
+}
+.pass-state-stamp.locked svg { width: 11px; height: 11px; }
+
+.pass-tier-num.completed {
+    border-color: rgba(52, 211, 153, 0.72) !important;
+    background: linear-gradient(180deg, rgba(6, 95, 70, 0.7) 0%, rgba(6, 78, 59, 0.85) 100%) !important;
+    color: #6ee7b7 !important;
+    box-shadow: 0 0 10px rgba(16, 185, 129, 0.3) !important;
+}
+.pass-tier-done {
+    display: block;
+    font-size: 11px;
+    line-height: 1;
+    color: #34d399;
+    margin-top: 2px;
+}
 
 .pass-cell-tag {
     align-self: flex-start;
@@ -2213,13 +2299,26 @@
 }
 
 .pass-cell-state {
-    font-size: 10px;
+    font-size: 9.5px;
     font-weight: 900;
-    letter-spacing: 0.3px;
+    letter-spacing: 0.35px;
+    color: #94a3b8;
+    padding: 2px 7px;
+    border-radius: 999px;
+}
+.pass-cell.ready .pass-cell-state {
+    background: #10b981;
+    color: #052e16;
+}
+.pass-cell.claimed .pass-cell-state {
+    background: rgba(16, 185, 129, 0.18);
+    border: 1px solid rgba(52, 211, 153, 0.42);
+    color: #6ee7b7;
+}
+.pass-cell.locked .pass-cell-state {
+    background: rgba(30, 41, 59, 0.7);
     color: #94a3b8;
 }
-.pass-cell.ready .pass-cell-state { color: #34d399; }
-.pass-cell.claimed .pass-cell-state { color: #64748b; }
 .pass-cell.prem-locked .pass-cell-state { color: #fbbf24; }
 
 @media (max-width: 600px) {

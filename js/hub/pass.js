@@ -367,26 +367,37 @@ export function renderPassTab() {
         const freeCls = freeClaimed ? 'claimed' : (freeReady ? 'ready' : 'locked');
         const premCls = premClaimed ? 'claimed' : (premReady ? 'ready' : (bp.premium ? 'locked' : 'prem-locked'));
         const plusCls = plusClaimed ? 'claimed' : (plusReady ? 'ready' : (bp.premiumPlus ? 'locked' : 'plus-locked'));
+        const tierAllClaimed = reached && freeClaimed && (!bp.premium || premClaimed) && (!bp.premiumPlus || plusClaimed);
+
+        const stampFor = (cls) => cls === 'claimed'
+            ? '<span class="pass-state-stamp claimed" title="Già riscattato">✓</span>'
+            : (cls === 'ready'
+                ? '<span class="pass-state-stamp ready" title="Pronto da riscattare">!</span>'
+                : `<span class="pass-state-stamp locked" title="Da sbloccare">${uiIcon('lock')}</span>`);
 
         return `
-            <div class="pass-tier-row pass-3col ${reached ? 'reached' : ''}">
-                <div class="pass-tier-num ${reached ? 'reached' : ''}">
+            <div class="pass-tier-row pass-3col ${reached ? 'reached' : ''} ${tierAllClaimed ? 'tier-completed' : ''}">
+                <div class="pass-tier-num ${reached ? 'reached' : ''} ${tierAllClaimed ? 'completed' : ''}">
                     <span>Lv.${row.tier}</span>
+                    ${tierAllClaimed ? '<small class="pass-tier-done">✓</small>' : ''}
                 </div>
                 <button type="button" class="pass-cell free ${freeCls}" ${freeReady ? `onclick="claimPassReward(${row.tier}, 'free')"` : 'disabled'}>
+                    ${stampFor(freeCls)}
                     <div class="pass-cell-tag">GRATIS</div>
                     <div class="pass-cell-main">${renderRewardIcon(row.free)}</div>
-                    <div class="pass-cell-state">${freeClaimed ? '✓ PRESO' : (freeReady ? 'RISCATTA!' : `${row.tier * PASS_XP_PER_TIER} XP`)}</div>
+                    <div class="pass-cell-state">${freeClaimed ? '✓ RISCATTATO' : (freeReady ? 'RISCATTA!' : `${row.tier * PASS_XP_PER_TIER} XP`)}</div>
                 </button>
                 <button type="button" class="pass-cell prem ${premCls}" ${premReady ? `onclick="claimPassReward(${row.tier}, 'prem')"` : (bp.premium ? 'disabled' : 'onclick="activatePremiumPass()"')}>
+                    ${stampFor(premCls)}
                     <div class="pass-cell-tag prem-tag">${uiIcon('crown')} PREMIUM</div>
                     <div class="pass-cell-main">${renderRewardIcon(row.prem)}</div>
-                    <div class="pass-cell-state">${premClaimed ? '✓ PRESO' : (premReady ? 'RISCATTA!' : (bp.premium ? `${row.tier * PASS_XP_PER_TIER} XP` : `${uiIcon('lock')} PREMIUM`))}</div>
+                    <div class="pass-cell-state">${premClaimed ? '✓ RISCATTATO' : (premReady ? 'RISCATTA!' : (bp.premium ? `${row.tier * PASS_XP_PER_TIER} XP` : `${uiIcon('lock')} PREMIUM`))}</div>
                 </button>
                 <button type="button" class="pass-cell plus ${plusCls}" ${plusReady ? `onclick="claimPassReward(${row.tier}, 'plus')"` : (bp.premiumPlus ? 'disabled' : 'onclick="activatePremiumPlusPass()"')}>
+                    ${stampFor(plusCls)}
                     <div class="pass-cell-tag plus-tag">${inlineCurrSvg('gem')} PLUS</div>
                     <div class="pass-cell-main">${renderRewardIcon(row.plus)}</div>
-                    <div class="pass-cell-state">${plusClaimed ? '✓ PRESO' : (plusReady ? 'RISCATTA!' : (bp.premiumPlus ? `${row.tier * PASS_XP_PER_TIER} XP` : `${uiIcon('lock')} PLUS`))}</div>
+                    <div class="pass-cell-state">${plusClaimed ? '✓ RISCATTATO' : (plusReady ? 'RISCATTA!' : (bp.premiumPlus ? `${row.tier * PASS_XP_PER_TIER} XP` : `${uiIcon('lock')} PLUS`))}</div>
                 </button>
             </div>
         `;
