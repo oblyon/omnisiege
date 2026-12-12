@@ -204,12 +204,23 @@ document.addEventListener('click', (e) => {
     );
     if (!btn || btn.disabled) return;
 
-    // 1. Onda d'urto radiale interna dal punto esatto del click (Proposta 2)
+    // 1. Onda d'urto radiale interna abbinata al colore del bottone
     const rect = btn.getBoundingClientRect();
+    const btnTint = btn.classList.contains('btn-gold')
+        ? 'rgba(253, 224, 71, 0.34)'
+        : (btn.classList.contains('btn-primary') || btn.classList.contains('play-cta-hero'))
+            ? 'rgba(74, 222, 128, 0.34)'
+            : btn.classList.contains('btn-danger')
+                ? 'rgba(244, 63, 94, 0.32)'
+                : btn.classList.contains('btn-accent')
+                    ? 'rgba(56, 189, 248, 0.34)'
+                    : 'rgba(148, 163, 184, 0.24)';
+
     if (rect.width > 18 && rect.height > 18) {
         const size = Math.max(rect.width, rect.height) * 0.45;
         const rip = document.createElement('span');
         rip.className = 'ui-btn-ripple';
+        rip.style.setProperty('--rip-col', btnTint);
         rip.style.width = `${size}px`;
         rip.style.height = `${size}px`;
         const rx = (e.clientX || (rect.left + rect.width / 2)) - rect.left - size / 2;
@@ -217,14 +228,14 @@ document.addEventListener('click', (e) => {
         rip.style.left = `${rx}px`;
         rip.style.top = `${ry}px`;
         btn.appendChild(rip);
-        setTimeout(() => rip.remove(), 480);
+        setTimeout(() => rip.remove(), 460);
     }
 
-    // 2. Anello d'impatto 3D forgiato sui CTA principali (Proposta 3) — puro Mix 2+3 senza scintille di Proposta 1
+    // 2. Anello d'impatto discreto abbinato al colore sui CTA principali
     if (btn.matches('.btn-primary, .btn-gold, .btn-accent, .play-cta-hero')) {
         const col = btn.classList.contains('btn-gold')
-            ? '#fde047'
-            : (btn.classList.contains('btn-accent') ? '#38bdf8' : '#4ade80');
+            ? 'rgba(253, 224, 71, 0.58)'
+            : (btn.classList.contains('btn-accent') ? 'rgba(56, 189, 248, 0.56)' : 'rgba(74, 222, 128, 0.56)');
         const ring = document.createElement('div');
         ring.className = 'ui-impact-ring';
         ring.style.left = `${rect.left}px`;
@@ -233,7 +244,7 @@ document.addEventListener('click', (e) => {
         ring.style.height = `${rect.height}px`;
         ring.style.borderColor = col;
         document.body.appendChild(ring);
-        setTimeout(() => ring.remove(), 400);
+        setTimeout(() => ring.remove(), 380);
     }
 });
 
